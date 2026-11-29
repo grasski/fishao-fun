@@ -263,7 +263,7 @@ function applyFilters() {
     if (filterOnlyCaught && !caughtFishIds.has(f.id)) return false;
     if (collectionFilterMode === "missing_shiny" && shinyFishIds.has(f.id)) return false;
     if (filterOnlyBackyard && !backyardFishIds.has(f.id)) return false;
-    if (filterOnlyClubUnlocked && currentView !== "club") {
+    if (filterOnlyClubUnlocked && currentView === "all") {
       if (!f.is_club) return false;
       if (typeof getUnlockStatus === "function" && !getUnlockStatus(f, currentClubPoints).isUnlocked) return false;
     }
@@ -404,7 +404,7 @@ function applyFilters() {
   if (filterOnlyBackyard) {
     filterNotes.push(t('filter_note_only_backyard'));
   }
-  if (filterOnlyClubUnlocked && currentView !== "club") {
+  if (filterOnlyClubUnlocked && currentView === "all") {
     filterNotes.push(t('filter_note_only_club_unlocked'));
   }
   if (filterOnlyBasket) {

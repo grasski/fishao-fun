@@ -572,7 +572,8 @@ select.filter-control option {
 #filterCard.market-mode #btnNow,
 #filterCard.market-mode #btnBestChance,
 #filterCard.market-mode #playerLevelGroup,
-#filterCard.market-mode #btnOnlyBackyard {
+#filterCard.market-mode #btnOnlyBackyard,
+#filterCard.market-mode #btnOnlyClubUnlocked {
   display: none !important;
 }
 

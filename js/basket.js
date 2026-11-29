@@ -174,7 +174,7 @@ function updateBasketUI() {
 
   var clubUnlockedBtn = document.getElementById('btnOnlyClubUnlocked');
   if (clubUnlockedBtn) {
-    var showClubUnlocked = !!(currentUser && currentClubId && currentView !== 'club');
+    var showClubUnlocked = !!(currentUser && currentClubId && currentView === 'all');
     clubUnlockedBtn.style.display = showClubUnlocked ? '' : 'none';
     if (!showClubUnlocked && filterOnlyClubUnlocked) {
       filterOnlyClubUnlocked = false;
@@ -387,6 +387,7 @@ function openBasketInMainTable() {
 }
 
 function toggleOnlyClubUnlocked(forceState) {
+  if (currentView !== 'all') return;
   if (!currentUser || !currentClubId) {
     showAuthNotice(t('auth_notice_club'));
     return;

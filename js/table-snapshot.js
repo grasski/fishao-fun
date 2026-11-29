@@ -221,7 +221,7 @@ function captureActiveFilterMeta() {
     todayHighPrice: typeof filterTodayHighPrice !== 'undefined' ? !!filterTodayHighPrice : false,
     hideLocked: !!(currentView === 'club' && hideLockedEl && hideLockedEl.checked),
     onlyBasket: typeof filterOnlyBasket !== 'undefined' ? !!filterOnlyBasket : false,
-    onlyClubUnlocked: typeof filterOnlyClubUnlocked !== 'undefined' ? !!filterOnlyClubUnlocked : false,
+    onlyClubUnlocked: (typeof filterOnlyClubUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyClubUnlocked : false,
     playerBackyardName: (typeof activePlayerBackyardFilter !== 'undefined' && activePlayerBackyardFilter && activePlayerBackyardFilter.displayName)
       ? activePlayerBackyardFilter.displayName
       : ''
@@ -237,7 +237,7 @@ function buildLocalizedFilterSummary(meta, view, lang) {
   if (meta.playerBackyardName) {
     parts.push('🏡 ' + meta.playerBackyardName);
   }
-  if (meta.onlyClubUnlocked && view !== 'club') {
+  if (meta.onlyClubUnlocked && view === 'all') {
     parts.push('🏆 ' + tsTranslate(lang, 'filter_btn_only_club_unlocked'));
   }
   if (meta.q) {
