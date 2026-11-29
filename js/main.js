@@ -522,6 +522,7 @@ function switchView(view, skipSync) {
   resetFilters();
   updateCaughtStats();
   if (typeof updateBasketUI === 'function') updateBasketUI();
+  if (typeof updatePlayerLevelFilterBtn === 'function') updatePlayerLevelFilterBtn();
   updateScrollTopButton();
 }
 
@@ -865,6 +866,7 @@ function setLanguage(lang, opts) {
   renderClubSpecialFishes();
   renderClubMembers(currentClubMembersMap, currentClubCreatorId);
   if (typeof updateBasketUI === 'function') updateBasketUI();
+  if (typeof updatePlayerLevelFilterBtn === 'function') updatePlayerLevelFilterBtn();
   if (typeof refreshOpenBasketModal === 'function') refreshOpenBasketModal();
   applyFilters();
 
@@ -1242,7 +1244,7 @@ window.fishaoApp = {
   applyFilters: applyFilters,
   resetFilters: resetFilters,
   onLocationFilterChange: onLocationFilterChange,
-  onPlayerLevelInput: onPlayerLevelInput,
+  onPlayerLevelBtnClick: typeof onPlayerLevelBtnClick === 'function' ? onPlayerLevelBtnClick : function () {},
   updateAreaFilterOptions: updateAreaFilterOptions,
   setSizeFilter: setSizeFilter,
   onRangeSizeInput: onRangeSizeInput,
@@ -1384,6 +1386,8 @@ window.fishaoApp = {
   getHashOrQueryRoute: getHashOrQueryRoute,
   setLocCategoryFilter: setLocCategoryFilter,
   toggleLocIncompleteFilter: toggleLocIncompleteFilter,
+  toggleLocUnlockedFilter: typeof toggleLocUnlockedFilter === 'function' ? toggleLocUnlockedFilter : function () {},
+  openProfileLevelSetup: typeof openProfileLevelSetup === 'function' ? openProfileLevelSetup : function () {},
   onLocSearchInput: onLocSearchInput,
   resetLocationsFilters: resetLocationsFilters,
   openLocationInFishdex: openLocationInFishdex,

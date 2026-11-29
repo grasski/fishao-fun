@@ -52,6 +52,9 @@ function scheduleViewRefresh(opts) {
     if (flags.auth) updateAuthUI();
     if (flags.stats) updateCaughtStats();
     if (flags.filters) applyFilters();
+    if ((flags.auth || flags.stats) && currentView === "locations" && typeof renderLocationsView === "function") {
+      renderLocationsView();
+    }
     if (flags.marketTab && typeof updateMarketTabStatus === "function") updateMarketTabStatus();
     if (flags.modal && selectedModalFishId && typeof renderModalHistory === "function") {
       renderModalHistory(selectedModalFishId);
@@ -87,6 +90,7 @@ function saveProfileToCache(uid, profile, privData) {
       displayName: profile.displayName || "",
       avatarUrl: profile.avatarUrl || "",
       preferredLang: normalizePlayerLang(profile.preferredLang),
+      playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(profile.playerLevel) : null,
       role: profile.role || "member",
       clubId: profile.clubId || "",
       clubName: profile.clubName || "",
@@ -981,6 +985,8 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         nextSig = JSON.stringify({
           displayName: userProfile.displayName || "",
           avatarUrl: userProfile.avatarUrl || "",
+          preferredLang: userProfile.preferredLang || "",
+          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(userProfile.playerLevel) : null,
           role: userProfile.role || "member",
           badges: Array.isArray(userProfile.badges) ? userProfile.badges : [],
           clubId: userProfile.clubId || "",
@@ -1089,6 +1095,9 @@ function updateAuthUI() {
   if (typeof updateBasketUI === "function") {
     updateBasketUI();
   }
+  if (typeof updatePlayerLevelFilterBtn === "function") {
+    updatePlayerLevelFilterBtn();
+  }
 
   var gatePlayers = document.getElementById("gatePlayers");
   var playersContent = document.getElementById("playersContent");
@@ -1114,6 +1123,8 @@ function updateAuthUI() {
     if (collBannerGuest) collBannerGuest.style.display = "none";
     if (btnOnlyCaught) btnOnlyCaught.style.display = "none";
     if (btnOnlyBackyard) btnOnlyBackyard.style.display = "none";
+    var btnPlayerLevelOffline = document.getElementById("btnPlayerLevel");
+    if (btnPlayerLevelOffline) btnPlayerLevelOffline.style.display = "none";
     return;
   }
 
@@ -1379,19 +1390,31 @@ function selectPreferredLang(code) {
   closeProfileCountryDropdown();
 }
 
-function openProfileModal(scrollToAdmin) {
+var _pendingPostLevelAction = null;
+
+function openProfileModal(scrollToAdminOrOpts) {
   if (!currentUser) {
     signIn();
     return;
   }
+  var opts = (scrollToAdminOrOpts && typeof scrollToAdminOrOpts === "object")
+    ? scrollToAdminOrOpts
+    : { scrollToAdmin: scrollToAdminOrOpts === true };
+  var scrollToAdmin = !!opts.scrollToAdmin;
+  var focusLevel = !!opts.focusLevel;
+  _pendingPostLevelAction = opts.onLevelSavedAction || null;
+
   var overlay = document.getElementById("profileModalOverlay");
   var nickInput = document.getElementById("inputProfileNickname");
   var urlInput = document.getElementById("inputProfileAvatarUrl");
+  var levelInput = document.getElementById("inputProfileLevel");
 
   var curName = (userProfile && userProfile.displayName) ? userProfile.displayName : "";
   var curAv = (userProfile && userProfile.avatarUrl) ? userProfile.avatarUrl : "🎣";
+  var curLvl = typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null;
 
   if (nickInput) nickInput.value = curName;
+  if (levelInput) levelInput.value = curLvl !== null ? String(curLvl) : "";
 
   if (isValidHttpsUrl(curAv)) {
     if (urlInput) urlInput.value = curAv;
@@ -1442,7 +1465,21 @@ function openProfileModal(scrollToAdmin) {
   }
 
   if (overlay) overlay.classList.add("active");
-  if (isProfileAdmin && scrollToAdmin === true && adminSection && typeof adminSection.scrollIntoView === "function") {
+  if (focusLevel && levelInput) {
+    var levelBlock = document.getElementById("profileLevelBlock");
+    if (levelBlock) {
+      levelBlock.classList.remove("profile-level-highlight");
+      void levelBlock.offsetWidth;
+      levelBlock.classList.add("profile-level-highlight");
+    }
+    setTimeout(function () {
+      if (typeof levelInput.scrollIntoView === "function") {
+        try { levelInput.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }
+      }
+      levelInput.focus();
+      levelInput.select();
+    }, 80);
+  } else if (isProfileAdmin && scrollToAdmin === true && adminSection && typeof adminSection.scrollIntoView === "function") {
     setTimeout(function () {
       adminSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
@@ -1450,6 +1487,7 @@ function openProfileModal(scrollToAdmin) {
 }
 
 function closeProfileModal() {
+  _pendingPostLevelAction = null;
   closeProfileCountryDropdown();
   var overlay = document.getElementById("profileModalOverlay");
   if (overlay) overlay.classList.remove("active");
@@ -1526,6 +1564,24 @@ async function saveProfile() {
 
   var finalLang = normalizePlayerLang(selectedProfileLang);
 
+  var levelInput = document.getElementById("inputProfileLevel");
+  var rawLevel = levelInput ? String(levelInput.value).trim() : "";
+  var finalLevel = null;
+  if (rawLevel !== "") {
+    if (!/^\d+$/.test(rawLevel)) {
+      showToast(t('profile_level_invalid'), "error");
+      if (levelInput) { levelInput.focus(); levelInput.select(); }
+      return;
+    }
+    var parsedLvl = parseInt(rawLevel, 10);
+    if (!isFinite(parsedLvl) || parsedLvl < 1 || parsedLvl > 999) {
+      showToast(t('profile_level_invalid'), "error");
+      if (levelInput) { levelInput.focus(); levelInput.select(); }
+      return;
+    }
+    finalLevel = parsedLvl;
+  }
+
   try {
     var fsModule = await getFirestoreModule();
     var userDocRef = fsModule.doc(db, "users", currentUser.uid);
@@ -1534,6 +1590,7 @@ async function saveProfile() {
       avatarUrl: finalAvatar
     };
     profileUpdate.preferredLang = finalLang ? finalLang : fsModule.deleteField();
+    profileUpdate.playerLevel = finalLevel !== null ? finalLevel : fsModule.deleteField();
     await fsModule.updateDoc(userDocRef, profileUpdate);
 
     if (userProfile) {
@@ -1543,6 +1600,11 @@ async function saveProfile() {
         userProfile.preferredLang = finalLang;
       } else {
         delete userProfile.preferredLang;
+      }
+      if (finalLevel !== null) {
+        userProfile.playerLevel = finalLevel;
+      } else {
+        delete userProfile.playerLevel;
       }
       saveProfileToCache(currentUser.uid, userProfile);
     }
@@ -1557,6 +1619,11 @@ async function saveProfile() {
         } else {
           delete meEntry.preferredLang;
         }
+        if (finalLevel !== null) {
+          meEntry.playerLevel = finalLevel;
+        } else {
+          delete meEntry.playerLevel;
+        }
         if (currentView === "players" && typeof renderPlayersList === "function") {
           renderPlayersList();
         }
@@ -1566,7 +1633,8 @@ async function saveProfile() {
       updateUserInBackyardOwnersCache(currentUser.uid, {
         displayName: newNick,
         avatarUrl: finalAvatar,
-        preferredLang: finalLang || ""
+        preferredLang: finalLang || "",
+        playerLevel: finalLevel
       });
     }
 
@@ -1585,8 +1653,23 @@ async function saveProfile() {
 
     safeStorageSet('fishao_nick_prompted_' + currentUser.uid, '1');
 
+    var postAction = _pendingPostLevelAction;
+    _pendingPostLevelAction = null;
     closeProfileModal();
     updateAuthUI();
+
+    if (postAction === "fishdex" && finalLevel !== null && typeof applyPlayerLevelFilter === "function") {
+      applyPlayerLevelFilter(true);
+    } else if (postAction === "locations" && finalLevel !== null && typeof setLocUnlockedOnly === "function") {
+      setLocUnlockedOnly(true);
+    } else if (typeof filterPlayerLevelActive !== "undefined" && filterPlayerLevelActive && typeof applyPlayerLevelFilter === "function") {
+      applyPlayerLevelFilter(finalLevel !== null);
+    }
+
+    if (currentView === "locations" && typeof renderLocationsView === "function") {
+      renderLocationsView();
+    }
+
     showToast(t('profile_saved_success'), "success");
   } catch (err) {
     console.error("Failed to save profile:", err);

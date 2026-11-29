@@ -8,6 +8,7 @@
 
 var locCategoryFilter = 'all'; // 'all' | 'main' | 'special' | 'events'
 var locIncompleteOnly = false;
+var locUnlockedOnly = false;
 var locSearchQuery = '';
 
 var LOCATION_ICONS = {
@@ -85,9 +86,55 @@ function getLocationSortOrder(locKey) {
   return getLocationNumericId(locKey);
 }
 
-function getLocationUnlockBadgeData(locKey) {
+function getLocationLockState(locKey) {
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  if (!isLoggedIn) {
+    return { known: false, isLocked: false, isUnlocked: false, reasonType: '' };
+  }
+  var u = LOCATION_UNLOCK_INFO[locKey];
+  if (!u) {
+    return { known: false, isLocked: false, isUnlocked: true, reasonType: 'event' };
+  }
+  if (u.type === 'free' || u.type === 'home') {
+    return { known: true, isLocked: false, isUnlocked: true, reasonType: u.type };
+  }
+  if (u.type === 'level') {
+    var myLvl = typeof getCurrentPlayerLevel === 'function' ? getCurrentPlayerLevel() : null;
+    if (myLvl === null) {
+      return { known: false, isLocked: false, isUnlocked: false, reasonType: 'level', needsProfileLevel: true, needLevel: u.level };
+    }
+    var lvlOk = myLvl >= u.level;
+    return { known: true, isLocked: !lvlOk, isUnlocked: lvlOk, reasonType: 'level', needLevel: u.level, myLevel: myLvl };
+  }
+  if (u.type === 'fish') {
+    var hasFish = Boolean(typeof caughtFishIds !== 'undefined' && caughtFishIds && caughtFishIds.has(u.fishId));
+    return { known: true, isLocked: !hasFish, isUnlocked: hasFish, reasonType: 'fish', fishId: u.fishId };
+  }
+  if (u.type === 'club') {
+    var hasClub = Boolean(
+      (typeof userProfile !== 'undefined' && userProfile && userProfile.clubId) ||
+      (typeof currentClubId !== 'undefined' && currentClubId)
+    );
+    return { known: true, isLocked: !hasClub, isUnlocked: hasClub, reasonType: 'club' };
+  }
+  if (u.type === 'backyard') {
+    var byCount = (typeof backyardFishIds !== 'undefined' && backyardFishIds && typeof backyardFishIds.size === 'number')
+      ? backyardFishIds.size
+      : 0;
+    var needCount = u.count || 0;
+    var byOk = byCount >= needCount;
+    return { known: true, isLocked: !byOk, isUnlocked: byOk, reasonType: 'backyard', haveCount: byCount, needCount: needCount };
+  }
+  if (u.type === 'fc') {
+    return { known: false, isLocked: false, isUnlocked: false, reasonType: 'fc' };
+  }
+  return { known: false, isLocked: false, isUnlocked: false, reasonType: '' };
+}
+
+function getLocationUnlockBadgeData(locKey, lockState) {
   var u = LOCATION_UNLOCK_INFO[locKey];
   if (!u) return null;
+  var ls = lockState || getLocationLockState(locKey);
   if (u.type === 'free') {
     var freeText = t('loc_unlock_free');
     return {
@@ -109,6 +156,32 @@ function getLocationUnlockBadgeData(locKey) {
   if (u.type === 'level') {
     var lvlText = t('loc_unlock_level', { level: u.level });
     var lvlTitle = t('loc_unlock_level_title', { level: u.level });
+    if (ls && ls.isLocked) {
+      return {
+        type: 'level',
+        cls: 'unlock-level is-locked is-clickable',
+        clickableProfile: true,
+        text: '🔒 ' + lvlText,
+        title: t('loc_locked_level_title', { need: u.level, have: ls.myLevel })
+      };
+    }
+    if (ls && ls.isUnlocked) {
+      return {
+        type: 'level',
+        cls: 'unlock-level is-unlocked',
+        text: '🔓 ' + lvlText,
+        title: t('loc_unlocked_level_title', { need: u.level, have: ls.myLevel })
+      };
+    }
+    if (ls && ls.needsProfileLevel) {
+      return {
+        type: 'level',
+        cls: 'unlock-level is-clickable',
+        clickableProfile: true,
+        text: '⭐ ' + lvlText,
+        title: t('loc_level_click_to_set_title', { need: u.level })
+      };
+    }
     return {
       type: 'level',
       cls: 'unlock-level',
@@ -123,11 +196,22 @@ function getLocationUnlockBadgeData(locKey) {
       : (fishObj && fishObj.name ? fishObj.name : ('#' + u.fishId));
     var fishText = t('loc_unlock_fish', { fish: fishName, id: u.fishId });
     var fishTitle = t('loc_unlock_fish_title', { fish: fishName, id: u.fishId });
+    var fishPrefix = '🐟 ';
+    var fishCls = 'unlock-fish';
+    if (ls && ls.isLocked) {
+      fishPrefix = '🔒 ';
+      fishCls += ' is-locked';
+      fishTitle = t('loc_locked_fish_title', { fish: fishName, id: u.fishId });
+    } else if (ls && ls.isUnlocked) {
+      fishPrefix = '🔓 ';
+      fishCls += ' is-unlocked';
+      fishTitle = t('loc_unlocked_fish_title', { fish: fishName, id: u.fishId });
+    }
     return {
       type: 'fish',
-      cls: 'unlock-fish',
+      cls: fishCls,
       fishId: u.fishId,
-      text: '🐟 ' + fishText,
+      text: fishPrefix + fishText,
       title: fishTitle
     };
   }
@@ -149,20 +233,42 @@ function getLocationUnlockBadgeData(locKey) {
   if (u.type === 'club') {
     var clubText = t('loc_unlock_club');
     var clubTitle = t('loc_unlock_club_title');
+    var clubPrefix = '🏰 ';
+    var clubCls = 'unlock-club';
+    if (ls && ls.isLocked) {
+      clubPrefix = '🔒 ';
+      clubCls += ' is-locked';
+      clubTitle = t('loc_locked_club_title');
+    } else if (ls && ls.isUnlocked) {
+      clubPrefix = '🔓 ';
+      clubCls += ' is-unlocked';
+      clubTitle = t('loc_unlocked_club_title');
+    }
     return {
       type: 'club',
-      cls: 'unlock-club',
-      text: '🏰 ' + clubText,
+      cls: clubCls,
+      text: clubPrefix + clubText,
       title: clubTitle
     };
   }
   if (u.type === 'backyard') {
     var byText = t('loc_unlock_backyard', { count: u.count });
     var byTitle = t('loc_unlock_backyard_title', { count: u.count });
+    var byPrefix = '🏡 ';
+    var byCls = 'unlock-backyard';
+    if (ls && ls.isLocked) {
+      byPrefix = '🔒 ';
+      byCls += ' is-locked';
+      byTitle = t('loc_locked_backyard_title', { need: ls.needCount, have: ls.haveCount });
+    } else if (ls && ls.isUnlocked) {
+      byPrefix = '🔓 ';
+      byCls += ' is-unlocked';
+      byTitle = t('loc_unlocked_backyard_title', { need: ls.needCount, have: ls.haveCount });
+    }
     return {
       type: 'backyard',
-      cls: 'unlock-backyard',
-      text: '🏡 ' + byText,
+      cls: byCls,
+      text: byPrefix + byText,
       title: byTitle
     };
   }
@@ -328,6 +434,7 @@ function computeLocationsData() {
 
     var total = locFishes.length;
     var pct = total > 0 ? Math.round((caughtCount / total) * 100) : 0;
+    var lockState = getLocationLockState(locKey);
 
     return {
       locKey: locKey,
@@ -336,7 +443,8 @@ function computeLocationsData() {
       badgeKey: info.badgeKey,
       icon: info.icon,
       image: getLocationPreviewImage(locKey),
-      unlock: getLocationUnlockBadgeData(locKey),
+      lockState: lockState,
+      unlock: getLocationUnlockBadgeData(locKey, lockState),
       fishes: locFishes,
       total: total,
       caughtCount: caughtCount,
@@ -361,6 +469,36 @@ function toggleLocIncompleteFilter() {
   renderLocationsView();
 }
 
+function setLocUnlockedOnly(val) {
+  locUnlockedOnly = !!val;
+  renderLocationsView();
+}
+
+function toggleLocUnlockedFilter() {
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  if (!isLoggedIn) return;
+  if (!locUnlockedOnly) {
+    var myLvl = typeof getCurrentPlayerLevel === 'function' ? getCurrentPlayerLevel() : null;
+    if (myLvl === null) {
+      if (typeof openProfileModal === 'function') {
+        openProfileModal({ focusLevel: true, onLevelSavedAction: 'locations' });
+      }
+      if (typeof showToast === 'function') {
+        showToast(t('profile_level_prompt_toast'), 'info');
+      }
+      return;
+    }
+  }
+  locUnlockedOnly = !locUnlockedOnly;
+  renderLocationsView();
+}
+
+function openProfileLevelSetup() {
+  if (typeof openProfileModal === 'function') {
+    openProfileModal({ focusLevel: true });
+  }
+}
+
 var _debouncedRenderLocations = (typeof debounce === 'function')
   ? debounce(function () { renderLocationsView(); }, 150)
   : function () { renderLocationsView(); };
@@ -373,6 +511,7 @@ function onLocSearchInput(val) {
 function resetLocationsFilters(skipRender) {
   locCategoryFilter = 'all';
   locIncompleteOnly = false;
+  locUnlockedOnly = false;
   locSearchQuery = '';
   var searchEl = document.getElementById('locSearchInput');
   if (searchEl) searchEl.value = '';
@@ -512,11 +651,21 @@ function renderLocationsView() {
     incBtn.classList.toggle('active', locIncompleteOnly);
   }
 
+  var unlockedBtn = document.getElementById('locUnlockedBtn');
+  if (unlockedBtn) {
+    if (!isLoggedIn && locUnlockedOnly) {
+      locUnlockedOnly = false;
+    }
+    unlockedBtn.style.display = isLoggedIn ? '' : 'none';
+    unlockedBtn.classList.toggle('active', isLoggedIn && locUnlockedOnly);
+  }
+
   // Apply view filters
   var qNorm = normStr(locSearchQuery);
   var filtered = allLocs.filter(function (loc) {
     if (locCategoryFilter !== 'all' && loc.category !== locCategoryFilter) return false;
     if (locIncompleteOnly && loc.isComplete) return false;
+    if (isLoggedIn && locUnlockedOnly && loc.lockState && loc.lockState.isLocked) return false;
     if (qNorm) {
       var nameMatch = normStr(loc.label).indexOf(qNorm) !== -1;
       var areaMatch = loc.areas.some(function (a) {
@@ -615,16 +764,23 @@ function renderLocationsView() {
         escapeHtml(t('loc_btn_seasonal', { count: loc.seasonalCount })) + '</button>';
     }
 
+    var isLocLocked = Boolean(loc.lockState && loc.lockState.isLocked);
+    var lockOverlayHtml = isLocLocked
+      ? '<span class="loc-thumb-lock" aria-hidden="true" title="' + escapeHtml(loc.unlock ? loc.unlock.title : '') + '">🔒</span>'
+      : '';
+
     var thumbHtml;
     if (loc.image) {
-      thumbHtml = '<div class="loc-card-thumb' + (loc.image.isIconImg ? ' is-icon-img' : '') + '">' +
+      thumbHtml = '<div class="loc-card-thumb' + (loc.image.isIconImg ? ' is-icon-img' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
         '<img class="loc-card-thumb-img" src="' + escapeHtml(loc.image.src) + '" alt="' + safeLocName + '" loading="lazy" decoding="async" ' +
         'onerror="this.parentElement.classList.add(\'fallback-icon\');this.remove();">' +
         '<span class="loc-card-thumb-fallback" aria-hidden="true">' + loc.icon + '</span>' +
+        lockOverlayHtml +
       '</div>';
     } else {
-      thumbHtml = '<div class="loc-card-thumb fallback-icon">' +
+      thumbHtml = '<div class="loc-card-thumb fallback-icon' + (isLocLocked ? ' is-locked' : '') + '">' +
         '<span class="loc-card-thumb-fallback" aria-hidden="true">' + loc.icon + '</span>' +
+        lockOverlayHtml +
       '</div>';
     }
 
@@ -633,6 +789,10 @@ function renderLocationsView() {
       if (loc.unlock.type === 'fish' && loc.unlock.fishId) {
         unlockBadgeHtml = '<button type="button" class="loc-unlock-badge ' + loc.unlock.cls + '" ' +
           'onclick="window.fishaoApp.openPriceModal(' + Number(loc.unlock.fishId) + ')" ' +
+          'title="' + escapeHtml(loc.unlock.title) + '">' + escapeHtml(loc.unlock.text) + '</button>';
+      } else if (loc.unlock.clickableProfile) {
+        unlockBadgeHtml = '<button type="button" class="loc-unlock-badge ' + loc.unlock.cls + '" ' +
+          'onclick="window.fishaoApp.openProfileLevelSetup()" ' +
           'title="' + escapeHtml(loc.unlock.title) + '">' + escapeHtml(loc.unlock.text) + '</button>';
       } else {
         unlockBadgeHtml = '<span class="loc-unlock-badge ' + loc.unlock.cls + '" title="' +
@@ -647,7 +807,7 @@ function renderLocationsView() {
       ? '<div class="loc-card-header-right">' + unlockBadgeHtml + completeBadgeHtml + '</div>'
       : '';
 
-    return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + '">' +
+    return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
       '<div class="loc-card-header">' +
         '<div class="loc-card-title-row">' +
           thumbHtml +

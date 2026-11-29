@@ -208,6 +208,10 @@ service cloud.firestore {
               || (request.resource.data.preferredLang is string
                   && (request.resource.data.preferredLang in ['cs', 'en', 'pl', 'nl', 'ro', 'tr']
                       || request.resource.data.preferredLang.matches('^[A-Z]{2}$'))))
+          && (!('playerLevel' in request.resource.data)
+              || (request.resource.data.playerLevel is int
+                  && request.resource.data.playerLevel >= 1
+                  && request.resource.data.playerLevel <= 999))
           && (!('avatarUrl' in request.resource.data)
               || (request.resource.data.avatarUrl is string
                   && request.resource.data.avatarUrl.size() <= 500
@@ -233,7 +237,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
              'displayName', 'role', 'clubId', 'clubName',
              'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'createdAt', 'avatarUrl',
-             'preferredLang'
+             'preferredLang', 'playerLevel'
            ])
         && request.resource.data.role == 'member'
         && validPublicUserFields();
@@ -242,13 +246,13 @@ service cloud.firestore {
       allow update: if (isSignedIn()
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).addedKeys().hasOnly([
-             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang'
+             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel'
            ])
         && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang'
+             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel'
            ])
         && request.resource.data.diff(resource.data).removedKeys().hasOnly([
-             'avatarUrl', 'preferredLang'
+             'avatarUrl', 'preferredLang', 'playerLevel'
            ])
         && validPublicUserFields())
         || isAdmin();

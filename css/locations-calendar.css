@@ -262,6 +262,14 @@
   background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--surface) 100%);
 }
 
+.location-card.is-locked {
+  border-color: rgba(248, 113, 113, 0.28);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%);
+}
+.location-card.is-locked:hover {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
 .loc-card-header {
   display: flex;
   align-items: flex-start;
@@ -277,6 +285,7 @@
 }
 
 .loc-card-thumb {
+  position: relative;
   width: 76px;
   height: 52px;
   border-radius: 10px;
@@ -288,6 +297,25 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.loc-card-thumb.is-locked {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+.loc-card-thumb.is-locked .loc-card-thumb-img {
+  filter: grayscale(0.55) brightness(0.68);
+}
+
+.loc-thumb-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: rgba(10, 15, 28, 0.38);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
 }
 
 .loc-card-thumb-img {
@@ -415,6 +443,29 @@
   background: rgba(20, 184, 166, 0.16);
   border-color: rgba(45, 212, 191, 0.42);
   color: #5eead4;
+}
+.loc-unlock-badge.is-clickable {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.loc-unlock-badge.is-clickable:hover {
+  filter: brightness(1.15);
+}
+.loc-unlock-badge.is-locked {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+.loc-unlock-badge.is-locked:hover {
+  background: rgba(239, 68, 68, 0.26);
+  border-color: #f87171;
+  color: #fff;
+}
+.loc-unlock-badge.is-unlocked {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #6ee7b7;
 }
 
 .loc-complete-badge {

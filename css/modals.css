@@ -1093,8 +1093,51 @@ textarea.bulk-input {
   color: var(--text-muted);
 }
 
-.profile-lang-block {
+.profile-subfields-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
   margin-top: 12px;
+}
+
+.profile-lang-block {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.profile-level-block {
+  flex: 0 0 135px;
+  border-radius: 8px;
+  transition: box-shadow 0.25s ease;
+}
+
+.profile-level-block.profile-level-highlight .profile-level-input {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.28);
+}
+
+.profile-level-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-weight: 700;
+}
+
+.profile-level-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.35;
+}
+
+@media (max-width: 480px) {
+  .profile-subfields-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .profile-level-block {
+    flex: 1 1 auto;
+  }
 }
 
 .player-modal-name-row {

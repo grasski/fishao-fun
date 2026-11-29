@@ -6,7 +6,6 @@
  */
 
 var _filterDebounceTimer = null;
-var _playerLevelDebounceTimer = null;
 
 function scheduleApplyFilters(delayMs) {
   if (_filterDebounceTimer) {
@@ -496,14 +495,8 @@ function resetFilters() {
   if (typeof MULTI_SELECT !== 'undefined' && MULTI_SELECT.rating) MULTI_SELECT.rating.reset();
   locationFilterValues = [];
   if (typeof MULTI_SELECT !== 'undefined' && MULTI_SELECT.location) MULTI_SELECT.location.reset();
-  if (_playerLevelDebounceTimer) {
-    clearTimeout(_playerLevelDebounceTimer);
-    _playerLevelDebounceTimer = null;
-  }
-  var levelEl = document.getElementById("playerLevelInput");
-  if (levelEl) levelEl.value = "";
-  var levelGroupEl = document.getElementById("playerLevelGroup");
-  if (levelGroupEl) levelGroupEl.classList.remove("is-active");
+  filterPlayerLevelActive = false;
+  if (typeof updatePlayerLevelFilterBtn === 'function') updatePlayerLevelFilterBtn();
   var areaSelect = document.getElementById("areaFilter");
   if (areaSelect) areaSelect.value = "";
   updateAreaFilterOptions();
@@ -621,44 +614,102 @@ function initLocationOptions() {
   });
 }
 
-function onLocationFilterChange() {
+function onLocationFilterChange(keepPlayerLevelActive) {
+  if (!keepPlayerLevelActive && filterPlayerLevelActive) {
+    filterPlayerLevelActive = false;
+    updatePlayerLevelFilterBtn();
+  }
   updateAreaFilterOptions();
   applyFilters();
 }
 
-function onPlayerLevelInput() {
-  var inputEl = document.getElementById("playerLevelInput");
-  var groupEl = document.getElementById("playerLevelGroup");
-  var raw = inputEl ? String(inputEl.value).trim() : "";
-  var parsed = raw === "" ? NaN : parseInt(raw, 10);
-  if (groupEl) {
-    groupEl.classList.toggle("is-active", isFinite(parsed) && parsed >= 1);
-  }
-  if (_playerLevelDebounceTimer) {
-    clearTimeout(_playerLevelDebounceTimer);
-    _playerLevelDebounceTimer = null;
-  }
-  if (raw === "" || !isFinite(parsed)) {
+function updatePlayerLevelFilterBtn() {
+  var btn = document.getElementById("btnPlayerLevel");
+  if (!btn) return;
+
+  var isLoggedIn = Boolean(typeof currentUser !== "undefined" && currentUser);
+  var showBtn = isLoggedIn && currentView === "all";
+  btn.style.display = showBtn ? "" : "none";
+
+  if (!showBtn) {
+    if (filterPlayerLevelActive) {
+      filterPlayerLevelActive = false;
+    }
+    btn.classList.remove("active");
+    btn.classList.remove("needs-level");
     return;
   }
-  _playerLevelDebounceTimer = setTimeout(function () {
-    _playerLevelDebounceTimer = null;
-    var curRaw = inputEl ? String(inputEl.value).trim() : "";
-    var curVal = curRaw === "" ? NaN : parseInt(curRaw, 10);
-    if (!isFinite(curVal)) return;
-    var clamped = Math.max(1, Math.min(999, curVal));
-    if (clamped !== curVal && inputEl) {
-      inputEl.value = String(clamped);
+
+  var lvl = typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null;
+  var textEl = document.getElementById("btnPlayerLevelText");
+  var badgeEl = document.getElementById("btnPlayerLevelBadge");
+
+  if (lvl !== null) {
+    if (textEl) textEl.textContent = t('filter_level_btn');
+    if (badgeEl) {
+      badgeEl.textContent = t('filter_level_btn_badge', { level: lvl });
+      badgeEl.style.display = "";
     }
+    var setTitle = t('filter_level_title_set', { level: lvl });
+    btn.title = setTitle;
+    btn.setAttribute("aria-label", setTitle);
+    btn.classList.remove("needs-level");
+    btn.classList.toggle("active", !!filterPlayerLevelActive);
+    btn.setAttribute("aria-pressed", filterPlayerLevelActive ? "true" : "false");
+  } else {
+    if (filterPlayerLevelActive) filterPlayerLevelActive = false;
+    if (textEl) textEl.textContent = t('filter_level_btn_setup');
+    if (badgeEl) {
+      badgeEl.textContent = "";
+      badgeEl.style.display = "none";
+    }
+    var unsetTitle = t('filter_level_title_unset');
+    btn.title = unsetTitle;
+    btn.setAttribute("aria-label", unsetTitle);
+    btn.classList.add("needs-level");
+    btn.classList.remove("active");
+    btn.setAttribute("aria-pressed", "false");
+  }
+}
+
+function applyPlayerLevelFilter(enable) {
+  if (typeof currentUser === "undefined" || !currentUser || currentView !== "all") return;
+  var lvl = typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null;
+  if (enable && lvl !== null) {
     var locs = (typeof getLocationsForPlayerLevel === "function")
-      ? getLocationsForPlayerLevel(clamped, typeof userProfile !== "undefined" ? userProfile : null)
+      ? getLocationsForPlayerLevel(lvl, typeof userProfile !== "undefined" ? userProfile : null)
       : [];
+    filterPlayerLevelActive = true;
     locationFilterValues = locs.slice();
     if (typeof MULTI_SELECT !== "undefined" && MULTI_SELECT.location) {
       MULTI_SELECT.location.setValues(locationFilterValues);
     }
-    onLocationFilterChange();
-  }, 200);
+    updatePlayerLevelFilterBtn();
+    onLocationFilterChange(true);
+  } else {
+    filterPlayerLevelActive = false;
+    locationFilterValues = [];
+    if (typeof MULTI_SELECT !== "undefined" && MULTI_SELECT.location) {
+      MULTI_SELECT.location.setValues([]);
+    }
+    updatePlayerLevelFilterBtn();
+    onLocationFilterChange(true);
+  }
+}
+
+function onPlayerLevelBtnClick() {
+  if (typeof currentUser === "undefined" || !currentUser) return;
+  var lvl = typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null;
+  if (lvl === null) {
+    if (typeof openProfileModal === "function") {
+      openProfileModal({ focusLevel: true, onLevelSavedAction: "fishdex" });
+    }
+    if (typeof showToast === "function") {
+      showToast(t('profile_level_prompt_toast'), "info");
+    }
+    return;
+  }
+  applyPlayerLevelFilter(!filterPlayerLevelActive);
 }
 
 function getPalmZoneLetter(place) {

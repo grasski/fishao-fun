@@ -193,6 +193,21 @@ var filterOnlyCaught = false;
 var filterOnlyBackyard = false;
 var filterOnlyClubUnlocked = false;
 var filterOnlyBasket = false;
+var filterPlayerLevelActive = false;
+
+function normalizePlayerLevel(val) {
+  if (val === null || val === undefined || val === "") return null;
+  var n = Number(val);
+  if (!isFinite(n)) return null;
+  var i = Math.floor(n);
+  if (i < 1 || i > 999) return null;
+  return i;
+}
+
+function getCurrentPlayerLevel() {
+  if (typeof currentUser === "undefined" || !currentUser || typeof userProfile === "undefined" || !userProfile) return null;
+  return normalizePlayerLevel(userProfile.playerLevel);
+}
 var activePlayerBackyardFilter = null; // null | { uid: string, displayName: string, fishIds: Set<number> }
 var sortBestChanceOverride = false;
 var collectionFilterMode = "all"; // 'all' | 'caught' | 'missing' | 'missing_shiny'

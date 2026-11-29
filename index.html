@@ -134,13 +134,13 @@
   <link rel="stylesheet" href="css/base.css?v=3.3">
   <link rel="stylesheet" href="css/header.css?v=3.3">
   <link rel="stylesheet" href="css/nav.css?v=3.6">
-  <link rel="stylesheet" href="css/filters.css?v=3.12">
+  <link rel="stylesheet" href="css/filters.css?v=3.13">
   <link rel="stylesheet" href="css/table.css?v=4.9">
   <link rel="stylesheet" href="css/clubs.css?v=3.3">
-  <link rel="stylesheet" href="css/players.css?v=3.4">
-  <link rel="stylesheet" href="css/modals.css?v=4.1">
+  <link rel="stylesheet" href="css/players.css?v=3.5">
+  <link rel="stylesheet" href="css/modals.css?v=4.2">
   <link rel="stylesheet" href="css/chat.css?v=1.4">
-  <link rel="stylesheet" href="css/locations-calendar.css?v=1.3">
+  <link rel="stylesheet" href="css/locations-calendar.css?v=1.4">
   <link rel="stylesheet" href="css/guide.css?v=1.5">
   <link rel="stylesheet" href="css/responsive.css?v=3.19">
 </head>
@@ -653,6 +653,7 @@
             <button type="button" class="pill-btn" id="locCatSpecial" onclick="window.fishaoApp.setLocCategoryFilter('special')">🗝️ Tajné &amp; Klub (7)</button>
             <button type="button" class="pill-btn" id="locCatEvents" onclick="window.fishaoApp.setLocCategoryFilter('events')">🏅 Turnaje &amp; Dvorek (5)</button>
             <button type="button" class="pill-btn" id="locIncompleteBtn" onclick="window.fishaoApp.toggleLocIncompleteFilter()" data-i18n="loc_filter_incomplete">❓ Pouze nekompletní</button>
+            <button type="button" class="pill-btn" id="locUnlockedBtn" style="display: none;" onclick="window.fishaoApp.toggleLocUnlockedFilter()" data-i18n="loc_filter_unlocked" data-i18n-title="loc_filter_unlocked_title" title="Skrýt lokace, které ještě nemáš odemčené">🔓 Pouze odemčené</button>
           </div>
           <div class="loc-search-cluster">
             <div class="search-input-wrapper">
@@ -1157,19 +1158,13 @@
                 <span class="pct-input-unit">%</span>
               </label>
             </div>
-            <label class="player-level-group" id="playerLevelGroup" for="playerLevelInput"
-              data-i18n-title="filter_level_title"
-              title="Předvybere dostupné lokace podle úrovně hráče">
-              <span class="player-level-label" data-i18n="filter_level_label">⭐ Lvl</span>
-              <span class="pct-input-wrap player-level-wrap">
-                <input type="number" id="playerLevelInput" class="pct-input player-level-input"
-                  min="1" max="999" step="1" placeholder="—"
-                  data-i18n-placeholder="filter_level_placeholder"
-                  data-i18n-aria-label="filter_level_aria"
-                  aria-label="Úroveň hráče"
-                  oninput="window.fishaoApp.onPlayerLevelInput()">
-              </span>
-            </label>
+            <button type="button" class="pill-btn pill-btn-level" id="btnPlayerLevel"
+              onclick="window.fishaoApp.onPlayerLevelBtnClick()" style="display: none;"
+              title="Vybrat dostupné lokace podle tvé úrovně">
+              <span class="pill-level-icon" aria-hidden="true">⭐</span>
+              <span class="pill-level-text" id="btnPlayerLevelText">Moje lokace</span>
+              <span class="pill-level-badge" id="btnPlayerLevelBadge" style="display: none;"></span>
+            </button>
             <button type="button" class="pill-btn" id="btnOnlyCaught" onclick="window.fishaoApp.toggleOnlyCaught()"
               style="display: none;"
               data-i18n="filter_btn_only_caught" data-i18n-title="filter_btn_only_caught_title"
@@ -1596,30 +1591,46 @@
             <input type="text" id="inputProfileNickname" class="dash-input" maxlength="40"
               placeholder="Zadej svou přezdívku..." data-i18n-placeholder="profile_nick_placeholder" onkeydown="if(event.key==='Enter') window.fishaoApp.saveProfile()">
 
-            <!-- Optional country flag (opt-in, independent of site language) -->
-            <div class="profile-lang-block">
-              <label for="profileCountryTrigger" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
-                data-i18n="profile_lang_label">
-                Země (zobrazí se u tvé přezdívky):
-              </label>
-              <div class="profile-country-dropdown" id="profileCountryDropdown">
-                <button type="button" id="profileCountryTrigger" class="dash-input profile-country-trigger"
-                  aria-haspopup="listbox" aria-expanded="false" aria-controls="profileCountryList"
-                  onclick="window.fishaoApp.toggleProfileCountryDropdown()">
-                  <span id="profileCountryTriggerValue" class="profile-country-trigger-val"></span>
-                  <span class="profile-country-chevron" aria-hidden="true">▾</span>
-                </button>
-                <div id="profileCountryMenu" class="profile-country-menu" style="display: none;">
-                  <div class="profile-country-search-wrap">
-                    <input type="text" id="profileCountrySearch" class="dash-input profile-country-search"
-                      autocomplete="off" spellcheck="false"
-                      placeholder="Hledat zemi..." data-i18n-placeholder="profile_country_search"
-                      oninput="window.fishaoApp.onProfileCountrySearchInput(this.value)"
-                      onkeydown="window.fishaoApp.onProfileCountrySearchKeyDown(event)">
+            <!-- Optional country flag & player level -->
+            <div class="profile-subfields-row">
+              <div class="profile-lang-block">
+                <label for="profileCountryTrigger" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
+                  data-i18n="profile_lang_label">
+                  Země (zobrazí se u tvé přezdívky):
+                </label>
+                <div class="profile-country-dropdown" id="profileCountryDropdown">
+                  <button type="button" id="profileCountryTrigger" class="dash-input profile-country-trigger"
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="profileCountryList"
+                    onclick="window.fishaoApp.toggleProfileCountryDropdown()">
+                    <span id="profileCountryTriggerValue" class="profile-country-trigger-val"></span>
+                    <span class="profile-country-chevron" aria-hidden="true">▾</span>
+                  </button>
+                  <div id="profileCountryMenu" class="profile-country-menu" style="display: none;">
+                    <div class="profile-country-search-wrap">
+                      <input type="text" id="profileCountrySearch" class="dash-input profile-country-search"
+                        autocomplete="off" spellcheck="false"
+                        placeholder="Hledat zemi..." data-i18n-placeholder="profile_country_search"
+                        oninput="window.fishaoApp.onProfileCountrySearchInput(this.value)"
+                        onkeydown="window.fishaoApp.onProfileCountrySearchKeyDown(event)">
+                    </div>
+                    <div id="profileCountryList" class="profile-country-list" role="listbox"></div>
                   </div>
-                  <div id="profileCountryList" class="profile-country-list" role="listbox"></div>
                 </div>
               </div>
+
+              <div class="profile-level-block" id="profileLevelBlock">
+                <label for="inputProfileLevel" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
+                  data-i18n="profile_level_label">
+                  ⭐ Herní úroveň (Level):
+                </label>
+                <input type="number" id="inputProfileLevel" class="dash-input profile-level-input"
+                  min="1" max="999" step="1" inputmode="numeric"
+                  placeholder="např. 45" data-i18n-placeholder="profile_level_placeholder"
+                  onkeydown="if(event.key==='Enter') window.fishaoApp.saveProfile()">
+              </div>
+            </div>
+            <div class="profile-level-hint" data-i18n="profile_level_hint">
+              Zobrazí se v profilu, odemkne rychlý filtr lokací ve Fishdexu a zámečky v Lokacích.
             </div>
           </div>
         </div>
@@ -2273,30 +2284,30 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=8.5"></script>
+  <script defer src="data/i18n/ui_cs.js?v=8.6"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
-  <script defer src="data/i18n.js?v=5.3"></script>
+  <script defer src="data/i18n.js?v=5.4"></script>
   <script defer src="data/fishes.js?v=3.2"></script>
   <script defer src="data/estimated_prices.js?v=1.0"></script>
   <script defer src="firebase-config.js?v=3.2"></script>
   <!-- Modular FISHAO Application Logic -->
-  <script defer src="js/state.js?v=5.5"></script>
+  <script defer src="js/state.js?v=5.6"></script>
   <script defer src="js/firestore-tx.js?v=3.4"></script>
   <script defer src="js/table.js?v=4.9"></script>
   <script defer src="js/basket.js?v=1.8"></script>
   <script defer src="js/table-snapshot.js?v=1.6"></script>
   <script defer src="js/clubs.js?v=4.0"></script>
   <script defer src="js/market.js?v=4.22"></script>
-  <script defer src="js/filters.js?v=4.10"></script>
-  <script defer src="js/auth.js?v=4.13"></script>
-  <script defer src="js/players.js?v=4.5"></script>
+  <script defer src="js/filters.js?v=4.11"></script>
+  <script defer src="js/auth.js?v=4.14"></script>
+  <script defer src="js/players.js?v=4.6"></script>
   <script defer src="js/chat.js?v=2.6"></script>
-  <script defer src="js/locations.js?v=1.3"></script>
+  <script defer src="js/locations.js?v=1.4"></script>
   <script defer src="js/calendar.js?v=1.2"></script>
   <script defer src="js/guide.js?v=1.7"></script>
   <script defer src="js/reminders.js?v=1.3"></script>
-  <script defer src="js/main.js?v=5.22"></script>
+  <script defer src="js/main.js?v=5.23"></script>
 
 </body>
 

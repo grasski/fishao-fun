@@ -71,6 +71,7 @@ function updateUserInBackyardOwnersCache(uid, patch) {
       if (patch.displayName !== undefined) o.displayName = patch.displayName;
       if (patch.avatarUrl !== undefined) o.avatarUrl = patch.avatarUrl;
       if (patch.preferredLang !== undefined) o.preferredLang = patch.preferredLang;
+      if (patch.playerLevel !== undefined) o.playerLevel = patch.playerLevel;
     }
   });
 }
@@ -221,6 +222,15 @@ function renderPlayerBadgesHtml(role, badgesList, compact, autoBadges) {
   return parts;
 }
 
+function renderPlayerLevelBadge(level, compact) {
+  var lvl = typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(level) : null;
+  if (lvl === null) return "";
+  var cls = "player-level-badge" + (compact ? " is-compact" : "");
+  return '<span class="' + cls + '" title="' + escapeHtml(t('player_level_badge_title', { level: lvl })) + '">' +
+    escapeHtml(t('player_level_badge', { level: lvl })) +
+  '</span>';
+}
+
 function savePlayersSessionCache(ts) {
   try {
     var compact = allPlayersList.map(function (p) {
@@ -229,6 +239,7 @@ function savePlayersSessionCache(ts) {
         displayName: p.displayName,
         avatarUrl: p.avatarUrl,
         preferredLang: p.preferredLang || "",
+        playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(p.playerLevel) : null,
         role: p.role,
         badges: Array.isArray(p.badges) ? p.badges : [],
         clubId: p.clubId,
@@ -285,6 +296,7 @@ async function loadAllPlayers(force) {
         displayName: userProfile.displayName || t('user_default_player'),
         avatarUrl: userProfile.avatarUrl || "🎣",
         preferredLang: userProfile.preferredLang || "",
+        playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(userProfile.playerLevel) : null,
         role: userProfile.role || "member",
         badges: Array.isArray(userProfile.badges) ? userProfile.badges : [],
         clubId: userProfile.clubId || "",
@@ -347,6 +359,7 @@ async function loadAllPlayers(force) {
           displayName: d.displayName || t('user_default_player'),
           avatarUrl: d.avatarUrl || "🎣",
           preferredLang: d.preferredLang || "",
+          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(d.playerLevel) : null,
           role: d.role || "member",
           badges: Array.isArray(d.badges) ? d.badges : [],
           clubId: cId,
@@ -1108,6 +1121,7 @@ function renderPlayersList() {
             '<div class="player-card-name-row">' +
               '<span class="player-card-name">' + escapeHtml(p.displayName) + '</span>' +
               renderPlayerLangFlag(p.preferredLang) +
+              renderPlayerLevelBadge(p.playerLevel, true) +
               roleBadge +
             '</div>' +
             '<div class="player-card-club-row">' + clubInfo + '</div>' +
@@ -1691,7 +1705,8 @@ async function openPlayerModal(uid) {
           uid: uid,
           displayName: d.displayName || t('user_default_player'),
           avatarUrl: d.avatarUrl || "🎣",
-           preferredLang: d.preferredLang || "",
+          preferredLang: d.preferredLang || "",
+          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(d.playerLevel) : null,
           role: d.role || "member",
           badges: Array.isArray(d.badges) ? d.badges : [],
           clubId: d.clubId || "",
@@ -1725,6 +1740,10 @@ async function openPlayerModal(uid) {
   var prefLang = isMe
     ? ((userProfile && userProfile.preferredLang) ? userProfile.preferredLang : ((player && player.preferredLang) || ""))
     : ((player && player.preferredLang) || (clubMem && clubMem.preferredLang) || "");
+
+  var pLevel = isMe
+    ? (typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null)
+    : (typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(player && player.playerLevel) : null);
 
   var role = isMe
     ? ((userProfile && userProfile.role) || "member")
@@ -1780,6 +1799,8 @@ async function openPlayerModal(uid) {
   var roleEl = document.getElementById("playerModalRole");
   if (roleEl) {
     var badges = renderPlayerBadgesHtml(role, modalBadges, false, lbBadges);
+    var lvlBadgeHtml = renderPlayerLevelBadge(pLevel, false);
+    if (lvlBadgeHtml) badges.push(lvlBadgeHtml);
     if (clubName) {
       badges.push('<span class="pill-btn gold active" style="font-size: 11px; padding: 2px 10px;">🏆 ' + escapeHtml(clubName) + '</span>');
     } else {
