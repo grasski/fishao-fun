@@ -1148,11 +1148,11 @@
             <div class="today-high-price-group" id="todayHighPriceGroup">
               <button type="button" class="pill-btn" id="btnTodayHighPrice" onclick="window.fishaoApp.toggleTodayHighPrice()"
                 data-i18n="filter_btn_today_high_price" data-i18n-title="filter_btn_today_high_price_title"
-                title="Zobrazit ryby s dnešní cenou alespoň zadané % odhadovaného maxima">🔥 Top ceny dnes</button>
+                title="Zobrazit ryby s dnešní cenou alespoň zadané % známého maxima">🔥 Top ceny dnes</button>
               <label class="pct-input-wrap" data-i18n-title="filter_today_high_pct_title"
-                title="Minimální % odhadovaného maxima">
+                title="Minimální % známého maxima">
                 <span class="pct-input-prefix">≥</span>
-                <input type="number" id="todayHighPricePct" class="pct-input" value="90" min="1" max="200"
+                <input type="number" id="todayHighPricePct" class="pct-input" value="90" min="1" max="100"
                   step="5" oninput="window.fishaoApp.onTodayHighPricePctInput()"
                   onchange="window.fishaoApp.onTodayHighPricePctInput()">
                 <span class="pct-input-unit">%</span>

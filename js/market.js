@@ -1495,8 +1495,9 @@ function renderModalHistory(fid) {
       todayPriceEl.innerText = (tMin === tMax)
         ? (tMin.toLocaleString(locale) + " FB")
         : (tMin.toLocaleString(locale) + "–" + tMax.toLocaleString(locale) + " FB");
+      var maxKnown = Math.max.apply(null, list.map(function (x) { return x.price; }));
       var highPct = (typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90;
-      if (est && est.max > 0 && tMax >= est.max * (highPct / 100)) {
+      if (maxKnown > 0 && tMax >= maxKnown * (highPct / 100)) {
         todayPriceEl.classList.add("is-high");
       }
     } else {

@@ -545,6 +545,13 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct) {
     return { primary: '—', unit: '', countText: '', isToday: false, isHigh: false, estStr: estStr };
   }
 
+  var pricesNum = list.map(function (x) { return x.price; });
+  var minP = Math.min.apply(null, pricesNum);
+  var maxP = Math.max.apply(null, pricesNum);
+  var knownRangeStr = (minP === maxP)
+    ? (minP.toLocaleString(locale) + ' FB')
+    : (minP.toLocaleString(locale) + '–' + maxP.toLocaleString(locale) + ' FB');
+
   var todayEntries = todayISO ? list.filter(function (x) { return x.date === todayISO; }) : [];
   var countText = list.length + 'x';
   if (todayEntries.length > 0) {
@@ -552,17 +559,14 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct) {
     var minT = Math.min.apply(null, tPrices);
     var maxT = Math.max.apply(null, tPrices);
     var tStr = (minT === maxT) ? minT.toLocaleString(locale) : (minT.toLocaleString(locale) + '–' + maxT.toLocaleString(locale));
-    var isHigh = !!(est && est.max > 0 && maxT >= est.max * ((highPct || 90) / 100));
-    return { primary: tStr, unit: 'FB', countText: countText, isToday: true, isHigh: isHigh, estStr: estStr };
+    var isHigh = !!(maxP > 0 && maxT >= maxP * ((highPct || 90) / 100));
+    return { primary: tStr, unit: 'FB', countText: countText, isToday: true, isHigh: isHigh, estStr: knownRangeStr };
   }
 
-  var pricesNum = list.map(function (x) { return x.price; });
-  var minP = Math.min.apply(null, pricesNum);
-  var maxP = Math.max.apply(null, pricesNum);
   var rangeStr = (minP === maxP)
     ? minP.toLocaleString(locale)
     : (minP.toLocaleString(locale) + '–' + maxP.toLocaleString(locale));
-  return { primary: rangeStr, unit: 'FB', countText: countText, isToday: false, isHigh: false, estStr: estStr };
+  return { primary: rangeStr, unit: 'FB', countText: countText, isToday: false, isHigh: false, estStr: '' };
 }
 
 /**

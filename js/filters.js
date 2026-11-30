@@ -246,12 +246,16 @@ function applyFilters() {
     if (timeVal && !matchesFishTimeFilter(f, timeVal, filterNowCtx)) return false;
 
     if (filterTodayHighPrice) {
-      var est = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(f.id) : null;
-      if (!est || !(est.max > 0)) return false;
-      var threshold = est.max * (todayHighPct / 100);
       var entries = (typeof getNormalizedFishPrices === "function")
         ? getNormalizedFishPrices(f.id)
         : normalizePriceEntries(getFishPrices(f.id));
+      if (!entries.length) return false;
+      var maxKnown = 0;
+      for (var ei = 0; ei < entries.length; ei++) {
+        if (entries[ei].price > maxKnown) maxKnown = entries[ei].price;
+      }
+      if (!(maxKnown > 0)) return false;
+      var threshold = maxKnown * (todayHighPct / 100);
       var hasTodayHigh = entries.some(function (entry) {
         return entry.date === todayISO && entry.price >= threshold;
       });

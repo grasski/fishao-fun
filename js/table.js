@@ -111,6 +111,7 @@ function renderPriceCell(fid, priceCtx) {
 
   var cellTitle;
   var valuesHtml;
+  var subRangeHtml = '';
   if (todayEntries.length > 0) {
     var todayPrices = todayEntries.map(function (x) { return x.price; });
     var minT = Math.min.apply(null, todayPrices);
@@ -121,15 +122,20 @@ function renderPriceCell(fid, priceCtx) {
     var highPct = (priceCtx && typeof priceCtx.highPct === "number")
       ? priceCtx.highPct
       : ((typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90);
-    var isHighToday = !!(est && est.max > 0 && maxT >= est.max * (highPct / 100));
+    var isHighToday = !!(maxP > 0 && maxT >= maxP * (highPct / 100));
+    var knownRangeTitle = t('price_cell_range_title', {
+      min: minP.toLocaleString(locale),
+      max: maxP.toLocaleString(locale),
+      count: count
+    });
+    var knownRangeStr = (minP === maxP)
+      ? minP.toLocaleString(locale)
+      : (minP.toLocaleString(locale) + '–' + maxP.toLocaleString(locale));
     cellTitle = t('price_today_sub', { price: todayPriceStr }) + '\n' +
-      t('price_cell_range_title', {
-        min: minP.toLocaleString(locale),
-        max: maxP.toLocaleString(locale),
-        count: count
-      }) + estTitleSuffix;
+      knownRangeTitle + estTitleSuffix;
     valuesHtml = '<span class="price-range-single price-today-val' + (isHighToday ? ' is-high' : '') + '">' + todayPriceStr + '</span>' +
       '<span class="price-unit">FB</span>';
+    subRangeHtml = '<span class="price-est-sub" title="' + escapeHtml(knownRangeTitle) + '">' + knownRangeStr + ' FB</span>';
   } else if (minP === maxP) {
     cellTitle = t('price_cell_single_title', {
       price: minP.toLocaleString(locale),
@@ -151,7 +157,7 @@ function renderPriceCell(fid, priceCtx) {
 
   return '<div class="price-cell price-cell-stack" title="' + escapeHtml(cellTitle) + '">' +
     '<span class="price-inline">' + valuesHtml + histCount + '</span>' +
-    estSubHtml +
+    subRangeHtml +
     '</div>';
 }
 
