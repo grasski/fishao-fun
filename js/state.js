@@ -444,6 +444,37 @@ function getEstimatedPrice(fid) {
   return { min: mn, max: mx };
 }
 
+var PRICE_MODE_STORAGE_KEY = "fishao_price_display_mode";
+var priceDisplayMode = "known";
+try {
+  if (localStorage.getItem(PRICE_MODE_STORAGE_KEY) === "estimated") {
+    priceDisplayMode = "estimated";
+  }
+} catch (e) { }
+
+function getPriceDisplayMode() {
+  return priceDisplayMode === "estimated" ? "estimated" : "known";
+}
+
+function setPriceDisplayMode(mode) {
+  var next = (mode === "estimated") ? "estimated" : "known";
+  if (next === priceDisplayMode) return;
+  priceDisplayMode = next;
+  try {
+    localStorage.setItem(PRICE_MODE_STORAGE_KEY, next);
+  } catch (e) { }
+  if (typeof syncTodayHighPriceUI === "function") syncTodayHighPriceUI();
+  if (typeof renderTableHead === "function") renderTableHead();
+  if (typeof applyFilters === "function") applyFilters();
+  if (typeof currentView !== "undefined" && currentView === "basket" && typeof renderBasketView === "function") {
+    renderBasketView();
+  }
+}
+
+function togglePriceDisplayMode() {
+  setPriceDisplayMode(getPriceDisplayMode() === "estimated" ? "known" : "estimated");
+}
+
 // Timezone Detection
 var detectedTzName = "";
 var detectedCityRaw = "";

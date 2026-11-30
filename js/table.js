@@ -81,18 +81,69 @@ function renderPriceCell(fid, priceCtx) {
     ? getNormalizedFishPrices(fid)
     : normalizePriceEntries(getFishPrices(fid));
   var locale = (priceCtx && priceCtx.locale) ? priceCtx.locale : getLocale();
+  var priceMode = (priceCtx && priceCtx.priceMode)
+    ? priceCtx.priceMode
+    : ((typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known");
   var est = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(fid) : null;
   var estRangeStr = est ? (est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale)) : '';
-  var estTitleSuffix = est ? ('\n' + t('price_est_cell_title', { min: est.min.toLocaleString(locale), max: est.max.toLocaleString(locale) })) : '';
+  var estTitleText = est ? t('price_est_cell_title', { min: est.min.toLocaleString(locale), max: est.max.toLocaleString(locale) }) : '';
+  var estTitleSuffix = estTitleText ? ('\n' + estTitleText) : '';
 
   var estSubHtml = est
-    ? '<span class="price-est-sub" title="' + escapeHtml(t('price_est_cell_title', { min: est.min.toLocaleString(locale), max: est.max.toLocaleString(locale) })) + '">~ ' + estRangeStr + ' FB</span>'
+    ? '<span class="price-est-sub" title="' + escapeHtml(estTitleText) + '">' + estRangeStr + ' FB</span>'
     : '';
 
   var todayISO = (priceCtx && priceCtx.todayISO !== undefined)
     ? priceCtx.todayISO
     : ((typeof getTodayISO === "function") ? getTodayISO() : "");
   var todayEntries = todayISO ? list.filter(function (x) { return x.date === todayISO; }) : [];
+
+  var highPct = (priceCtx && typeof priceCtx.highPct === "number")
+    ? priceCtx.highPct
+    : ((typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90);
+
+  if (priceMode === "estimated" && est) {
+    var count = list.length;
+    var histCountEst = count > 0
+      ? '<span class="price-history-count" title="' + t('price_history_count_title') + '">' + count + 'x</span>'
+      : '';
+    var knownInfoTitle = '';
+    if (count > 0) {
+      var kPrices = list.map(function (x) { return x.price; });
+      var kMin = Math.min.apply(null, kPrices);
+      var kMax = Math.max.apply(null, kPrices);
+      knownInfoTitle = (kMin === kMax)
+        ? ('\n' + t('price_cell_single_title', { price: kMin.toLocaleString(locale), date: formatPriceDate(list[0].date) }))
+        : ('\n' + t('price_cell_range_title', { min: kMin.toLocaleString(locale), max: kMax.toLocaleString(locale), count: count }));
+    }
+
+    if (todayEntries.length > 0) {
+      var todayPricesEst = todayEntries.map(function (x) { return x.price; });
+      var minTEst = Math.min.apply(null, todayPricesEst);
+      var maxTEst = Math.max.apply(null, todayPricesEst);
+      var todayPriceEstStr = (minTEst === maxTEst)
+        ? minTEst.toLocaleString(locale)
+        : (minTEst.toLocaleString(locale) + '–' + maxTEst.toLocaleString(locale));
+      var isHighTodayEst = !!(est.max > 0 && maxTEst >= est.max * (highPct / 100));
+      var estTodayTitle = t('price_today_sub', { price: todayPriceEstStr }) + estTitleSuffix + knownInfoTitle;
+      var estTodayHtml = '<span class="price-range-single price-today-val' + (isHighTodayEst ? ' is-high' : '') + '">' + todayPriceEstStr + '</span>' +
+        '<span class="price-unit">FB</span>';
+      return '<div class="price-cell price-cell-stack" title="' + escapeHtml(estTodayTitle) + '">' +
+        '<span class="price-inline">' + estTodayHtml + histCountEst + '</span>' +
+        estSubHtml +
+        '</div>';
+    }
+
+    var estPrimaryTitle = estTitleText + (count > 0 ? knownInfoTitle : ('\n' + t('price_cell_add_title')));
+    var estPrimaryHtml = '<span class="price-range-min price-est-primary">' +
+      est.min.toLocaleString(locale) + '</span>' +
+      '<span class="price-range-sep">–</span>' +
+      '<span class="price-range-max price-est-primary">' + est.max.toLocaleString(locale) + '</span>' +
+      '<span class="price-unit">FB</span>';
+    return '<div class="price-cell price-cell-stack" title="' + escapeHtml(estPrimaryTitle) + '">' +
+      '<span class="price-inline">' + estPrimaryHtml + histCountEst + '</span>' +
+      '</div>';
+  }
 
   if (list.length === 0) {
     var emptyTitle = t('price_cell_add_title') + estTitleSuffix;
@@ -119,9 +170,6 @@ function renderPriceCell(fid, priceCtx) {
     var todayPriceStr = (minT === maxT)
       ? minT.toLocaleString(locale)
       : (minT.toLocaleString(locale) + '–' + maxT.toLocaleString(locale));
-    var highPct = (priceCtx && typeof priceCtx.highPct === "number")
-      ? priceCtx.highPct
-      : ((typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90);
     var isHighToday = !!(maxP > 0 && maxT >= maxP * (highPct / 100));
     var knownRangeTitle = t('price_cell_range_title', {
       min: minP.toLocaleString(locale),
@@ -135,7 +183,7 @@ function renderPriceCell(fid, priceCtx) {
       knownRangeTitle + estTitleSuffix;
     valuesHtml = '<span class="price-range-single price-today-val' + (isHighToday ? ' is-high' : '') + '">' + todayPriceStr + '</span>' +
       '<span class="price-unit">FB</span>';
-    subRangeHtml = '<span class="price-est-sub" title="' + escapeHtml(knownRangeTitle) + '">' + knownRangeStr + ' FB</span>';
+    subRangeHtml = '<span class="price-known-sub" title="' + escapeHtml(knownRangeTitle) + '">' + knownRangeStr + ' FB</span>';
   } else if (minP === maxP) {
     cellTitle = t('price_cell_single_title', {
       price: minP.toLocaleString(locale),
@@ -625,7 +673,23 @@ function renderTableHead() {
   if (!thead) return;
   var caughtCol = '<th style="width: 44px; text-align: center;" title="' + t('col_caught_title') + '">✓</th>';
   var isSunday = isMarketClosedToday();
-  var priceColHtml = '<th title="' + t('col_price_title') + '">' + t('col_price') + (isSunday ? ' <span class="th-sunday-closed-pill" title="' + t('market_closed_sunday_tooltip') + '">🔒 ' + t('market_closed_tag') + '</span>' : '') + '</th>';
+  var sundayBadgeHtml = isSunday
+    ? ' <span class="th-sunday-closed-pill" title="' + escapeHtml(t('market_closed_sunday_tooltip')) + '" aria-label="' + escapeHtml(t('market_closed_sunday_tooltip')) + '">🔒</span>'
+    : '';
+  var priceMode = (typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known";
+  var isEstMode = (priceMode === "estimated");
+  var modeLabel = t(isEstMode ? 'col_price_mode_est' : 'col_price_mode_known');
+  var modeTitle = t(isEstMode ? 'col_price_mode_est_title' : 'col_price_mode_known_title');
+  var switchIconSvg = '<svg class="th-price-mode-icon" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2l3 3-3 3"/><path d="M14 5H3"/><path d="M5 14l-3-3 3-3"/><path d="M2 11h11"/></svg>';
+  var priceColHtml = '<th title="' + t('col_price_title') + '">' +
+    '<div class="th-price-wrap">' +
+    '<div class="th-price-top"><span>' + t('col_price') + '</span>' + sundayBadgeHtml + '</div>' +
+    '<button type="button" class="th-price-mode-switch ' + (isEstMode ? 'is-est' : 'is-known') + '" onclick="window.fishaoApp.togglePriceDisplayMode()" title="' + escapeHtml(modeTitle) + '" aria-label="' + escapeHtml(modeTitle) + '">' +
+    '<span class="th-price-mode-label">' + escapeHtml(modeLabel) + '</span>' +
+    switchIconSvg +
+    '</button>' +
+    '</div>' +
+    '</th>';
 
   if (currentView === "club") {
     thead.innerHTML =
@@ -987,7 +1051,8 @@ function renderTableBody(data) {
     priceCtx: {
       locale: getLocale(),
       todayISO: todayIsoStr,
-      highPct: (typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90
+      highPct: (typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90,
+      priceMode: (typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known"
     },
     baitFilterCtx: {
       locFilter: (currentView === 'club') ? 'location_112' : ((typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1) ? locationFilterValues[0] : ''),

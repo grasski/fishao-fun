@@ -847,6 +847,7 @@ function setLanguage(lang, opts) {
   }
 
   updateStaticTranslations();
+  if (typeof syncTodayHighPriceUI === "function") syncTodayHighPriceUI();
   updateTzButtonsUI();
   updateClock();
   initLocationOptions();
@@ -1253,6 +1254,8 @@ window.fishaoApp = {
   onSortByChange: onSortByChange,
   toggleTodayHighPrice: toggleTodayHighPrice,
   onTodayHighPricePctInput: onTodayHighPricePctInput,
+  setPriceDisplayMode: typeof setPriceDisplayMode === 'function' ? setPriceDisplayMode : function () {},
+  togglePriceDisplayMode: typeof togglePriceDisplayMode === 'function' ? togglePriceDisplayMode : function () {},
   toggleOnlyCaught: toggleOnlyCaught,
   toggleOnlyBackyard: toggleOnlyBackyard,
   toggleOnlyClubUnlocked: typeof toggleOnlyClubUnlocked === 'function' ? toggleOnlyClubUnlocked : function () {},

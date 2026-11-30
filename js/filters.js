@@ -54,10 +54,21 @@ function getTodayHighPricePct() {
 }
 
 function syncTodayHighPriceUI() {
+  var isEst = (typeof getPriceDisplayMode === "function") && getPriceDisplayMode() === "estimated";
   var btn = document.getElementById("btnTodayHighPrice");
-  if (btn) btn.classList.toggle("active", filterTodayHighPrice);
+  if (btn) {
+    btn.classList.toggle("active", filterTodayHighPrice);
+    if (typeof t === "function") {
+      btn.setAttribute("title", t(isEst ? "filter_btn_today_high_price_est_title" : "filter_btn_today_high_price_title"));
+    }
+  }
   var grp = document.getElementById("todayHighPriceGroup");
   if (grp) grp.classList.toggle("is-active", filterTodayHighPrice);
+  var pctEl = document.getElementById("todayHighPricePct");
+  var pctWrap = pctEl ? pctEl.parentElement : null;
+  if (pctWrap && typeof t === "function") {
+    pctWrap.setAttribute("title", t(isEst ? "filter_today_high_pct_est_title" : "filter_today_high_pct_title"));
+  }
 }
 
 function onTodayHighPricePctInput() {
@@ -205,6 +216,7 @@ function applyFilters() {
   var dataset = currentView === "club" ? clubFishes : allFishes;
   var todayISO = filterTodayHighPrice ? getTodayISO() : "";
   var todayHighPct = filterTodayHighPrice ? getTodayHighPricePct() : 90;
+  var priceMode = (typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known";
   var filterNowCtx = (timeVal === "now" && typeof createTimeNowContext === "function")
     ? createTimeNowContext()
     : null;
@@ -250,12 +262,17 @@ function applyFilters() {
         ? getNormalizedFishPrices(f.id)
         : normalizePriceEntries(getFishPrices(f.id));
       if (!entries.length) return false;
-      var maxKnown = 0;
-      for (var ei = 0; ei < entries.length; ei++) {
-        if (entries[ei].price > maxKnown) maxKnown = entries[ei].price;
+      var refMax = 0;
+      if (priceMode === "estimated") {
+        var estPrice = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(f.id) : null;
+        if (estPrice && estPrice.max > 0) refMax = estPrice.max;
+      } else {
+        for (var ei = 0; ei < entries.length; ei++) {
+          if (entries[ei].price > refMax) refMax = entries[ei].price;
+        }
       }
-      if (!(maxKnown > 0)) return false;
-      var threshold = maxKnown * (todayHighPct / 100);
+      if (!(refMax > 0)) return false;
+      var threshold = refMax * (todayHighPct / 100);
       var hasTodayHigh = entries.some(function (entry) {
         return entry.date === todayISO && entry.price >= threshold;
       });
@@ -345,7 +362,12 @@ function applyFilters() {
     var maxPriceMap = Object.create(null);
     for (var mpi = 0; mpi < filtered.length; mpi++) {
       var mpf = filtered[mpi];
-      maxPriceMap[mpf.id] = (getMaxPrice(mpf.id) || {}).price || 0;
+      if (priceMode === "estimated") {
+        var estSort = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(mpf.id) : null;
+        maxPriceMap[mpf.id] = (estSort && estSort.max > 0) ? estSort.max : 0;
+      } else {
+        maxPriceMap[mpf.id] = (getMaxPrice(mpf.id) || {}).price || 0;
+      }
     }
     if (sortBy === "price_desc") {
       filtered.sort(function (a, b) {
@@ -399,7 +421,7 @@ function applyFilters() {
   if (currentView === "club" && hideLocked) filterNotes.push(t('filter_note_unlocked'));
   if (sortBy === "chance_desc") filterNotes.push(t('filter_note_sort_chance'));
   if (filterTodayHighPrice) {
-    filterNotes.push(t('filter_note_today_high_price', { pct: todayHighPct }));
+    filterNotes.push(t(priceMode === "estimated" ? 'filter_note_today_high_price_est' : 'filter_note_today_high_price', { pct: todayHighPct }));
   }
   if (filterOnlyCaught) {
     filterNotes.push(t('filter_note_only_caught'));

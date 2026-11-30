@@ -585,7 +585,6 @@ function renderCalendarView() {
       (altName ? '<div class="cal-card-alt-name">' + escapeHtml(altName) + '</div>' : '') +
       '<div class="cal-card-badges">' +
       renderRatingBadge(f.rating) +
-      '<div class="cal-price-wrap">' + renderPriceCell(f.id) + '</div>' +
       '</div>' +
       '</div>' +
       '</div>' +

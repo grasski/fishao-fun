@@ -621,7 +621,7 @@ tbody tr:hover .fish-img {
 }
 .price-range-min,
 .price-range-single {
-  color: #cbd5e1;
+  color: #8492a6;
   font-weight: 800;
   font-size: 14px;
   line-height: 1.2;
@@ -631,7 +631,7 @@ tbody tr:hover .fish-img {
   font-size: 11px;
 }
 .price-range-max {
-  color: #cbd5e1;
+  color: #8492a6;
   font-weight: 700;
   font-size: 12px;
 }
@@ -642,7 +642,7 @@ tbody tr:hover .fish-img {
 }
 .price-cell:hover .price-range-min,
 .price-cell:hover .price-range-single,
-.price-cell:hover .price-range-max { color: #e2e8f0; }
+.price-cell:hover .price-range-max { color: #cbd5e1; }
 
 .price-empty {
   display: inline-flex;
@@ -662,6 +662,17 @@ tbody tr:hover .fish-img {
   align-items: flex-start;
   gap: 2px;
 }
+.price-known-sub {
+  font-size: 12px;
+  color: #8492a6;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding-left: 2px;
+  line-height: 1.2;
+}
+.price-cell:hover .price-known-sub {
+  color: #cbd5e1;
+}
 .price-est-sub {
   font-size: 12px;
   color: rgba(251, 191, 36, 0.88);
@@ -672,6 +683,16 @@ tbody tr:hover .fish-img {
 }
 .price-cell:hover .price-est-sub {
   color: #fcd34d;
+}
+.price-est-primary {
+  color: rgba(251, 191, 36, 0.92);
+}
+.price-cell:hover .price-est-primary {
+  color: #fcd34d;
+}
+.price-est-tilde {
+  opacity: 0.78;
+  margin-right: 1px;
 }
 .price-today-val {
   color: #34d399;
@@ -694,18 +715,67 @@ tbody tr:hover .fish-img {
 
 /* Table header sunday closed badge */
 .th-sunday-closed-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 10px;
-  font-weight: 800;
+  line-height: 1;
   background: rgba(239, 68, 68, 0.18);
   border: 1px solid rgba(239, 68, 68, 0.45);
   color: #fca5a5;
-  padding: 1px 5px;
+  padding: 2px 4px;
   border-radius: 4px;
   margin-left: 4px;
   vertical-align: middle;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+}
+
+/* Table header price mode toggle (stacked compactly on second line) */
+.th-price-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.th-price-top {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.1;
+}
+.th-price-mode-switch {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #7dd3fc;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.th-price-mode-switch:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+.th-price-mode-switch.is-est {
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+.th-price-mode-switch.is-est:hover {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+.th-price-mode-icon {
+  opacity: 0.85;
+  flex-shrink: 0;
 }
 
 /* Nav Tab Closed Pill */

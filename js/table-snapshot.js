@@ -538,8 +538,24 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct) {
     ? getNormalizedFishPrices(fid)
     : (typeof normalizePriceEntries === 'function' ? normalizePriceEntries(getFishPrices(fid)) : []);
   var locale = tsGetLocale(lang);
+  var priceMode = (typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known';
   var est = (typeof getEstimatedPrice === 'function') ? getEstimatedPrice(fid) : null;
-  var estStr = est ? ('~ ' + est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale) + ' FB') : '';
+  var estStr = est ? (est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale) + ' FB') : '';
+
+  if (priceMode === 'estimated' && est) {
+    var todayEstEntries = (list && todayISO) ? list.filter(function (x) { return x.date === todayISO; }) : [];
+    var estCountText = (list && list.length > 0) ? (list.length + 'x') : '';
+    if (todayEstEntries.length > 0) {
+      var tEstPrices = todayEstEntries.map(function (x) { return x.price; });
+      var minTEst = Math.min.apply(null, tEstPrices);
+      var maxTEst = Math.max.apply(null, tEstPrices);
+      var tEstStr = (minTEst === maxTEst) ? minTEst.toLocaleString(locale) : (minTEst.toLocaleString(locale) + '–' + maxTEst.toLocaleString(locale));
+      var isHighEst = !!(est.max > 0 && maxTEst >= est.max * ((highPct || 90) / 100));
+      return { primary: tEstStr, unit: 'FB', countText: estCountText, isToday: true, isHigh: isHighEst, estStr: estStr };
+    }
+    var estPrimary = est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale);
+    return { primary: estPrimary, unit: 'FB', countText: estCountText, isToday: false, isHigh: false, estStr: '' };
+  }
 
   if (!list || list.length === 0) {
     return { primary: '—', unit: '', countText: '', isToday: false, isHigh: false, estStr: estStr };
