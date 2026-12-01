@@ -686,6 +686,8 @@
       "advisor_chance_label_pure": "Podíl 100 % (čistý záběr)",
       "advisor_chance_tooltip": "Odhadovaný podíl mezi rybami při záběru (nezahrnuje prázdné náhozy ani vzácnost samotného záběru ve hře)",
       "advisor_breakdown_common": "Běžné (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Vzácností: {count}",
+      "advisor_breakdown_same_rarity": "Stejná vzácnost: {count}×",
       "advisor_breakdown_rare": "Vzácné (3–5★): {count}×",
       "advisor_show_competitors": "Zobrazit konkurenční ryby ({count})",
       "advisor_hide_competitors": "Skrýt konkurenční ryby",

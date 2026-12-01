@@ -680,6 +680,8 @@
       "advisor_chance_label_pure": "Pay %100 (yan av yok)",
       "advisor_chance_tooltip": "Vuran balıklar arasındaki tahmini pay (boş atışları veya oyun içi vuruş oranını içermez)",
       "advisor_breakdown_common": "Yaygın (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Nadirlikler: {count}",
+      "advisor_breakdown_same_rarity": "Aynı nadirlik: {count}×",
       "advisor_breakdown_rare": "Nadir (3–5★): {count}×",
       "advisor_show_competitors": "Rakip balıkları göster ({count})",
       "advisor_hide_competitors": "Rakip balıkları gizle",

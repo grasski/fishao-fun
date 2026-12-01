@@ -680,6 +680,8 @@
       "advisor_chance_label_pure": "Share 100% (no bycatch)",
       "advisor_chance_tooltip": "Estimated share among biting fish (does not include empty casts or in-game bite rate)",
       "advisor_breakdown_common": "Common (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Rarities: {count}",
+      "advisor_breakdown_same_rarity": "Same rarity: {count}×",
       "advisor_breakdown_rare": "Rare (3–5★): {count}×",
       "advisor_show_competitors": "Show competing fish ({count})",
       "advisor_hide_competitors": "Hide competing fish",

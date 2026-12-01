@@ -686,6 +686,8 @@
       "advisor_chance_label_pure": "Ponderea 100% (fără capturi nedorite)",
       "advisor_chance_tooltip": "Ponderea estimată printre peștii care mușcă (nu include aruncările goale sau rata de mușcătură din joc)",
       "advisor_breakdown_common": "Comuni (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Rarități: {count}",
+      "advisor_breakdown_same_rarity": "Aceeași raritate: {count}×",
       "advisor_breakdown_rare": "Rari (3–5★): {count}×",
       "advisor_show_competitors": "Arată peștii concurenți ({count})",
       "advisor_hide_competitors": "Ascunde peștii concurenți",

@@ -599,7 +599,6 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       var safeRowKey = escapeHtml(rowKey).replace(/'/g, '&#39;');
       var isHighlight = bItem.isBestInSpot && (spot.baits.length > 1 || bItem.competitorCount === 0 || (hasMultipleSpots && bItem.isBestOverall));
       var compClass = bItem.competitorCount <= 3 ? 'low' : (bItem.competitorCount <= 8 ? 'med' : 'high');
-      var rareTotal = bItem.midCount + bItem.rareCount;
       var isExpanded = Boolean(modalBaitExpandedKeys[rowKey]);
 
       var rankBadge = isHighlight
@@ -608,9 +607,9 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
 
       var breakdownHtml = bItem.competitorCount > 0
         ? '<span class="bait-advisor-breakdown">' +
-            '<span class="breakdown-common">' + escapeHtml(t('advisor_breakdown_common', { count: bItem.commonCount })) + '</span>' +
+            '<span class="breakdown-rarities">' + escapeHtml(t('advisor_breakdown_rarities', { count: bItem.availableRaritiesCount || 1 })) + '</span>' +
             '<span class="breakdown-sep">•</span>' +
-            '<span class="breakdown-rare">' + escapeHtml(t('advisor_breakdown_rare', { count: rareTotal })) + '</span>' +
+            '<span class="breakdown-same-rarity">' + escapeHtml(t('advisor_breakdown_same_rarity', { count: 1 + (bItem.sameRatingCount || 0) })) + '</span>' +
           '</span>'
         : '';
 

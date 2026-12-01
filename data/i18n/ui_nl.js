@@ -680,6 +680,8 @@
       "advisor_chance_label_pure": "Aandeel 100% (geen bijvangst)",
       "advisor_chance_tooltip": "Geschat aandeel onder bijtende vissen (exclusief lege worpen of in-game bijtkans)",
       "advisor_breakdown_common": "Gewoon (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Zeldzaamheden: {count}",
+      "advisor_breakdown_same_rarity": "Zelfde zeldzaamheid: {count}×",
       "advisor_breakdown_rare": "Zeldzaam (3–5★): {count}×",
       "advisor_show_competitors": "Concurrerende vissen tonen ({count})",
       "advisor_hide_competitors": "Concurrerende vissen verbergen",

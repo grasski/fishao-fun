@@ -1813,6 +1813,8 @@ function formatCompetitorCountLabel(count) {
 }
 
 function compareBaitScores(a, b) {
+  var chanceDiff = (b.chancePct || 0) - (a.chancePct || 0);
+  if (Math.abs(chanceDiff) > 1e-6) return chanceDiff;
   var sameDiff = (a.sameRatingCount || 0) - (b.sameRatingCount || 0);
   if (sameDiff !== 0) return sameDiff;
   var weightDiff = a.competitorWeight - b.competitorWeight;
@@ -1823,6 +1825,7 @@ function compareBaitScores(a, b) {
 
 function isBaitScoreTied(a, b) {
   return Boolean(a && b &&
+    Math.abs((a.chancePct || 0) - (b.chancePct || 0)) < 1e-6 &&
     (a.sameRatingCount || 0) === (b.sameRatingCount || 0) &&
     a.competitorCount === b.competitorCount &&
     a.commonCount === b.commonCount &&
@@ -1913,19 +1916,20 @@ function computeFishBaitRecommendations(fish, options) {
       var baitResults = targetBaits.map(function (baitCode) {
         var competitors = [];
         var sameRatingCount = 0;
-        var sameRatingWeight = 0;
         var commonCount = 0;
         var midCount = 0;
         var rareCount = 0;
         var competitorWeight = 0;
+        var availableRarities = new Set();
+        if (fish.rating != null) availableRarities.add(fish.rating);
         for (var si = 0; si < spotFishes.length; si++) {
           var cand = spotFishes[si];
           if (cand._baitsSet ? cand._baitsSet.has(baitCode) : (Array.isArray(cand.baits) && cand.baits.indexOf(baitCode) !== -1)) {
             competitors.push(cand);
             var candWeight = getFishSpawnWeight(cand);
+            if (cand.rating != null) availableRarities.add(cand.rating);
             if (cand.rating === fish.rating) {
               sameRatingCount++;
-              sameRatingWeight += candWeight;
             }
             if (cand.rating <= 2) commonCount++;
             else if (cand.rating === 3) midCount++;
@@ -1935,13 +1939,9 @@ function computeFishBaitRecommendations(fish, options) {
         }
 
         var competitorCount = competitors.length;
-        var sameShare = (targetWeight + sameRatingWeight) > 0
-          ? (targetWeight / (targetWeight + sameRatingWeight))
-          : 1;
-        var overallShare = (targetWeight + competitorWeight) > 0
-          ? (targetWeight / (targetWeight + competitorWeight))
-          : 1;
-        var rawChance = (0.35 * sameShare + 0.65 * overallShare) * 100;
+        var availableRaritiesCount = Math.max(1, availableRarities.size);
+        var sameRarityFishCount = 1 + sameRatingCount;
+        var rawChance = (1 / availableRaritiesCount) * (1 / sameRarityFishCount) * 100;
         var chancePct = competitorCount === 0
           ? 100
           : Math.min(99, rawChance >= 10 ? Math.round(rawChance) : Math.max(0.5, Math.round(rawChance * 10) / 10));
@@ -1950,6 +1950,7 @@ function computeFishBaitRecommendations(fish, options) {
           bait: baitCode,
           competitors: competitors,
           _competitorsSorted: false,
+          availableRaritiesCount: availableRaritiesCount,
           sameRatingCount: sameRatingCount,
           competitorCount: competitorCount,
           commonCount: commonCount,

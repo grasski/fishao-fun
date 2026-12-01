@@ -686,6 +686,8 @@
       "advisor_chance_label_pure": "Udział 100% (czyste branie)",
       "advisor_chance_tooltip": "Szacowany udział wśród biorących ryb (nie uwzględnia pustych rzutów ani rzadkości samego brania w grze)",
       "advisor_breakdown_common": "Pospolite (1–2★): {count}×",
+      "advisor_breakdown_rarities": "Rzadkości: {count}",
+      "advisor_breakdown_same_rarity": "Ta sama rzadkość: {count}×",
       "advisor_breakdown_rare": "Rzadkie (3–5★): {count}×",
       "advisor_show_competitors": "Pokaż konkurujące ryby ({count})",
       "advisor_hide_competitors": "Ukryj konkurujące ryby",
