@@ -1189,7 +1189,7 @@
       "guide_dec_month_sep": "Září",
       "guide_dec_month_oct": "Říjen",
       "guide_dec_month_nov": "Listopad",
-      "guide_dec_month_dec": "Prosinec",
+      "guide_dec_month_dec": "Prosinec"
 };
 
   if (typeof window !== 'undefined') {

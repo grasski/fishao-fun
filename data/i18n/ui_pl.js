@@ -1189,7 +1189,7 @@
       "guide_dec_month_sep": "Wrzesień",
       "guide_dec_month_oct": "Październik",
       "guide_dec_month_nov": "Listopad",
-      "guide_dec_month_dec": "Grudzień",
+      "guide_dec_month_dec": "Grudzień"
 };
 
   if (typeof window !== 'undefined') {

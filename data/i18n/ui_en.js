@@ -1177,7 +1177,7 @@
       "guide_dec_month_sep": "September",
       "guide_dec_month_oct": "October",
       "guide_dec_month_nov": "November",
-      "guide_dec_month_dec": "December",
+      "guide_dec_month_dec": "December"
 };
 
   if (typeof window !== 'undefined') {

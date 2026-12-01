@@ -1177,7 +1177,7 @@
       "guide_dec_month_sep": "Eylül",
       "guide_dec_month_oct": "Ekim",
       "guide_dec_month_nov": "Kasım",
-      "guide_dec_month_dec": "Aralık",
+      "guide_dec_month_dec": "Aralık"
 };
 
   if (typeof window !== 'undefined') {

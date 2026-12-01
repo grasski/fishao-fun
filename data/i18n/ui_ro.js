@@ -1189,7 +1189,7 @@
       "guide_dec_month_sep": "Septembrie",
       "guide_dec_month_oct": "Octombrie",
       "guide_dec_month_nov": "Noiembrie",
-      "guide_dec_month_dec": "Decembrie",
+      "guide_dec_month_dec": "Decembrie"
 };
 
   if (typeof window !== 'undefined') {
