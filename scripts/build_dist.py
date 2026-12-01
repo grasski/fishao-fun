@@ -73,6 +73,7 @@ JS_FILES = [
     "js/calendar.js",
     "js/guide.js",
     "js/reminders.js",
+    "js/herb.js",
     "js/main.js",
 ]
 

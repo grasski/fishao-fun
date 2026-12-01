@@ -1189,7 +1189,18 @@
       "guide_dec_month_sep": "Wrzesień",
       "guide_dec_month_oct": "Październik",
       "guide_dec_month_nov": "Listopad",
-      "guide_dec_month_dec": "Grudzień"
+      "guide_dec_month_dec": "Grudzień",
+      "herb_header_label": "Herb dziś",
+      "herb_header_tooltip": "Herb dziś: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Zadanie dnia",
+      "herb_modal_title": "Herb dziś",
+      "herb_location_label": "Lokacja",
+      "herb_quest_label": "Zadanie",
+      "herb_bait_label": "Zalecana przynęta",
+      "herb_open_location_title": "Pokaż lokację w encyklopedii",
+      "herb_open_fish_title": "Otwórz szczegóły ryby",
+      "herb_dont_show_again": "Nie pokazuj automatycznie następnym razem",
+      "herb_btn_ok": "Rozumiem"
 };
 
   if (typeof window !== 'undefined') {

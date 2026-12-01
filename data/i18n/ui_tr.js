@@ -1177,7 +1177,18 @@
       "guide_dec_month_sep": "Eylül",
       "guide_dec_month_oct": "Ekim",
       "guide_dec_month_nov": "Kasım",
-      "guide_dec_month_dec": "Aralık"
+      "guide_dec_month_dec": "Aralık",
+      "herb_header_label": "Herb bugün",
+      "herb_header_tooltip": "Herb bugün: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Günlük görev",
+      "herb_modal_title": "Herb bugün",
+      "herb_location_label": "Konum",
+      "herb_quest_label": "Görev",
+      "herb_bait_label": "Önerilen yem",
+      "herb_open_location_title": "Konumu Fishdex'te göster",
+      "herb_open_fish_title": "Balık detaylarını aç",
+      "herb_dont_show_again": "Bir dahaki sefere otomatik gösterme",
+      "herb_btn_ok": "Tamam"
 };
 
   if (typeof window !== 'undefined') {

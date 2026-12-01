@@ -219,6 +219,10 @@ async function _runInitFirebaseSync() {
     });
     marketConfigDocRef = firestoreModule.doc(db, "fishao_market", "config");
     var syncStatusDocRef = firestoreModule.doc(db, "fishao_market", "sync_status");
+    var herbDailyDocRef = firestoreModule.doc(db, "fishao_market", "herb_daily");
+    if (typeof syncHerbDailyFromFirestore === "function") {
+      syncHerbDailyFromFirestore(firestoreModule, herbDailyDocRef);
+    }
 
     checkCookieConsentBanner();
     if (safeStorageGet("fishao_cookie_consent") === "granted") {

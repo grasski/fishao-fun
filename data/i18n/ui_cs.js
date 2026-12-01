@@ -1189,7 +1189,18 @@
       "guide_dec_month_sep": "Září",
       "guide_dec_month_oct": "Říjen",
       "guide_dec_month_nov": "Listopad",
-      "guide_dec_month_dec": "Prosinec"
+      "guide_dec_month_dec": "Prosinec",
+      "herb_header_label": "Herb dnes",
+      "herb_header_tooltip": "Herb dnes: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Denní úkol",
+      "herb_modal_title": "Herb dnes",
+      "herb_location_label": "Lokace",
+      "herb_quest_label": "Úkol",
+      "herb_bait_label": "Doporučená návnada",
+      "herb_open_location_title": "Zobrazit lokaci v encyklopedii",
+      "herb_open_fish_title": "Otevřít detail ryby",
+      "herb_dont_show_again": "Příště automaticky nezobrazovat",
+      "herb_btn_ok": "Rozumím"
 };
 
   if (typeof window !== 'undefined') {

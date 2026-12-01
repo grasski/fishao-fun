@@ -46,7 +46,19 @@ service cloud.firestore {
              'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices'
            ])
         && request.resource.data.lastSuccessDate is string
-        && request.resource.data.lastSuccessAt is string);
+        && request.resource.data.lastSuccessAt is string)
+        || (isAdmin()
+        && docId == 'herb_daily'
+        && request.resource.data.keys().hasOnly([
+             'date', 'loc', 'fish', 'bait', 'amount', 'leaves', 'syncedAt'
+           ])
+        && request.resource.data.date is string
+        && request.resource.data.loc is int
+        && request.resource.data.fish is int
+        && request.resource.data.bait is int
+        && request.resource.data.amount is int
+        && request.resource.data.leaves is int
+        && request.resource.data.syncedAt is string);
 
       allow update: if (isSignedIn()
         && isMarketSummaryDoc(docId)
@@ -67,7 +79,19 @@ service cloud.firestore {
              'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices'
            ])
         && request.resource.data.lastSuccessDate is string
-        && request.resource.data.lastSuccessAt is string);
+        && request.resource.data.lastSuccessAt is string)
+        || (isAdmin()
+        && docId == 'herb_daily'
+        && request.resource.data.keys().hasOnly([
+             'date', 'loc', 'fish', 'bait', 'amount', 'leaves', 'syncedAt'
+           ])
+        && request.resource.data.date is string
+        && request.resource.data.loc is int
+        && request.resource.data.fish is int
+        && request.resource.data.bait is int
+        && request.resource.data.amount is int
+        && request.resource.data.leaves is int
+        && request.resource.data.syncedAt is string);
 
       allow delete: if isAdmin();
     }

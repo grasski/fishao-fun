@@ -1177,7 +1177,18 @@
       "guide_dec_month_sep": "September",
       "guide_dec_month_oct": "Oktober",
       "guide_dec_month_nov": "November",
-      "guide_dec_month_dec": "December"
+      "guide_dec_month_dec": "December",
+      "herb_header_label": "Herb vandaag",
+      "herb_header_tooltip": "Herb vandaag: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Dagelijkse missie",
+      "herb_modal_title": "Herb vandaag",
+      "herb_location_label": "Locatie",
+      "herb_quest_label": "Missie",
+      "herb_bait_label": "Aanbevolen aas",
+      "herb_open_location_title": "Toon locatie in Fishdex",
+      "herb_open_fish_title": "Open visdetails",
+      "herb_dont_show_again": "Volgende keer niet automatisch tonen",
+      "herb_btn_ok": "Begrepen"
 };
 
   if (typeof window !== 'undefined') {

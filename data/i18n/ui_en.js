@@ -1177,7 +1177,18 @@
       "guide_dec_month_sep": "September",
       "guide_dec_month_oct": "October",
       "guide_dec_month_nov": "November",
-      "guide_dec_month_dec": "December"
+      "guide_dec_month_dec": "December",
+      "herb_header_label": "Herb today",
+      "herb_header_tooltip": "Herb today: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Daily quest",
+      "herb_modal_title": "Herb today",
+      "herb_location_label": "Location",
+      "herb_quest_label": "Quest",
+      "herb_bait_label": "Recommended bait",
+      "herb_open_location_title": "Show location in Fishdex",
+      "herb_open_fish_title": "Open fish details",
+      "herb_dont_show_again": "Don't show automatically next time",
+      "herb_btn_ok": "Got it"
 };
 
   if (typeof window !== 'undefined') {

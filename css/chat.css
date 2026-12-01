@@ -5,12 +5,12 @@
 /* Header Chat Button (mirrors .reminders-bell-btn) */
 .chat-header-btn {
   position: relative;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 11px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 9px;
   background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 11px;
   color: var(--text-main);
   cursor: pointer;
   display: inline-flex;

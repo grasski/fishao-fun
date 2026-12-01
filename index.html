@@ -132,17 +132,17 @@
 
   <!-- Modern Modular Stylesheets -->
   <link rel="stylesheet" href="css/base.css?v=3.3">
-  <link rel="stylesheet" href="css/header.css?v=3.3">
+  <link rel="stylesheet" href="css/header.css?v=4.1">
   <link rel="stylesheet" href="css/nav.css?v=3.6">
   <link rel="stylesheet" href="css/filters.css?v=3.13">
   <link rel="stylesheet" href="css/table.css?v=4.9">
   <link rel="stylesheet" href="css/clubs.css?v=3.3">
   <link rel="stylesheet" href="css/players.css?v=3.5">
-  <link rel="stylesheet" href="css/modals.css?v=4.2">
-  <link rel="stylesheet" href="css/chat.css?v=1.4">
+  <link rel="stylesheet" href="css/modals.css?v=4.4">
+  <link rel="stylesheet" href="css/chat.css?v=1.5">
   <link rel="stylesheet" href="css/locations-calendar.css?v=1.4">
   <link rel="stylesheet" href="css/guide.css?v=1.5">
-  <link rel="stylesheet" href="css/responsive.css?v=3.19">
+  <link rel="stylesheet" href="css/responsive.css?v=4.1">
 </head>
 
 <body>
@@ -171,13 +171,32 @@
           <h1><span data-i18n="app_title">FISHAO</span> <span class="header-highlight"
               data-i18n="app_subtitle">Tracker</span></h1>
         </div>
-        <p class="header-desc" data-i18n="app_desc">Kompletní přehled všech 615 ryb • Živý čas
-          lovu • Ceník Fish Market • Osobní sbírka úlovků</p>
+      </div>
+
+      <!-- Daily Herb Location Pill (middle slot between title and clock/actions) -->
+      <div class="header-center">
+        <button type="button" class="herb-header-pill" id="herbHeaderWidget" style="display: none;"
+          onclick="window.fishaoApp.openHerbModal(false)">
+          <img src="/images/herb.svg" alt="Herb" class="herb-header-img" width="28" height="34">
+          <span class="herb-header-info">
+            <span class="herb-header-meta">
+              <span class="herb-header-label" data-i18n="herb_header_label">Herb dnes</span>
+            </span>
+            <span class="herb-header-main">
+              <span class="herb-header-loc" id="herbHeaderLocation"></span>
+              <span class="herb-header-quest" id="herbHeaderQuest"></span>
+            </span>
+          </span>
+        </button>
       </div>
 
       <div class="header-right">
-        <!-- Time widget with automatic timezone detection -->
+        <!-- Compact inline time widget -->
         <div class="time-widget">
+          <div class="time-clock-box">
+            <span class="clock-face" id="liveClock">--:--:--</span>
+            <span class="clock-label" id="clockLabel" data-i18n="clock_local_label">Místní čas</span>
+          </div>
           <div class="tz-btn-group">
             <button type="button" class="tz-toggle active" id="tzLocalBtn" onclick="window.fishaoApp.setTimezone('local')"
               title="Automaticky podle tvého zařízení" data-i18n="tz_local_btn" data-i18n-title="tz_local_btn_title">
@@ -187,10 +206,6 @@
               title="Herní čas FISHAO (UTC+0)" data-i18n="tz_utc_btn" data-i18n-title="tz_utc_btn_title">
               🌐 UTC
             </button>
-          </div>
-          <div class="time-clock-box">
-            <span class="clock-face" id="liveClock">--:--:--</span>
-            <span class="clock-label" id="clockLabel" data-i18n="clock_local_label">Místní čas</span>
           </div>
         </div>
 
@@ -2306,6 +2321,54 @@
     </div>
   </div>
 
+  <!-- Daily Herb Location & Quest Modal -->
+  <div class="modal-overlay" id="herbModalOverlay" onclick="window.fishaoApp.onModalOverlayClick(event, 'herbModalOverlay')">
+    <div class="modal-box herb-modal-box" role="dialog" aria-modal="true" aria-labelledby="herbModalTitle">
+      <div class="modal-header herb-modal-header">
+        <div class="herb-modal-title-group">
+          <span class="herb-modal-badge" data-i18n="herb_modal_badge">Denní úkol</span>
+          <h2 class="modal-title" id="herbModalTitle" data-i18n="herb_modal_title">Herb dnes</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeHerbModal()" aria-label="Zavřít">&times;</button>
+      </div>
+      <div class="modal-body herb-modal-body">
+        <div class="herb-hero-card">
+          <div class="herb-hero-art">
+            <img src="/images/herb.svg" alt="Herb" class="herb-modal-img" width="84" height="104">
+          </div>
+          <div class="herb-hero-details">
+            <div class="herb-detail-block">
+              <span class="herb-detail-label" data-i18n="herb_location_label">Lokace</span>
+              <button type="button" class="herb-location-pill" id="herbModalLocation"
+                onclick="window.fishaoApp.openHerbLocationInFishdex()"
+                title="Zobrazit lokaci v encyklopedii" data-i18n-title="herb_open_location_title"></button>
+            </div>
+            <div class="herb-detail-block">
+              <span class="herb-detail-label" data-i18n="herb_quest_label">Úkol</span>
+              <button type="button" class="herb-fish-card" onclick="window.fishaoApp.openHerbFishDetail()"
+                title="Otevřít detail ryby" data-i18n-title="herb_open_fish_title">
+                <img id="herbModalFishImg" class="herb-fish-img" src="" alt="" width="56" height="32">
+                <span class="herb-fish-name" id="herbModalFishName"></span>
+              </button>
+            </div>
+            <div class="herb-detail-block">
+              <span class="herb-detail-label" data-i18n="herb_bait_label">Doporučená návnada</span>
+              <div class="herb-bait-list" id="herbModalBait"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="herb-modal-footer-bar">
+          <label class="herb-dont-show-row">
+            <input type="checkbox" id="herbDontShowCheckbox" onchange="window.fishaoApp.onHerbPopupOptOutChange(this.checked)">
+            <span data-i18n="herb_dont_show_again">Příště automaticky nezobrazovat</span>
+          </label>
+          <button type="button" class="pill-btn primary active" onclick="window.fishaoApp.closeHerbModal()" data-i18n="herb_btn_ok">Rozumím</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- App Floating Toast Notification -->
   <div id="appToast" class="app-toast" style="display: none;"></div>
 
@@ -2314,7 +2377,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=8.6"></script>
+  <script defer src="data/i18n/ui_cs.js?v=8.7"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.4"></script>
@@ -2330,14 +2393,15 @@
   <script defer src="js/clubs.js?v=4.0"></script>
   <script defer src="js/market.js?v=4.22"></script>
   <script defer src="js/filters.js?v=4.11"></script>
-  <script defer src="js/auth.js?v=4.14"></script>
+  <script defer src="js/auth.js?v=4.15"></script>
   <script defer src="js/players.js?v=4.6"></script>
   <script defer src="js/chat.js?v=2.6"></script>
   <script defer src="js/locations.js?v=1.4"></script>
   <script defer src="js/calendar.js?v=1.2"></script>
   <script defer src="js/guide.js?v=1.7"></script>
   <script defer src="js/reminders.js?v=1.3"></script>
-  <script defer src="js/main.js?v=5.23"></script>
+  <script defer src="js/herb.js?v=1.0"></script>
+  <script defer src="js/main.js?v=5.24"></script>
 
 </body>
 

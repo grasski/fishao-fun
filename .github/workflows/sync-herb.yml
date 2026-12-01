@@ -1,0 +1,54 @@
+name: Sync Daily Herb
+
+on:
+  schedule:
+    # Runs every day at 00:05 UTC (including Sundays; herb_daily skips duplicate runs if triggered earlier via cron-job.org)
+    - cron: '5 0 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Fetch Herb data without writing to Firestore'
+        type: boolean
+        default: false
+      force:
+        description: 'Force sync even if already synced today'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync-herb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Cache sync dependencies (firebase-admin)
+        id: cache-sync-deps
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-sync-market-firebase-13
+
+      - name: Install sync dependencies
+        if: steps.cache-sync-deps.outputs.cache-hit != 'true'
+        run: npm install --no-save --no-audit --no-fund firebase-admin@^13.0.0
+
+      - name: Sync daily Herb to Firestore
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SCRAPE_API_TOKEN: ${{ secrets.SCRAPE_API_TOKEN }}
+          FORCE_SYNC: ${{ inputs.force && '1' || '' }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/sync-herb.mjs --dry-run
+          else
+            node scripts/sync-herb.mjs
+          fi

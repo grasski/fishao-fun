@@ -2315,3 +2315,198 @@ textarea.bulk-input {
   border: 1px solid rgba(56, 189, 248, 0.3);
   vertical-align: middle;
 }
+
+/* ===================================================================
+   DAILY HERB LOCATION & QUEST MODAL
+   =================================================================== */
+
+.herb-modal-box {
+  max-width: 490px;
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+.herb-modal-header {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, #0c121e 65%);
+  border-bottom-color: rgba(251, 191, 36, 0.2);
+}
+
+.herb-modal-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.herb-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+}
+
+.herb-modal-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.herb-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+}
+
+.herb-hero-art {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 108px;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(251, 191, 36, 0.18), transparent 72%);
+}
+
+.herb-modal-img {
+  width: 84px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+
+.herb-hero-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.herb-detail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.herb-detail-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--text-muted);
+}
+
+.herb-location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  text-align: left;
+}
+
+.herb-location-pill:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: #fbbf24;
+  transform: translateY(-1px);
+}
+
+.herb-fish-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: rgba(12, 18, 30, 0.78);
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.herb-fish-card:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(28, 41, 66, 0.72);
+}
+
+.herb-fish-img {
+  width: 56px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.herb-fish-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.herb-bait-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.herb-bait-spot-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.herb-modal-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.herb-dont-show-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.herb-dont-show-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+  flex-shrink: 0;
+}

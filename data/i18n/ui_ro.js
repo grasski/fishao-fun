@@ -1189,7 +1189,18 @@
       "guide_dec_month_sep": "Septembrie",
       "guide_dec_month_oct": "Octombrie",
       "guide_dec_month_nov": "Noiembrie",
-      "guide_dec_month_dec": "Decembrie"
+      "guide_dec_month_dec": "Decembrie",
+      "herb_header_label": "Herb azi",
+      "herb_header_tooltip": "Herb azi: {location} • {amount}× {fish} ({bait})",
+      "herb_modal_badge": "Misiune zilnică",
+      "herb_modal_title": "Herb azi",
+      "herb_location_label": "Locație",
+      "herb_quest_label": "Misiune",
+      "herb_bait_label": "Momeală recomandată",
+      "herb_open_location_title": "Arată locația în Fishdex",
+      "herb_open_fish_title": "Deschide detaliile peștelui",
+      "herb_dont_show_again": "Nu mai arăta automat data viitoare",
+      "herb_btn_ok": "Am înțeles"
 };
 
   if (typeof window !== 'undefined') {

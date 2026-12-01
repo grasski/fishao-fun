@@ -41,6 +41,13 @@ function setTimezone(tz) {
   if (remAlert && remAlert.classList.contains("active") && typeof renderRemindersAlertModal === 'function') {
     renderRemindersAlertModal();
   }
+  if (typeof renderHerbHeaderWidget === 'function') {
+    renderHerbHeaderWidget();
+  }
+  var herbModal = document.getElementById("herbModalOverlay");
+  if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {
+    renderHerbModal();
+  }
 }
 
 var _lastClockLabelText = "";
@@ -73,6 +80,9 @@ function updateClock() {
   }
   if (typeof updateMarketSundayCountdown === 'function') {
     updateMarketSundayCountdown();
+  }
+  if (typeof updateHerbCountdown === 'function') {
+    updateHerbCountdown();
   }
 }
 setInterval(updateClock, 1000);
@@ -994,6 +1004,13 @@ function setLanguage(lang, opts) {
   if (remAlert && remAlert.classList.contains("active") && typeof renderRemindersAlertModal === 'function') {
     renderRemindersAlertModal();
   }
+  if (typeof renderHerbHeaderWidget === 'function') {
+    renderHerbHeaderWidget();
+  }
+  var herbModal = document.getElementById("herbModalOverlay");
+  if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {
+    renderHerbModal();
+  }
   var chatModal = document.getElementById("chatModalOverlay");
   if (chatModal && chatModal.classList.contains("active")) {
     if (typeof resetChatPaneRenderState === 'function') resetChatPaneRenderState();
@@ -1037,6 +1054,7 @@ function closeAllModals() {
   if (typeof closeGuideSnapshotModal === 'function') closeGuideSnapshotModal();
   if (typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
   if (typeof closeBasketModal === 'function') closeBasketModal();
+  if (typeof closeHerbModal === 'function') closeHerbModal();
   resolveConfirmModal(false);
 }
 
@@ -1056,6 +1074,7 @@ function closeModalById(id) {
   else if (id === 'guideSnapshotModalOverlay' && typeof closeGuideSnapshotModal === 'function') closeGuideSnapshotModal();
   else if (id === 'tableSnapshotModalOverlay' && typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
   else if (id === 'basketModalOverlay' && typeof closeBasketModal === 'function') closeBasketModal();
+  else if (id === 'herbModalOverlay' && typeof closeHerbModal === 'function') closeHerbModal();
   else if (id === 'confirmModalOverlay') resolveConfirmModal(false);
 }
 
@@ -1545,6 +1564,11 @@ window.fishaoApp = {
   editReminder: editReminder,
   resetReminderForm: resetReminderForm,
   deleteReminder: deleteReminder,
+  openHerbModal: typeof openHerbModal === 'function' ? openHerbModal : function () {},
+  closeHerbModal: typeof closeHerbModal === 'function' ? closeHerbModal : function () {},
+  openHerbLocationInFishdex: typeof openHerbLocationInFishdex === 'function' ? openHerbLocationInFishdex : function () {},
+  openHerbFishDetail: typeof openHerbFishDetail === 'function' ? openHerbFishDetail : function () {},
+  onHerbPopupOptOutChange: typeof onHerbPopupOptOutChange === 'function' ? onHerbPopupOptOutChange : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,
@@ -1687,6 +1711,9 @@ if (typeof window !== 'undefined') {
 
   if (typeof updateRemindersBellBadge === 'function') {
     updateRemindersBellBadge();
+  }
+  if (typeof initHerbFromCache === 'function') {
+    initHerbFromCache();
   }
   if (typeof checkChatIntroOnStartup === 'function') {
     checkChatIntroOnStartup();

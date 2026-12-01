@@ -1,43 +1,46 @@
 /* ===================================================================
-   1. APP HEADER
+   1. APP HEADER (Simplified 3-Zone Unified Bar)
    =================================================================== */
 
 .app-header {
   background: linear-gradient(135deg, #101726 0%, #131c30 100%);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 16px 22px;
-  margin-bottom: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 16px;
+  gap: 14px;
 }
 
 .header-left {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
 .logo-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
 }
 
 .app-logo {
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .header-left h1 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.3px;
+  white-space: nowrap;
+  line-height: 1.15;
 }
 
 .header-highlight {
@@ -47,77 +50,184 @@
   font-weight: 800;
 }
 
-.header-desc {
-  color: var(--text-muted);
+/* CENTER SLOT: DAILY HERB PILL */
+.header-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.herb-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  max-width: 100%;
+  padding: 0 13px 0 8px;
+  border-radius: 11px;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(251, 191, 36, 0.05) 100%);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.08);
+  min-width: 0;
+}
+
+.herb-header-pill:hover {
+  border-color: rgba(251, 191, 36, 0.72);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.1) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(245, 158, 11, 0.2);
+}
+
+.herb-header-pill:focus-visible {
+  outline: none;
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
+}
+
+.herb-header-img {
+  height: 32px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.herb-header-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+  gap: 1px;
+}
+
+.herb-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.herb-header-label {
+  color: #fbbf24;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.herb-header-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.herb-header-loc {
+  color: #fff;
   font-size: 13px;
-  margin-top: 4px;
-  line-height: 1.4;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.herb-header-quest {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding-left: 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+
+@media (max-width: 1320px) {
+  .herb-header-quest {
+    display: none;
+  }
 }
 
 .header-right {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
   flex-wrap: nowrap;
 }
 
-/* TIME WIDGET */
+/* TIME WIDGET (Compact Single-Row Pill) */
 .time-widget {
   background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 6px 10px;
-  display: flex;
-  flex-direction: column;
+  border-radius: 11px;
+  height: 40px;
+  padding: 0 5px 0 11px;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
+  box-sizing: border-box;
 }
 
 .time-clock-box {
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
   align-items: baseline;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .clock-face {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ocean-light);
-  letter-spacing: 0.5px;
-  line-height: 1.2;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .clock-label {
-  font-size: 10px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  display: none;
 }
 
 .tz-btn-group {
-  display: flex;
-  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
 }
 
 .tz-toggle {
-  background: #172235;
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--text-muted);
   border-radius: 6px;
-  padding: 4px 8px;
+  height: 28px;
+  padding: 0 8px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
 }
-.tz-toggle:hover { color: #fff; background: #22314a; }
-.tz-toggle.active { background: #0369a1; border-color: #38bdf8; color: #fff; }
+.tz-toggle:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+.tz-toggle.active { background: #0369a1; border-color: rgba(56, 189, 248, 0.65); color: #fff; }
 
 /* LANGUAGE SWITCHER */
 .lang-widget {
@@ -128,13 +238,13 @@
 .lang-select {
   appearance: none;
   -webkit-appearance: none;
-  height: 44px;
-  padding: 0 28px 0 10px;
-  background-color: #172235;
+  height: 40px;
+  padding: 0 26px 0 9px;
+  background-color: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   color: var(--text-main);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   color-scheme: dark;
@@ -170,16 +280,16 @@
 .sign-in-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 44px;
+  gap: 8px;
+  height: 40px;
   box-sizing: border-box;
   white-space: nowrap;
   background: #fff;
   color: #0f172a;
   border: none;
-  border-radius: 10px;
-  padding: 0 16px;
-  font-size: 13.5px;
+  border-radius: 11px;
+  padding: 0 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
@@ -190,61 +300,65 @@
 .user-info-bar {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 5px 14px 5px 8px;
-  border-radius: 12px;
+  gap: 8px;
+  min-height: 40px;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  padding: 3px 8px 3px 5px;
+  border-radius: 11px;
   cursor: pointer;
   transition: all 0.2s;
 }
 .user-info-bar:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(139, 92, 246, 0.4);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(139, 92, 246, 0.45);
 }
 
 .user-avatar-badge {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(139, 92, 246, 0.35));
   border: 1.5px solid rgba(56, 189, 248, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  font-size: 15px;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
   flex-shrink: 0;
   user-select: none;
 }
 
 .user-avatar-img {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
   border: 1.5px solid rgba(56, 189, 248, 0.5);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
   flex-shrink: 0;
 }
 
 .user-details {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: 0;
 }
 
 .user-name-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .user-name {
   color: #fff;
   font-weight: 800;
-  font-size: 13.5px;
-  line-height: 1.2;
-  max-width: 150px;
+  font-size: 13px;
+  line-height: 1.15;
+  max-width: 130px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -285,16 +399,16 @@
 .edit-nick-btn {
   background: transparent;
   border: none;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
-  opacity: 0.7;
-  padding: 0 3px;
+  opacity: 0.65;
+  padding: 0 2px;
   transition: opacity 0.2s, transform 0.2s;
   line-height: 1;
 }
 .edit-nick-btn:hover {
   opacity: 1;
-  transform: scale(1.2);
+  transform: scale(1.15);
 }
 
 .admin-badge {
@@ -302,8 +416,9 @@
   background: rgba(239, 68, 68, 0.2);
   color: #f87171;
   border: 1px solid rgba(239, 68, 68, 0.4);
-  font-size: 9.5px;
-  padding: 1px 6px;
+  font-size: 9px;
+  padding: 0 5px;
+  line-height: 1.35;
   border-radius: 4px;
   font-weight: 800;
   width: fit-content;
@@ -313,24 +428,25 @@
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 .sign-out-btn:hover { color: var(--rose-light); border-color: var(--rose); background: rgba(244, 63, 94, 0.15); }
 
 /* REMINDERS BELL BUTTON */
 .reminders-bell-btn {
   position: relative;
-  height: 44px;
-  min-width: 44px;
-  padding: 0 11px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0 9px;
   background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 11px;
   color: var(--text-main);
   cursor: pointer;
   display: inline-flex;
