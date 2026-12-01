@@ -1083,7 +1083,7 @@ function updateAuthUI() {
 
   var btnOnlyBackyard = document.getElementById("btnOnlyBackyard");
   if (btnOnlyBackyard) {
-    var wantBackyardBtnDisp = currentUser ? "" : "none";
+    var wantBackyardBtnDisp = (currentUser && currentView !== "moray") ? "" : "none";
     if (btnOnlyBackyard.style.display !== wantBackyardBtnDisp) {
       btnOnlyBackyard.style.display = wantBackyardBtnDisp;
     }

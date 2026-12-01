@@ -259,6 +259,14 @@ function renderCaughtBtn(fishId) {
     getCaughtBtnGlyph(state) + '</button>';
 }
 
+function renderMorayCaughtCell(fishId) {
+  var on = morayCaughtIds.has(fishId);
+  var title = t(on ? 'moray_btn_unmark_title' : 'moray_btn_mark_title');
+  return '<div class="moray-caught-cell">' + renderCaughtBtn(fishId) +
+    '<button type="button" class="moray-caught-btn' + (on ? ' caught' : '') + '" data-moray-catch-id="' + fishId + '" title="' + escapeHtml(title) + '" aria-label="' + escapeHtml(title) + '">' +
+    (on ? '✓' : '') + '</button></div>';
+}
+
 function updateModalCaughtBtn(fid) {
   var btn = document.getElementById("modalBtnCaught");
   if (!btn) return;
@@ -317,6 +325,16 @@ function updateCaughtRowInPlace(fishId) {
       tr.classList.toggle('row-caught', state === 'caught');
       tr.classList.toggle('row-shiny', state === 'shiny');
       applyCaughtBtnState(tr.querySelector('.caught-btn[data-catch-id="' + fishId + '"]'), fishId);
+      var mBtn = tr.querySelector('.moray-caught-btn[data-moray-catch-id="' + fishId + '"]');
+      if (mBtn) {
+        var mOn = morayCaughtIds.has(fishId);
+        var mTitle = t(mOn ? 'moray_btn_unmark_title' : 'moray_btn_mark_title');
+        mBtn.classList.toggle('caught', mOn);
+        mBtn.textContent = mOn ? '✓' : '';
+        mBtn.title = mTitle;
+        mBtn.setAttribute('aria-label', mTitle);
+        tr.classList.toggle('row-moray-caught', mOn);
+      }
     }
   }
   var calGrid = document.getElementById("calendarGrid");
@@ -351,7 +369,7 @@ function refreshViewAfterCaughtChange(changedFishId) {
   if (typeof refreshOpenBasketModal === 'function') {
     refreshOpenBasketModal();
   }
-  var isTable = (typeof isTableViewActive === "function") ? isTableViewActive() : (currentView === 'all' || currentView === 'market' || currentView === 'club');
+  var isTable = (typeof isTableViewActive === "function") ? isTableViewActive() : (currentView === 'all' || currentView === 'market' || currentView === 'club' || currentView === 'moray');
   if (currentView === 'club_manage') {
     updateCaughtStats({ skipSubViewRender: true });
     renderClubMilestones();
@@ -380,6 +398,14 @@ function refreshViewAfterCaughtChange(changedFishId) {
     var uncaughtEl = document.getElementById("filterUncaughtCheckbox");
     var hasUncaughtFilter = !!(uncaughtEl && uncaughtEl.checked);
     var hasCollectionFilter = collectionFilterMode !== 'all';
+    if (currentView === 'moray') {
+      updateMorayStats();
+      if (morayFilterMissingCollection || morayFilterMissingShiny || filterOnlyCaught || hasUncaughtFilter) {
+        updateCaughtStats({ skipSubViewRender: true });
+        applyFilters();
+        return;
+      }
+    }
     if (filterOnlyCaught || hasUncaughtFilter || hasCollectionFilter) {
       updateCaughtStats({ skipSubViewRender: true });
       applyFilters();
@@ -513,6 +539,11 @@ function setFishCatchState(fishId, state) {
   } else {
     caughtFishIds.add(fishId);
     shinyFishIds.add(fishId);
+  }
+
+  if (currentView === "moray" && (state === "caught" || state === "shiny") && !morayCaughtIds.has(fishId)) {
+    morayCaughtIds.add(fishId);
+    saveMorayCaught();
   }
 
   if (userProfile) {
@@ -822,6 +853,7 @@ function renderFishRowHtml(f, idx, ctx) {
   if (catchState === "shiny") stdRowCls.push("row-shiny");
   else if (catchState === "caught") stdRowCls.push("row-caught");
   if (inBasket) stdRowCls.push("row-in-basket");
+  if (currentView === "moray" && morayCaughtIds.has(f.id)) stdRowCls.push("row-moray-caught");
   var rowCls = stdRowCls.join(' ');
   var locLabels = rc.locLabels;
   var areaLabels = rc.areaLabels;
@@ -835,7 +867,7 @@ function renderFishRowHtml(f, idx, ctx) {
 
   return '<tr class="' + rowCls + '" tabindex="0" data-fish-id="' + f.id + '" title="' + ctx.rowClickTitle + '">' +
     '<td style="color: var(--text-muted); font-weight: 600;">' + (idx + 1) + '</td>' +
-    '<td style="text-align: center;">' + renderCaughtBtn(f.id) + '</td>' +
+    '<td style="text-align: center;">' + (currentView === "moray" ? renderMorayCaughtCell(f.id) : renderCaughtBtn(f.id)) + '</td>' +
     '<td><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
     '<td><div class="fish-name-cell-line">' + safeFishName +
     (f.is_club ? '<span class="badge-club-tag">' + ctx.clubTagText + '</span>' : '') +
@@ -875,6 +907,12 @@ function bindTableDelegation(tbody) {
   tbody.dataset.boundTableActions = '1';
 
   tbody.addEventListener('click', function (ev) {
+    var morayBtn = ev.target && ev.target.closest ? ev.target.closest('.moray-caught-btn[data-moray-catch-id]') : null;
+    if (morayBtn) {
+      ev.stopPropagation();
+      toggleMorayCaughtFish(Number(morayBtn.dataset.morayCatchId));
+      return;
+    }
     var catchBtn = ev.target && ev.target.closest ? ev.target.closest('.caught-btn[data-catch-id]') : null;
     if (catchBtn) {
       ev.stopPropagation();
@@ -894,7 +932,7 @@ function bindTableDelegation(tbody) {
 
   tbody.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    if (ev.target && ev.target.closest && ev.target.closest('.caught-btn')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.caught-btn, .moray-caught-btn')) return;
     var tr = ev.target && ev.target.closest ? ev.target.closest('tr[data-fish-id]') : null;
     if (tr && ev.target === tr) {
       ev.preventDefault();

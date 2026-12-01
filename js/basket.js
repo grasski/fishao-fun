@@ -648,7 +648,7 @@ function updateAddFilteredToBasketButton() {
   var total = currentView === 'club' ? clubFishes.length : allFishes.length;
   var isFiltered = list.length > 0 && list.length < total && list.length <= BASKET_MAX_ITEMS;
 
-  if (!isFiltered || filterOnlyBasket) {
+  if (!isFiltered || filterOnlyBasket || currentView === 'moray') {
     btn.style.display = 'none';
     return;
   }

@@ -331,11 +331,14 @@ View Key        | Tab Button       | Main Header Sub-Toolbar
 `"all"`         | `#tabAll`        | `#bannerCollection` (Blue theme – catch stats or guest sign-in banner)
 `"club"`        | `#tabClub`       | `#bannerClub` (Gold theme – unlocked milestones, hide locked toggle)
 `"club_manage"` | `#tabClubManage` | Full management dashboard (member roster, milestone roadmap, special fish)
+`"moray"`       | `#tabMoray`      | `#bannerMoray` (Gold theme – Turnaj Moray tracker, `location_204`, 18 fish; local toggle + cloud toggle, missing filters, reset)
 `"market"`      | `#tabMarket`     | `#bannerMarket` (Market stats, Sunday notice, bulk import trigger)
 `"players"`     | `#tabPlayers`    | `#bannerPlayers` (Teal theme – player search, backyard filter, bred fish dropdown)
 `"guide_tree"`  | `#tabGuide`      | `#bannerGuide` (Green theme – Money Tree 20 levels, calculator & FC payback ROI)
 `"guide_line"`  | `#tabGuide`      | `#bannerGuide` (Gold theme – Fishing Line 20 levels, calculator, max length & colors)
 `"guide_shop"`  | `#tabGuide`      | `#bannerGuide` (Cyan theme – In-game Shop catalog for baits, rods, bobbers & resources with icons)
+
+**Turnaj Moray tracker (`view === "moray"`):** Fishdex sub-tab (`?tab=moray`) reusing `#filterCard` and `#sectionFishTable`, restricted to fish with `location_204`. Each row has two toggles: the cloud toggle (`caughtFishIds`/`shinyFishIds`, Firestore) and a local toggle (`morayCaughtIds`, `localStorage` key `fishao_moray_caught_v1`, works for guests, never written to Firestore). Sync: local off→on marks cloud `caught` if not caught yet (signed-in); cloud none→caught or caught→shiny (while in Moray view) marks local on; every other change is a no-op on the other toggle. State and helpers live in `js/state.js` / `js/main.js` (`toggleMorayCaughtFish`, `resetMorayCaught`, `setMorayFilter`), rendering in `js/table.js` (`renderMorayCaughtCell`).
 
 ---
 

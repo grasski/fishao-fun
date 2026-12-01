@@ -334,6 +334,10 @@
         <span class="tab-title" data-i18n="nav_calendar">Sezónní kalendář</span>
         <span class="tab-pill" id="tabCalendarPill" data-i18n="nav_calendar_pill">47 ryb</span>
       </button>
+      <button type="button" class="sub-nav-tab gold" id="tabMoray" onclick="window.fishaoApp.switchView('moray')">
+        <span class="tab-icon">🏆</span>
+        <span class="tab-title" data-i18n="nav_moray">Turnaj Moray</span>
+      </button>
     </div>
 
     <!-- Sub-Navigation Bar: Club Views (shown when user belongs to a club) -->
@@ -409,6 +413,30 @@
             onchange="window.fishaoApp.toggleMissingShiny(this.checked)">
           <span data-i18n="filter_btn_missing_shiny">✨ Chybějící zářivé</span>
         </label>
+      </div>
+    </div>
+
+    <!-- Compact Sub-Toolbar: Turnaj Moray -->
+    <div class="view-action-bar gold" id="bannerMoray" style="display: none;">
+      <div class="action-bar-inner">
+        <div class="action-bar-left">
+          <span class="action-bar-title" data-i18n="moray_banner_title">🏆 Turnaj Moray</span>
+          <div class="collection-stats-group">
+            <span class="stat-chip"><strong id="morayCaughtCount" style="color: #fbbf24;">0</strong> / 18</span>
+            <span class="stat-chip pct" id="morayPctText">0%</span>
+          </div>
+          <div class="caught-progress-track">
+            <div class="caught-progress-fill" id="morayProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="action-bar-right">
+          <div class="btn-group-pills">
+            <button type="button" class="pill-btn active" id="morayFilterAll" onclick="window.fishaoApp.setMorayFilter('all')" data-i18n="moray_filter_all">Všechny</button>
+            <button type="button" class="pill-btn" id="morayFilterMissingLocal" onclick="window.fishaoApp.setMorayFilter('missing_local')" data-i18n="moray_filter_missing_local">Chybí v turnaji</button>
+            <button type="button" class="pill-btn" id="morayFilterMissingCollection" onclick="window.fishaoApp.setMorayFilter('missing_collection')" data-i18n="moray_filter_missing_collection">Chybí ve sbírce</button>
+            <button type="button" class="pill-btn" id="morayFilterMissingShiny" onclick="window.fishaoApp.setMorayFilter('missing_shiny')" data-i18n="moray_filter_missing_shiny">✨ Chybějící zářivé</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1188,6 +1216,8 @@
       <div class="status-counter-bar">
         <div class="counter-left">
           <span id="counter" class="counter-text">Zobrazeno 0 ryb</span>
+          <button type="button" class="pill-btn" id="btnResetMorayCaught" style="display: none;"
+            onclick="window.fishaoApp.resetMorayCaught()" data-i18n="moray_btn_reset">↺ Resetovat úlovky</button>
           <button type="button" id="btnAddFilteredToBasket" class="pill-btn basket-add-filtered-btn"
             style="display: none;" onclick="window.fishaoApp.addFilteredFishesToBasket()">
             🪣 + Do plánu lovu

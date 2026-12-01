@@ -125,6 +125,8 @@ function getHashOrQueryRoute() {
         tab = 'club';
       } else if (rawTab === 'players' || rawTab === 'hraci' || rawTab === 'komunita' || rawTab === 'dvorek' || rawTab === 'gracze' || rawTab === 'podworko') {
         tab = 'players';
+      } else if (rawTab === 'moray' || rawTab === 'turnaj' || rawTab === 'turniej' || rawTab === 'toernooi' || rawTab === 'turneu' || rawTab === 'turnuva') {
+        tab = 'moray';
       } else if (rawTab === 'locations' || rawTab === 'lokace' || rawTab === 'mapa' || rawTab === 'lokalizacje') {
         tab = 'locations';
       } else if (rawTab === 'calendar' || rawTab === 'kalendar' || rawTab === 'sezona' || rawTab === 'seasonal' || rawTab === 'sezon' || rawTab === 'kalendarz') {
@@ -311,6 +313,82 @@ function closeMobileNav() {
   }
 }
 
+function applyMorayViewChrome(isMoray) {
+  ["timeFilterGroup", "btnNow", "todayHighPriceGroup", "btnPlayerLevel", "btnOnlyCaught", "btnOnlyBackyard", "btnOnlyClubUnlocked"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (isMoray) { el.dataset.morayHidden = "1"; el.style.display = "none"; }
+    else if (el.dataset.morayHidden) { delete el.dataset.morayHidden; el.style.display = ""; }
+  });
+  var resetBtn = document.getElementById("btnResetMorayCaught");
+  if (resetBtn) resetBtn.style.display = isMoray ? "" : "none";
+  var locGroup = document.getElementById("locationFilterGroup");
+  if (isMoray && locGroup) locGroup.style.display = "none";
+  var missionSizeRow = document.getElementById("missionSizeRow");
+  if (isMoray && missionSizeRow) {
+    missionSizeRow.style.display = "flex";
+    var sc = missionSizeRow.querySelector(".size-filter-cluster");
+    if (sc) sc.style.display = "flex";
+  }
+}
+
+function updateMorayStats() {
+  var moray = allFishes.filter(function (f) { return (f.locations || []).indexOf(MORAY_LOCATION_KEY) !== -1; });
+  var n = 0;
+  moray.forEach(function (f) { if (morayCaughtIds.has(f.id)) n++; });
+  var total = moray.length || 18;
+  var c = document.getElementById("morayCaughtCount");
+  if (c) c.innerText = n;
+  var pct = total ? n / total * 100 : 0;
+  var pt = document.getElementById("morayPctText");
+  if (pt) pt.innerText = pct.toFixed(0) + "%";
+  var fill = document.getElementById("morayProgressFill");
+  if (fill) fill.style.width = pct.toFixed(1) + "%";
+}
+
+function setMorayFilter(mode) {
+  morayFilterMissingLocal = (mode === "missing_local");
+  morayFilterMissingCollection = (mode === "missing_collection");
+  morayFilterMissingShiny = (mode === "missing_shiny");
+  var map = { all: "morayFilterAll", missing_local: "morayFilterMissingLocal", missing_collection: "morayFilterMissingCollection", missing_shiny: "morayFilterMissingShiny" };
+  Object.keys(map).forEach(function (k) {
+    var el = document.getElementById(map[k]);
+    if (el) el.classList.toggle("active", k === mode);
+  });
+  applyFilters();
+}
+
+function toggleMorayCaughtFish(fishId) {
+  if (morayCaughtIds.has(fishId)) {
+    morayCaughtIds.delete(fishId);
+    saveMorayCaught();
+  } else {
+    morayCaughtIds.add(fishId);
+    saveMorayCaught();
+    if (currentUser && !caughtFishIds.has(fishId)) {
+      setFishCatchState(fishId, "caught");
+    }
+  }
+  refreshMorayAfterChange(fishId);
+}
+
+function refreshMorayAfterChange(fishId) {
+  updateMorayStats();
+  if (currentView === "moray") {
+    if (morayFilterMissingLocal) applyFilters();
+    else if (fishId !== undefined && typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
+    else applyFilters();
+  }
+}
+
+function resetMorayCaught() {
+  morayCaughtIds.clear();
+  saveMorayCaught();
+  updateMorayStats();
+  if (currentView === "moray") applyFilters();
+  if (typeof showToast === "function") showToast(t("moray_reset_toast"));
+}
+
 function switchView(view, skipSync) {
   var prevView = currentView;
   var isInClub = !!(currentUser && currentClubId);
@@ -323,7 +401,7 @@ function switchView(view, skipSync) {
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "decorations") view = "guide_decorations";
     else view = "guide_tree";
   }
-  var isTableTarget = (view === "all" || view === "market" || view === "club");
+  var isTableTarget = (view === "all" || view === "market" || view === "club" || view === "moray");
   if (!isTableTarget && typeof basketPickMode !== "undefined" && basketPickMode && typeof setBasketPickMode === "function") {
     setBasketPickMode(false);
   }
@@ -337,7 +415,7 @@ function switchView(view, skipSync) {
     logAnalyticsEvent("screen_view", { screen_name: view });
   }
 
-  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar");
+  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray");
   var isClubView = (view === "club_manage" || view === "club");
   var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations");
 
@@ -358,6 +436,7 @@ function switchView(view, skipSync) {
     "all": "subTabAll",
     "locations": "tabLocations",
     "calendar": "tabCalendar",
+    "moray": "tabMoray",
     "club_manage": "subTabClubManage",
     "club": "tabClub",
     "guide_tree": "subTabGuideTree",
@@ -365,7 +444,7 @@ function switchView(view, skipSync) {
     "guide_shop": "subTabGuideShop",
     "guide_decorations": "subTabGuideDecorations"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
@@ -380,6 +459,7 @@ function switchView(view, skipSync) {
   var bClub = document.getElementById("bannerClub");
   var bCollection = document.getElementById("bannerCollection");
   var bMarket = document.getElementById("bannerMarket");
+  var bMoray = document.getElementById("bannerMoray");
   var bPlayers = document.getElementById("bannerPlayers");
   var secManage = document.getElementById("sectionClubManage");
   var secTable = document.getElementById("sectionFishTable");
@@ -396,6 +476,7 @@ function switchView(view, skipSync) {
   if (bClub) bClub.style.display = (view === "club") ? "flex" : "none";
   if (bCollection) bCollection.style.display = (view === "all") ? "flex" : "none";
   if (bMarket) bMarket.style.display = (view === "market") ? "flex" : "none";
+  if (bMoray) bMoray.style.display = (view === "moray") ? "flex" : "none";
   if (bPlayers) bPlayers.style.display = (view === "players" && currentUser) ? "flex" : "none";
   if (secGuide) secGuide.style.display = isGuideView ? "block" : "none";
 
@@ -519,7 +600,12 @@ function switchView(view, skipSync) {
   }
 
   updateSortByOptions();
+  morayFilterMissingLocal = false;
+  morayFilterMissingCollection = false;
+  morayFilterMissingShiny = false;
   resetFilters();
+  applyMorayViewChrome(view === "moray");
+  if (view === "moray") updateMorayStats();
   updateCaughtStats();
   if (typeof updateBasketUI === 'function') updateBasketUI();
   if (typeof updatePlayerLevelFilterBtn === 'function') updatePlayerLevelFilterBtn();
@@ -1239,6 +1325,9 @@ document.addEventListener('click', function (e) {
 // Export to global window object
 window.fishaoApp = {
   switchView: switchView,
+  setMorayFilter: setMorayFilter,
+  resetMorayCaught: resetMorayCaught,
+  toggleMorayCaughtFish: toggleMorayCaughtFish,
   toggleMobileNav: toggleMobileNav,
   closeMobileNav: closeMobileNav,
   setTimezone: setTimezone,

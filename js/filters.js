@@ -214,6 +214,11 @@ function applyFilters() {
   if (btnBestChance) btnBestChance.classList.toggle("active", sortBy === "chance_desc");
 
   var dataset = currentView === "club" ? clubFishes : allFishes;
+  if (currentView === "moray") {
+    dataset = allFishes.filter(function (f) { return (f.locations || []).indexOf(MORAY_LOCATION_KEY) !== -1; });
+    location = MORAY_LOCATION_KEY;
+    selectedLocations = [];
+  }
   var todayISO = filterTodayHighPrice ? getTodayISO() : "";
   var todayHighPct = filterTodayHighPrice ? getTodayHighPricePct() : 90;
   var priceMode = (typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known";
@@ -279,6 +284,11 @@ function applyFilters() {
       if (!hasTodayHigh) return false;
     }
 
+    if (currentView === "moray") {
+      if (morayFilterMissingLocal && morayCaughtIds.has(f.id)) return false;
+      if (morayFilterMissingCollection && caughtFishIds.has(f.id)) return false;
+      if (morayFilterMissingShiny && shinyFishIds.has(f.id)) return false;
+    }
     if (filterUncaught && caughtFishIds.has(f.id)) return false;
     if (filterOnlyCaught && !caughtFishIds.has(f.id)) return false;
     if (collectionFilterMode === "missing_shiny" && shinyFishIds.has(f.id)) return false;
@@ -753,6 +763,7 @@ function updateAreaFilterOptions() {
   var location = (typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1)
     ? locationFilterValues[0]
     : "";
+  if (currentView === "moray") location = MORAY_LOCATION_KEY;
   var areas = isClubView
     ? getClubAreas()
     : (location ? getFishAreasForLocation(location) : []);

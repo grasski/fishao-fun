@@ -169,7 +169,25 @@ var selectedModalFishId = null;
 var _tableViewDirty = false;
 
 function isTableViewActive() {
-  return currentView === "all" || currentView === "market" || currentView === "club";
+  return currentView === "all" || currentView === "market" || currentView === "club" || currentView === "moray";
+}
+
+// Turnaj Moray tracker (location_204): local tournament catches
+var MORAY_LOCATION_KEY = "location_204";
+var MORAY_STORAGE_KEY = "fishao_moray_caught_v1";
+var morayCaughtIds = (function () {
+  try {
+    var raw = JSON.parse(localStorage.getItem(MORAY_STORAGE_KEY) || "[]");
+    if (Array.isArray(raw)) return new Set(raw.map(Number).filter(function (n) { return isFinite(n); }));
+  } catch (e) { }
+  return new Set();
+})();
+var morayFilterMissingLocal = false;
+var morayFilterMissingCollection = false;
+var morayFilterMissingShiny = false;
+
+function saveMorayCaught() {
+  try { localStorage.setItem(MORAY_STORAGE_KEY, JSON.stringify(Array.from(morayCaughtIds))); } catch (e) { }
 }
 
 // Club State
