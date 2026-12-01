@@ -1,0 +1,77 @@
+name: Purge Rare Fish Prices
+
+on:
+  # Manual only: this is a destructive admin tool, never scheduled.
+  workflow_dispatch:
+    inputs:
+      keep_date:
+        description: 'Date whose prices are kept (YYYY-MM-DD). Leave empty for today (UTC).'
+        type: string
+        required: false
+        default: ''
+      dry_run:
+        description: 'Preview only - do NOT write to Firestore'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purge-rare-fish-prices
+  cancel-in-progress: false
+
+jobs:
+  purge-rare-fish-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Cache firebase-admin
+        id: cache-firebase-admin
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-firebase-admin-13
+
+      - name: Install firebase-admin
+        if: steps.cache-firebase-admin.outputs.cache-hit != 'true'
+        run: npm install --no-save --no-audit --no-fund firebase-admin@^13.0.0
+
+      - name: Purge prices of fish with rarity_factor != 1
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          KEEP_DATE: ${{ inputs.keep_date }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          ARGS=("--backup-out=rare-fish-prices-backup.json")
+
+          if [ -n "${KEEP_DATE}" ]; then
+            ARGS+=("--keep-date=${KEEP_DATE}")
+          fi
+
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Mode: DRY RUN (no Firestore writes)"
+          else
+            ARGS+=("--yes")
+            echo "Mode: PURGE (Firestore writes enabled)"
+          fi
+
+          node scripts/purge-rare-fish-prices.mjs "${ARGS[@]}"
+
+      - name: Upload purge backup
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rare-fish-prices-backup
+          path: rare-fish-prices-backup.json
+          if-no-files-found: warn
+          retention-days: 14
