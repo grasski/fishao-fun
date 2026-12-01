@@ -1057,7 +1057,7 @@
       "table_snapshot_title_all": "🐟 FISHAO Fishdex",
       "table_snapshot_title_market": "💵 FISHAO Fish Market",
       "table_snapshot_title_club": "🏆 FISHAO Pești de club",
-      "table_snapshot_highlight_label": "Evidențiază pește:",
+      "table_snapshot_highlight_label": "Caută pește:",
       "table_snapshot_search_ph": "🔍 Caută și evidențiază un pește din listă...",
       "table_snapshot_clear_hl": "✕ Șterge evidențierea",
       "table_snapshot_chips_hint": "Apasă pe un pește din selecția curentă pentru a-i evidenția rândul:",

@@ -1045,7 +1045,7 @@
       "table_snapshot_title_all": "🐟 FISHAO Fishdex",
       "table_snapshot_title_market": "💵 FISHAO Fish Market",
       "table_snapshot_title_club": "🏆 FISHAO Clubvissen",
-      "table_snapshot_highlight_label": "Vis markeren:",
+      "table_snapshot_highlight_label": "Vis zoeken:",
       "table_snapshot_search_ph": "🔍 Zoek en markeer een vis uit de lijst...",
       "table_snapshot_clear_hl": "✕ Markering wissen",
       "table_snapshot_chips_hint": "Klik op een vis in de huidige selectie om de rij te markeren:",

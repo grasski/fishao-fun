@@ -33,6 +33,10 @@ body.modal-open {
   border-radius: 16px;
   width: 100%;
   max-width: 660px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -49,6 +53,7 @@ body.modal-open {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 .modal-title { font-size: 16px; font-weight: 800; color: #fff; }
 .modal-close {
@@ -66,12 +71,16 @@ body.modal-open {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 82vh;
-  max-height: 82dvh;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+}
+
+.modal-footer {
+  flex-shrink: 0;
 }
 
 .modal-fish-hero {

@@ -533,12 +533,12 @@ function tsMeasureLocChips(ctx, locItems, maxW, fontFamily) {
   return lines;
 }
 
-function tsGetPriceInfo(fid, lang, todayISO, highPct) {
+function tsGetPriceInfo(fid, lang, todayISO, highPct, optPriceMode) {
   var list = (typeof getNormalizedFishPrices === 'function')
     ? getNormalizedFishPrices(fid)
     : (typeof normalizePriceEntries === 'function' ? normalizePriceEntries(getFishPrices(fid)) : []);
   var locale = tsGetLocale(lang);
-  var priceMode = (typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known';
+  var priceMode = optPriceMode || ((typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known');
   var est = (typeof getEstimatedPrice === 'function') ? getEstimatedPrice(fid) : null;
   var estStr = est ? (est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale) + ' FB') : '';
 
@@ -551,14 +551,14 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct) {
       var maxTEst = Math.max.apply(null, tEstPrices);
       var tEstStr = (minTEst === maxTEst) ? minTEst.toLocaleString(locale) : (minTEst.toLocaleString(locale) + '–' + maxTEst.toLocaleString(locale));
       var isHighEst = !!(est.max > 0 && maxTEst >= est.max * ((highPct || 90) / 100));
-      return { primary: tEstStr, unit: 'FB', countText: estCountText, isToday: true, isHigh: isHighEst, estStr: estStr };
+      return { primary: tEstStr, unit: 'FB', countText: estCountText, isToday: true, isHigh: isHighEst, isEstPrimary: false, estStr: estStr, isEstSub: true };
     }
     var estPrimary = est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale);
-    return { primary: estPrimary, unit: 'FB', countText: estCountText, isToday: false, isHigh: false, estStr: '' };
+    return { primary: estPrimary, unit: 'FB', countText: estCountText, isToday: false, isHigh: false, isEstPrimary: true, estStr: '', isEstSub: false };
   }
 
   if (!list || list.length === 0) {
-    return { primary: '—', unit: '', countText: '', isToday: false, isHigh: false, estStr: estStr };
+    return { primary: '—', unit: '', countText: '', isToday: false, isHigh: false, isEstPrimary: false, estStr: estStr, isEstSub: true };
   }
 
   var pricesNum = list.map(function (x) { return x.price; });
@@ -576,13 +576,13 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct) {
     var maxT = Math.max.apply(null, tPrices);
     var tStr = (minT === maxT) ? minT.toLocaleString(locale) : (minT.toLocaleString(locale) + '–' + maxT.toLocaleString(locale));
     var isHigh = !!(maxP > 0 && maxT >= maxP * ((highPct || 90) / 100));
-    return { primary: tStr, unit: 'FB', countText: countText, isToday: true, isHigh: isHigh, estStr: knownRangeStr };
+    return { primary: tStr, unit: 'FB', countText: countText, isToday: true, isHigh: isHigh, isEstPrimary: false, estStr: knownRangeStr, isEstSub: false };
   }
 
   var rangeStr = (minP === maxP)
     ? minP.toLocaleString(locale)
     : (minP.toLocaleString(locale) + '–' + maxP.toLocaleString(locale));
-  return { primary: rangeStr, unit: 'FB', countText: countText, isToday: false, isHigh: false, estStr: '' };
+  return { primary: rangeStr, unit: 'FB', countText: countText, isToday: false, isHigh: false, isEstPrimary: false, estStr: '', isEstSub: false };
 }
 
 /**
@@ -626,9 +626,12 @@ async function renderFishTableSnapshotCanvas(st) {
   var Y_HDR = 24;
   var HDR_H = 68;
   var Y_TABLE = Y_HDR + HDR_H + 8;
-  var TH_H = 38;
+  var TH_H = 44;
   var FOOT_H = 42;
   var fontFamily = 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif';
+  var priceMode = (typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known';
+  var isEstPriceMode = (priceMode === 'estimated');
+  var isMarketSunday = (typeof isMarketClosedToday === 'function') ? isMarketClosedToday() : false;
 
   // Column definitions (verified exact sums against TABLE_W: 1324 non-club, 1424 club)
   var cols = [];
@@ -679,7 +682,7 @@ async function renderFishTableSnapshotCanvas(st) {
     var isNow = (typeof isFishActiveNow === 'function') ? isFishActiveNow(f.raw_times, f.raw_dates, nowCtx) : false;
     var timeInfo = tsFormatCatchTime(f.raw_times, lang, tzMode);
     var dateInfo = tsFormatCatchDate(f.raw_dates, lang);
-    var priceInfo = tsGetPriceInfo(f.id, lang, todayISO, highPct);
+    var priceInfo = tsGetPriceInfo(f.id, lang, todayISO, highPct, priceMode);
     var baitItems = tsComputeBaitItems(f, st.baitFilterCtx, lang);
     var baitLines = tsMeasureBaitLines(mCtx, baitItems, colByKey.baits.w - 16, fontFamily);
 
@@ -810,6 +813,31 @@ async function renderFishTableSnapshotCanvas(st) {
   ctx.font = '800 10.5px ' + fontFamily;
   for (var hci = 0; hci < cols.length; hci++) {
     var hc = cols[hci];
+    if (hc.key === 'price') {
+      var priceHeaderRaw = String(hc.label || '').toUpperCase() + (isMarketSunday ? ' 🔒' : '');
+      ctx.font = '800 10px ' + fontFamily;
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText(tsFitText(ctx, priceHeaderRaw, hc.w - 14), hc.x + 10, Y_TABLE + 13);
+
+      var modeBadgeText = tr(isEstPriceMode ? 'col_price_mode_est' : 'col_price_mode_known');
+      tsDrawPill(
+        ctx,
+        hc.x + 10,
+        Y_TABLE + 22,
+        tsFitText(ctx, modeBadgeText, hc.w - 26),
+        isEstPriceMode ? 'rgba(251, 191, 36, 0.14)' : 'rgba(56, 189, 248, 0.14)',
+        isEstPriceMode ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.36)',
+        isEstPriceMode ? '#fcd34d' : '#7dd3fc',
+        6,
+        16,
+        '700 9.5px ' + fontFamily,
+        4
+      );
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 10.5px ' + fontFamily;
+      continue;
+    }
     var hText = tsFitText(ctx, String(hc.label || '').toUpperCase(), hc.w - 14);
     if (hc.align === 'center') {
       ctx.textAlign = 'center';
@@ -1019,7 +1047,9 @@ async function renderFishTableSnapshotCanvas(st) {
     var px = cPrice.x + 10;
     ctx.textBaseline = 'middle';
     ctx.font = '800 13.5px ' + fontFamily;
-    ctx.fillStyle = pi.isToday ? (pi.isHigh ? '#6ee7b7' : '#34d399') : (pi.primary === '—' ? '#64748b' : '#e2e8f0');
+    ctx.fillStyle = pi.isToday
+      ? (pi.isHigh ? '#6ee7b7' : '#34d399')
+      : (pi.isEstPrimary ? 'rgba(251, 191, 36, 0.92)' : (pi.primary === '—' ? '#64748b' : '#e2e8f0'));
     ctx.fillText(pi.primary, px, pTopY);
     px += ctx.measureText(pi.primary).width + 3;
     if (pi.unit) {
@@ -1033,7 +1063,7 @@ async function renderFishTableSnapshotCanvas(st) {
     }
     if (hasEst) {
       ctx.font = '700 11px ' + fontFamily;
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.88)';
+      ctx.fillStyle = pi.isEstSub ? 'rgba(251, 191, 36, 0.88)' : '#94a3b8';
       ctx.fillText(tsFitText(ctx, pi.estStr, cPrice.w - 16), cPrice.x + 10, midY + 10);
     }
 
@@ -1289,12 +1319,12 @@ function ensureTableSnapshotModalOverlay() {
       '</div>' +
       '<div class="modal-body table-snapshot-body">' +
         '<div class="table-snapshot-controls">' +
-          '<div class="ts-control-row">' +
-            '<span class="ts-control-label" id="tsLangLabel"></span>' +
-            '<div class="guide-snapshot-lang-pills" id="tsLangPills"></div>' +
+          '<div class="ts-control-row ts-lang-row">' +
+            '<label class="ts-control-label" id="tsLangLabel" for="tsLangSelect"></label>' +
+            '<select id="tsLangSelect" class="lang-select ts-lang-select" onchange="window.fishaoApp.selectTableSnapshotLang(this.value)"></select>' +
           '</div>' +
           '<div class="ts-control-row ts-highlight-row">' +
-            '<span class="ts-control-label" id="tsHighlightLabel"></span>' +
+            '<label class="ts-control-label" id="tsHighlightLabel" for="tsFishSearchInput"></label>' +
             '<div class="ts-highlight-controls">' +
               '<div class="ts-search-wrap">' +
                 '<input type="text" id="tsFishSearchInput" class="filter-control ts-search-input" autocomplete="off" ' +
@@ -1302,8 +1332,6 @@ function ensureTableSnapshotModalOverlay() {
                   'onfocus="window.fishaoApp.onTableSnapshotFishSearch(this.value)">' +
                 '<div id="tsFishSuggestions" class="ts-suggestions-dropdown" style="display:none;"></div>' +
               '</div>' +
-              '<button type="button" id="tsClearHighlightBtn" class="pill-btn ts-clear-hl-btn" style="display:none;" ' +
-                'onclick="window.fishaoApp.clearTableSnapshotHighlight()"></button>' +
             '</div>' +
           '</div>' +
           '<div class="ts-row-chips-wrap" id="tsRowChipsWrap"></div>' +
@@ -1320,6 +1348,8 @@ function ensureTableSnapshotModalOverlay() {
             '<div class="ts-options-group">' +
               '<button type="button" id="tsTzToggleBtn" class="pill-btn ts-opt-btn" onclick="window.fishaoApp.toggleTableSnapshotTz()"></button>' +
               '<button type="button" id="tsCaughtToggleBtn" class="pill-btn ts-opt-btn" style="display:none;" onclick="window.fishaoApp.toggleTableSnapshotCaught()"></button>' +
+              '<button type="button" id="tsClearHighlightBtn" class="pill-btn ts-opt-btn ts-clear-hl-btn" style="display:none;" ' +
+                'onclick="window.fishaoApp.clearTableSnapshotHighlight()"></button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1374,24 +1404,25 @@ function renderTableSnapshotModalControls() {
     clearHlBtn.style.display = st.highlightedIds.length > 0 ? '' : 'none';
   }
 
-  // Language pills
-  var pillsEl = document.getElementById('tsLangPills');
-  if (pillsEl) {
+  // Language dropdown menu
+  var langSelectEl = document.getElementById('tsLangSelect');
+  if (langSelectEl) {
     var langs = tsGetLanguages();
-    pillsEl.innerHTML = langs.map(function (item) {
-      var isAct = item.code === lang;
-      return '<button type="button" class="pill-btn guide-snapshot-lang-pill' + (isAct ? ' active' : '') + '" ' +
-        'aria-pressed="' + (isAct ? 'true' : 'false') + '" title="' + escapeHtml(item.label || item.code.toUpperCase()) + '" ' +
-        'onclick="window.fishaoApp.selectTableSnapshotLang(\'' + escapeHtml(item.code) + '\')">' +
-        '<span aria-hidden="true">' + escapeHtml(item.flag || '') + '</span> ' + escapeHtml(item.short || item.code.toUpperCase()) +
-      '</button>';
+    langSelectEl.setAttribute('aria-label', t('guide_snapshot_lang_label'));
+    langSelectEl.innerHTML = langs.map(function (item) {
+      var lbl = (item.flag ? (item.flag + ' ') : '') + (item.label || item.code.toUpperCase()) + (item.short ? (' (' + item.short + ')') : '');
+      return '<option value="' + escapeHtml(item.code) + '"' + (item.code === lang ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
     }).join('');
+    langSelectEl.value = lang;
   }
 
-  // Clickable fish chips for rows currently in frame
+  // Clickable fish chips for rows currently in frame (horizontally scrollable 1–2 rows)
   var chipsWrap = document.getElementById('tsRowChipsWrap');
   if (chipsWrap) {
-    var chipsHtml = slice.rows.map(function (entry) {
+    var prevChipsList = chipsWrap.querySelector('.ts-row-chips-list');
+    var prevScrollLeft = prevChipsList ? prevChipsList.scrollLeft : 0;
+
+    var renderChipBtn = function (entry) {
       var f = entry.fish;
       var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f, lang) : f.name;
       var isHl = hlSet.has(Number(f.id));
@@ -1402,10 +1433,28 @@ function renderTableSnapshotModalControls() {
         '<span class="ts-row-chip-num">' + (isHl ? '★' : ('#' + num)) + '</span>' +
         '<span class="ts-row-chip-name">' + escapeHtml(fName) + '</span>' +
       '</button>';
-    }).join('');
+    };
+
+    var tracksHtml = '';
+    if (slice.rows.length > 3) {
+      var mid = Math.ceil(slice.rows.length / 2);
+      var row1 = slice.rows.slice(0, mid).map(renderChipBtn).join('');
+      var row2 = slice.rows.slice(mid).map(renderChipBtn).join('');
+      tracksHtml =
+        '<div class="ts-row-chips-track">' + row1 + '</div>' +
+        '<div class="ts-row-chips-track">' + row2 + '</div>';
+    } else {
+      tracksHtml = '<div class="ts-row-chips-track">' + slice.rows.map(renderChipBtn).join('') + '</div>';
+    }
+
     chipsWrap.innerHTML =
       '<span class="ts-chips-hint">' + escapeHtml(t('table_snapshot_chips_hint')) + '</span>' +
-      '<div class="ts-row-chips-list">' + chipsHtml + '</div>';
+      '<div class="ts-row-chips-list">' + tracksHtml + '</div>';
+
+    var nextChipsList = chipsWrap.querySelector('.ts-row-chips-list');
+    if (nextChipsList && prevScrollLeft > 0) {
+      nextChipsList.scrollLeft = prevScrollLeft;
+    }
   }
 
   // Scope / row count presets

@@ -2637,8 +2637,8 @@ function ensureGuideSnapshotModalOverlay() {
         '</div>' +
         '<div id="guideSnapshotPreviewStep" class="guide-snapshot-preview-step" style="display:none;">' +
           '<div class="guide-snapshot-lang-bar">' +
-            '<span class="guide-snapshot-lang-bar-label" id="guideSnapshotLangBarLabel"></span>' +
-            '<div class="guide-snapshot-lang-pills" id="guideSnapshotLangPills"></div>' +
+            '<label class="guide-snapshot-lang-bar-label" id="guideSnapshotLangBarLabel" for="guideSnapshotLangSelect"></label>' +
+            '<select id="guideSnapshotLangSelect" class="lang-select ts-lang-select" onchange="window.fishaoApp.selectGuideSnapshotLang(this.value)"></select>' +
           '</div>' +
           '<div class="guide-snapshot-preview-wrap">' +
             '<div id="guideSnapshotLoading" class="guide-snapshot-loading" style="display:none;"></div>' +
@@ -2678,19 +2678,14 @@ function renderGuideSnapshotLangSelectors(activeLang) {
     }).join('');
   }
 
-  var pillsEl = document.getElementById('guideSnapshotLangPills');
-  if (pillsEl) {
-    pillsEl.innerHTML = langs.map(function (item) {
-      var isAct = item.code === activeLang;
-      var cls = 'pill-btn guide-snapshot-lang-pill' + (isAct ? ' active' : '');
-      return '<button type="button" class="' + cls + '" data-lang="' + escapeHtml(item.code) + '" ' +
-        'aria-pressed="' + (isAct ? 'true' : 'false') + '" ' +
-        'title="' + escapeHtml(item.label || item.code.toUpperCase()) + '" ' +
-        'onclick="window.fishaoApp.selectGuideSnapshotLang(\'' + escapeHtml(item.code) + '\')">' +
-        '<span aria-hidden="true">' + escapeHtml(item.flag || '') + '</span> ' +
-        escapeHtml(item.short || item.code.toUpperCase()) +
-      '</button>';
+  var langSelectEl = document.getElementById('guideSnapshotLangSelect');
+  if (langSelectEl) {
+    langSelectEl.setAttribute('aria-label', t('guide_snapshot_lang_label'));
+    langSelectEl.innerHTML = langs.map(function (item) {
+      var lbl = (item.flag ? (item.flag + ' ') : '') + (item.label || item.code.toUpperCase()) + (item.short ? (' (' + item.short + ')') : '');
+      return '<option value="' + escapeHtml(item.code) + '"' + (item.code === activeLang ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
     }).join('');
+    if (activeLang) langSelectEl.value = activeLang;
   }
 }
 

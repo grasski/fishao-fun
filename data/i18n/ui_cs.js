@@ -1057,7 +1057,7 @@
       "table_snapshot_title_all": "🐟 FISHAO Fishdex",
       "table_snapshot_title_market": "💵 FISHAO Fish Market",
       "table_snapshot_title_club": "🏆 FISHAO Klubové ryby",
-      "table_snapshot_highlight_label": "Zvýraznit rybu:",
+      "table_snapshot_highlight_label": "Vyhledat rybu:",
       "table_snapshot_search_ph": "🔍 Najít a zvýraznit rybu ze seznamu...",
       "table_snapshot_clear_hl": "✕ Zrušit zvýraznění",
       "table_snapshot_chips_hint": "Kliknutím na rybu v aktuálním výběru ji zvýrazníš na snímku:",

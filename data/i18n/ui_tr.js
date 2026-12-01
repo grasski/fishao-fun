@@ -1045,7 +1045,7 @@
       "table_snapshot_title_all": "🐟 FISHAO Fishdex",
       "table_snapshot_title_market": "💵 FISHAO Fish Market",
       "table_snapshot_title_club": "🏆 FISHAO Kulüp Balıkları",
-      "table_snapshot_highlight_label": "Balığı vurgula:",
+      "table_snapshot_highlight_label": "Balık ara:",
       "table_snapshot_search_ph": "🔍 Listeden bir balık bul ve vurgula...",
       "table_snapshot_clear_hl": "✕ Vurguyu temizle",
       "table_snapshot_chips_hint": "Satırını vurgulamak için mevcut seçimdeki bir balığa tıklayın:",

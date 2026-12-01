@@ -1045,7 +1045,7 @@
       "table_snapshot_title_all": "🐟 FISHAO Fishdex",
       "table_snapshot_title_market": "💵 FISHAO Fish Market",
       "table_snapshot_title_club": "🏆 FISHAO Club Fishes",
-      "table_snapshot_highlight_label": "Highlight fish:",
+      "table_snapshot_highlight_label": "Find fish:",
       "table_snapshot_search_ph": "🔍 Find and highlight a fish from the list...",
       "table_snapshot_clear_hl": "✕ Clear highlight",
       "table_snapshot_chips_hint": "Click a fish in the current selection to highlight its row:",
