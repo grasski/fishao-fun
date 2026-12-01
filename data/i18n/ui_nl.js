@@ -1157,8 +1157,28 @@
       "heavy_load_banner_title": "De site is momenteel zwaar belast",
       "heavy_load_banner_text": "Niet alle gegevens worden mogelijk goed geladen of opgeslagen vanwege hoge belasting. Probeer het later opnieuw.",
       "heavy_load_banner_retry": "Opnieuw proberen",
-      "heavy_load_banner_close": "Melding sluiten"
-  };
+      "heavy_load_banner_close": "Melding sluiten",
+      "guide_dec_all_seasons": "Alle seizoenen",
+      "guide_dec_season_available_now": "Nu beschikbaar",
+      "guide_dec_season_in_season": "🟢 In seizoen",
+      "guide_dec_season_ending_soon": "⏳ Eindigt binnenkort",
+      "guide_dec_season_starting_soon": "🔜 Begint binnenkort",
+      "guide_dec_season_out_of_season": "🟠 Buiten seizoen",
+      "guide_dec_col_level": "Vereisten",
+      "guide_dec_col_season": "Seizoen",
+      "guide_dec_month_jan": "Januari",
+      "guide_dec_month_feb": "Februari",
+      "guide_dec_month_mar": "Maart",
+      "guide_dec_month_apr": "April",
+      "guide_dec_month_may": "Mei",
+      "guide_dec_month_jun": "Juni",
+      "guide_dec_month_jul": "Juli",
+      "guide_dec_month_aug": "Augustus",
+      "guide_dec_month_sep": "September",
+      "guide_dec_month_oct": "Oktober",
+      "guide_dec_month_nov": "November",
+      "guide_dec_month_dec": "December",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_NL = dict;

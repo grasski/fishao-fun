@@ -1169,8 +1169,28 @@
       "heavy_load_banner_title": "Strona jest teraz przeciążona",
       "heavy_load_banner_text": "Nie wszystkie dane mogą się teraz poprawnie wczytać lub zapisać z powodu dużego obciążenia. Spróbuj ponownie później.",
       "heavy_load_banner_retry": "Spróbuj ponownie",
-      "heavy_load_banner_close": "Zamknij powiadomienie"
-  };
+      "heavy_load_banner_close": "Zamknij powiadomienie",
+      "guide_dec_all_seasons": "Wszystkie sezony",
+      "guide_dec_season_available_now": "Dostępne teraz",
+      "guide_dec_season_in_season": "🟢 W sezonie",
+      "guide_dec_season_ending_soon": "⏳ Wkrótce się kończy",
+      "guide_dec_season_starting_soon": "🔜 Wkrótce się zaczyna",
+      "guide_dec_season_out_of_season": "🟠 Poza sezonem",
+      "guide_dec_col_level": "Wymagania",
+      "guide_dec_col_season": "Sezon",
+      "guide_dec_month_jan": "Styczeń",
+      "guide_dec_month_feb": "Luty",
+      "guide_dec_month_mar": "Marzec",
+      "guide_dec_month_apr": "Kwiecień",
+      "guide_dec_month_may": "Maj",
+      "guide_dec_month_jun": "Czerwiec",
+      "guide_dec_month_jul": "Lipiec",
+      "guide_dec_month_aug": "Sierpień",
+      "guide_dec_month_sep": "Wrzesień",
+      "guide_dec_month_oct": "Październik",
+      "guide_dec_month_nov": "Listopad",
+      "guide_dec_month_dec": "Grudzień",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_PL = dict;

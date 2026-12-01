@@ -1169,8 +1169,28 @@
       "heavy_load_banner_title": "Site-ul este momentan supraîncărcat",
       "heavy_load_banner_text": "Este posibil ca nu toate datele să se încarce sau să se salveze corect acum din cauza încărcării mari. Te rugăm să încerci din nou mai târziu.",
       "heavy_load_banner_retry": "Încearcă din nou",
-      "heavy_load_banner_close": "Închide notificarea"
-  };
+      "heavy_load_banner_close": "Închide notificarea",
+      "guide_dec_all_seasons": "Toate sezoanele",
+      "guide_dec_season_available_now": "Disponibil acum",
+      "guide_dec_season_in_season": "🟢 În sezon",
+      "guide_dec_season_ending_soon": "⏳ Se termină curând",
+      "guide_dec_season_starting_soon": "🔜 Începe curând",
+      "guide_dec_season_out_of_season": "🟠 În afara sezonului",
+      "guide_dec_col_level": "Cerințe",
+      "guide_dec_col_season": "Sezon",
+      "guide_dec_month_jan": "Ianuarie",
+      "guide_dec_month_feb": "Februarie",
+      "guide_dec_month_mar": "Martie",
+      "guide_dec_month_apr": "Aprilie",
+      "guide_dec_month_may": "Mai",
+      "guide_dec_month_jun": "Iunie",
+      "guide_dec_month_jul": "Iulie",
+      "guide_dec_month_aug": "August",
+      "guide_dec_month_sep": "Septembrie",
+      "guide_dec_month_oct": "Octombrie",
+      "guide_dec_month_nov": "Noiembrie",
+      "guide_dec_month_dec": "Decembrie",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_RO = dict;

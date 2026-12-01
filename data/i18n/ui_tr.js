@@ -1157,8 +1157,28 @@
       "heavy_load_banner_title": "Site şu anda aşırı yük altında",
       "heavy_load_banner_text": "Yoğunluk nedeniyle tüm veriler şu anda düzgün yüklenmeyebilir veya kaydedilmeyebilir. Lütfen daha sonra tekrar deneyin.",
       "heavy_load_banner_retry": "Tekrar dene",
-      "heavy_load_banner_close": "Bildirimi kapat"
-  };
+      "heavy_load_banner_close": "Bildirimi kapat",
+      "guide_dec_all_seasons": "Tüm sezonlar",
+      "guide_dec_season_available_now": "Şu an mevcut",
+      "guide_dec_season_in_season": "🟢 Sezonda",
+      "guide_dec_season_ending_soon": "⏳ Yakında bitiyor",
+      "guide_dec_season_starting_soon": "🔜 Yakında başlıyor",
+      "guide_dec_season_out_of_season": "🟠 Sezon dışı",
+      "guide_dec_col_level": "Gereksinimler",
+      "guide_dec_col_season": "Sezon",
+      "guide_dec_month_jan": "Ocak",
+      "guide_dec_month_feb": "Şubat",
+      "guide_dec_month_mar": "Mart",
+      "guide_dec_month_apr": "Nisan",
+      "guide_dec_month_may": "Mayıs",
+      "guide_dec_month_jun": "Haziran",
+      "guide_dec_month_jul": "Temmuz",
+      "guide_dec_month_aug": "Ağustos",
+      "guide_dec_month_sep": "Eylül",
+      "guide_dec_month_oct": "Ekim",
+      "guide_dec_month_nov": "Kasım",
+      "guide_dec_month_dec": "Aralık",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_TR = dict;

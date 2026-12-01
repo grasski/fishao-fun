@@ -1169,8 +1169,28 @@
       "heavy_load_banner_title": "Server je momentálně přetížený",
       "heavy_load_banner_text": "Všechna data se teď nemusí správně načíst nebo uložit. Zkuste to prosím později.",
       "heavy_load_banner_retry": "Zkusit znovu",
-      "heavy_load_banner_close": "Zavřít upozornění"
-  };
+      "heavy_load_banner_close": "Zavřít upozornění",
+      "guide_dec_all_seasons": "Všechny sezóny",
+      "guide_dec_season_available_now": "Dostupné nyní",
+      "guide_dec_season_in_season": "🟢 V sezóně",
+      "guide_dec_season_ending_soon": "⏳ Brzy končí",
+      "guide_dec_season_starting_soon": "🔜 Brzy začíná",
+      "guide_dec_season_out_of_season": "🟠 Mimo sezónu",
+      "guide_dec_col_level": "Požadavky",
+      "guide_dec_col_season": "Sezóna",
+      "guide_dec_month_jan": "Leden",
+      "guide_dec_month_feb": "Únor",
+      "guide_dec_month_mar": "Březen",
+      "guide_dec_month_apr": "Duben",
+      "guide_dec_month_may": "Květen",
+      "guide_dec_month_jun": "Červen",
+      "guide_dec_month_jul": "Červenec",
+      "guide_dec_month_aug": "Srpen",
+      "guide_dec_month_sep": "Září",
+      "guide_dec_month_oct": "Říjen",
+      "guide_dec_month_nov": "Listopad",
+      "guide_dec_month_dec": "Prosinec",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_CS = dict;

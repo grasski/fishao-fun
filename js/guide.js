@@ -175,45 +175,45 @@ var GUIDE_DECORATION_COLLECTIONS = [
 ];
 
 var GUIDE_DECORATIONS_DATA = [
-  { id: 1, type: "wall", fb: 100, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17 },
-  { id: 2, type: "wall", fb: 65, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17 },
-  { id: 3, type: "furniture", fb: 430, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 4, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 5, type: "floor", fb: 395, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17 },
-  { id: 7, type: "floor", fb: 265, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17 },
-  { id: 8, type: "furniture", fb: 215, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17 },
-  { id: 9, type: "furniture", fb: 2400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
+  { id: 1, type: "wall", fb: 100, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17  },
+  { id: 2, type: "wall", fb: 65, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17  },
+  { id: 3, type: "furniture", fb: 430, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 4, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 5, type: "floor", fb: 395, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17  },
+  { id: 7, type: "floor", fb: 265, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17  },
+  { id: 8, type: "furniture", fb: 215, fc: -1, rarity: 1, source: "EIIS_START", collectionId: 17  },
+  { id: 9, type: "furniture", fb: 2400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [2] },
   { id: 10, type: "furniture", fb: 245, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 11, type: "furniture", fb: 185, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 12, type: "furniture", fb: 115, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [17, 25] },
-  { id: 13, type: "furniture", fb: 130, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 14, type: "furniture", fb: 495, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 15, type: "furniture", fb: 230, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 16, type: "furniture", fb: 160, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17 },
-  { id: 17, type: "wall", fb: 540, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 18, type: "floor", fb: 810, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 19, type: "furniture", fb: 720, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 20, type: "furniture", fb: 1440, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 21, type: "furniture", fb: 450, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 22, type: "furniture", fb: 1260, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 23, type: "furniture", fb: 585, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 24, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 25, type: "furniture", fb: 1800, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 26, type: "furniture", fb: 495, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 27, type: "furniture", fb: 765, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 28, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 },
-  { id: 29, type: "wall", fb: 720, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 30, type: "floor", fb: 1120, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 31, type: "furniture", fb: 640, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 32, type: "furniture", fb: 2600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 33, type: "furniture", fb: 1440, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 34, type: "furniture", fb: 1280, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 35, type: "furniture", fb: 2560, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 36, type: "furniture", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 37, type: "furniture", fb: 3280, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 38, type: "furniture", fb: 400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [20, 25] },
-  { id: 39, type: "furniture", fb: 2320, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
-  { id: 40, type: "furniture", fb: 2800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 },
+  { id: 11, type: "furniture", fb: 185, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 12, type: "furniture", fb: 115, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [17, 25]  },
+  { id: 13, type: "furniture", fb: 130, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 14, type: "furniture", fb: 495, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 15, type: "furniture", fb: 230, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 16, type: "furniture", fb: 160, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 17  },
+  { id: 17, type: "wall", fb: 540, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19  },
+  { id: 18, type: "floor", fb: 810, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19  },
+  { id: 19, type: "furniture", fb: 720, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 27 },
+  { id: 20, type: "furniture", fb: 1440, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 19 },
+  { id: 21, type: "furniture", fb: 450, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19  },
+  { id: 22, type: "furniture", fb: 1260, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19  },
+  { id: 23, type: "furniture", fb: 585, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19  },
+  { id: 24, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 6 },
+  { id: 25, type: "furniture", fb: 1800, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 25 },
+  { id: 26, type: "furniture", fb: 495, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 12 },
+  { id: 27, type: "furniture", fb: 765, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 8 },
+  { id: 28, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 19 , unlockLevel: 22, season: [3, 4, 5, 6] },
+  { id: 29, type: "wall", fb: 720, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 4 },
+  { id: 30, type: "floor", fb: 1120, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 4 },
+  { id: 31, type: "furniture", fb: 640, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 11 },
+  { id: 32, type: "furniture", fb: 2600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 17 },
+  { id: 33, type: "furniture", fb: 1440, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 25 },
+  { id: 34, type: "furniture", fb: 1280, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 2 },
+  { id: 35, type: "furniture", fb: 2560, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 7 },
+  { id: 36, type: "furniture", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 14 },
+  { id: 37, type: "furniture", fb: 3280, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 78 },
+  { id: 38, type: "furniture", fb: 400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [20, 25]  },
+  { id: 39, type: "furniture", fb: 2320, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 37 },
+  { id: 40, type: "furniture", fb: 2800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 20 , unlockLevel: 5 },
   { id: 41, type: "furniture", fb: 2120, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
   { id: 42, type: "furniture", fb: 1150, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
   { id: 43, type: "furniture", fb: 1800, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
@@ -224,122 +224,122 @@ var GUIDE_DECORATIONS_DATA = [
   { id: 48, type: "furniture", fb: 1240, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
   { id: 49, type: "furniture", fb: 1600, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
   { id: 50, type: "furniture", fb: 1060, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
-  { id: 51, type: "furniture", fb: 15000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 52, type: "furniture", fb: 6300, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 53, type: "furniture", fb: 8700, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 54, type: "furniture", fb: 9600, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 55, type: "furniture", fb: 13200, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 56, type: "furniture", fb: 6600, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 57, type: "furniture", fb: 9000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 58, type: "furniture", fb: 15900, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 59, type: "furniture", fb: 14000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 60, type: "furniture", fb: 27000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 61, type: "furniture", fb: 7500, fc: -1, rarity: 5, source: "EIIS_MISSION_REWARD", collectionId: null },
-  { id: 62, type: "wall", fb: 5400, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
-  { id: 63, type: "floor", fb: 16900, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 },
+  { id: 51, type: "furniture", fb: 15000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 30 },
+  { id: 52, type: "furniture", fb: 6300, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 75 },
+  { id: 53, type: "furniture", fb: 8700, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 60 },
+  { id: 54, type: "furniture", fb: 9600, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 45 },
+  { id: 55, type: "furniture", fb: 13200, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 90, season: [3] },
+  { id: 56, type: "furniture", fb: 6600, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 120 },
+  { id: 57, type: "furniture", fb: 9000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 105 },
+  { id: 58, type: "furniture", fb: 15900, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 135 },
+  { id: 59, type: "furniture", fb: 14000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 150 },
+  { id: 60, type: "furniture", fb: 27000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 165 },
+  { id: 61, type: "furniture", fb: 7500, fc: -1, rarity: 5, source: "EIIS_MISSION_REWARD", collectionId: null , unlockLevel: -1 },
+  { id: 62, type: "wall", fb: 5400, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 22 , unlockLevel: 15 },
+  { id: 63, type: "floor", fb: 16900, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 22  },
   { id: 64, type: "wall", fb: 560, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
   { id: 65, type: "floor", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 21 },
-  { id: 66, type: "furniture", fb: 670, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 67, type: "furniture", fb: 1400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 68, type: "furniture", fb: 450, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
+  { id: 66, type: "furniture", fb: 670, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [2] },
+  { id: 67, type: "furniture", fb: 1400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [12] },
+  { id: 68, type: "furniture", fb: 450, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [1] },
   { id: 69, type: "furniture", fb: 840, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
-  { id: 70, type: "furniture", fb: 1395, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 71, type: "furniture", fb: 1650, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 72, type: "furniture", fb: 300, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 73, type: "furniture", fb: 800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [23, 25] },
-  { id: 74, type: "furniture", fb: 375, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 75, type: "furniture", fb: 1650, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 76, type: "furniture", fb: 980, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 77, type: "furniture", fb: 420, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 78, type: "furniture", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 79, type: "furniture", fb: 1100, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 80, type: "furniture", fb: 1950, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 81, type: "furniture", fb: 500, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 82, type: "furniture", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 83, type: "floor", fb: 1350, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 84, type: "wall", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 },
-  { id: 85, type: "wall", fb: 625, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 86, type: "wall", fb: 300, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 87, type: "wall", fb: 850, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 88, type: "wall", fb: 275, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 89, type: "wall", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 90, type: "wall", fb: 1575, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 91, type: "floor", fb: 940, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 },
-  { id: 92, type: "furniture", fb: 12000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 93, type: "furniture", fb: 1450, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 94, type: "furniture", fb: 2200, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 95, type: "furniture", fb: 550, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 96, type: "furniture", fb: 1725, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 97, type: "furniture", fb: 2300, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 98, type: "furniture", fb: 380, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 99, type: "furniture", fb: 740, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 100, type: "furniture", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 101, type: "furniture", fb: 1150, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 102, type: "furniture", fb: 25000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 103, type: "furniture", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
+  { id: 70, type: "furniture", fb: 1395, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [12] },
+  { id: 71, type: "furniture", fb: 1650, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [1] },
+  { id: 72, type: "furniture", fb: 300, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [2] },
+  { id: 73, type: "furniture", fb: 800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: [23, 25] , unlockLevel: 3, season: [12] },
+  { id: 74, type: "furniture", fb: 375, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 75, type: "furniture", fb: 1650, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 23 , unlockLevel: 50, season: [12] },
+  { id: 76, type: "furniture", fb: 980, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 77, type: "furniture", fb: 420, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 78, type: "furniture", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 79, type: "furniture", fb: 1100, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 80, type: "furniture", fb: 1950, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 81, type: "furniture", fb: 500, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 82, type: "furniture", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 83, type: "floor", fb: 1350, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [12] },
+  { id: 84, type: "wall", fb: 1700, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 18 , unlockLevel: 12, season: [1] },
+  { id: 85, type: "wall", fb: 625, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 86, type: "wall", fb: 300, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 87, type: "wall", fb: 850, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 88, type: "wall", fb: 275, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 89, type: "wall", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 90, type: "wall", fb: 1575, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 91, type: "floor", fb: 940, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 23 , season: [12] },
+  { id: 92, type: "furniture", fb: 12000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 52 },
+  { id: 93, type: "furniture", fb: 1450, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 18 },
+  { id: 94, type: "furniture", fb: 2200, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 20 },
+  { id: 95, type: "furniture", fb: 550, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 7, season: [4, 5, 6, 7, 8, 9] },
+  { id: 96, type: "furniture", fb: 1725, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 97, type: "furniture", fb: 2300, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 5 },
+  { id: 98, type: "furniture", fb: 380, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null , season: [10, 11, 12, 1, 2, 3] },
+  { id: 99, type: "furniture", fb: 740, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 8, season: [9] },
+  { id: 100, type: "furniture", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 28, season: [4] },
+  { id: 101, type: "furniture", fb: 1150, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 14, season: [5] },
+  { id: 102, type: "furniture", fb: 25000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 10 },
+  { id: 103, type: "furniture", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 5, season: [6] },
   { id: 104, type: "furniture", fb: 975, fc: -1, rarity: 2, source: "EIIS_MISSION_REWARD", collectionId: 25 },
-  { id: 105, type: "furniture", fb: 605, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
-  { id: 106, type: "furniture", fb: 720, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
+  { id: 105, type: "furniture", fb: 605, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 22 },
+  { id: 106, type: "furniture", fb: 720, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 , season: [9, 10, 11, 12, 1, 2, 3, 4, 5, 6] },
   { id: 107, type: "furniture", fb: 475, fc: -1, rarity: 1, source: "EIIS_MISSION_REWARD", collectionId: 25 },
-  { id: 108, type: "furniture", fb: 740, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
-  { id: 109, type: "furniture", fb: 740, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
-  { id: 110, type: "furniture", fb: 1000, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
+  { id: 108, type: "furniture", fb: 740, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 38 },
+  { id: 109, type: "furniture", fb: 740, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 70 },
+  { id: 110, type: "furniture", fb: 1000, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 35, season: [3, 4, 5] },
   { id: 111, type: "furniture", fb: 550, fc: -1, rarity: 1, source: "EIIS_MISSION_REWARD", collectionId: 25 },
   { id: 112, type: "furniture", fb: 625, fc: -1, rarity: 2, source: "EIIS_MISSION_REWARD", collectionId: 25 },
-  { id: 113, type: "furniture", fb: 780, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
+  { id: 113, type: "furniture", fb: 780, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 , season: [2, 3, 4, 5, 6, 7, 8, 9] },
   { id: 114, type: "furniture", fb: 695, fc: -1, rarity: 1, source: "EIIS_MISSION_REWARD", collectionId: 25 },
-  { id: 115, type: "furniture", fb: 990, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
-  { id: 116, type: "furniture", fb: 735, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 },
+  { id: 115, type: "furniture", fb: 990, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 80 },
+  { id: 116, type: "furniture", fb: 735, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 25 , unlockLevel: 4 },
   { id: 117, type: "furniture", fb: 3000, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: 24 },
-  { id: 118, type: "furniture", fb: 4000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: [20, 24] },
+  { id: 118, type: "furniture", fb: 4000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: [20, 24] , unlockLevel: 19 },
   { id: 119, type: "furniture", fb: 6000, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: 24 },
   { id: 120, type: "furniture", fb: 8000, fc: -1, rarity: 4, source: "EIIS_MISSION_REWARD", collectionId: 24 },
-  { id: 121, type: "furniture", fb: 10000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 24 },
+  { id: 121, type: "furniture", fb: 10000, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 24 , unlockLevel: 52 },
   { id: 122, type: "furniture", fb: 12000, fc: -1, rarity: 4, source: "EIIS_MISSION_REWARD", collectionId: 24 },
   { id: 123, type: "furniture", fb: 14000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 24 },
   { id: 124, type: "furniture", fb: 16000, fc: -1, rarity: 5, source: "EIIS_MISSION_REWARD", collectionId: 24 },
   { id: 125, type: "furniture", fb: 18000, fc: -1, rarity: 5, source: "EIIS_MISSION_REWARD", collectionId: 24 },
-  { id: 126, type: "furniture", fb: 500, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 24 },
-  { id: 127, type: "furniture", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 24 },
+  { id: 126, type: "furniture", fb: 500, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 24  },
+  { id: 127, type: "furniture", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 24 , unlockLevel: 11 },
   { id: 128, type: "furniture", fb: 2000, fc: -1, rarity: 2, source: "EIIS_MISSION_REWARD", collectionId: 24 },
-  { id: 129, type: "furniture", fb: 2400, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 24 },
+  { id: 129, type: "furniture", fb: 2400, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 24 , unlockLevel: 21 },
   { id: 130, type: "furniture", fb: 0, fc: -1, rarity: 1, source: "EIIS_MISSION_REWARD", collectionId: null },
   { id: 131, type: "wall", fb: 2100, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
-  { id: 132, type: "floor", fb: 1200, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 133, type: "floor", fb: 2400, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 134, type: "floor", fb: 815, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 135, type: "floor", fb: 650, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 136, type: "floor", fb: 1150, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 137, type: "floor", fb: 2800, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 138, type: "floor", fb: 2000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 139, type: "floor", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 140, type: "floor", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 141, type: "floor", fb: 800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 142, type: "floor", fb: 600, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null },
-  { id: 143, type: "furniture", fb: 275, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 144, type: "furniture", fb: 165, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 145, type: "furniture", fb: 7000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 146, type: "furniture", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 147, type: "furniture", fb: 1200, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 148, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 149, type: "furniture", fb: 200, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 150, type: "furniture", fb: 750, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 151, type: "furniture", fb: 900, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 152, type: "furniture", fb: 800, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 153, type: "furniture", fb: 120, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
+  { id: 132, type: "floor", fb: 1200, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 7 },
+  { id: 133, type: "floor", fb: 2400, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 50 },
+  { id: 134, type: "floor", fb: 815, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 2 },
+  { id: 135, type: "floor", fb: 650, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 27 },
+  { id: 136, type: "floor", fb: 1150, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 12 },
+  { id: 137, type: "floor", fb: 2800, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 70 },
+  { id: 138, type: "floor", fb: 2000, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 31 },
+  { id: 139, type: "floor", fb: 1600, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 15 },
+  { id: 140, type: "floor", fb: 1400, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 7 },
+  { id: 141, type: "floor", fb: 800, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null , unlockLevel: 3 },
+  { id: 142, type: "floor", fb: 600, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: null  },
+  { id: 143, type: "furniture", fb: 275, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 30 },
+  { id: 144, type: "furniture", fb: 165, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 25 },
+  { id: 145, type: "furniture", fb: 7000, fc: -1, rarity: 5, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 5 },
+  { id: 146, type: "furniture", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 40 },
+  { id: 147, type: "furniture", fb: 1200, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 2 },
+  { id: 148, type: "furniture", fb: 900, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26  },
+  { id: 149, type: "furniture", fb: 200, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 5 },
+  { id: 150, type: "furniture", fb: 750, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 2 },
+  { id: 151, type: "furniture", fb: 900, fc: -1, rarity: 3, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 50 },
+  { id: 152, type: "furniture", fb: 800, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 30 },
+  { id: 153, type: "furniture", fb: 120, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
   { id: 154, type: "furniture", fb: 800, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 155, type: "furniture", fb: 320, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 156, type: "furniture", fb: 1100, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 157, type: "furniture", fb: 540, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 158, type: "furniture", fb: 1330, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 159, type: "furniture", fb: 230, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 160, type: "furniture", fb: 520, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 161, type: "furniture", fb: 770, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 162, type: "furniture", fb: 180, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 170, type: "wall", fb: 400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 171, type: "floor", fb: 550, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 },
-  { id: 172, type: "wall", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
-  { id: 173, type: "floor", fb: 720, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 },
+  { id: 155, type: "furniture", fb: 320, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 , unlockLevel: 15 },
+  { id: 156, type: "furniture", fb: 1100, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 , unlockLevel: 25 },
+  { id: 157, type: "furniture", fb: 540, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
+  { id: 158, type: "furniture", fb: 1330, fc: -1, rarity: 4, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
+  { id: 159, type: "furniture", fb: 230, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27 , unlockLevel: 8 },
+  { id: 160, type: "furniture", fb: 520, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 , unlockLevel: 27 },
+  { id: 161, type: "furniture", fb: 770, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27 , unlockLevel: 33 },
+  { id: 162, type: "furniture", fb: 180, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
+  { id: 170, type: "wall", fb: 400, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 2 },
+  { id: 171, type: "floor", fb: 550, fc: -1, rarity: 1, source: "EIIS_DECORATION_SHOP", collectionId: 26 , unlockLevel: 2 },
+  { id: 172, type: "wall", fb: 350, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
+  { id: 173, type: "floor", fb: 720, fc: -1, rarity: 2, source: "EIIS_DECORATION_SHOP", collectionId: 27  },
   { id: 174, type: "furniture", fb: 400, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
   { id: 175, type: "furniture", fb: 800, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
   { id: 176, type: "furniture", fb: 1200, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
@@ -347,66 +347,66 @@ var GUIDE_DECORATIONS_DATA = [
   { id: 178, type: "furniture", fb: 2000, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
   { id: 179, type: "furniture", fb: 1300, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
   { id: 180, type: "furniture", fb: 450, fc: -1, rarity: 3, source: "EIIS_MISSION_REWARD", collectionId: null },
-  { id: 181, type: "wall", fb: 550, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 182, type: "floor", fb: 100, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 183, type: "furniture", fb: 920, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 184, type: "furniture", fb: 200, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 185, type: "furniture", fb: 1420, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 186, type: "furniture", fb: 700, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 187, type: "furniture", fb: 350, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 188, type: "furniture", fb: 220, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 189, type: "furniture", fb: 1100, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 190, type: "furniture", fb: 400, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 191, type: "furniture", fb: 1700, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 192, type: "furniture", fb: 840, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79 },
-  { id: 193, type: "wall", fb: 980, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 194, type: "floor", fb: 220, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 195, type: "furniture", fb: 1250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 196, type: "furniture", fb: 440, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 197, type: "furniture", fb: 1950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 198, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 199, type: "furniture", fb: 160, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 200, type: "furniture", fb: 620, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 201, type: "furniture", fb: 850, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 202, type: "furniture", fb: 250, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 203, type: "furniture", fb: 4400, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 204, type: "furniture", fb: 1290, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80 },
-  { id: 205, type: "wall", fb: 490, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 206, type: "floor", fb: 3050, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 207, type: "furniture", fb: 770, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 208, type: "furniture", fb: 100, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 209, type: "furniture", fb: 110, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 210, type: "furniture", fb: 130, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 211, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 212, type: "furniture", fb: 980, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 213, type: "furniture", fb: 2900, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 214, type: "furniture", fb: 300, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 215, type: "furniture", fb: 750, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 216, type: "furniture", fb: 1330, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 81 },
-  { id: 217, type: "wall", fb: 3000, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 218, type: "floor", fb: 900, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 219, type: "furniture", fb: 12000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 220, type: "furniture", fb: 2950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 221, type: "furniture", fb: 500, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 222, type: "furniture", fb: 900, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 223, type: "furniture", fb: 880, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 224, type: "furniture", fb: 1400, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 225, type: "furniture", fb: 20000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 226, type: "furniture", fb: 3000, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 227, type: "furniture", fb: 2970, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 228, type: "furniture", fb: 2950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82 },
-  { id: 229, type: "wall", fb: 1250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 230, type: "floor", fb: 1350, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 231, type: "furniture", fb: 11000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 232, type: "furniture", fb: 620, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 233, type: "furniture", fb: 890, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 234, type: "furniture", fb: 3100, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 235, type: "furniture", fb: 720, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 236, type: "furniture", fb: 2250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 237, type: "furniture", fb: 1105, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 238, type: "furniture", fb: 1440, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 239, type: "furniture", fb: 2950, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 },
-  { id: 240, type: "furniture", fb: 18000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 83 }
+  { id: 181, type: "wall", fb: 550, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 182, type: "floor", fb: 100, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 183, type: "furniture", fb: 920, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 184, type: "furniture", fb: 200, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 185, type: "furniture", fb: 1420, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 186, type: "furniture", fb: 700, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 187, type: "furniture", fb: 350, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 188, type: "furniture", fb: 220, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 189, type: "furniture", fb: 1100, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 190, type: "furniture", fb: 400, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 191, type: "furniture", fb: 1700, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 192, type: "furniture", fb: 840, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 79  },
+  { id: 193, type: "wall", fb: 980, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 194, type: "floor", fb: 220, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 195, type: "furniture", fb: 1250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 196, type: "furniture", fb: 440, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 197, type: "furniture", fb: 1950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 198, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 199, type: "furniture", fb: 160, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 200, type: "furniture", fb: 620, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 201, type: "furniture", fb: 850, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 202, type: "furniture", fb: 250, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 203, type: "furniture", fb: 4400, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 204, type: "furniture", fb: 1290, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 80  },
+  { id: 205, type: "wall", fb: 490, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 206, type: "floor", fb: 3050, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 207, type: "furniture", fb: 770, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 208, type: "furniture", fb: 100, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 209, type: "furniture", fb: 110, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 210, type: "furniture", fb: 130, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 211, type: "furniture", fb: 150, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 212, type: "furniture", fb: 980, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 213, type: "furniture", fb: 2900, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 214, type: "furniture", fb: 300, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 215, type: "furniture", fb: 750, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 216, type: "furniture", fb: 1330, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 81  },
+  { id: 217, type: "wall", fb: 3000, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 218, type: "floor", fb: 900, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 219, type: "furniture", fb: 12000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 220, type: "furniture", fb: 2950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 221, type: "furniture", fb: 500, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 222, type: "furniture", fb: 900, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 223, type: "furniture", fb: 880, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 224, type: "furniture", fb: 1400, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 225, type: "furniture", fb: 20000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 226, type: "furniture", fb: 3000, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 227, type: "furniture", fb: 2970, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 228, type: "furniture", fb: 2950, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 82  },
+  { id: 229, type: "wall", fb: 1250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 230, type: "floor", fb: 1350, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 231, type: "furniture", fb: 11000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 232, type: "furniture", fb: 620, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 233, type: "furniture", fb: 890, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 234, type: "furniture", fb: 3100, fc: -1, rarity: 4, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 235, type: "furniture", fb: 720, fc: -1, rarity: 1, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 236, type: "furniture", fb: 2250, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 237, type: "furniture", fb: 1105, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 238, type: "furniture", fb: 1440, fc: -1, rarity: 2, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 239, type: "furniture", fb: 2950, fc: -1, rarity: 3, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  },
+  { id: 240, type: "furniture", fb: 18000, fc: -1, rarity: 5, source: "EIIS_FURNITURE_FACTORY", collectionId: 83  }
 ];
 
 if (typeof window !== 'undefined') {
@@ -1497,7 +1497,148 @@ function formatDecorationPriceFbHtml(fbVal) {
   if (isFinite(fb) && fb === 0) {
     return '<span class="shop-free-badge">' + escapeHtml(t('guide_shop_free')) + '</span>';
   }
+  if (isFinite(fb) && fb > 0) {
+    var locale = typeof getLang === 'function' ? getLang() : 'cs';
+    return '<span class="price-range-single price-today-val">' + escapeHtml(fb.toLocaleString(locale)) + '</span>';
+  }
   return formatShopPriceFbHtml(fbVal);
+}
+
+var _decMonthKeyMap = {
+  january: 'guide_dec_month_jan',
+  february: 'guide_dec_month_feb',
+  march: 'guide_dec_month_mar',
+  april: 'guide_dec_month_apr',
+  may: 'guide_dec_month_may',
+  june: 'guide_dec_month_jun',
+  july: 'guide_dec_month_jul',
+  august: 'guide_dec_month_aug',
+  september: 'guide_dec_month_sep',
+  october: 'guide_dec_month_oct',
+  november: 'guide_dec_month_nov',
+  december: 'guide_dec_month_dec'
+};
+
+function translateDecorationRequirement(val) {
+  if (!val) return '';
+  var s = String(val).trim();
+  var lower = s.toLowerCase();
+  var lvlMatch = s.match(/^(?:Level\s+)?(\d+)$/i);
+  if (lvlMatch) return t('loc_unlock_level', { level: lvlMatch[1] });
+  return s;
+}
+
+function renderDecorationLevelBadge(unlockLevel) {
+  if (!unlockLevel) return '<span style="color:var(--text-muted);">—</span>';
+  var s = String(unlockLevel).trim();
+  if (s === '-1') {
+    return '<span style="color:var(--text-muted);" aria-label="unknown">?</span>';
+  }
+  var lvlMatch = s.match(/^(?:Level\s+)?(\d+)$/i);
+  if (!lvlMatch) {
+    return '<span class="loc-unlock-badge unlock-level">' + escapeHtml(translateDecorationRequirement(s)) + '</span>';
+  }
+  var reqLevel = parseInt(lvlMatch[1], 10);
+  var lvlText = t('loc_unlock_level', { level: reqLevel });
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  if (isLoggedIn) {
+    var myLvl = typeof getCurrentPlayerLevel === 'function' ? getCurrentPlayerLevel() : null;
+    if (myLvl === null) {
+      return '<button type="button" class="loc-unlock-badge unlock-level is-clickable" ' +
+        'onclick="window.fishaoApp.openProfileLevelSetup()" ' +
+        'title="' + escapeHtml(t('loc_level_click_to_set_title', { need: reqLevel })) + '">⭐ ' + escapeHtml(lvlText) + '</button>';
+    }
+    if (myLvl < reqLevel) {
+      return '<button type="button" class="loc-unlock-badge unlock-level is-locked is-clickable" ' +
+        'onclick="window.fishaoApp.openProfileLevelSetup()" ' +
+        'title="' + escapeHtml(t('loc_locked_level_title', { need: reqLevel, have: myLvl })) + '">🔒 ' + escapeHtml(lvlText) + '</button>';
+    }
+    return '<span class="loc-unlock-badge unlock-level is-unlocked" ' +
+      'title="' + escapeHtml(t('loc_unlocked_level_title', { need: reqLevel, have: myLvl })) + '">🔓 ' + escapeHtml(lvlText) + '</span>';
+  }
+  return '<span class="loc-unlock-badge unlock-level" ' +
+    'title="' + escapeHtml(t('loc_unlock_level_title', { level: reqLevel })) + '">⭐ ' + escapeHtml(lvlText) + '</span>';
+}
+
+var _decMonthNumMap = {
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+};
+
+var _decMonthKeyList = [
+  null,
+  'guide_dec_month_jan', 'guide_dec_month_feb', 'guide_dec_month_mar', 'guide_dec_month_apr',
+  'guide_dec_month_may', 'guide_dec_month_jun', 'guide_dec_month_jul', 'guide_dec_month_aug',
+  'guide_dec_month_sep', 'guide_dec_month_oct', 'guide_dec_month_nov', 'guide_dec_month_dec'
+];
+
+function getDecorationSeasonStatus(val) {
+  if (!val) return { isAlways: true, inSeason: true, endingSoon: false, startingSoon: false };
+  var curMonth = (new Date()).getMonth() + 1;
+  var nextMonth = (curMonth % 12) + 1;
+  if (Array.isArray(val)) {
+    if (val.length === 0) return { isAlways: true, inSeason: true, endingSoon: false, startingSoon: false };
+    var inSeason = val.indexOf(curMonth) !== -1;
+    var endingSoon = inSeason && val.indexOf(nextMonth) === -1;
+    var startingSoon = !inSeason && val.indexOf(nextMonth) !== -1;
+    return { isAlways: false, inSeason: inSeason, endingSoon: endingSoon, startingSoon: startingSoon };
+  }
+  var s = String(val).trim().toLowerCase();
+  if (s === 'always') return { isAlways: true, inSeason: true, endingSoon: false, startingSoon: false };
+  var startM = null;
+  var endM = null;
+  if (_decMonthNumMap[s]) {
+    startM = _decMonthNumMap[s];
+    endM = _decMonthNumMap[s];
+  } else if (s.indexOf('-') !== -1) {
+    var parts = s.split('-');
+    if (parts.length === 2) {
+      startM = _decMonthNumMap[parts[0].trim()] || null;
+      endM = _decMonthNumMap[parts[1].trim()] || null;
+    }
+  }
+  if (!startM || !endM) return { isAlways: false, inSeason: false, endingSoon: false, startingSoon: false };
+  var inSeasonStr = (startM <= endM)
+    ? (curMonth >= startM && curMonth <= endM)
+    : (curMonth >= startM || curMonth <= endM);
+  var endingSoonStr = inSeasonStr && (endM === curMonth);
+  var startingSoonStr = !inSeasonStr && (startM === nextMonth);
+  return { isAlways: false, inSeason: inSeasonStr, endingSoon: endingSoonStr, startingSoon: startingSoonStr };
+}
+
+function isDecorationInSeason(val) {
+  return getDecorationSeasonStatus(val).inSeason;
+}
+
+function renderDecorationSeasonBadge(val) {
+  if (!val || (Array.isArray(val) && val.length === 0)) return '<span style="color:var(--text-muted);">—</span>';
+  var inSeason = isDecorationInSeason(val);
+  var sClass = inSeason ? 'date-badge in-season' : 'date-badge out-of-season';
+  var sTitle = escapeHtml(t(inSeason ? 'date_in_season_title' : 'date_out_of_season_title'));
+  return '<div class="' + sClass + '" title="' + sTitle + '"><span class="date-icon">📅</span> ' + escapeHtml(translateDecorationSeason(val)) + '</div>';
+}
+
+function translateDecorationSeason(val) {
+  if (!val) return '';
+  if (Array.isArray(val)) {
+    if (val.length === 0) return '';
+    var k1 = _decMonthKeyList[val[0]];
+    if (val.length === 1) return k1 ? t(k1) : String(val[0]);
+    var k2 = _decMonthKeyList[val[val.length - 1]];
+    return (k1 ? t(k1) : String(val[0])) + '–' + (k2 ? t(k2) : String(val[val.length - 1]));
+  }
+  var s = String(val).trim();
+  var lower = s.toLowerCase();
+  if (_decMonthKeyMap[lower]) return t(_decMonthKeyMap[lower]);
+  if (s.indexOf('-') !== -1) {
+    var parts = s.split('-');
+    if (parts.length === 2) {
+      var m1 = _decMonthKeyMap[parts[0].trim().toLowerCase()];
+      var m2 = _decMonthKeyMap[parts[1].trim().toLowerCase()];
+      if (m1 && m2) return t(m1) + ' – ' + t(m2);
+    }
+  }
+  return s;
 }
 
 var _decCollectionById = null;
@@ -1627,7 +1768,6 @@ function getFilteredDecorations() {
   var qNorm = normStr(guideDecSearchQuery || '');
   var curLang = typeof getLang === 'function' ? getLang() : 'cs';
   var filtered = GUIDE_DECORATIONS_DATA.filter(function (item) {
-    if (guideDecTypeFilter !== 'all' && item.type !== guideDecTypeFilter) return false;
     if (guideDecCollectionFilter === 'none') {
       if (getItemCollectionIds(item).length > 0) return false;
     } else if (guideDecCollectionFilter) {
@@ -1637,6 +1777,15 @@ function getFilteredDecorations() {
     }
     if (guideDecRarityFilter && String(item.rarity) !== String(guideDecRarityFilter)) return false;
     if (guideDecSourceFilter && item.source !== guideDecSourceFilter) return false;
+    if (typeof guideDecSeasonFilter !== 'undefined' && guideDecSeasonFilter) {
+      var st = getDecorationSeasonStatus(item.season);
+      if (guideDecSeasonFilter === 'available_now' && !st.inSeason) return false;
+      if (guideDecSeasonFilter === 'in_season' && (st.isAlways || !st.inSeason)) return false;
+      if (guideDecSeasonFilter === 'ending_soon' && !st.endingSoon) return false;
+      if (guideDecSeasonFilter === 'starting_soon' && !st.startingSoon) return false;
+      if (guideDecSeasonFilter === 'out_of_season' && (!item.season || st.isAlways || st.inSeason)) return false;
+      if (guideDecSeasonFilter === 'always' && !st.isAlways) return false;
+    }
     if (qNorm && !matchesDecorationSearch(item, qNorm)) return false;
     return true;
   });
@@ -1695,6 +1844,13 @@ function onGuideDecSourceChange(val) {
   renderGuideDecorationsTable();
 }
 
+var guideDecSeasonFilter = '';
+
+function onGuideDecSeasonChange(val) {
+  guideDecSeasonFilter = val || '';
+  renderGuideDecorationsTable();
+}
+
 function onGuideDecSortChange(val) {
   guideDecSortBy = val || 'id_asc';
   renderGuideDecorationsTable();
@@ -1706,6 +1862,7 @@ function resetGuideDecFilters() {
   guideDecSearchQuery = '';
   guideDecRarityFilter = '';
   guideDecSourceFilter = '';
+  guideDecSeasonFilter = '';
   guideDecSortBy = 'id_asc';
   renderGuideView('decorations');
 }
@@ -1714,11 +1871,27 @@ function renderGuideDecorationsToolbar() {
   var box = document.getElementById('guideCalcBox');
   if (!box) return;
 
-  var counts = { all: GUIDE_DECORATIONS_DATA.length, furniture: 0, floor: 0, wall: 0 };
+  var seasonCounts = {
+    available_now: 0,
+    in_season: 0,
+    ending_soon: 0,
+    starting_soon: 0,
+    out_of_season: 0,
+    always: 0
+  };
   var colCounts = Object.create(null);
   var unassignedCount = 0;
   GUIDE_DECORATIONS_DATA.forEach(function (d) {
-    if (counts[d.type] !== undefined) counts[d.type]++;
+    var st = getDecorationSeasonStatus(d.season);
+    if (st.inSeason) seasonCounts.available_now++;
+    if (st.isAlways) {
+      seasonCounts.always++;
+    } else if (d.season) {
+      if (st.inSeason) seasonCounts.in_season++;
+      else seasonCounts.out_of_season++;
+      if (st.endingSoon) seasonCounts.ending_soon++;
+      if (st.startingSoon) seasonCounts.starting_soon++;
+    }
     var cids = getItemCollectionIds(d);
     if (cids.length > 0) {
       cids.forEach(function (cid) {
@@ -1730,17 +1903,18 @@ function renderGuideDecorationsToolbar() {
     }
   });
 
-  var types = [
-    { key: 'all', label: t('guide_dec_type_all', { count: counts.all }) },
-    { key: 'furniture', label: t('guide_dec_type_furniture', { count: counts.furniture }) },
-    { key: 'floor', label: t('guide_dec_type_floor', { count: counts.floor }) },
-    { key: 'wall', label: t('guide_dec_type_wall', { count: counts.wall }) }
+  var seasonFilterDefs = [
+    { key: 'available_now', label: t('guide_dec_season_available_now') },
+    { key: 'in_season', label: t('guide_dec_season_in_season') },
+    { key: 'ending_soon', label: t('guide_dec_season_ending_soon') },
+    { key: 'starting_soon', label: t('guide_dec_season_starting_soon') },
+    { key: 'out_of_season', label: t('guide_dec_season_out_of_season') }
   ];
-
-  var pillsHtml = types.map(function (tp) {
-    var cls = 'pill-btn' + (guideDecTypeFilter === tp.key ? ' active' : '');
-    return '<button type="button" class="' + cls + '" onclick="window.fishaoApp.setGuideDecType(\'' + tp.key + '\')">' + escapeHtml(tp.label) + '</button>';
-  }).join('');
+  var seasonOpts = '<option value="">' + escapeHtml(t('guide_dec_all_seasons')) + '</option>' +
+    seasonFilterDefs.map(function (sf) {
+      var sSel = (guideDecSeasonFilter === sf.key) ? ' selected' : '';
+      return '<option value="' + escapeHtml(sf.key) + '"' + sSel + '>' + escapeHtml(sf.label) + ' (' + (seasonCounts[sf.key] || 0) + ')</option>';
+    }).join('');
 
   var colOpts = '<option value="">' + escapeHtml(t('guide_dec_all_collections')) + '</option>' +
     '<option value="none"' + (guideDecCollectionFilter === 'none' ? ' selected' : '') + '>' +
@@ -1786,7 +1960,6 @@ function renderGuideDecorationsToolbar() {
 
   box.innerHTML =
     '<div class="shop-filter-bar">' +
-      '<div class="shop-cat-pills">' + pillsHtml + '</div>' +
       '<div class="shop-controls-row">' +
         '<div class="search-input-wrapper">' +
           '<span class="search-icon">🔍</span>' +
@@ -1803,6 +1976,9 @@ function renderGuideDecorationsToolbar() {
         '</select>' +
         '<select id="guideDecSourceSelect" class="filter-control dec-select-control" aria-label="' + escapeHtml(t('guide_dec_col_source')) + '" onchange="window.fishaoApp.onGuideDecSourceChange(this.value)">' +
           sourceOpts +
+        '</select>' +
+        '<select id="guideDecSeasonSelect" class="filter-control dec-select-control" aria-label="' + escapeHtml(t('guide_dec_col_season')) + '" onchange="window.fishaoApp.onGuideDecSeasonChange(this.value)">' +
+          seasonOpts +
         '</select>' +
         '<select id="guideDecSortSelect" class="filter-control dec-select-control" onchange="window.fishaoApp.onGuideDecSortChange(this.value)">' +
           sortOpts +
@@ -1831,15 +2007,16 @@ function renderGuideDecorationsTable() {
   thead.innerHTML = '<tr>' +
     '<th style="width:82px;">' + escapeHtml(t('guide_shop_col_img')) + '</th>' +
     '<th>' + escapeHtml(t('guide_dec_col_name')) + '</th>' +
-    '<th>' + escapeHtml(t('guide_shop_col_cat')) + '</th>' +
     '<th>' + escapeHtml(t('guide_dec_col_collection')) + '</th>' +
     '<th>' + escapeHtml(t('guide_dec_col_rarity')) + '</th>' +
     '<th>' + escapeHtml(t('guide_dec_col_source')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_dec_col_level')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_dec_col_season')) + '</th>' +
     '<th>' + escapeHtml(t('guide_shop_col_price_fb')) + '</th>' +
   '</tr>';
 
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 28px 14px; color: var(--text-muted);">' +
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 28px 14px; color: var(--text-muted);">' +
       escapeHtml(t('guide_dec_empty')) + '</td></tr>';
     return;
   }
@@ -1847,13 +2024,16 @@ function renderGuideDecorationsTable() {
   tbody.innerHTML = filtered.map(function (item) {
     var name = getShopItemTextSafe('decoration_' + item.id, '#' + item.id);
     var imgHtml = renderShopItemImage('decoration', item.id, name);
-    return '<tr onclick="window.fishaoApp.openGuideShopItemModal(\'decoration\', ' + item.id + ')">' +
+    var lvlHtml = renderDecorationLevelBadge(item.unlockLevel);
+    var seasonHtml = renderDecorationSeasonBadge(item.season);
+    return '<tr class="dec-no-modal-row">' +
       '<td>' + imgHtml + '</td>' +
       '<td><div class="shop-item-name-row"><span class="shop-item-title">' + escapeHtml(name) + '</span></div></td>' +
-      '<td>' + renderDecorationTypeBadge(item.type) + '</td>' +
       '<td>' + renderDecorationCollectionBadges(item.collectionId) + '</td>' +
       '<td>' + renderDecorationRarityBadge(item.rarity) + '</td>' +
       '<td>' + renderDecorationSourceBadge(item.source) + '</td>' +
+      '<td>' + lvlHtml + '</td>' +
+      '<td>' + seasonHtml + '</td>' +
       '<td>' + formatDecorationPriceFbHtml(item.fb) + '</td>' +
     '</tr>';
   }).join('');

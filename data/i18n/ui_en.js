@@ -1157,8 +1157,28 @@
       "heavy_load_banner_title": "The site is under heavy load",
       "heavy_load_banner_text": "Some data may not load or save properly right now due to heavy load. Please try again later.",
       "heavy_load_banner_retry": "Try again",
-      "heavy_load_banner_close": "Dismiss notice"
-  };
+      "heavy_load_banner_close": "Dismiss notice",
+      "guide_dec_all_seasons": "All seasons",
+      "guide_dec_season_available_now": "Available now",
+      "guide_dec_season_in_season": "🟢 In season",
+      "guide_dec_season_ending_soon": "⏳ Ending soon",
+      "guide_dec_season_starting_soon": "🔜 Starting soon",
+      "guide_dec_season_out_of_season": "🟠 Out of season",
+      "guide_dec_col_level": "Requirements",
+      "guide_dec_col_season": "Season",
+      "guide_dec_month_jan": "January",
+      "guide_dec_month_feb": "February",
+      "guide_dec_month_mar": "March",
+      "guide_dec_month_apr": "April",
+      "guide_dec_month_may": "May",
+      "guide_dec_month_jun": "June",
+      "guide_dec_month_jul": "July",
+      "guide_dec_month_aug": "August",
+      "guide_dec_month_sep": "September",
+      "guide_dec_month_oct": "October",
+      "guide_dec_month_nov": "November",
+      "guide_dec_month_dec": "December",
+};
 
   if (typeof window !== 'undefined') {
     window.FISHAO_I18N_UI_EN = dict;
