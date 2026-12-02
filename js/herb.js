@@ -12,6 +12,7 @@ var HERB_CACHE_KEY = 'fishao_herb_daily_v1';
 var HERB_POPUP_DISABLED_KEY = 'fishao_herb_popup_disabled_v1';
 var HERB_POPUP_SEEN_DATE_KEY = 'fishao_herb_popup_seen_date_v1';
 var HERB_MISSING_RETRY_MS = 3 * 60 * 1000;
+var HERB_PERIODIC_CHECK_MS = 5 * 60 * 1000;
 
 var currentHerbDaily = null;
 var _herbSyncInFlight = null;
@@ -434,6 +435,12 @@ function bindHerbAutoRefresh() {
   if (typeof window !== 'undefined') {
     window.addEventListener('focus', checkOnResume);
   }
+  setInterval(function () {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    if (!isHerbDataFreshToday(currentHerbDaily) && _herbFirestoreMod && _herbFirestoreRef) {
+      syncHerbDailyFromFirestore(_herbFirestoreMod, _herbFirestoreRef, false);
+    }
+  }, HERB_PERIODIC_CHECK_MS);
 }
 
 async function syncHerbDailyFromFirestore(firestoreModule, herbDocRef, force) {

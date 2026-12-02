@@ -1,16 +1,10 @@
 name: Sync Daily Herb
 
 on:
-  workflow_call:
-    inputs:
-      dry_run:
-        description: 'Fetch Herb data without writing to Firestore'
-        type: boolean
-        default: false
-      force:
-        description: 'Force sync even if already synced today'
-        type: boolean
-        default: false
+  schedule:
+    # Backup trigger at 00:15 UTC every day including Sundays
+    # (primary trigger runs via cron-job.org at 00:12 UTC; herb_daily skips duplicate runs)
+    - cron: '15 0 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
