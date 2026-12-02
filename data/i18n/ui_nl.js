@@ -54,6 +54,7 @@
       "auth_notice_default": "Voor deze actie moet je inloggen met een Google-account.",
       "auth_notice_points": "Log in met Google om clubpunten in te stellen.",
       "auth_notice_price": "Log in met Google om een Fish Market-prijs toe te voegen.",
+      "auth_profile_load_failed": "Kon je profiel niet laden of aanmaken. Vernieuw de pagina of controleer je verbinding en browserextensies.",
       "auth_signin_failed": "Inloggen mislukt: {msg}",
       "auth_unauth_domain": "Domein {domain} is niet geautoriseerd in Firebase Console -> Authentication -> Settings -> Authorized domains.",
       "auth_welcome_new_user": "Welkom bij FISHAO! Stel je spelersnaam en avatar in.",

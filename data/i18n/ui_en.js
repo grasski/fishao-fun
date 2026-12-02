@@ -54,6 +54,7 @@
       "auth_notice_default": "You must sign in with a Google account for this action.",
       "auth_notice_points": "Sign in with Google to set club points.",
       "auth_notice_price": "Please sign in with Google to submit a Fish Market price.",
+      "auth_profile_load_failed": "Could not load or create your profile. Please refresh the page or check your connection and browser extensions.",
       "auth_signin_failed": "Sign-in failed: {msg}",
       "auth_unauth_domain": "Domain {domain} is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.",
       "auth_welcome_new_user": "Welcome to FISHAO! Please set your player nickname and avatar.",

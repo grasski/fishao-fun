@@ -845,6 +845,16 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     var userDocExists = false;
     var lastAppliedProfileSig = "";
     var activeBoundClubId = cachedClubId || "";
+    var profileLoadErrorNotified = false;
+    var notifyProfileLoadFailed = function (err) {
+      if (profileLoadErrorNotified) return;
+      if (!currentUser || currentUser.uid !== user.uid) return;
+      if (typeof isFirestoreAvailabilityError === "function" && isFirestoreAvailabilityError(err)) return;
+      profileLoadErrorNotified = true;
+      if (typeof showToast === "function") {
+        showToast(t('auth_profile_load_failed'), "error");
+      }
+    };
 
     if (hadCachedProfile && userProfile) {
       try {
@@ -997,6 +1007,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
           }
         } catch (bootstrapErr) {
           console.warn("User profile bootstrap skipped/failed:", bootstrapErr);
+          notifyProfileLoadFailed(bootstrapErr);
           return;
         } finally {
           isBootstrappingNewUser = false;
@@ -1072,10 +1083,14 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
     }, function (err) {
       console.warn("User profile snapshot warning:", err);
+      notifyProfileLoadFailed(err);
     });
 
   } catch (err) {
     console.error("Failed to load profile:", err);
+    if (typeof showToast === "function" && currentUser && currentUser.uid === user.uid) {
+      showToast(t('auth_profile_load_failed'), "error");
+    }
   }
 }
 

@@ -54,6 +54,7 @@
       "auth_notice_default": "Trebuie să te autentifici cu un cont Google pentru această acțiune.",
       "auth_notice_points": "Autentifică-te cu Google pentru a seta punctele clubului.",
       "auth_notice_price": "Autentifică-te cu Google pentru a trimite un preț în Fish Market.",
+      "auth_profile_load_failed": "Profilul tău nu a putut fi încărcat sau creat. Reîncarcă pagina sau verifică conexiunea și extensiile browserului.",
       "auth_signin_failed": "Autentificare eșuată: {msg}",
       "auth_unauth_domain": "Domeniul {domain} nu este autorizat în Firebase Console -> Authentication -> Settings -> Authorized domains.",
       "auth_welcome_new_user": "Bun venit pe FISHAO! Te rugăm să îți setezi porecla de jucător și avatarul.",

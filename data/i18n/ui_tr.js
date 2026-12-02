@@ -54,6 +54,7 @@
       "auth_notice_default": "Bu işlem için Google hesabıyla giriş yapmalısınız.",
       "auth_notice_points": "Kulüp puanlarını ayarlamak için Google ile giriş yapın.",
       "auth_notice_price": "Fish Market fiyatı eklemek için Google ile giriş yapın.",
+      "auth_profile_load_failed": "Profilin yüklenemedi veya oluşturulamadı. Lütfen sayfayı yenile veya bağlantını ve tarayıcı eklentilerini kontrol et.",
       "auth_signin_failed": "Giriş başarısız: {msg}",
       "auth_unauth_domain": "{domain} alan adı Firebase Console -> Authentication -> Settings -> Authorized domains bölümünde yetkilendirilmemiş.",
       "auth_welcome_new_user": "FISHAO'ya hoş geldin! Lütfen oyuncu takma adını ve avatarını ayarla.",

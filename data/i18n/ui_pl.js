@@ -54,6 +54,7 @@
       "auth_notice_default": "Aby wykonać tę akcję, musisz najpierw zalogować się na konto Google.",
       "auth_notice_points": "Zaloguj się przez Google, aby ustawić punkty klubowe.",
       "auth_notice_price": "Zaloguj się przez Google, aby dodać cenę do Fish Marketu.",
+      "auth_profile_load_failed": "Nie udało się wczytać ani utworzyć profilu. Odśwież stronę lub sprawdź połączenie i rozszerzenia przeglądarki.",
       "auth_signin_failed": "Logowanie nie powiodło się: {msg}",
       "auth_unauth_domain": "Domena {domain} nie jest autoryzowana w Firebase Console -> Authentication -> Settings -> Authorized domains.",
       "auth_welcome_new_user": "Witaj w FISHAO! Ustaw proszę swój nick w grze i awatar.",
