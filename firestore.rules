@@ -266,7 +266,8 @@ service cloud.firestore {
         && request.resource.data.role == 'member'
         && validPublicUserFields();
 
-      // Profile update by owner: forbidden from modifying 'role'/'createdAt' or adding private fields here
+      // Profile update by owner or admin: 'role' and 'createdAt' are immutable from client SDKs
+      // (role changes are restricted to Firebase Console / Admin SDK to prevent accidental self-demotion)
       allow update: if (isSignedIn()
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).addedKeys().hasOnly([
@@ -279,7 +280,18 @@ service cloud.firestore {
              'avatarUrl', 'preferredLang', 'playerLevel'
            ])
         && validPublicUserFields())
-        || isAdmin();
+        || (isAdmin()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'createdAt'])
+            && request.resource.data.diff(resource.data).addedKeys().hasOnly([
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+               ])
+            && request.resource.data.diff(resource.data).changedKeys().hasOnly([
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+               ])
+            && request.resource.data.diff(resource.data).removedKeys().hasOnly([
+                 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+               ])
+            && validPublicUserFields());
 
       // Users can delete their own profile (GDPR self-service deletion), or admins
       allow delete: if (isSignedIn() && request.auth.uid == userId) || isAdmin();

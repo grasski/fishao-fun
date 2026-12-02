@@ -839,6 +839,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     }
 
     var handledFirstSnapshot = false;
+    var handledServerLoginSync = false;
     var handledServerRemindersSync = false;
     var isBootstrappingNewUser = false;
     var userDocExists = false;
@@ -891,7 +892,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         syncBasketFromProfile(privData);
       }
 
-      if (!privSnap.exists() && !isBootstrappingNewUser && handledFirstSnapshot && userDocExists && userProfile) {
+      if (!isFromCache && !privSnap.exists() && !isBootstrappingNewUser && handledFirstSnapshot && userDocExists && userProfile) {
         try {
           await fsModule.setDoc(privDocRef, {
             friendUids: Array.from(friendUids || []),
@@ -915,19 +916,31 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     });
 
     userUnsubscribe = fsModule.onSnapshot(userDocRef, async function (snap) {
-      var isFirst = !handledFirstSnapshot;
-      handledFirstSnapshot = true;
+      var isFromCache = !!(snap.metadata && snap.metadata.fromCache);
 
+      // Never treat a missing cache snapshot (e.g. offline/mobile wake-up) as a brand-new user;
+      // wait for a confirmed server snapshot before deciding whether the profile exists.
+      if (!snap.exists() && isFromCache) {
+        return;
+      }
+
+      if (!snap.exists() && isBootstrappingNewUser) {
+        return;
+      }
+
+      var isFirst = !handledFirstSnapshot;
       var isNewUser = !snap.exists();
-      userDocExists = snap.exists();
       var oldClubId = userProfile ? userProfile.clubId : activeBoundClubId;
 
       if (snap.exists()) {
+        handledFirstSnapshot = true;
+        userDocExists = true;
         var rawData = snap.data() || {};
         userProfile = rawData;
 
         // Throttle lastLogin write (onto private settings) to once every 15 minutes
-        if (isFirst) {
+        if (!isFromCache && !handledServerLoginSync) {
+          handledServerLoginSync = true;
           var loginSyncKey = 'fishao_last_login_sync_' + user.uid;
           var lastSync = parseInt(safeStorageGet(loginSyncKey) || '0', 10);
           if (!lastSync || (Date.now() - lastSync) > 15 * 60 * 1000) {
@@ -936,28 +949,55 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
           }
         }
       } else {
-        // Privacy / GDPR: zero PII on public profile (NO email, NO avatar photo from OAuth)
+        // Privacy / GDPR: zero PII on public profile (NO email, NO avatar photo from OAuth).
+        // Use a server-side transaction so an existing profile can NEVER be overwritten.
         isBootstrappingNewUser = true;
         try {
-          var defaultNick = t('user_default_player') + " #" + Math.floor(1000 + Math.random() * 9000);
-          userProfile = {
-            displayName: defaultNick,
-            role: "member",
-            clubId: "",
-            clubName: "",
-            caughtFishIds: Array.from(caughtFishIds),
-            shinyFishIds: Array.from(shinyFishIds),
-            backyardFishIds: Array.from(backyardFishIds),
-            createdAt: new Date().toISOString()
-          };
-          await fsModule.setDoc(userDocRef, userProfile);
+          var txOutcome = await fsModule.runTransaction(db, async function (tx) {
+            var serverSnap = await tx.get(userDocRef);
+            if (serverSnap.exists()) {
+              return { created: false, data: serverSnap.data() || {} };
+            }
+            var defaultNick = t('user_default_player') + " #" + Math.floor(1000 + Math.random() * 9000);
+            var newProfile = {
+              displayName: defaultNick,
+              role: "member",
+              clubId: "",
+              clubName: "",
+              caughtFishIds: Array.from(caughtFishIds),
+              shinyFishIds: Array.from(shinyFishIds),
+              backyardFishIds: Array.from(backyardFishIds),
+              createdAt: new Date().toISOString()
+            };
+            tx.set(userDocRef, newProfile);
+            return { created: true, data: newProfile };
+          });
+
+          if (!currentUser || currentUser.uid !== user.uid) {
+            return;
+          }
+
+          handledFirstSnapshot = true;
+          handledServerLoginSync = true;
           userDocExists = true;
-          await fsModule.setDoc(privDocRef, {
-            friendUids: Array.from(friendUids || []),
-            reminders: (typeof userReminders !== 'undefined' && Array.isArray(userReminders)) ? userReminders : [],
-            lastLogin: new Date().toISOString(),
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
+          isNewUser = txOutcome.created;
+          userProfile = txOutcome.data;
+
+          if (txOutcome.created) {
+            try {
+              await fsModule.setDoc(privDocRef, {
+                friendUids: Array.from(friendUids || []),
+                reminders: (typeof userReminders !== 'undefined' && Array.isArray(userReminders)) ? userReminders : [],
+                lastLogin: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              }, { merge: true });
+            } catch (privInitErr) {
+              console.warn("Failed initializing private settings doc:", privInitErr);
+            }
+          }
+        } catch (bootstrapErr) {
+          console.warn("User profile bootstrap skipped/failed:", bootstrapErr);
+          return;
         } finally {
           isBootstrappingNewUser = false;
         }
