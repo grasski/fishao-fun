@@ -80,4 +80,9 @@ Welcome! This is the official developer and agent guide for the **FISHAO (fishao
 
 10. **Turnaj Moray Tracker (`view === "moray"`):** Fishdex sub-tab for the 18 `location_204` fish with a cloud toggle (`caughtFishIds`/`shinyFishIds`) plus a local toggle (`morayCaughtIds`, `localStorage` key `fishao_moray_caught_v1`). Local Moray catches are never written to Firestore. Sync rules are in the skill file.
 
+11. **Recommended Bait & Catch-Chance Formula (`js/state.js`, `js/market.js`):**
+    * Per-cast catch chance uses star rarity rates (`RATING_SPAWN_WEIGHTS`: `1★ = 58%`, `2★ = 24%`, `3★ = 6.7%`, `4★ = 1.7%`, `5★ = 0.048%`) and `rarity_factor`: `rawChance = (RATING_SPAWN_WEIGHTS[rating] * 100) * (targetRf / Math.max(1, sameRatingRfSum))`.
+    * `compareBaitScores` ranks by exact `rawChance` descending, resolving ties first by **bait store economy** (`BAIT_ECONOMY_RANK`: free `hook`/`dough` > `vegetal` > `lures` > `insects` > unlimited Pirate Cave lures > `meat` > `fish` > `shark`/`prehistoric` > craft baits) and second by **lower bycatch weight** (`competitorWeight`, then `competitorCount`).
+    * UI displays pure percentage badges (`~X%`) and the full per-star breakdown (including target fish). Keep `advisor_info_desc` in all 6 `ui_*.js` files synced with any formula changes.
+
 For detailed documentation, refer to the Antigravity Skill at `.agents/skills/fishao/SKILL.md`.

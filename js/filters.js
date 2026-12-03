@@ -332,6 +332,7 @@ function applyFilters() {
       var topBait = (topSpot && topSpot.bestBait) ? topSpot.bestBait : null;
       var data = {
         topBait: topBait,
+        rawChance: topBait ? (typeof topBait.rawChance === "number" ? topBait.rawChance : topBait.chancePct) : 0,
         chancePct: topBait ? topBait.chancePct : 0
       };
       chanceMap.set(f.id, data);
@@ -354,6 +355,7 @@ function applyFilters() {
         var ca = getChanceData(a);
         var cb = getChanceData(b);
         return (cb.chancePct - ca.chancePct) ||
+          (cb.rawChance - ca.rawChance) ||
           compareTopBait(ca, cb) ||
           (b.rating - a.rating) ||
           (b.id - a.id);
@@ -363,6 +365,7 @@ function applyFilters() {
         var ca = getChanceData(a);
         var cb = getChanceData(b);
         return (ca.chancePct - cb.chancePct) ||
+          (ca.rawChance - cb.rawChance) ||
           compareTopBait(cb, ca) ||
           (a.rating - b.rating) ||
           (a.id - b.id);

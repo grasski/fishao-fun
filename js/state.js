@@ -1709,7 +1709,47 @@ var EFPT_PARENT_MAP = {
   EFPT_PALM_ISLAND_ZONE_H: ['location_11', 'location_204']
 };
 
-var RATING_SPAWN_WEIGHTS = { 1: 1.0, 2: 0.65, 3: 0.35, 4: 0.15, 5: 0.06 };
+var RATING_SPAWN_WEIGHTS = { 1: 0.58, 2: 0.24, 3: 0.067, 4: 0.017, 5: 0.00048 };
+
+/**
+ * Store value priority per bait category (higher = cheaper / better store value).
+ * Derived from in-game shop prices (`data/raw/baits.json` / `js/guide.js`):
+ *   hook (0 FC, ∞) > dough (0 FC, 75x) > vegetal (40/FC + 1.98 FB/u) >
+ *   lures (25/FC + 6.0 FB/u) > insects (20/FC + 7.5 FB/u) >
+ *   unlimited Pirate Cave lures (monkfish 49 FC, star 129 FC, pelican 199 FC) >
+ *   meat (10/FC) > fish (7.5/FC) > shark/prehistoric (5/FC) > special craft baits.
+ */
+var BAIT_ECONOMY_RANK = {
+  hook: 1000,
+  dough: 900,
+  vegetal: 400,
+  lures: 250,
+  insects: 200,
+  monkfish: 150,
+  star: 140,
+  pelican: 130,
+  meat: 100,
+  fish: 75,
+  shark: 50,
+  prehistoric: 50,
+  tuna: 20,
+  marlin: 20,
+  barracuda: 20,
+  monster: 20
+};
+
+function getBaitEconomyRank(baitCode) {
+  return BAIT_ECONOMY_RANK[baitCode] || 50;
+}
+
+function formatChancePctValue(rawChance) {
+  var v = Number(rawChance) || 0;
+  if (v <= 0) return 0;
+  if (v >= 10) return Math.min(99, Math.round(v * 10) / 10);
+  if (v >= 1) return Math.round(v * 10) / 10;
+  if (v >= 0.01) return Math.round(v * 100) / 100;
+  return Math.max(0.0001, Math.round(v * 10000) / 10000);
+}
 
 function getFishPlacesForLocation(fish, locKey) {
   if (!fish || !Array.isArray(fish.places) || fish.places.length === 0) return [null];
@@ -1746,16 +1786,24 @@ function doNumericRangesOverlap(rangesA, rangesB, inclusive) {
 }
 
 /**
- * Estimates relative spawn weight for a fish from its star rating and rarity_factor.
+ * Normalizes a fish's rarity_factor (defaults to 1.0, clamped to (0, 1]).
+ */
+function getFishRarityFactor(fish) {
+  if (!fish) return 1.0;
+  var rf = (typeof fish.rarity_factor === 'number') ? fish.rarity_factor : parseFloat(fish.rarity_factor);
+  return (isFinite(rf) && rf > 0) ? Math.min(1, rf) : 1.0;
+}
+
+/**
+ * Estimates relative spawn weight for a fish from its star rating catch chance
+ * (`RATING_SPAWN_WEIGHTS`) and `rarity_factor`.
  * Lower values mean rarer fish (less likely to appear as unwanted bycatch).
  */
 function getFishSpawnWeight(fish) {
-  if (!fish) return 0.35;
+  if (!fish) return 0.067;
   if (typeof fish._spawnWeight === 'number') return fish._spawnWeight;
-  var starWeight = RATING_SPAWN_WEIGHTS[fish.rating] || 0.35;
-  var rf = (typeof fish.rarity_factor === 'number') ? fish.rarity_factor : parseFloat(fish.rarity_factor);
-  var rarityFactor = (isFinite(rf) && rf > 0) ? Math.min(1, rf) : 1.0;
-  return starWeight * rarityFactor;
+  var starWeight = RATING_SPAWN_WEIGHTS[fish.rating] || 0.067;
+  return starWeight * getFishRarityFactor(fish);
 }
 
 // Build static pre-parsed metadata & spot index once at startup
@@ -1813,23 +1861,29 @@ function formatCompetitorCountLabel(count) {
 }
 
 function compareBaitScores(a, b) {
-  var chanceDiff = (b.chancePct || 0) - (a.chancePct || 0);
-  if (Math.abs(chanceDiff) > 1e-6) return chanceDiff;
-  var sameDiff = (a.sameRatingCount || 0) - (b.sameRatingCount || 0);
-  if (sameDiff !== 0) return sameDiff;
-  var weightDiff = a.competitorWeight - b.competitorWeight;
-  if (Math.abs(weightDiff) > 1e-6) return weightDiff;
-  return (a.competitorCount - b.competitorCount) ||
-    (a.commonCount - b.commonCount);
+  var rawA = (typeof a.rawChance === 'number') ? a.rawChance : (a.chancePct || 0);
+  var rawB = (typeof b.rawChance === 'number') ? b.rawChance : (b.chancePct || 0);
+  var chanceDiff = rawB - rawA;
+  if (Math.abs(chanceDiff) > 1e-9) return chanceDiff;
+  var econDiff = getBaitEconomyRank(b.bait) - getBaitEconomyRank(a.bait);
+  if (econDiff !== 0) return econDiff;
+  var weightDiff = (a.competitorWeight || 0) - (b.competitorWeight || 0);
+  if (Math.abs(weightDiff) > 1e-9) return weightDiff;
+  return ((a.competitorCount || 0) - (b.competitorCount || 0)) ||
+    ((a.commonCount || 0) - (b.commonCount || 0));
 }
 
 function isBaitScoreTied(a, b) {
-  return Boolean(a && b &&
-    Math.abs((a.chancePct || 0) - (b.chancePct || 0)) < 1e-6 &&
-    (a.sameRatingCount || 0) === (b.sameRatingCount || 0) &&
-    a.competitorCount === b.competitorCount &&
-    a.commonCount === b.commonCount &&
-    Math.abs(a.competitorWeight - b.competitorWeight) < 1e-6);
+  if (!a || !b) return false;
+  var rawA = (typeof a.rawChance === 'number') ? a.rawChance : (a.chancePct || 0);
+  var rawB = (typeof b.rawChance === 'number') ? b.rawChance : (b.chancePct || 0);
+  return Boolean(
+    Math.abs(rawA - rawB) <= 1e-9 &&
+    getBaitEconomyRank(a.bait) === getBaitEconomyRank(b.bait) &&
+    Math.abs((a.competitorWeight || 0) - (b.competitorWeight || 0)) <= 1e-9 &&
+    (a.competitorCount || 0) === (b.competitorCount || 0) &&
+    (a.commonCount || 0) === (b.commonCount || 0)
+  );
 }
 
 /**
@@ -1873,7 +1927,9 @@ function computeFishBaitRecommendations(fish, options) {
     locKeys = [filterLoc];
   }
 
-  var targetWeight = getFishSpawnWeight(fish);
+  var targetRating = fish.rating || 1;
+  var targetRf = getFishRarityFactor(fish);
+  var targetStarRate = RATING_SPAWN_WEIGHTS[targetRating] || 0.067;
   var targetBaits = Array.isArray(fish.baits) ? fish.baits : [];
   var targetTimeRanges = fish._timeRanges || (fish.raw_times && fish.raw_times.length ? parseTimeWindowsToMinutes(fish.raw_times) : null);
   var targetDateRanges = fish._dateRanges || (fish.raw_dates && fish.raw_dates.length ? parseDateWindowsToMMDD(fish.raw_dates) : null);
@@ -1916,47 +1972,53 @@ function computeFishBaitRecommendations(fish, options) {
       var baitResults = targetBaits.map(function (baitCode) {
         var competitors = [];
         var sameRatingCount = 0;
+        var sameRatingRfSum = targetRf;
         var commonCount = 0;
         var midCount = 0;
         var rareCount = 0;
         var competitorWeight = 0;
-        var availableRarities = new Set();
-        if (fish.rating != null) availableRarities.add(fish.rating);
+        var starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        if (starCounts[targetRating] !== undefined) starCounts[targetRating]++;
         for (var si = 0; si < spotFishes.length; si++) {
           var cand = spotFishes[si];
           if (cand._baitsSet ? cand._baitsSet.has(baitCode) : (Array.isArray(cand.baits) && cand.baits.indexOf(baitCode) !== -1)) {
             competitors.push(cand);
+            var candRating = cand.rating || 1;
             var candWeight = getFishSpawnWeight(cand);
-            if (cand.rating != null) availableRarities.add(cand.rating);
-            if (cand.rating === fish.rating) {
+            if (starCounts[candRating] !== undefined) starCounts[candRating]++;
+            if (candRating === targetRating) {
               sameRatingCount++;
+              sameRatingRfSum += getFishRarityFactor(cand);
             }
-            if (cand.rating <= 2) commonCount++;
-            else if (cand.rating === 3) midCount++;
+            if (candRating <= 2) commonCount++;
+            else if (candRating === 3) midCount++;
             else rareCount++;
             competitorWeight += candWeight;
           }
         }
 
         var competitorCount = competitors.length;
-        var availableRaritiesCount = Math.max(1, availableRarities.size);
-        var sameRarityFishCount = 1 + sameRatingCount;
-        var rawChance = (1 / availableRaritiesCount) * (1 / sameRarityFishCount) * 100;
-        var chancePct = competitorCount === 0
-          ? 100
-          : Math.min(99, rawChance >= 10 ? Math.round(rawChance) : Math.max(0.5, Math.round(rawChance * 10) / 10));
+        var availableRaritiesCount = 0;
+        for (var sr = 1; sr <= 5; sr++) {
+          if (starCounts[sr] > 0) availableRaritiesCount++;
+        }
+        availableRaritiesCount = Math.max(1, availableRaritiesCount);
+        var rawChance = (targetStarRate * 100) * (targetRf / Math.max(1, sameRatingRfSum));
+        var chancePct = formatChancePctValue(rawChance);
 
         return {
           bait: baitCode,
           competitors: competitors,
           _competitorsSorted: false,
           availableRaritiesCount: availableRaritiesCount,
+          starCounts: starCounts,
           sameRatingCount: sameRatingCount,
           competitorCount: competitorCount,
           commonCount: commonCount,
           midCount: midCount,
           rareCount: rareCount,
           competitorWeight: competitorWeight,
+          rawChance: rawChance,
           chancePct: chancePct,
           isBestInSpot: false,
           isBestOverall: false
@@ -2007,12 +2069,14 @@ function computeFishBaitRecommendations(fish, options) {
       locLabel: spots[0].locLabel,
       areaLabel: spots[0].areaLabel,
       bait: topSpotBest.bait,
+      starCounts: topSpotBest.starCounts,
       sameRatingCount: topSpotBest.sameRatingCount,
       competitorCount: topSpotBest.competitorCount,
       commonCount: topSpotBest.commonCount,
       midCount: topSpotBest.midCount,
       rareCount: topSpotBest.rareCount,
       competitorWeight: topSpotBest.competitorWeight,
+      rawChance: topSpotBest.rawChance,
       chancePct: topSpotBest.chancePct
     };
 
@@ -2081,6 +2145,7 @@ function renderFishBaitsCell(fish, filterCtx) {
             competitorCount: bItem.competitorCount,
             commonCount: bItem.commonCount,
             competitorWeight: bItem.competitorWeight,
+            rawChance: bItem.rawChance,
             chancePct: bItem.chancePct
           };
         }
@@ -2118,7 +2183,7 @@ function renderFishBaitsCell(fish, filterCtx) {
     var imgHtml = renderBaitIconImg(item.bait, 'bait-tag-icon', true);
     var compBadgeVal = item.competitorCount === 0 ? '0' : ('+' + item.competitorCount);
     var compBadgeCls = 'bait-comp-count' + (isBest ? '' : ' muted');
-    var chanceBadge = isBest
+    var chanceBadge = (isBest || !hasMultipleBaits)
       ? '<span class="bait-chance-pct">' + (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) + '</span>'
       : '';
 

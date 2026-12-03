@@ -266,21 +266,21 @@ The 3,200+ line monolithic `style.css` was refactored into targeted CSS modules:
 
 ### 2.7 Smart Bait Competition & Catch-Chance Advisor
 
-Evaluates which bait gives a target fish the highest bite share in each location/sub-area by modeling competing species:
+Evaluates which bait gives a target fish the highest per-cast catch chance in each location/sub-area:
 1. **Engine (`js/state.js`):**
-   * `RATING_SPAWN_WEIGHTS` (`{ 1: 1.0, 2: 0.65, 3: 0.35, 4: 0.15, 5: 0.06 }`) combined with `rarity_factor` (`getFishSpawnWeight()`).
+   * `RATING_SPAWN_WEIGHTS` combined with `rarity_factor` (`getFishRarityFactor()` / `getFishSpawnWeight()`).
+   * `BAIT_ECONOMY_RANK` encodes store value per bait category.
    * `isFishInSpot(fish, locKey, placeKey)` includes general location fish (`places: []`, resolving to `[null]`) as competitors inside sub-areas of the same location (e.g., Raft, Boat, Jetty, Zones), while keeping sub-area exclusives out of shore-only (`placeKey === null`) pools.
-   * `computeFishBaitRecommendations(fish, options)` supports `timeMode` (`'now'`, `'overlap'`, `'all'`), `filterLoc`, `filterArea`, and `onlyUnlockedClub`.
-   * `compareBaitScores(a, b)` ranks baits **for the same target fish** primarily by fewest same-star competitors (`sameRatingCount`, raw species count with `cand.rating === fish.rating`, ignoring `rarity_factor`), then falls back to lowest `competitorWeight`, then `competitorCount` and `commonCount`. `isBaitScoreTied` requires all of these to match, so `isBestInSpot`/`isBestOverall`/`.bait-best` stay consistent. A bait with more total competitors can therefore rank higher if it has fewer same-star ones.
-   * `chancePct` = `(0.35 * sameShare + 0.65 * overallShare) * 100`, where `sameShare = targetWeight / (targetWeight + sameRatingWeight)` and `overallShare = targetWeight / (targetWeight + competitorWeight)`. `100` when there are no competitors, capped at `99` otherwise. It represents **bite share among biting species** (not absolute per-cast probability, as server-side empty-cast rates are not in `fishes.js`).
+   * `computeFishBaitRecommendations(fish, options)` supports `timeMode` (`'now'`, `'overlap'`, `'all'`), `filterLoc`, `filterArea`, and `onlyUnlockedClub`, computing exact `rawChance = (RATING_SPAWN_WEIGHTS[rating] * 100) * (targetRf / Math.max(1, sameRatingRfSum))`, rounded display `chancePct`, and per-star species counts `starCounts` (`{ 1..5 }`, including target fish).
+   * `compareBaitScores(a, b)` ranks options primarily by exact `rawChance` descending, then breaks ties by **bait store economy** (`getBaitEconomyRank`, cheaper/higher-value store bait first), and secondarily by **lower bycatch weight** (`competitorWeight`, then `competitorCount` and `commonCount`). `isBaitScoreTied` requires all of these to match, so `isBestInSpot`/`isBestOverall`/`.bait-best` stay consistent.
    * The Bait Advisor tooltip text (`advisor_info_desc`) in all 6 `ui_*.js` files must be kept in sync with this logic.
-   * `renderFishBaitsCell(fish)` sorts bait tags in the table, highlights the best bait (`.bait-best`), and shows `+N` competitors and the percentage badge (`.bait-chance-pct`).
+   * `renderFishBaitsCell(fish)` sorts bait tags in the table, highlights the best bait (`.bait-best`), and shows `+N` competitors and the percentage badge (`.bait-chance-pct`, `~X%`).
 2. **Table Sorting & Quick Toggle (`js/filters.js`, `index.html`):**
    * `#sortBy` supports `chance_desc` and `chance_asc`; `#btnBestChance` (`toggleBestChanceSort()`) provides a one-click toggle in `.quick-status-toggles`.
-   * Across **different fish**, sorting orders by each fish's top-bait `chancePct` first (so the displayed percentages are monotonic), using `compareBaitScores` only as a tie-breaker.
+   * Across **different fish**, sorting orders by each fish's top-bait `chancePct` (and exact `rawChance`), using `compareBaitScores` as tie-breaker.
    * Sorting evaluates `computeFishBaitRecommendations` dynamically against active location, area, `#btnNow`, and club unlock filters.
 3. **Fish Detail Modal (`js/market.js`):**
-   * `renderModalBaitAdvisor()` renders per-spot bait rankings, the `⚡ Právě teď` (`modalBaitAdvisorTimeMode`, defaulting to `'now'`, toggleable to `'overlap'`) mode button, a collapsible `ℹ️ Jak to funguje?` info panel (`toggleModalBaitAdvisorInfo()`), expandable competitor lists, and `filterTableByBaitSpot()` to jump straight to that spot in the table.
+   * `renderModalBaitAdvisor()` renders per-spot bait rankings, per-star breakdown, `~X%` chance pill, the `⚡ Právě teď` (`modalBaitAdvisorTimeMode`, defaulting to `'now'`, toggleable to `'overlap'`) mode button, a collapsible `ℹ️ Jak to funguje?` info panel (`toggleModalBaitAdvisorInfo()`), expandable competitor lists, and `filterTableByBaitSpot()` to jump straight to that spot in the table.
 
 ### 2.8 Private 1-on-1 Player Chat, Moderation & Daily GitHub Actions Cleanup
 
@@ -303,11 +303,14 @@ Evaluates which bait gives a target fish the highest bite share in each location
   * `data/i18n/ui_cs.js`: Czech UI dictionary (`FISHAO_I18N_UI_CS`).
   * `data/i18n/ui_en.js`: English UI dictionary (`FISHAO_I18N_UI_EN`).
   * `data/i18n/ui_pl.js`: Polish UI dictionary (`FISHAO_I18N_UI_PL`).
+  * `data/i18n/ui_nl.js`: Dutch UI dictionary (`FISHAO_I18N_UI_NL`).
+  * `data/i18n/ui_ro.js`: Romanian UI dictionary (`FISHAO_I18N_UI_RO`).
+  * `data/i18n/ui_tr.js`: Turkish UI dictionary (`FISHAO_I18N_UI_TR`).
   * `data/i18n/taxonomies.js`: Canonical taxonomies (`FISHAO_I18N_TAXONOMIES`), auto-generated by `build_i18n.py` from `lang_*.json` plus EFPT/city maps (16 baits, 3 waters, 41 locations [25 `location_<id>` + 16 `EFPT_*`], 19 cities, 9 fruits).
-  * `data/i18n/fish_names.js`: 615 fish translations (`FISHAO_I18N_FISH_NAMES`), auto-generated by `build_i18n.py` from `lang_cz.json`, `lang_en.json`, and `lang_pl.json` (615 CS, 615 EN, 565 PL).
+  * `data/i18n/fish_names.js`: 615 fish translations (`FISHAO_I18N_FISH_NAMES`), auto-generated by `build_i18n.py` from `lang_cz.json`, `lang_en.json`, `lang_pl.json`, `lang_nl.json`, `lang_ro.json`, and `lang_tr.json`.
   * `data/i18n.js`: Core engine exposing `window.FISHAO_I18N`.
-* **Supported Languages & `LANGUAGES` Registry:** `cs` (Czech, default), `en` (English), `pl` (Polish). Initial language resolves in order: `?lang=` URL param -> `localStorage['fishao_lang']` -> `navigator.languages` -> `'cs'`.
-* **Fallback Chains:** Configured per language in `LANGUAGES`: `pl -> ['en', 'cs']` and `en -> ['cs']`. Both `t()` and `resolveEntry()` (used by `getFishName`, `getLocationName`, `getBaitName`, `getWaterName`) walk the fallback chain, so the 50 fish without a Polish translation in `lang_pl.json` resolve automatically to English.
+* **Supported Languages & `LANGUAGES` Registry:** `cs` (Czech, default), `en` (English), `pl` (Polish), `nl` (Dutch), `ro` (Romanian), `tr` (Turkish). Initial language resolves in order: `?lang=` URL param -> `localStorage['fishao_lang']` -> `navigator.languages` -> `'cs'`.
+* **Fallback Chains:** Configured per language in `LANGUAGES`: `pl`/`nl`/`ro`/`tr -> ['en', 'cs']` and `en -> ['cs']`. Both `t()` and `resolveEntry()` (used by `getFishName`, `getLocationName`, `getBaitName`, `getWaterName`) walk the fallback chain.
 * **Plural Rules (`Intl.PluralRules`):** When `t(key, params)` receives a numeric `params.count`, it resolves `key_<category>` (`_one`, `_few`, `_many`, `_other`) via `Intl.PluralRules(locale)` before falling back to `key` (used by `member_count`, `club_active_members`, and `players_count_stat`).
 * **Core Helpers on `window.FISHAO_I18N`:**
   * `t(key, params, fallback)`: Translates UI strings with plural support and `{placeholder}` interpolation.
@@ -347,7 +350,7 @@ View Key        | Tab Button       | Main Header Sub-Toolbar
 1. **Do not read whole 400KB data files:** Never use `read_file` on `data/fishes.js`, `fish.json`, `lang_cz.json`, `lang_en.json`, or `lang_pl.json` without `StartLine` and `EndLine` limits.
 2. **Preserve Vanilla JS compatibility:** Raw modular JS/CSS must run directly in the browser without requiring a dev server compiler, while `scripts/build_dist.py` prepares `_site/dist/` for GitHub Pages.
 3. **Always syntax-check:** Validate any edited or created JavaScript files with `node --check "<filepath>"` before deployment (also verified in CI).
-4. **Multilingual integrity:** When introducing new UI labels or messages, provide keys in Czech (`cs`), English (`en`), and Polish (`pl`) across `data/i18n/ui_cs.js`, `data/i18n/ui_en.js`, and `data/i18n/ui_pl.js`. Regenerate `data/i18n/fish_names.js` using `python scripts/build_i18n.py` if `lang_*.json` changes.
+4. **Multilingual integrity:** When introducing new UI labels or messages, provide keys in all 6 supported languages (`cs`, `en`, `pl`, `nl`, `ro`, `tr`) across `data/i18n/ui_*.js`. Regenerate `data/i18n/fish_names.js` using `python scripts/build_i18n.py` if `lang_*.json` changes.
 5. **Enforce Sunday market rules:** Fish Market prices can never be submitted or imported for Sunday dates.
 6. **Enforce per-day price dedupe:** Each `(fishId, date, price)` triple is stored at most once, while repeated prices across different dates are recorded daily in `/fishao_market_daily/{YYYY-MM}` and aggregated in `/fishao_market/prices_summary`. All writes go through Firestore transactions in `js/firestore-tx.js`. Use `normalizePriceEntries` for every display path.
 

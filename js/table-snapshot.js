@@ -435,6 +435,7 @@ function tsComputeBaitItems(fish, baitFilterCtx, lang) {
             competitorCount: bItem.competitorCount,
             commonCount: bItem.commonCount,
             competitorWeight: bItem.competitorWeight,
+            rawChance: bItem.rawChance,
             chancePct: bItem.chancePct
           };
         }
@@ -465,7 +466,7 @@ function tsComputeBaitItems(fish, baitFilterCtx, lang) {
       bait: item.bait,
       label: window.FISHAO_I18N ? window.FISHAO_I18N.getBaitName(item.bait, lang) : item.bait,
       compText: item.competitorCount === 0 ? '0' : ('+' + item.competitorCount),
-      chanceText: isBest ? (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) : '',
+      chanceText: (isBest || !hasMultiple) ? (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) : '',
       isBest: isBest
     };
   });

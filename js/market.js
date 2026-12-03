@@ -420,11 +420,17 @@ var modalBaitAdvisorTimeMode = 'now'; // 'now' | 'overlap'
 var modalBaitExpandedKeys = {};
 var modalBaitInfoOpen = false;
 
-function formatAdvisorChanceLabel(chancePct, competitorCount) {
-  if (competitorCount === 0 || chancePct >= 100) {
-    return t('advisor_chance_label_pure');
-  }
+function formatAdvisorChanceLabel(chancePct) {
   return t('advisor_chance_label', { pct: chancePct });
+}
+
+function formatAdvisorStarBreakdown(starCounts) {
+  var counts = starCounts || {};
+  var parts = [];
+  for (var s = 1; s <= 5; s++) {
+    if ((counts[s] || 0) > 0 ) parts.push(s + '★: ' + counts[s]);
+  }
+  return parts.join(', ');
 }
 
 function renderModalHeaderBaits(fish, rec) {
@@ -607,9 +613,7 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
 
       var breakdownHtml = bItem.competitorCount > 0
         ? '<span class="bait-advisor-breakdown">' +
-            '<span class="breakdown-rarities">' + escapeHtml(t('advisor_breakdown_rarities', { count: bItem.availableRaritiesCount || 1 })) + '</span>' +
-            '<span class="breakdown-sep">•</span>' +
-            '<span class="breakdown-same-rarity">' + escapeHtml(t('advisor_breakdown_same_rarity', { count: 1 + (bItem.sameRatingCount || 0) })) + '</span>' +
+            escapeHtml(formatAdvisorStarBreakdown(bItem.starCounts)) +
           '</span>'
         : '';
 
