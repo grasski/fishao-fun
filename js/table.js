@@ -631,8 +631,7 @@ function updateCaughtStats(opts) {
 
   var marketSummary = document.getElementById("marketStatsSummary");
   if (marketSummary) {
-    var priceCount = countDistinctRecordedPrices();
-    marketSummary.innerText = t('market_recorded_prices', { count: priceCount });
+    marketSummary.innerText = buildMarketStatsSummaryText();
   }
 
   if (!skipSubViewRender) {
@@ -642,6 +641,16 @@ function updateCaughtStats(opts) {
       renderCalendarView();
     }
   }
+}
+
+function buildMarketStatsSummaryText(isSunday) {
+  var priceCount = countDistinctRecordedPrices();
+  var summaryText = t('market_recorded_prices', { count: priceCount }) + ' • ' + t('market_sorted_like_in_game');
+  var closedToday = (typeof isSunday === 'boolean') ? isSunday : isMarketClosedToday();
+  if (closedToday) {
+    summaryText += ' • ' + t('market_closed_sunday_short');
+  }
+  return summaryText;
 }
 
 function updateMarketTabStatus() {
@@ -686,12 +695,7 @@ function updateMarketTabStatus() {
 
   var marketSummary = document.getElementById("marketStatsSummary");
   if (marketSummary) {
-    var priceCount = countDistinctRecordedPrices();
-    var summaryText = t('market_recorded_prices', { count: priceCount });
-    if (isSunday) {
-      summaryText += ' • ' + t('market_closed_sunday_short');
-    }
-    marketSummary.innerText = summaryText;
+    marketSummary.innerText = buildMarketStatsSummaryText(isSunday);
   }
 
   if (typeof updateMarketSundayCountdown === 'function') {

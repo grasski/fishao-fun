@@ -34,6 +34,32 @@
   };
   var LANGUAGE_ORDER = ['cs', 'en', 'pl', 'nl', 'ro', 'tr'];
 
+  var _enCollator = (typeof Intl !== 'undefined' && Intl.Collator)
+    ? new Intl.Collator('en')
+    : null;
+
+  /**
+   * Compare two fish names alphabetically:
+   * - Only considers the first character for special-character grouping:
+   *   ASCII A-Z/a-z come first, all other leading characters (e.g. Č, Š, Ž, Ł, digits) at the end.
+   * - Uses English collation so digraphs like "CH" sort within "C" rather than after "H".
+   */
+  function compareFishNames(nameA, nameB) {
+    var sa = String(nameA || '').trim();
+    var sb = String(nameB || '').trim();
+    var fa = sa.charAt(0);
+    var fb = sb.charAt(0);
+    var azA = /^[A-Za-z]$/.test(fa);
+    var azB = /^[A-Za-z]$/.test(fb);
+    if (azA !== azB) return azA ? -1 : 1;
+    if (azA && azB) {
+      var la = fa.toLowerCase();
+      var lb = fb.toLowerCase();
+      if (la !== lb) return la < lb ? -1 : 1;
+    }
+    return _enCollator ? _enCollator.compare(sa, sb) : sa.localeCompare(sb, 'en');
+  }
+
   var hasWindow = typeof window !== 'undefined';
 
   function loadModule(globalName, path) {
@@ -274,6 +300,8 @@
       if (typeof fish === 'object' && fish.name) return fish.name;
       return '#' + id;
     },
+
+    compareFishNames: compareFishNames,
 
     /**
      * Secondary fish name in the language's altNameLang (exact, no fallback).

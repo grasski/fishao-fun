@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Fish Market is closed every Sunday",
       "market_closed_tag": "Sunday - Closed",
       "market_recorded_prices": "Distinct prices recorded: {count}",
+      "market_sorted_like_in_game": "sorted same as in-game",
       "market_reset_alert_ack_btn": "✓ Got it",
       "market_reset_alert_close_title": "Dismiss notice",
       "market_reset_alert_desc": "On <strong class=\"market-reset-alert-date\">10.11.2026</strong>, due to a server-side reduction in fish selling prices in the game, all previous price records had to be reset so the catalog reflects current values. Feel free to submit new prices!",

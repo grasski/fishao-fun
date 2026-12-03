@@ -391,16 +391,22 @@ function applyFilters() {
       });
     }
   } else if (sortBy === "name_asc") {
+    var useMarketNameSort = (currentView === "market");
     filtered.sort(function (a, b) {
       var nameA = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(a) : a.name;
       var nameB = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(b) : b.name;
-      return nameA.localeCompare(nameB, curLang);
+      return (useMarketNameSort && window.FISHAO_I18N && window.FISHAO_I18N.compareFishNames)
+        ? window.FISHAO_I18N.compareFishNames(nameA, nameB)
+        : nameA.localeCompare(nameB, curLang);
     });
   } else if (sortBy === "name_desc") {
+    var useMarketNameSortDesc = (currentView === "market");
     filtered.sort(function (a, b) {
       var nameA = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(a) : a.name;
       var nameB = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(b) : b.name;
-      return nameB.localeCompare(nameA, curLang);
+      return (useMarketNameSortDesc && window.FISHAO_I18N && window.FISHAO_I18N.compareFishNames)
+        ? window.FISHAO_I18N.compareFishNames(nameB, nameA)
+        : nameB.localeCompare(nameA, curLang);
     });
   } else if (sortBy === "rating_desc") {
     filtered.sort(function (a, b) { return b.rating - a.rating || b.avg_l - a.avg_l; });
@@ -419,10 +425,13 @@ function applyFilters() {
   } else if (sortBy === "points_asc") {
     filtered.sort(function (a, b) { return (a.points || 999999) - (b.points || 999999); });
   } else {
+    var useMarketNameSortFallback = (currentView === "market");
     filtered.sort(function (a, b) {
       var nameA = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(a) : a.name;
       var nameB = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(b) : b.name;
-      return nameA.localeCompare(nameB, curLang);
+      return (useMarketNameSortFallback && window.FISHAO_I18N && window.FISHAO_I18N.compareFishNames)
+        ? window.FISHAO_I18N.compareFishNames(nameA, nameB)
+        : nameA.localeCompare(nameB, curLang);
     });
   }
 

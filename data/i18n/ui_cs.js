@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Každou celou neděli má Fish Market zavřeno",
       "market_closed_tag": "Neděle - Zavřeno",
       "market_recorded_prices": "Zaznamenáno různých cen: {count}",
+      "market_sorted_like_in_game": "řazeno stejně jako ve hře",
       "market_reset_alert_ack_btn": "✓ Rozumím",
       "market_reset_alert_close_title": "Zavřít upozornění",
       "market_reset_alert_desc": "Dne <strong class=\"market-reset-alert-date\">10.11.2026</strong> musely být z důvodu snížení výkupních cen na straně herního serveru všechny dosavadní ceny resetovány, aby ceník opět odpovídal aktuální situaci ve hře. Budeme rádi za přidání nových cen!",

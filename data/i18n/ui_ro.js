@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Fish Market este închis în fiecare duminică",
       "market_closed_tag": "Duminică - Închis",
       "market_recorded_prices": "Prețuri distincte înregistrate: {count}",
+      "market_sorted_like_in_game": "sortat la fel ca în joc",
       "market_reset_alert_ack_btn": "✓ Am înțeles",
       "market_reset_alert_close_title": "Închide notificarea",
       "market_reset_alert_desc": "La data de <strong class=\"market-reset-alert-date\">10.11.2026</strong>, din cauza reducerii prețurilor de vânzare ale peștilor pe serverul jocului, toate înregistrările anterioare au trebuit resetate pentru ca catalogul să reflecte valorile actuale. Poți adăuga prețuri noi oricând!",

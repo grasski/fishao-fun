@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Fish Market her Pazar günü kapalıdır",
       "market_closed_tag": "Pazar - Kapalı",
       "market_recorded_prices": "Kayıtlı farklı fiyatlar: {count}",
+      "market_sorted_like_in_game": "oyun içi sıralama ile aynı",
       "market_reset_alert_ack_btn": "✓ Anladım",
       "market_reset_alert_close_title": "Bildirimi kapat",
       "market_reset_alert_desc": "<strong class=\"market-reset-alert-date\">10.11.2026</strong> tarihinde oyundaki balık satış fiyatlarının sunucu tarafında düşürülmesi nedeniyle, kataloğun güncel değerleri yansıtması için önceki tüm fiyat kayıtları sıfırlandı. Yeni fiyatları ekleyebilirsiniz!",

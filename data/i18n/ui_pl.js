@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Fish Market jest zamknięty w każdą niedzielę",
       "market_closed_tag": "Niedziela - Zamknięte",
       "market_recorded_prices": "Zapisano różnych cen: {count}",
+      "market_sorted_like_in_game": "sortowane tak jak w grze",
       "market_reset_alert_ack_btn": "✓ Rozumiem",
       "market_reset_alert_close_title": "Zamknij powiadomienie",
       "market_reset_alert_desc": "W dniu <strong class=\"market-reset-alert-date\">10.11.2026</strong> z powodu obniżenia cen skupu ryb po stronie serwera gry wszystkie dotychczasowe wpisy cen zostały zresetowane, aby cennik ponownie odzwierciedlał aktualne wartości. Zapraszamy do dodawania nowych cen!",

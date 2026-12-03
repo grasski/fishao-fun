@@ -232,6 +232,7 @@
       "market_closed_sunday_tooltip": "Fish Market is elke zondag gesloten",
       "market_closed_tag": "Zondag - Gesloten",
       "market_recorded_prices": "Unieke geregistreerde prijzen: {count}",
+      "market_sorted_like_in_game": "gesorteerd zoals in het spel",
       "market_reset_alert_ack_btn": "✓ Begrepen",
       "market_reset_alert_close_title": "Melding sluiten",
       "market_reset_alert_desc": "Op <strong class=\"market-reset-alert-date\">10.11.2026</strong> moesten vanwege een serverwijziging van de visverkoopprijzen in het spel alle eerdere prijsgegevens worden gereset, zodat de catalogus de actuele waarden weergeeft. Voeg gerust nieuwe prijzen toe!",
