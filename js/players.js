@@ -1197,7 +1197,8 @@ function renderPlayersList() {
   var lbBadgesMap = computeLeaderboardBadgesMap();
   pageItems.forEach(function (p) {
     var isMe = !!(currentUser && p.uid === currentUser.uid);
-    var isFriend = friendUids.has(p.uid);
+    var isMePill = !!(currentUser && p.uid === currentUser.uid);
+    var isFriend = !isMePill && friendUids.has(p.uid);
     var av = p.avatarUrl || "🎣";
     var avatarHtml = '<div class="player-card-avatar-wrap">' + renderAvatarHtml(av, "🎣") + '</div>';
 
@@ -1614,8 +1615,11 @@ function renderBackyardOwnersFromList(owners, fishId) {
 
   owners = Array.isArray(owners) ? owners.slice() : [];
 
-  // Sort owners: friends first, then current user, then alphabetical
+  // Sort owners: me first, then friends, then alphabetical
   owners.sort(function (a, b) {
+    var meA = (currentUser && a.uid === currentUser.uid) ? 1 : 0;
+    var meB = (currentUser && b.uid === currentUser.uid) ? 1 : 0;
+    if (meA !== meB) return meB - meA;
     var isFriendA = friendUids.has(a.uid) ? 1 : 0;
     var isFriendB = friendUids.has(b.uid) ? 1 : 0;
     if (isFriendB !== isFriendA) return isFriendB - isFriendA;
@@ -1630,10 +1634,11 @@ function renderBackyardOwnersFromList(owners, fishId) {
 
   var pillsHtml = "";
   owners.forEach(function (p) {
-    var isFriend = friendUids.has(p.uid);
+    var isMePill = !!(currentUser && p.uid === currentUser.uid);
+    var isFriend = !isMePill && friendUids.has(p.uid);
     var av = p.avatarUrl || "🎣";
     var avIcon = (isValidHttpsUrl(av) || /^https?:\/\//i.test(av)) ? "🎣" : av;
-    pillsHtml += '<button type="button" class="modal-backyard-owner-pill' + (isFriend ? ' is-friend' : '') + '" data-uid="' + escapeHtml(p.uid) + '" title="' + escapeHtml(p.displayName) + (isFriend ? ' (' + escapeHtml(t('btn_friend_yes')) + ')' : '') + '">' +
+    pillsHtml += '<button type="button" class="modal-backyard-owner-pill' + (isMePill ? ' is-me' : (isFriend ? ' is-friend' : '')) + '" data-uid="' + escapeHtml(p.uid) + '" title="' + escapeHtml(p.displayName) + (isFriend ? ' (' + escapeHtml(t('btn_friend_yes')) + ')' : '') + '">' +
       (isFriend ? '⭐ ' : '') + escapeHtml(avIcon) + ' ' + escapeHtml(p.displayName) + renderPlayerLangFlag(p.preferredLang) +
       '</button>';
   });
