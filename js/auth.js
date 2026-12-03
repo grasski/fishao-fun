@@ -509,6 +509,9 @@ async function _runInitFirebaseSync() {
         if (typeof clearBackyardOwnersCache === 'function') {
           clearBackyardOwnersCache();
         }
+        if (typeof cancelPendingPlayersDirectorySync === 'function') {
+          cancelPendingPlayersDirectorySync();
+        }
         clearProfileCache();
         try {
           localStorage.removeItem('fishao_backyard_fish_ids');
@@ -1024,6 +1027,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
 
       saveProfileToCache(user.uid, userProfile);
+      if (typeof scheduleSyncOwnPlayersDirectory === "function" && userDocExists) {
+        scheduleSyncOwnPlayersDirectory(user.uid, userProfile, isNewUser);
+      }
 
       if (userProfile.clubId) {
         if (userProfile.clubId !== activeBoundClubId) {
@@ -1828,6 +1834,9 @@ async function deleteAccount() {
       var privDocRef = fsModule.doc(db, "users", uid, "private", "settings");
       await fsModule.deleteDoc(privDocRef);
     } catch (e) { }
+    if (typeof removeUserFromPlayersDirectory === 'function') {
+      await removeUserFromPlayersDirectory(uid);
+    }
     var userDocRef = fsModule.doc(db, "users", uid);
     await fsModule.deleteDoc(userDocRef);
     if (typeof cleanupUserChatsOnAccountDelete === 'function') {
@@ -1844,6 +1853,7 @@ async function deleteAccount() {
     safeStorageRemove('fishao_last_login_sync_' + uid);
     safeStorageRemove('fishao_chat_rules_v1_' + uid);
     safeStorageRemove('fishao_players_cache_v1');
+    safeStorageRemove('fishao_players_cache_v2');
     try {
       sessionStorage.removeItem('fishao_players_cache_v1');
     } catch (e) { }

@@ -318,6 +318,92 @@ service cloud.firestore {
       }
     }
 
+    // Sharded Community Players Directory (/players_directory/shard_0..3)
+    // Replaces full /users + /clubs scans (4 reads total instead of N+M reads).
+    function isPlayersDirectoryShard(shardId) {
+      return shardId.matches('^shard_[0-3]$');
+    }
+
+    match /players_directory/{shardId} {
+      function validDirectoryPlayerEntry(entry) {
+        return entry is map
+          && entry.keys().hasOnly([
+               'displayName', 'avatarUrl', 'preferredLang', 'playerLevel',
+               'role', 'badges', 'clubId', 'clubName',
+               'caughtCount', 'caughtClubCount', 'shinyCount',
+               'backyardFishIds', 'createdAt'
+             ])
+          && entry.displayName is string
+          && entry.displayName.size() <= 40
+          && entry.avatarUrl is string
+          && entry.avatarUrl.size() <= 500
+          && !entry.avatarUrl.matches('.*[<>\"\'`].*')
+          && !entry.avatarUrl.matches('(?i)^\\s*(http:|javascript:|data:|vbscript:).*')
+          && entry.preferredLang is string
+          && (entry.preferredLang == ''
+              || entry.preferredLang in ['cs', 'en', 'pl', 'nl', 'ro', 'tr']
+              || entry.preferredLang.matches('^[A-Z]{2}$'))
+          && (entry.playerLevel == null
+              || (entry.playerLevel is int && entry.playerLevel >= 1 && entry.playerLevel <= 999))
+          && entry.role in ['member', 'admin']
+          && entry.badges is list
+          && entry.badges.size() <= 20
+          && entry.clubId is string
+          && entry.clubId.size() <= 128
+          && entry.clubName is string
+          && entry.clubName.size() <= 40
+          && entry.caughtCount is int
+          && entry.caughtCount >= 0 && entry.caughtCount <= 1000
+          && entry.caughtClubCount is int
+          && entry.caughtClubCount >= 0 && entry.caughtClubCount <= 200
+          && entry.shinyCount is int
+          && entry.shinyCount >= 0 && entry.shinyCount <= 1000
+          && entry.backyardFishIds is list
+          && entry.backyardFishIds.size() <= 300
+          && entry.createdAt is string
+          && entry.createdAt.size() <= 40;
+      }
+
+      function matchesOwnPrivilegedFields(entry) {
+        let userRef = /databases/$(database)/documents/users/$(request.auth.uid);
+        return exists(userRef)
+          && entry.role == get(userRef).data.get('role', 'member')
+          && entry.badges == get(userRef).data.get('badges', []);
+      }
+
+      allow read: if isSignedIn() && isPlayersDirectoryShard(shardId);
+
+      allow create: if isPlayersDirectoryShard(shardId)
+        && request.resource.data.keys().hasOnly(['players', 'updatedAt'])
+        && request.resource.data.players is map
+        && request.resource.data.updatedAt is string
+        && (
+          (isSignedIn()
+            && request.resource.data.players.keys().hasOnly([request.auth.uid])
+            && request.auth.uid in request.resource.data.players
+            && validDirectoryPlayerEntry(request.resource.data.players[request.auth.uid])
+            && matchesOwnPrivilegedFields(request.resource.data.players[request.auth.uid]))
+          || isAdmin()
+        );
+
+      allow update: if isPlayersDirectoryShard(shardId)
+        && request.resource.data.keys().hasOnly(['players', 'updatedAt'])
+        && request.resource.data.players is map
+        && request.resource.data.updatedAt is string
+        && (
+          (isSignedIn()
+            && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([request.auth.uid])
+            && (
+              !(request.auth.uid in request.resource.data.players)
+              || (validDirectoryPlayerEntry(request.resource.data.players[request.auth.uid])
+                  && matchesOwnPrivilegedFields(request.resource.data.players[request.auth.uid]))
+            ))
+          || isAdmin()
+        );
+
+      allow delete: if isAdmin() && isPlayersDirectoryShard(shardId);
+    }
+
     // -------------------------------------------------------------
     // Private 1-on-1 Player Chat, Moderation Reports & Chat Bans
     // -------------------------------------------------------------

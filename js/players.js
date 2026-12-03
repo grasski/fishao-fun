@@ -21,6 +21,11 @@ function isBackyardBreedable(fish) {
 
 var PLAYERS_CACHE_KEY = 'fishao_players_cache_v2';
 var PLAYERS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes across tabs
+var PLAYERS_DIRECTORY_COLLECTION = 'players_directory';
+var PLAYERS_DIRECTORY_SHARD_COUNT = 4;
+var PLAYERS_DIRECTORY_SYNC_DEBOUNCE_MS = 8000;
+var _playersDirSyncTimer = null;
+var _playersDirSyncPending = null;
 var lastPlayersFetchTime = 0;
 var _playersLoadPromise = null;
 var playerCurrentPage = 1;
@@ -258,8 +263,195 @@ function savePlayersSessionCache(ts) {
   } catch (e) {}
 }
 
+function getPlayersDirectoryShardIndex(uid) {
+  var s = String(uid || "");
+  var h = 0;
+  for (var i = 0; i < s.length; i++) {
+    h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+  }
+  return h % PLAYERS_DIRECTORY_SHARD_COUNT;
+}
+
+function getPlayersDirectoryShardId(uid) {
+  return "shard_" + getPlayersDirectoryShardIndex(uid);
+}
+
+function sanitizeDirectoryAvatarUrl(raw) {
+  var s = String(raw || "").trim().slice(0, 500);
+  if (!s) return "🎣";
+  if (/[<>"'`]/.test(s) || /^\s*(http:|javascript:|data:|vbscript:)/i.test(s)) {
+    return "🎣";
+  }
+  return s;
+}
+
+function buildDirectoryPlayerEntry(rawProfile, clubIdOverride, clubNameOverride) {
+  var d = rawProfile || {};
+  var rawCaught = Array.isArray(d.caughtFishIds) ? d.caughtFishIds : null;
+  var counts = rawCaught ? computePlayerCatchCounts(rawCaught) : {
+    caughtCount: typeof d.caughtCount === "number" ? d.caughtCount : 0,
+    caughtClubCount: typeof d.caughtClubCount === "number" ? d.caughtClubCount : 0
+  };
+  var lang = typeof normalizePlayerLang === "function"
+    ? normalizePlayerLang(d.preferredLang)
+    : String(d.preferredLang || "").trim();
+  if (lang && !/^(cs|en|pl|nl|ro|tr|[A-Z]{2})$/.test(lang)) {
+    lang = "";
+  }
+  var lvl = typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(d.playerLevel) : null;
+  if (lvl !== null && (!Number.isInteger(lvl) || lvl < 1 || lvl > 999)) {
+    lvl = null;
+  }
+  var cId = String(clubIdOverride !== undefined ? clubIdOverride : (d.clubId || "")).slice(0, 128);
+  var cName = String(clubNameOverride !== undefined ? clubNameOverride : (d.clubName || "")).slice(0, 40);
+  var shinyLen = Array.isArray(d.shinyFishIds) ? d.shinyFishIds.length : (typeof d.shinyCount === "number" ? d.shinyCount : 0);
+  var backyard = Array.isArray(d.backyardFishIds) ? d.backyardFishIds.slice(0, 300) : [];
+  var badges = Array.isArray(d.badges) ? d.badges.slice(0, 20) : [];
+
+  return {
+    displayName: String(d.displayName || "").slice(0, 40),
+    avatarUrl: sanitizeDirectoryAvatarUrl(d.avatarUrl),
+    preferredLang: lang,
+    playerLevel: lvl,
+    role: d.role === "admin" ? "admin" : "member",
+    badges: badges,
+    clubId: cId,
+    clubName: cName,
+    caughtCount: Math.max(0, Math.min(1000, Math.floor(counts.caughtCount || 0))),
+    caughtClubCount: Math.max(0, Math.min(200, Math.floor(counts.caughtClubCount || 0))),
+    shinyCount: Math.max(0, Math.min(1000, Math.floor(shinyLen || 0))),
+    backyardFishIds: backyard,
+    createdAt: String(d.createdAt || "").slice(0, 40)
+  };
+}
+
+function directoryEntryToPlayerRow(uid, entry) {
+  var d = entry || {};
+  return {
+    uid: uid,
+    displayName: d.displayName || t('user_default_player'),
+    avatarUrl: d.avatarUrl || "🎣",
+    preferredLang: d.preferredLang || "",
+    playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(d.playerLevel) : null,
+    role: d.role === "admin" ? "admin" : "member",
+    badges: Array.isArray(d.badges) ? d.badges : [],
+    clubId: d.clubId || "",
+    clubName: d.clubName || "",
+    caughtCount: typeof d.caughtCount === "number" ? d.caughtCount : 0,
+    caughtClubCount: typeof d.caughtClubCount === "number" ? d.caughtClubCount : 0,
+    shinyCount: typeof d.shinyCount === "number" ? d.shinyCount : 0,
+    backyardFishIds: Array.isArray(d.backyardFishIds) ? d.backyardFishIds : [],
+    createdAt: d.createdAt || ""
+  };
+}
+
+function cancelPendingPlayersDirectorySync() {
+  if (_playersDirSyncTimer) {
+    clearTimeout(_playersDirSyncTimer);
+    _playersDirSyncTimer = null;
+  }
+  _playersDirSyncPending = null;
+}
+
+async function flushOwnPlayersDirectorySync() {
+  var pending = _playersDirSyncPending;
+  _playersDirSyncPending = null;
+  _playersDirSyncTimer = null;
+  if (!pending || !currentUser || !db || currentUser.uid !== pending.uid) return;
+
+  try {
+    var fsModule = await getFirestoreModule();
+    var shardId = getPlayersDirectoryShardId(pending.uid);
+    var shardRef = fsModule.doc(db, PLAYERS_DIRECTORY_COLLECTION, shardId);
+    var playersMap = {};
+    playersMap[pending.uid] = pending.entry;
+    await fsModule.setDoc(shardRef, {
+      players: playersMap,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    safeStorageSet('fishao_dir_sync_sig_' + pending.uid, pending.sig);
+
+    // Keep in-memory & localStorage directory cache fresh for own entry
+    if (allPlayersList.length > 0) {
+      var updatedRow = directoryEntryToPlayerRow(pending.uid, pending.entry);
+      var idx = allPlayersList.findIndex(function (p) { return p.uid === pending.uid; });
+      if (idx !== -1) {
+        allPlayersList[idx] = updatedRow;
+      } else {
+        allPlayersList.push(updatedRow);
+      }
+      savePlayersSessionCache(lastPlayersFetchTime || Date.now());
+      if (typeof currentView !== 'undefined' && currentView === 'players') {
+        renderPlayersList();
+      }
+    }
+  } catch (err) {
+    console.warn("Players directory self-sync warning:", err);
+  }
+}
+
+function scheduleSyncOwnPlayersDirectory(uid, rawProfile, immediate) {
+  if (!uid || !rawProfile || !currentUser || !db || currentUser.uid !== uid) return;
+  var entry = buildDirectoryPlayerEntry(rawProfile);
+  var sig = "";
+  try {
+    sig = JSON.stringify(entry);
+  } catch (e) {
+    return;
+  }
+
+  var lastSyncedSig = safeStorageGet('fishao_dir_sync_sig_' + uid);
+  if (lastSyncedSig === sig) return;
+
+  _playersDirSyncPending = { uid: uid, entry: entry, sig: sig };
+  if (_playersDirSyncTimer) {
+    clearTimeout(_playersDirSyncTimer);
+    _playersDirSyncTimer = null;
+  }
+
+  if (immediate) {
+    flushOwnPlayersDirectorySync();
+  } else {
+    _playersDirSyncTimer = setTimeout(flushOwnPlayersDirectorySync, PLAYERS_DIRECTORY_SYNC_DEBOUNCE_MS);
+  }
+}
+
+async function removeUserFromPlayersDirectory(uid) {
+  if (!uid || !db) return;
+  cancelPendingPlayersDirectorySync();
+  safeStorageRemove('fishao_dir_sync_sig_' + uid);
+  try {
+    var fsModule = await getFirestoreModule();
+    var shardRef = fsModule.doc(db, PLAYERS_DIRECTORY_COLLECTION, getPlayersDirectoryShardId(uid));
+    var patch = { updatedAt: new Date().toISOString() };
+    patch["players." + uid] = fsModule.deleteField();
+    await fsModule.updateDoc(shardRef, patch);
+  } catch (err) {
+    console.warn("Could not remove user from players directory shard:", err);
+  }
+}
+
+async function syncPlayerBadgesInDirectory(uid, badgesArr) {
+  if (!isAdmin || !currentUser || !db || !uid) return;
+  try {
+    var fsModule = await getFirestoreModule();
+    var shardRef = fsModule.doc(db, PLAYERS_DIRECTORY_COLLECTION, getPlayersDirectoryShardId(uid));
+    var snap = await fsModule.getDoc(shardRef);
+    if (!snap.exists()) return;
+    var data = snap.data() || {};
+    if (!data.players || !data.players[uid]) return;
+    var patch = { updatedAt: new Date().toISOString() };
+    patch["players." + uid + ".badges"] = Array.isArray(badgesArr) ? badgesArr.slice(0, 20) : [];
+    await fsModule.updateDoc(shardRef, patch);
+  } catch (err) {
+    console.warn("Could not sync player badges to directory shard:", err);
+  }
+}
+
 /**
- * Load all players from Firestore collection 'users' (cached in localStorage for 15 minutes)
+ * Load all players from the 4 sharded directory docs (/players_directory/shard_0..3)
+ * — strictly 4 Firestore reads total, cached in localStorage for 15 minutes.
  */
 async function loadAllPlayers(force) {
   var now = Date.now();
@@ -317,59 +509,26 @@ async function loadAllPlayers(force) {
   _playersLoadPromise = (async function () {
     try {
       var fsModule = await getFirestoreModule();
-      var usersCol = fsModule.collection(db, "users");
-      var clubsCol = fsModule.collection(db, "clubs");
-      var snaps = await Promise.all([
-        fsModule.getDocs(usersCol),
-        fsModule.getDocs(clubsCol).catch(function () { return null; })
-      ]);
-      var snap = snaps[0];
-      var clubsSnap = snaps[1];
-      var clubsMap = null;
-      if (clubsSnap) {
-        clubsMap = {};
-        clubsSnap.forEach(function (cDoc) {
-          clubsMap[cDoc.id] = cDoc.data() || {};
-        });
+      var shardPromises = [];
+      for (var si = 0; si < PLAYERS_DIRECTORY_SHARD_COUNT; si++) {
+        shardPromises.push(
+          fsModule.getDoc(fsModule.doc(db, PLAYERS_DIRECTORY_COLLECTION, "shard_" + si))
+        );
       }
-
-      var clubFishIdsSet = new Set(clubFishes.map(function (f) { return f.id; }));
+      var shardSnaps = await Promise.all(shardPromises);
       var list = [];
 
-      snap.forEach(function (doc) {
-        var d = doc.data();
-        var cId = d.clubId || "";
-        var cName = d.clubName || "";
-        if (cId && clubsMap) {
-          var cData = clubsMap[cId];
-          if (!cData || !cData.members || !cData.members[doc.id]) {
-            cId = "";
-            cName = "";
-          } else if (cData.name) {
-            cName = cData.name;
-          }
+      shardSnaps.forEach(function (shardSnap) {
+        if (!shardSnap || !shardSnap.exists()) return;
+        var data = shardSnap.data() || {};
+        var playersMap = (data.players && typeof data.players === "object") ? data.players : {};
+        var uids = Object.keys(playersMap);
+        for (var ui = 0; ui < uids.length; ui++) {
+          var uid = uids[ui];
+          var entry = playersMap[uid];
+          if (!entry || typeof entry !== "object") continue;
+          list.push(directoryEntryToPlayerRow(uid, entry));
         }
-        var rawCaught = Array.isArray(d.caughtFishIds) ? d.caughtFishIds : [];
-        var clubC = 0;
-        for (var ci = 0; ci < rawCaught.length; ci++) {
-          if (clubFishIdsSet.has(rawCaught[ci])) clubC++;
-        }
-        list.push({
-          uid: doc.id,
-          displayName: d.displayName || t('user_default_player'),
-          avatarUrl: d.avatarUrl || "🎣",
-          preferredLang: d.preferredLang || "",
-          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(d.playerLevel) : null,
-          role: d.role || "member",
-          badges: Array.isArray(d.badges) ? d.badges : [],
-          clubId: cId,
-          clubName: cName,
-          caughtCount: rawCaught.length,
-          caughtClubCount: clubC,
-          shinyCount: Array.isArray(d.shinyFishIds) ? d.shinyFishIds.length : 0,
-          backyardFishIds: Array.isArray(d.backyardFishIds) ? d.backyardFishIds : [],
-          createdAt: d.createdAt || ""
-        });
       });
 
       allPlayersList = list;
@@ -1961,6 +2120,7 @@ async function togglePlayerBadge(uid, badgeKey) {
       cur.push(badgeKey);
     }
     await fsModule.updateDoc(targetRef, { badges: cur });
+    syncPlayerBadgesInDirectory(uid, cur);
 
     // Update in-memory caches and UI
     var pObj = allPlayersList.find(function (p) { return p.uid === uid; });
