@@ -448,6 +448,7 @@
       "players_filter_backyard_only": "Doar cu pești în curte",
       "players_filter_friends_only": "Doar prieteni",
       "players_count_stat": "{count} jucători",
+      "players_count_filtered_stat": "{count} din {total} jucători",
       "players_count_stat_one": "{count} jucător",
       "players_count_stat_few": "{count} jucători",
       "players_count_stat_many": "{count} de jucători",

@@ -446,6 +446,7 @@
       "players_filter_backyard_only": "Yalnızca arka bahçe balığı olanlar",
       "players_filter_friends_only": "Yalnızca arkadaşlar",
       "players_count_stat": "{count} oyuncu",
+      "players_count_filtered_stat": "{total} oyuncudan {count} tanesi",
       "players_count_stat_one": "{count} oyuncu",
       "players_count_stat_other": "{count} oyuncu",
       "players_manage_my_backyard": "Arka Bahçe Balıklarım",

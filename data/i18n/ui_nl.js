@@ -446,6 +446,7 @@
       "players_filter_backyard_only": "Alleen met achtertuinvissen",
       "players_filter_friends_only": "Alleen vrienden",
       "players_count_stat": "{count} spelers",
+      "players_count_filtered_stat": "{count} van {total} spelers",
       "players_count_stat_one": "{count} speler",
       "players_count_stat_other": "{count} spelers",
       "players_manage_my_backyard": "Mijn achtertuinvissen",

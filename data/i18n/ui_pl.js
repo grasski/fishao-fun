@@ -448,6 +448,7 @@
       "players_filter_backyard_only": "Tylko z rybami na podwórku",
       "players_filter_friends_only": "Tylko znajomi",
       "players_count_stat": "{count} graczy",
+      "players_count_filtered_stat": "{count} z {total} graczy",
       "players_count_stat_one": "{count} gracz",
       "players_count_stat_few": "{count} graczy",
       "players_count_stat_many": "{count} graczy",

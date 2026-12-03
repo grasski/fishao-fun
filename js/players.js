@@ -1166,7 +1166,9 @@ function renderPlayersList() {
   });
 
   if (countBadge) {
-    countBadge.innerText = t('players_count_stat', { count: filtered.length });
+    countBadge.innerText = (filtered.length !== allPlayersList.length)
+      ? t('players_count_filtered_stat', { count: filtered.length, total: allPlayersList.length })
+      : t('players_count_stat', { count: filtered.length });
   }
 
   var paginationEl = document.getElementById("playersPagination");

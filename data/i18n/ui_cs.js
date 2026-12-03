@@ -448,6 +448,7 @@
       "players_filter_backyard_only": "Pouze s rybou za domem",
       "players_filter_friends_only": "Pouze přátelé",
       "players_count_stat": "{count} hráčů",
+      "players_count_filtered_stat": "{count} z {total} hráčů",
       "players_count_stat_one": "{count} hráč",
       "players_count_stat_few": "{count} hráči",
       "players_count_stat_many": "{count} hráče",

@@ -446,6 +446,7 @@
       "players_filter_backyard_only": "Only with backyard fish",
       "players_filter_friends_only": "Only friends",
       "players_count_stat": "{count} players",
+      "players_count_filtered_stat": "{count} out of {total} players",
       "players_count_stat_one": "{count} player",
       "players_count_stat_other": "{count} players",
       "players_manage_my_backyard": "My Backyard Fish",
