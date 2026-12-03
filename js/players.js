@@ -19,7 +19,7 @@ function isBackyardBreedable(fish) {
   });
 }
 
-var PLAYERS_CACHE_KEY = 'fishao_players_cache_v2';
+var PLAYERS_CACHE_KEY = 'fishao_players_cache_v3';
 var PLAYERS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes across tabs
 var PLAYERS_DIRECTORY_COLLECTION = 'players_directory';
 var PLAYERS_DIRECTORY_SHARD_COUNT = 4;
@@ -238,6 +238,8 @@ function renderPlayerLevelBadge(level, compact) {
 
 function savePlayersSessionCache(ts) {
   try {
+    if (!Array.isArray(allPlayersList) || allPlayersList.length === 0) return;
+    var effectiveTs = (typeof ts === "number" && ts > 0) ? ts : Date.now();
     var compact = allPlayersList.map(function (p) {
       return {
         uid: p.uid,
@@ -257,7 +259,7 @@ function savePlayersSessionCache(ts) {
       };
     });
     safeStorageSet(PLAYERS_CACHE_KEY, JSON.stringify({
-      timestamp: ts,
+      timestamp: effectiveTs,
       list: compact
     }));
   } catch (e) {}
@@ -373,7 +375,7 @@ async function flushOwnPlayersDirectorySync() {
     safeStorageSet('fishao_dir_sync_sig_' + pending.uid, pending.sig);
 
     // Keep in-memory & localStorage directory cache fresh for own entry
-    if (allPlayersList.length > 0) {
+    if (allPlayersList.length > 0 || lastPlayersFetchTime > 0 || (typeof currentView !== 'undefined' && currentView === 'players')) {
       var updatedRow = directoryEntryToPlayerRow(pending.uid, pending.entry);
       var idx = allPlayersList.findIndex(function (p) { return p.uid === pending.uid; });
       if (idx !== -1) {
@@ -381,7 +383,10 @@ async function flushOwnPlayersDirectorySync() {
       } else {
         allPlayersList.push(updatedRow);
       }
-      savePlayersSessionCache(lastPlayersFetchTime || Date.now());
+      if (!lastPlayersFetchTime) {
+        lastPlayersFetchTime = Date.now();
+      }
+      savePlayersSessionCache(lastPlayersFetchTime);
       if (typeof currentView !== 'undefined' && currentView === 'players') {
         renderPlayersList();
       }
@@ -470,11 +475,15 @@ async function loadAllPlayers(force) {
   }
 
   if (!force && _playersLoadPromise) {
+    if (typeof currentView !== 'undefined' && currentView === 'players') {
+      renderPlayersList();
+    }
     return _playersLoadPromise;
   }
 
   if (!currentUser) {
     allPlayersList = [];
+    lastPlayersFetchTime = 0;
     renderPlayersList();
     return;
   }
@@ -506,7 +515,7 @@ async function loadAllPlayers(force) {
     return;
   }
 
-  _playersLoadPromise = (async function () {
+  var loadPromise = (async function () {
     try {
       var fsModule = await getFirestoreModule();
       var shardPromises = [];
@@ -516,6 +525,8 @@ async function loadAllPlayers(force) {
         );
       }
       var shardSnaps = await Promise.all(shardPromises);
+      if (!currentUser) return;
+
       var list = [];
 
       shardSnaps.forEach(function (shardSnap) {
@@ -531,9 +542,19 @@ async function loadAllPlayers(force) {
         }
       });
 
+      // Ensure the signed-in user is present even before their debounced shard self-sync completes
+      if (currentUser && userProfile) {
+        var hasOwn = list.some(function (p) { return p && p.uid === currentUser.uid; });
+        if (!hasOwn) {
+          list.push(directoryEntryToPlayerRow(currentUser.uid, buildDirectoryPlayerEntry(userProfile)));
+        }
+      }
+
       allPlayersList = list;
-      lastPlayersFetchTime = Date.now();
-      savePlayersSessionCache(lastPlayersFetchTime);
+      lastPlayersFetchTime = list.length > 0 ? Date.now() : 0;
+      if (list.length > 0) {
+        savePlayersSessionCache(lastPlayersFetchTime);
+      }
 
       populatePlayerFishFilterDropdown();
       renderPlayersList();
@@ -549,10 +570,19 @@ async function loadAllPlayers(force) {
     } catch (err) {
       console.error("Failed to load community players:", err);
     } finally {
-      _playersLoadPromise = null;
+      if (_playersLoadPromise === loadPromise) {
+        _playersLoadPromise = null;
+      }
+      if (allPlayersList.length === 0 && typeof currentView !== 'undefined' && currentView === 'players') {
+        renderPlayersList();
+      }
     }
   })();
-  return _playersLoadPromise;
+  _playersLoadPromise = loadPromise;
+  if (allPlayersList.length === 0 && typeof currentView !== 'undefined' && currentView === 'players') {
+    renderPlayersList();
+  }
+  return loadPromise;
 }
 
 function refreshPlayersList() {
@@ -1172,18 +1202,29 @@ function renderPlayersList() {
   });
 
   if (countBadge) {
-    countBadge.innerText = (filtered.length !== allPlayersList.length)
-      ? t('players_count_filtered_stat', { count: filtered.length, total: allPlayersList.length })
-      : t('players_count_stat', { count: filtered.length });
+    if (_playersLoadPromise && allPlayersList.length === 0) {
+      countBadge.innerText = '⏳ ' + t('loading_short');
+    } else {
+      countBadge.innerText = (filtered.length !== allPlayersList.length)
+        ? t('players_count_filtered_stat', { count: filtered.length, total: allPlayersList.length })
+        : t('players_count_stat', { count: filtered.length });
+    }
   }
 
   var paginationEl = document.getElementById("playersPagination");
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">' +
-      '<div style="font-size: 36px; margin-bottom: 10px;">👥</div>' +
-      '<div>' + t('players_empty_search') + '</div>' +
-      '</div>';
+    if (_playersLoadPromise && allPlayersList.length === 0) {
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">' +
+        '<div style="font-size: 32px; margin-bottom: 10px;">⏳</div>' +
+        '<div>' + escapeHtml(t('loading_short')) + '</div>' +
+        '</div>';
+    } else {
+      grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted);">' +
+        '<div style="font-size: 36px; margin-bottom: 10px;">👥</div>' +
+        '<div>' + t('players_empty_search') + '</div>' +
+        '</div>';
+    }
     if (paginationEl) {
       paginationEl.style.display = "none";
       paginationEl.innerHTML = "";

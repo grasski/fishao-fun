@@ -512,6 +512,12 @@ async function _runInitFirebaseSync() {
         if (typeof cancelPendingPlayersDirectorySync === 'function') {
           cancelPendingPlayersDirectorySync();
         }
+        if (typeof allPlayersList !== 'undefined') {
+          allPlayersList = [];
+        }
+        if (typeof lastPlayersFetchTime !== 'undefined') {
+          lastPlayersFetchTime = 0;
+        }
         clearProfileCache();
         try {
           localStorage.removeItem('fishao_backyard_fish_ids');
@@ -1030,6 +1036,25 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       if (typeof scheduleSyncOwnPlayersDirectory === "function" && userDocExists) {
         scheduleSyncOwnPlayersDirectory(user.uid, userProfile, isNewUser);
       }
+      if (userDocExists && typeof allPlayersList !== "undefined" && Array.isArray(allPlayersList) &&
+          typeof buildDirectoryPlayerEntry === "function" && typeof directoryEntryToPlayerRow === "function" &&
+          (allPlayersList.length > 0 || (typeof lastPlayersFetchTime !== "undefined" && lastPlayersFetchTime > 0) ||
+            (typeof currentView !== "undefined" && currentView === "players" &&
+              (typeof _playersLoadPromise === "undefined" || !_playersLoadPromise)))) {
+        var ownIdx = allPlayersList.findIndex(function (p) { return p && p.uid === user.uid; });
+        var ownRow = directoryEntryToPlayerRow(user.uid, buildDirectoryPlayerEntry(userProfile));
+        if (ownIdx !== -1) {
+          allPlayersList[ownIdx] = ownRow;
+        } else {
+          allPlayersList.push(ownRow);
+        }
+        if (typeof savePlayersSessionCache === "function" && typeof lastPlayersFetchTime !== "undefined" && lastPlayersFetchTime > 0) {
+          savePlayersSessionCache(lastPlayersFetchTime);
+        }
+        if (typeof currentView !== "undefined" && currentView === "players" && typeof renderPlayersList === "function") {
+          renderPlayersList();
+        }
+      }
 
       if (userProfile.clubId) {
         if (userProfile.clubId !== activeBoundClubId) {
@@ -1266,6 +1291,10 @@ function updateAuthUI() {
       if (bPlayersOn) bPlayersOn.style.display = "flex";
       if (gatePlayersOn) gatePlayersOn.style.display = "none";
       if (playersContentOn) playersContentOn.style.display = "block";
+      if (typeof loadAllPlayers === "function" &&
+          (allPlayersList.length === 0 || (Date.now() - lastPlayersFetchTime >= PLAYERS_CACHE_TTL_MS))) {
+        loadAllPlayers(false);
+      }
     }
   } else {
     if (signInBtn) signInBtn.style.display = "inline-flex";
@@ -1854,6 +1883,7 @@ async function deleteAccount() {
     safeStorageRemove('fishao_chat_rules_v1_' + uid);
     safeStorageRemove('fishao_players_cache_v1');
     safeStorageRemove('fishao_players_cache_v2');
+    safeStorageRemove('fishao_players_cache_v3');
     try {
       sessionStorage.removeItem('fishao_players_cache_v1');
     } catch (e) { }
