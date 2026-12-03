@@ -1034,6 +1034,12 @@ function closeBackyardMenu(uid, event) {
   }
 }
 
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && activeBackyardMenuUid) {
+    closeBackyardMenu();
+  }
+});
+
 if (typeof document !== 'undefined') {
   document.addEventListener('click', function (e) {
     if (activeBackyardMenuUid) {
