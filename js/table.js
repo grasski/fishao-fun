@@ -662,7 +662,7 @@ function updateMarketTabStatus() {
       pill.classList.add("pill-closed");
       pill.setAttribute("title", t('market_closed_sunday_tooltip'));
     } else {
-      pill.innerText = t('nav_market_pill');
+      pill.innerText = "";
       pill.classList.remove("pill-closed");
       pill.removeAttribute("title");
     }
