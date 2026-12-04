@@ -512,7 +512,6 @@
       "footer_disclaimer": "FISHAO is een geregistreerd handelsmerk van GamoVation B.V. Deze website is een onofficieel communityproject gemaakt door spelers voor spelers en is niet gelieerd aan of goedgekeurd door GamoVation. Alle spelafbeeldingen en namen behoren toe aan hun respectieve eigenaars.",
       "footer_recaptcha_notice": "Deze site wordt beschermd door reCAPTCHA en het <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Privacybeleid</a> en de <a href=\"https://policies.google.com/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Servicevoorwaarden</a> van Google zijn van toepassing.",
       "footer_privacy_link": "Privacybeleid & AVG",
-      "footer_official_link": "FISHAO Communityspel",
       "footer_wiki_link": "Viscatalogus (Wiki)",
       "footer_version": "Gemaakt met ❤️ voor de visserscommunity",
       "unit_points_full": "punten",

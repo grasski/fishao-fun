@@ -512,7 +512,6 @@
       "footer_disclaimer": "FISHAO, GamoVation B.V.'nin tescilli ticari markasıdır. Bu web sitesi oyuncular tarafından oyuncular için yapılmış resmi olmayan bir topluluk projesidir ve GamoVation ile bağlantılı veya onun tarafından onaylı değildir. Tüm oyun içi görseller ve adlar ilgili sahiplerine aittir.",
       "footer_recaptcha_notice": "Bu site reCAPTCHA ile korunmaktadır ve Google'ın <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Gizlilik Politikası</a> ile <a href=\"https://policies.google.com/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Hizmet Şartları</a> geçerlidir.",
       "footer_privacy_link": "Gizlilik Politikası & GDPR",
-      "footer_official_link": "FISHAO Topluluk Oyunu",
       "footer_wiki_link": "Balık Kataloğu (Wiki)",
       "footer_version": "Balıkçı topluluğu için ❤️ ile yapıldı",
       "unit_points_full": "puan",

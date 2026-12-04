@@ -516,7 +516,6 @@
       "footer_disclaimer": "FISHAO este o marcă înregistrată a GamoVation B.V. Acest site este un proiect comunitar neoficial creat de jucători pentru jucători și nu este afiliat sau aprobat de GamoVation. Toate ilustrațiile și numele din joc aparțin proprietarilor lor de drept.",
       "footer_recaptcha_notice": "Acest site este protejat de reCAPTCHA și se aplică <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Politica de confidențialitate</a> și <a href=\"https://policies.google.com/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Termenii de utilizare</a> Google.",
       "footer_privacy_link": "Confidențialitate & GDPR",
-      "footer_official_link": "Jocul comunitar FISHAO",
       "footer_wiki_link": "Catalog de pești (Wiki)",
       "footer_version": "Creat cu ❤️ pentru comunitatea de pescari",
       "unit_points_full": "puncte",
