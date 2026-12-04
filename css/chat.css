@@ -859,6 +859,15 @@
   align-items: center;
 }
 
+.chat-sidebar-search .search-input-wrapper {
+  width: 100%;
+}
+
+.chat-sidebar-search .search-icon {
+  left: 10px;
+  font-size: 13px;
+}
+
 .chat-search-input {
   width: 100%;
   height: 32px;
@@ -866,7 +875,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--text-main);
-  padding: 0 28px 0 10px;
+  padding: 0 28px 0 32px;
   font-size: 12px;
   font-family: inherit;
 }
@@ -878,7 +887,7 @@
 
 .chat-search-clear-btn {
   position: absolute;
-  right: 18px;
+  right: 6px;
   background: transparent;
   border: none;
   color: var(--text-muted);

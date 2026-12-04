@@ -887,7 +887,7 @@
       "chat_delete_thread_confirm": "Silinmiş bir hesapla olan bu sohbeti listenizden kalıcı olarak kaldırmak istiyor musunuz?",
       "chat_toast_thread_deleted": "Sohbet kaldırıldı.",
       "player_profile_deleted_toast": "Bu oyuncu hesabını zaten silmiş.",
-      "chat_player_search_ph": "🔍 Mesaj atmak için oyuncu ara...",
+      "chat_player_search_ph": "Mesaj atmak için oyuncu ara...",
       "chat_search_existing_hdr": "💬 Mevcut sohbetler",
       "chat_search_new_players_hdr": "👤 Diğer oyuncular (istek gönder)",
       "chat_search_send_req_short": "İstek",

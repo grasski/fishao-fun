@@ -893,7 +893,7 @@
       "chat_delete_thread_confirm": "Czy chcesz trwale usunąć tę rozmowę z usuniętym kontem ze swojej listy czatów?",
       "chat_toast_thread_deleted": "Rozmowa została usunięta.",
       "player_profile_deleted_toast": "Ten gracz usunął już swoje konto.",
-      "chat_player_search_ph": "🔍 Szukaj gracza do czatu...",
+      "chat_player_search_ph": "Szukaj gracza do czatu...",
       "chat_search_existing_hdr": "💬 Istniejące rozmowy",
       "chat_search_new_players_hdr": "👤 Inni gracze (wyślij zaproszenie)",
       "chat_search_send_req_short": "Zaproś",

@@ -2184,14 +2184,17 @@
         <div id="chatLayout" class="chat-layout">
           <div class="chat-sidebar">
             <div class="chat-sidebar-search">
-              <input type="text" id="chatPlayerSearchInput" class="chat-search-input"
-                placeholder="🔍 Hledat hráče pro chat..."
-                data-i18n-placeholder="chat_player_search_ph"
-                oninput="window.fishaoApp.onChatPlayerSearchInput(this.value)"
-                autocomplete="off">
-              <button type="button" id="chatPlayerSearchClearBtn" class="chat-search-clear-btn"
-                style="display: none;" onclick="window.fishaoApp.clearChatPlayerSearch()"
-                aria-label="Vymazat">&times;</button>
+              <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="chatPlayerSearchInput" class="chat-search-input"
+                  placeholder="Hledat hráče pro chat..."
+                  data-i18n-placeholder="chat_player_search_ph"
+                  oninput="window.fishaoApp.onChatPlayerSearchInput(this.value)"
+                  autocomplete="off">
+                <button type="button" id="chatPlayerSearchClearBtn" class="chat-search-clear-btn"
+                  style="display: none;" onclick="window.fishaoApp.clearChatPlayerSearch()"
+                  aria-label="Vymazat">&times;</button>
+              </div>
             </div>
             <div class="chat-sidebar-filters">
               <button type="button" class="chat-filter-pill active" data-chat-filter="all"

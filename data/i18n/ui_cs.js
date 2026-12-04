@@ -893,7 +893,7 @@
       "chat_delete_thread_confirm": "Chceš tuto konverzaci se smazaným účtem natrvalo skrýt a odstranit ze svého seznamu chatů?",
       "chat_toast_thread_deleted": "Konverzace byla odstraněna.",
       "player_profile_deleted_toast": "Tento hráč již svůj účet smazal.",
-      "chat_player_search_ph": "🔍 Hledat hráče pro chat...",
+      "chat_player_search_ph": "Hledat hráče pro chat...",
       "chat_search_existing_hdr": "💬 Existující konverzace",
       "chat_search_new_players_hdr": "👤 Další hráči (poslat žádost)",
       "chat_search_send_req_short": "Žádost",

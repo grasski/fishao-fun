@@ -887,7 +887,7 @@
       "chat_delete_thread_confirm": "Wil je dit gesprek met een verwijderd account definitief uit je chatlijst verwijderen?",
       "chat_toast_thread_deleted": "Gesprek verwijderd.",
       "player_profile_deleted_toast": "Deze speler heeft zijn account al verwijderd.",
-      "chat_player_search_ph": "🔍 Zoek speler om een bericht te sturen...",
+      "chat_player_search_ph": "Zoek speler om een bericht te sturen...",
       "chat_search_existing_hdr": "💬 Bestaande gesprekken",
       "chat_search_new_players_hdr": "👤 Andere spelers (verzoek sturen)",
       "chat_search_send_req_short": "Verzoek",

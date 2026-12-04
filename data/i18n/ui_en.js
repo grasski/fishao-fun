@@ -887,7 +887,7 @@
       "chat_delete_thread_confirm": "Do you want to permanently remove this conversation with a deleted account from your chat list?",
       "chat_toast_thread_deleted": "Conversation removed.",
       "player_profile_deleted_toast": "This player has already deleted their account.",
-      "chat_player_search_ph": "🔍 Search player to message...",
+      "chat_player_search_ph": "Search player to message...",
       "chat_search_existing_hdr": "💬 Existing conversations",
       "chat_search_new_players_hdr": "👤 Other players (send request)",
       "chat_search_send_req_short": "Request",

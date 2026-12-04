@@ -893,7 +893,7 @@
       "chat_delete_thread_confirm": "Dorești să elimini definitiv această conversație cu un cont șters din lista ta de chat?",
       "chat_toast_thread_deleted": "Conversație eliminată.",
       "player_profile_deleted_toast": "Acest jucător și-a șters deja contul.",
-      "chat_player_search_ph": "🔍 Caută jucător căruia să îi scrii...",
+      "chat_player_search_ph": "Caută jucător căruia să îi scrii...",
       "chat_search_existing_hdr": "💬 Conversații existente",
       "chat_search_new_players_hdr": "👤 Alți jucători (trimite cerere)",
       "chat_search_send_req_short": "Cerere",
