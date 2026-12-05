@@ -94,7 +94,7 @@ function restorePlayersFromLocalCache(now) {
         return true;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return false;
 }
 
@@ -196,7 +196,7 @@ function renderPlayerBadgesHtml(role, badgesList, compact, autoBadges) {
       var cls = 'player-badge-pill ' + def.cssClass + (compact ? ' is-compact' : '');
       parts.push(
         '<span class="' + cls + '" title="' + escapeHtml(t(def.titleKey)) + '">' +
-          def.icon + ' ' + escapeHtml(t(def.labelKey)) +
+        def.icon + ' ' + escapeHtml(t(def.labelKey)) +
         '</span>'
       );
     }
@@ -211,14 +211,14 @@ function renderPlayerBadgesHtml(role, badgesList, compact, autoBadges) {
         var rk = ab.rank;
         parts.push(
           '<span class="player-badge-pill ' + classes[rk] + compactCls + '" title="' + escapeHtml(t('badge_top_catcher_' + rk + '_title', { count: ab.count, shiny: (typeof ab.shiny === "number" ? ab.shiny : 0) })) + '">' +
-            icons[rk] + ' ' + escapeHtml(t('badge_top_catcher_' + rk)) +
+          icons[rk] + ' ' + escapeHtml(t('badge_top_catcher_' + rk)) +
           '</span>'
         );
       } else if (ab.type === "breeder") {
         var brk = ab.rank || 1;
         parts.push(
           '<span class="player-badge-pill player-badge-breeder-' + brk + compactCls + '" title="' + escapeHtml(t('badge_top_breeder_' + brk + '_title', { count: ab.count })) + '">' +
-            '🏡 ' + escapeHtml(t('badge_top_breeder_' + brk)) +
+          '🏡 ' + escapeHtml(t('badge_top_breeder_' + brk)) +
           '</span>'
         );
       }
@@ -233,7 +233,7 @@ function renderPlayerLevelBadge(level, compact) {
   var cls = "player-level-badge" + (compact ? " is-compact" : "");
   return '<span class="' + cls + '" title="' + escapeHtml(t('player_level_badge_title', { level: lvl })) + '">' +
     escapeHtml(t('player_level_badge', { level: lvl })) +
-  '</span>';
+    '</span>';
 }
 
 function savePlayersSessionCache(ts) {
@@ -262,7 +262,7 @@ function savePlayersSessionCache(ts) {
       timestamp: effectiveTs,
       list: compact
     }));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function getPlayersDirectoryShardIndex(uid) {
@@ -688,7 +688,7 @@ function renderPlayersPagination(paginationEl, currentPage, totalPages) {
         (isActive ? ' aria-current="page"' : '') +
         ' aria-label="' + pageTitle + '" title="' + pageTitle + '">' +
         item +
-      '</button>';
+        '</button>';
     }
   }
 
@@ -700,13 +700,13 @@ function renderPlayersPagination(paginationEl, currentPage, totalPages) {
     (isFirst ? ' disabled' : '') +
     ' data-page="' + Math.max(1, currentPage - 1) + '" aria-label="' + prevLabel + '" title="' + prevLabel + '">' +
     '<span aria-hidden="true">&lsaquo;</span><span class="pagination-btn-label">' + prevLabel + '</span>' +
-  '</button>';
+    '</button>';
 
   var nextBtn = '<button type="button" class="pill-btn pagination-nav-btn"' +
     (isLast ? ' disabled' : '') +
     ' data-page="' + Math.min(totalPages, currentPage + 1) + '" aria-label="' + nextLabel + '" title="' + nextLabel + '">' +
     '<span class="pagination-btn-label">' + nextLabel + '</span><span aria-hidden="true">&rsaquo;</span>' +
-  '</button>';
+    '</button>';
 
   var lastBtn = '<button type="button" class="pill-btn pagination-nav-btn pagination-edge-btn"' +
     (isLast ? ' disabled' : '') +
@@ -714,16 +714,16 @@ function renderPlayersPagination(paginationEl, currentPage, totalPages) {
 
   var infoHtml = '<div class="players-pagination-info">' +
     escapeHtml(t('pagination_page_of', { current: currentPage, total: totalPages })) +
-  '</div>';
+    '</div>';
 
   paginationEl.style.display = "flex";
   paginationEl.innerHTML =
     '<div class="players-pagination-controls">' +
-      firstBtn +
-      prevBtn +
-      '<div class="players-pagination-pages">' + pagesHtml + '</div>' +
-      nextBtn +
-      lastBtn +
+    firstBtn +
+    prevBtn +
+    '<div class="players-pagination-pages">' + pagesHtml + '</div>' +
+    nextBtn +
+    lastBtn +
     '</div>' +
     infoHtml;
 }
@@ -764,21 +764,21 @@ function createRichBackyardFishCard(fObj, extraClass, isModal) {
 
   return '<div class="player-backyard-fish-card ' + (extraClass || '') + '" onclick="' + clickAction + '" title="' + escapeHtml(fName + t('click_for_detail_suffix')) + '">' +
     '<div class="pbfc-top">' +
-      '<img class="pbfc-img" src="/images/fish_' + fid + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
-      '<div class="pbfc-info">' +
-        '<span class="pbfc-name">' + escapeHtml(fName) + '</span>' +
-        '<span class="pbfc-stars">' + stars + '</span>' +
-      '</div>' +
-      (isNow ? '<span class="pbfc-active-pill">⚡ ' + t('time_active_now_short') + '</span>' : '') +
+    '<img class="pbfc-img" src="/images/fish_' + fid + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
+    '<div class="pbfc-info">' +
+    '<span class="pbfc-name">' + escapeHtml(fName) + '</span>' +
+    '<span class="pbfc-stars">' + stars + '</span>' +
+    '</div>' +
+    (isNow ? '<span class="pbfc-active-pill">⚡ ' + t('time_active_now_short') + '</span>' : '') +
     '</div>' +
     '<div class="pbfc-meta">' +
-      '<span class="pbfc-meta-left">' +
-        '<span class="pbfc-time" title="' + escapeHtml(timeInfo.sub || timeDisplay) + '">⏰ ' + escapeHtml(timeDisplay) + '</span>' +
-        seasonPill +
-      '</span>' +
-      '<span class="pbfc-baits" title="' + escapeHtml(baitsTitle) + '">' + baitsHtml + '</span>' +
+    '<span class="pbfc-meta-left">' +
+    '<span class="pbfc-time" title="' + escapeHtml(timeInfo.sub || timeDisplay) + '">⏰ ' + escapeHtml(timeDisplay) + '</span>' +
+    seasonPill +
+    '</span>' +
+    '<span class="pbfc-baits" title="' + escapeHtml(baitsTitle) + '">' + baitsHtml + '</span>' +
     '</div>' +
-  '</div>';
+    '</div>';
 }
 
 /**
@@ -1082,6 +1082,39 @@ if (typeof document !== 'undefined') {
 }
 
 /**
+ * Check whether a backyard fish matches all active strict fish filters
+ * (specific fish, time/activity, bait category, rating).
+ */
+function doesBackyardFishMatchStrictFilters(fObj, effectiveTime) {
+  if (!fObj) return false;
+  if (filterPlayerFishId && fObj.id !== filterPlayerFishId) return false;
+  if (effectiveTime && !matchesFishTimeFilter(fObj, effectiveTime)) return false;
+  if (filterPlayerBait && (!Array.isArray(fObj.baits) || fObj.baits.indexOf(filterPlayerBait) === -1)) return false;
+  if (filterPlayerRating.length && !matchesFishRatingFilter(fObj, filterPlayerRating)) return false;
+  return true;
+}
+
+/**
+ * Check whether a backyard fish matches the free-text search query
+ * (by fish name across languages or by bait name/code).
+ */
+function doesBackyardFishMatchSearch(fObj, searchNorm) {
+  if (!fObj || !searchNorm) return false;
+  if (window.FISHAO_I18N && typeof window.FISHAO_I18N.matchesFishSearch === 'function') {
+    if (window.FISHAO_I18N.matchesFishSearch(fObj, searchNorm)) return true;
+  } else {
+    var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(fObj) : fObj.name;
+    if (normStr(fName).indexOf(searchNorm) !== -1) return true;
+  }
+  if (fObj.baits && fObj.baits.some(function (b) {
+    if (normStr(b).indexOf(searchNorm) !== -1) return true;
+    var bLoc = (window.FISHAO_I18N && window.FISHAO_I18N.getBaitName) ? window.FISHAO_I18N.getBaitName(b) : b;
+    return normStr(bLoc).indexOf(searchNorm) !== -1;
+  })) return true;
+  return false;
+}
+
+/**
  * Render player cards in the community grid
  */
 function renderPlayersList() {
@@ -1093,9 +1126,13 @@ function renderPlayersList() {
 
   var myUid = currentUser ? currentUser.uid : "";
   var searchNorm = normStr(filterPlayerSearchText);
+  var effectiveTime = filterPlayerTime || (filterPlayerActiveNow ? "now" : "");
+  var hasStrictFishFilter = !!(filterPlayerFishId || effectiveTime || filterPlayerBait || filterPlayerRating.length);
+  var matchedFishesByUid = Object.create(null);
 
   var filtered = allPlayersList.filter(function (p) {
-    var pBackyard = (p.backyardFishIds || []).filter(isBackyardBreedable);
+    var rawBackyard = (p.uid === myUid) ? Array.from(backyardFishIds) : (p.backyardFishIds || []);
+    var pBackyard = rawBackyard.filter(isBackyardBreedable);
 
     if (filterPlayerFriendsOnly && !friendUids.has(p.uid)) {
       return false;
@@ -1103,52 +1140,35 @@ function renderPlayersList() {
     if (filterPlayerBackyardOnly && pBackyard.length === 0) {
       return false;
     }
-    if (filterPlayerFishId && pBackyard.indexOf(filterPlayerFishId) === -1) {
+
+    var strictMatches = hasStrictFishFilter
+      ? pBackyard.filter(function (fid) {
+        var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
+        return doesBackyardFishMatchStrictFilters(fObj, effectiveTime);
+      })
+      : pBackyard;
+
+    if (hasStrictFishFilter && strictMatches.length === 0) {
       return false;
     }
-    var effectiveTime = filterPlayerTime || (filterPlayerActiveNow ? "now" : "");
-    if (effectiveTime) {
-      var hasTime = pBackyard.some(function (fid) {
-        var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
-        return fObj && matchesFishTimeFilter(fObj, effectiveTime);
-      });
-      if (!hasTime) return false;
-    }
-    if (filterPlayerBait) {
-      var hasBait = pBackyard.some(function (fid) {
-        var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
-        return fObj && Array.isArray(fObj.baits) && fObj.baits.indexOf(filterPlayerBait) !== -1;
-      });
-      if (!hasBait) return false;
-    }
-    if (filterPlayerRating.length) {
-      var hasRating = pBackyard.some(function (fid) {
-        var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
-        return fObj && matchesFishRatingFilter(fObj, filterPlayerRating);
-      });
-      if (!hasRating) return false;
-    }
+
     if (searchNorm) {
       var nameMatch = normStr(p.displayName).indexOf(searchNorm) !== -1;
       var clubMatch = normStr(p.clubName).indexOf(searchNorm) !== -1;
-      var fishMatch = pBackyard.some(function (fid) {
+      var searchMatches = strictMatches.filter(function (fid) {
         var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
-        if (!fObj) return false;
-        if (window.FISHAO_I18N && typeof window.FISHAO_I18N.matchesFishSearch === 'function') {
-          if (window.FISHAO_I18N.matchesFishSearch(fObj, searchNorm)) return true;
-        } else {
-          var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(fObj) : fObj.name;
-          if (normStr(fName).indexOf(searchNorm) !== -1) return true;
-        }
-        if (fObj.baits && fObj.baits.some(function (b) {
-          if (normStr(b).indexOf(searchNorm) !== -1) return true;
-          var bLoc = (window.FISHAO_I18N && window.FISHAO_I18N.getBaitName) ? window.FISHAO_I18N.getBaitName(b) : b;
-          return normStr(bLoc).indexOf(searchNorm) !== -1;
-        })) return true;
-        return false;
+        return doesBackyardFishMatchSearch(fObj, searchNorm);
       });
-      if (!nameMatch && !clubMatch && !fishMatch) return false;
+      if (!nameMatch && !clubMatch && searchMatches.length === 0) return false;
+      if (searchMatches.length > 0) {
+        matchedFishesByUid[p.uid] = searchMatches;
+      } else if (hasStrictFishFilter) {
+        matchedFishesByUid[p.uid] = strictMatches;
+      }
+    } else if (hasStrictFishFilter) {
+      matchedFishesByUid[p.uid] = strictMatches;
     }
+
     return true;
   });
 
@@ -1274,39 +1294,50 @@ function renderPlayersList() {
       : (typeof p.shinyCount === "number" ? p.shinyCount : 0);
 
     // Backyard fish rich cards (strictly backyard species)
-    var bFishes = (p.backyardFishIds || []).filter(isBackyardBreedable);
+    var rawCardBackyard = isMe ? Array.from(backyardFishIds) : (p.backyardFishIds || []);
+    var bFishes = rawCardBackyard.filter(isBackyardBreedable);
+    var matchedFishes = Array.isArray(matchedFishesByUid[p.uid]) ? matchedFishesByUid[p.uid] : null;
+    var isFishFiltered = !!(matchedFishes && matchedFishes.length > 0);
     var safeDomUid = sanitizeDomId(p.uid);
     var escapedUid = escapeHtml(p.uid);
     var backyardCardsHtml = "";
     if (bFishes.length > 0) {
       var maxPreview = 2;
-      var showSlice = bFishes.slice(0, maxPreview);
+      var showSlice = (isFishFiltered ? matchedFishes : bFishes).slice(0, maxPreview);
+      var showExpandBtn = bFishes.length > showSlice.length;
 
       backyardCardsHtml += '<div class="player-backyard-list">';
       showSlice.forEach(function (fid) {
         var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
         if (fObj) {
-          backyardCardsHtml += createRichBackyardFishCard(fObj);
+          backyardCardsHtml += createRichBackyardFishCard(fObj, isFishFiltered ? 'is-filter-match' : '');
         }
       });
       backyardCardsHtml += '</div>';
 
-      if (bFishes.length > maxPreview) {
+      if (showExpandBtn) {
         backyardCardsHtml += '<button type="button" class="player-backyard-expand-btn" data-uid="' + escapedUid + '">' +
           '+ ' + escapeHtml(t('backyard_show_all', { count: bFishes.length })) +
           '</button>';
 
         // Floating Popover Menu (renders all fish without expanding card height or stretching grid)
+        var popoverFishes = bFishes;
+        var matchedSet = null;
+        if (isFishFiltered) {
+          matchedSet = new Set(matchedFishes);
+          popoverFishes = matchedFishes.concat(bFishes.filter(function (fid) { return !matchedSet.has(fid); }));
+        }
         backyardCardsHtml += '<div id="backyardMenu_' + safeDomUid + '" class="player-backyard-popover-menu" style="display: none;">' +
           '<div class="pbm-header">' +
-            '<span class="pbm-title">🏡 ' + escapeHtml(p.displayName) + ' – ' + escapeHtml(t('player_backyard_menu_title', { count: bFishes.length })) + '</span>' +
-            '<button type="button" class="pbm-close" data-uid="' + escapedUid + '" title="' + escapeHtml(t('action_close')) + '">&times;</button>' +
+          '<span class="pbm-title">🏡 ' + escapeHtml(p.displayName) + ' – ' + escapeHtml(t('player_backyard_menu_title', { count: bFishes.length })) + '</span>' +
+          '<button type="button" class="pbm-close" data-uid="' + escapedUid + '" title="' + escapeHtml(t('action_close')) + '">&times;</button>' +
           '</div>' +
           '<div class="pbm-list">';
-        bFishes.forEach(function (fid) {
+        popoverFishes.forEach(function (fid) {
           var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
           if (fObj) {
-            backyardCardsHtml += createRichBackyardFishCard(fObj);
+            var matchCls = (matchedSet && matchedSet.has(fid)) ? 'is-filter-match' : '';
+            backyardCardsHtml += createRichBackyardFishCard(fObj, matchCls);
           }
         });
         backyardCardsHtml += '</div></div>';
@@ -1324,57 +1355,62 @@ function renderPlayersList() {
 
     html += '<div class="player-card' + (isMe ? ' is-me' : '') + (isFriend ? ' is-friend' : '') + '" data-uid="' + escapedUid + '">' +
       '<div>' +
-        '<div class="player-card-header">' +
-          avatarHtml +
-          '<div class="player-card-meta">' +
-            '<div class="player-card-name-row">' +
-              '<span class="player-card-name">' + escapeHtml(p.displayName) + '</span>' +
-              renderPlayerLangFlag(p.preferredLang) +
-              renderPlayerLevelBadge(p.playerLevel, true) +
-              roleBadge +
-            '</div>' +
-            '<div class="player-card-club-row">' + clubInfo + '</div>' +
-          '</div>' +
-          friendBtnHtml +
-        '</div>' +
+      '<div class="player-card-header">' +
+      avatarHtml +
+      '<div class="player-card-meta">' +
+      '<div class="player-card-name-row">' +
+      '<span class="player-card-name">' + escapeHtml(p.displayName) + '</span>' +
+      renderPlayerLangFlag(p.preferredLang) +
+      renderPlayerLevelBadge(p.playerLevel, true) +
+      roleBadge +
+      '</div>' +
+      '<div class="player-card-club-row">' + clubInfo + '</div>' +
+      '</div>' +
+      friendBtnHtml +
+      '</div>' +
 
-        '<div class="player-card-stats">' +
-          '<div class="player-card-stat-line">' +
-            '<span class="player-card-stat-label">🎣 ' + escapeHtml(t('player_card_stat_catches')) + '</span>' +
-            '<span class="player-card-stat-val" style="color: #38bdf8;">' + totalCatches + ' / ' + allFishes.length + '</span>' +
-          '</div>' +
-          '<div class="player-card-stat-line">' +
-            '<span class="player-card-stat-label">🏆 ' + escapeHtml(t('player_card_stat_club_fish')) + '</span>' +
-            '<span class="player-card-stat-val" style="color: #34d399;">' + clubCatches + ' / ' + totalClub + '</span>' +
-          '</div>' +
-          '<div class="player-card-stat-line">' +
-            '<span class="player-card-stat-label">✨ ' + escapeHtml(t('player_card_stat_shiny')) + '</span>' +
-            '<span class="player-card-stat-val" style="color: #fbbf24;">' + shinyCatches + ' / ' + allFishes.length + '</span>' +
-          '</div>' +
-        '</div>' +
+      '<div class="player-card-stats">' +
+      '<div class="player-card-stat-line">' +
+      '<span class="player-card-stat-label">🎣 ' + escapeHtml(t('player_card_stat_catches')) + '</span>' +
+      '<span class="player-card-stat-val" style="color: #38bdf8;">' + totalCatches + ' / ' + allFishes.length + '</span>' +
+      '</div>' +
+      '<div class="player-card-stat-line">' +
+      '<span class="player-card-stat-label">🏆 ' + escapeHtml(t('player_card_stat_club_fish')) + '</span>' +
+      '<span class="player-card-stat-val" style="color: #34d399;">' + clubCatches + ' / ' + totalClub + '</span>' +
+      '</div>' +
+      '<div class="player-card-stat-line">' +
+      '<span class="player-card-stat-label">✨ ' + escapeHtml(t('player_card_stat_shiny')) + '</span>' +
+      '<span class="player-card-stat-val" style="color: #fbbf24;">' + shinyCatches + ' / ' + allFishes.length + '</span>' +
+      '</div>' +
+      '</div>' +
 
-        '<div class="player-card-backyard">' +
-          '<div class="player-card-backyard-header">' +
-            '<span>🏡 ' + escapeHtml(t('player_card_backyard_title', { count: bFishes.length })) + '</span>' +
-            (bFishes.length > 0
-              ? '<button type="button" class="player-backyard-open-list-btn" data-backyard-list-uid="' + escapedUid + '" title="' + escapeHtml(t('player_backyard_open_list_title')) + '">' +
-                  escapeHtml(t('player_backyard_open_list_short')) +
-                '</button>'
-              : '') +
-          '</div>' +
-          backyardCardsHtml +
-        '</div>' +
+      '<div class="player-card-backyard">' +
+      '<div class="player-card-backyard-header">' +
+      '<span class="player-backyard-header-left">' +
+      '<span>🏡 ' + escapeHtml(t('player_card_backyard_title', { count: bFishes.length })) + '</span>' +
+      (isFishFiltered
+        ? '<span class="player-backyard-match-badge">' + matchedFishes.length + ' / ' + bFishes.length + '</span>'
+        : '') +
+      '</span>' +
+      (bFishes.length > 0
+        ? '<button type="button" class="player-backyard-open-list-btn" data-backyard-list-uid="' + escapedUid + '" title="' + escapeHtml(t('player_backyard_open_list_title')) + '">' +
+        escapeHtml(t('player_backyard_open_list_short')) +
+        '</button>'
+        : '') +
+      '</div>' +
+      backyardCardsHtml +
+      '</div>' +
       '</div>' +
 
       '<div class="player-card-actions">' +
-        '<button type="button" class="player-card-btn" data-uid="' + escapedUid + '">' +
-          '<span>' + escapeHtml(t('player_card_view_profile')) + '</span>' +
-        '</button>' +
-        ((!isMe && currentUser && typeof getPlayerCardChatButtonHtml === 'function')
-          ? getPlayerCardChatButtonHtml(p.uid)
-          : '') +
+      '<button type="button" class="player-card-btn" data-uid="' + escapedUid + '">' +
+      '<span>' + escapeHtml(t('player_card_view_profile')) + '</span>' +
+      '</button>' +
+      ((!isMe && currentUser && typeof getPlayerCardChatButtonHtml === 'function')
+        ? getPlayerCardChatButtonHtml(p.uid)
+        : '') +
       '</div>' +
-    '</div>';
+      '</div>';
   });
 
   if (!grid.dataset.boundPlayersActions) {
@@ -1763,10 +1799,10 @@ function renderProfileBackyardCatalog(searchTerm) {
 
   var html = '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">' +
     '<span style="font-size: 11.5px; font-weight: 700; color: #2dd4bf;">' +
-      t('profile_catalog_header', { count: bBreedables.length }) +
+    t('profile_catalog_header', { count: bBreedables.length }) +
     '</span>' +
     '<input type="text" class="dash-input" style="height: 28px; font-size: 11px; padding: 2px 8px; width: 150px;" placeholder="' + escapeHtml(t('profile_catalog_filter_placeholder')) + '" value="' + escapeHtml(searchTerm || '') + '" oninput="window.fishaoApp.filterBackyardCatalog(this.value)">' +
-  '</div>';
+    '</div>';
 
   html += '<div class="profile-catalog-grid">';
   bBreedables.forEach(function (f) {
@@ -1780,7 +1816,7 @@ function renderProfileBackyardCatalog(searchTerm) {
       '<img src="/images/fish_' + fid + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
       '<span class="catalog-fish-name">' + escapeHtml(fName) + '</span>' +
       '<span class="catalog-fish-stars">' + stars + '</span>' +
-    '</div>';
+      '</div>';
   });
   html += '</div>';
 
@@ -2083,24 +2119,24 @@ async function openPlayerModal(uid) {
     if (bFishes.length > 0) {
       backyardActionsHtml =
         '<div class="player-modal-backyard-actions">' +
-          '<button type="button" class="pill-btn primary pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', false)">' +
-            escapeHtml(t('player_modal_backyard_open_list')) +
-          '</button>' +
-          (currentUser
-            ? '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', true)">' +
-                escapeHtml(t('player_modal_backyard_open_missing')) +
-              '</button>'
-            : '') +
-          '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.addPlayerBackyardToBasket(\'' + escapeHtml(uid) + '\')">' +
-            escapeHtml(t('player_modal_backyard_add_basket')) +
-          '</button>' +
+        '<button type="button" class="pill-btn primary pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', false)">' +
+        escapeHtml(t('player_modal_backyard_open_list')) +
+        '</button>' +
+        (currentUser
+          ? '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', true)">' +
+          escapeHtml(t('player_modal_backyard_open_missing')) +
+          '</button>'
+          : '') +
+        '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.addPlayerBackyardToBasket(\'' + escapeHtml(uid) + '\')">' +
+        escapeHtml(t('player_modal_backyard_add_basket')) +
+        '</button>' +
         '</div>';
     }
 
     var backyardHtml = '<div class="player-modal-backyard-section">' +
       '<div class="player-modal-backyard-header">' +
-        '<span>' + t('player_modal_backyard_title', { count: bFishes.length }) + '</span>' +
-        (isMe ? '<button type="button" class="btn-subtle-link" onclick="window.fishaoApp.closePlayerModal(); window.fishaoApp.openProfileModal();" style="font-size: 11.5px; color: #2dd4bf;">' + t('player_modal_edit_backyard') + '</button>' : '') +
+      '<span>' + t('player_modal_backyard_title', { count: bFishes.length }) + '</span>' +
+      (isMe ? '<button type="button" class="btn-subtle-link" onclick="window.fishaoApp.closePlayerModal(); window.fishaoApp.openProfileModal();" style="font-size: 11.5px; color: #2dd4bf;">' + t('player_modal_edit_backyard') + '</button>' : '') +
       '</div>' +
       backyardActionsHtml;
 
