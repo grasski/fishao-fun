@@ -405,6 +405,9 @@ function tsComputeBaitItems(fish, baitFilterCtx, lang) {
         filterLoc: (baitFilterCtx && baitFilterCtx.locFilter) || '',
         filterArea: (baitFilterCtx && baitFilterCtx.areaFilter) || '',
         onlyUnlockedClub: !!(baitFilterCtx && baitFilterCtx.hideLocked),
+        backyardPool: (baitFilterCtx && 'backyardPool' in baitFilterCtx)
+          ? baitFilterCtx.backyardPool
+          : ((typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null),
         nowCtx: (baitFilterCtx && baitFilterCtx.nowCtx) || null
       })
     : null;

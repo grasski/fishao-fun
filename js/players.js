@@ -1512,6 +1512,13 @@ async function toggleBackyardFish(fishId) {
       syncCurrentUserInBackyardOwnersCache(fishId, isBred);
       updateModalBackyardBtn(fishId);
       renderModalBackyardOwners(fishId);
+      if (selectedModalFishId && typeof renderModalBaitAdvisor === "function") {
+        var rollbackRec = renderModalBaitAdvisor(selectedModalFishId);
+        var rollbackFish = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+        if (rollbackFish && typeof renderModalHeaderBaits === "function") {
+          renderModalHeaderBaits(rollbackFish, rollbackRec);
+        }
+      }
       renderBackyardProfilePicker();
       showToast(t('err_save') + err.message, "error");
       return;
@@ -1529,11 +1536,18 @@ async function toggleBackyardFish(fishId) {
 
   updateModalBackyardBtn(fishId);
   renderModalBackyardOwners(fishId);
+  if (selectedModalFishId && typeof renderModalBaitAdvisor === "function") {
+    var updatedRec = renderModalBaitAdvisor(selectedModalFishId);
+    var updatedFish = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+    if (updatedFish && typeof renderModalHeaderBaits === "function") {
+      renderModalHeaderBaits(updatedFish, updatedRec);
+    }
+  }
   renderBackyardProfilePicker();
   populatePlayerFishFilterDropdown();
   if (currentView === "players") {
     renderPlayersList();
-  } else if (typeof filterOnlyBackyard !== "undefined" && filterOnlyBackyard && typeof isTableViewActive === "function" && isTableViewActive() && typeof applyFilters === "function") {
+  } else if (typeof isTableViewActive === "function" && isTableViewActive() && typeof applyFilters === "function") {
     applyFilters();
   }
 }

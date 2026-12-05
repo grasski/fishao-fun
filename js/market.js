@@ -417,6 +417,7 @@ function formatRarityPercent(factor) {
 }
 
 var modalBaitAdvisorTimeMode = 'now'; // 'now' | 'overlap'
+var modalBaitAdvisorOnlyMyBackyard = true;
 var modalBaitExpandedKeys = {};
 var modalBaitInfoOpen = false;
 
@@ -466,6 +467,15 @@ function setModalBaitAdvisorTimeMode(mode) {
   } else {
     modalBaitAdvisorTimeMode = 'overlap';
   }
+  if (selectedModalFishId) {
+    var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+    var rec = renderModalBaitAdvisor(selectedModalFishId);
+    if (fishObj) renderModalHeaderBaits(fishObj, rec);
+  }
+}
+
+function toggleModalBaitAdvisorBackyard() {
+  modalBaitAdvisorOnlyMyBackyard = !modalBaitAdvisorOnlyMyBackyard;
   if (selectedModalFishId) {
     var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
     var rec = renderModalBaitAdvisor(selectedModalFishId);
@@ -552,7 +562,18 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     return null;
   }
 
-  var rec = precomputedRec || computeFishBaitRecommendations(fish, { timeMode: modalBaitAdvisorTimeMode });
+  var isBackyardLocFish = Array.isArray(fish.locations) && fish.locations.indexOf('location_300') !== -1;
+  var availableBackyardPool = (isBackyardLocFish && typeof getActiveBackyardPool === 'function')
+    ? getActiveBackyardPool()
+    : null;
+  var activeBackyardPool = (availableBackyardPool && modalBaitAdvisorOnlyMyBackyard)
+    ? availableBackyardPool
+    : null;
+
+  var rec = precomputedRec || computeFishBaitRecommendations(fish, {
+    timeMode: modalBaitAdvisorTimeMode,
+    backyardPool: activeBackyardPool
+  });
   if (!rec || !rec.spots || rec.spots.length === 0) {
     box.style.display = "none";
     box.innerHTML = "";
@@ -564,7 +585,27 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
   var hideOtherBaits = areOtherBaitsHidden();
 
   var isNowActive = (modalBaitAdvisorTimeMode === 'now');
-  var modeBtnsHtml = '<button type="button" class="bait-advisor-mode-btn' + (isNowActive ? ' active' : '') + '"' +
+  var modeBtnsHtml = '';
+  if (availableBackyardPool) {
+    var isOtherPlayerPool = Boolean(
+      typeof activePlayerBackyardFilter !== 'undefined' &&
+      activePlayerBackyardFilter &&
+      activePlayerBackyardFilter.fishIds === availableBackyardPool &&
+      activePlayerBackyardFilter.displayName
+    );
+    var byLabel = isOtherPlayerPool
+      ? t('advisor_mode_player_backyard', { name: activePlayerBackyardFilter.displayName })
+      : t('advisor_mode_backyard');
+    var byTitle = isOtherPlayerPool
+      ? t('advisor_mode_player_backyard_title', { name: activePlayerBackyardFilter.displayName })
+      : t('advisor_mode_backyard_title');
+    modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (modalBaitAdvisorOnlyMyBackyard ? ' active' : '') + '"' +
+      ' title="' + escapeHtml(byTitle) + '"' +
+      ' onclick="window.fishaoApp.toggleModalBaitAdvisorBackyard()">' +
+      escapeHtml(byLabel) +
+    '</button>';
+  }
+  modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (isNowActive ? ' active' : '') + '"' +
     ' title="' + escapeHtml(t('advisor_mode_now_title')) + '"' +
     ' onclick="window.fishaoApp.setModalBaitAdvisorTimeMode(\'now\')">' +
     escapeHtml(t('advisor_mode_now')) +

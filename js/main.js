@@ -1548,6 +1548,7 @@ window.fishaoApp = {
   downloadTableSnapshotPng: typeof downloadTableSnapshotPng === 'function' ? downloadTableSnapshotPng : function () {},
   copyTableSnapshotToClipboard: typeof copyTableSnapshotToClipboard === 'function' ? copyTableSnapshotToClipboard : function () {},
   setModalBaitAdvisorTimeMode: setModalBaitAdvisorTimeMode,
+  toggleModalBaitAdvisorBackyard: toggleModalBaitAdvisorBackyard,
   toggleOtherBaitsVisibility: toggleOtherBaitsVisibility,
   toggleModalBaitAdvisorInfo: toggleModalBaitAdvisorInfo,
   toggleModalBaitCompetitors: toggleModalBaitCompetitors,

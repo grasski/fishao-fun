@@ -317,6 +317,7 @@ function applyFilters() {
       ? (filterNowCtx || (typeof createTimeNowContext === "function" ? createTimeNowContext() : null))
       : null;
     var locForSort = (currentView === "club") ? "location_112" : (location || "");
+    var backyardPoolForSort = (typeof getActiveBackyardPool === "function") ? getActiveBackyardPool() : null;
     var getChanceData = function (f) {
       if (chanceMap.has(f.id)) return chanceMap.get(f.id);
       var rec = (typeof computeFishBaitRecommendations === "function")
@@ -325,6 +326,7 @@ function applyFilters() {
             filterLoc: locForSort,
             filterArea: area || "",
             onlyUnlockedClub: (currentView === "club" && hideLocked),
+            backyardPool: backyardPoolForSort,
             nowCtx: sortNowCtx
           })
         : null;

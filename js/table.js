@@ -1101,6 +1101,7 @@ function renderTableBody(data) {
       areaFilter: (areaEl && areaEl.value) || '',
       timeMode: filterNowActive ? 'now' : 'overlap',
       hideLocked: (currentView === 'club' && hideLockedEl && hideLockedEl.checked),
+      backyardPool: (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null,
       nowCtx: nowCtx
     }
   };

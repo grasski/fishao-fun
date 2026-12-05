@@ -1887,6 +1887,23 @@ function isBaitScoreTied(a, b) {
 }
 
 /**
+ * Returns the active backyard fish pool (Set of fish IDs) for `location_300`
+ * competitor filtering, or null when no player backyard pond is active.
+ */
+function getActiveBackyardPool() {
+  if (typeof activePlayerBackyardFilter !== 'undefined' &&
+      activePlayerBackyardFilter &&
+      activePlayerBackyardFilter.fishIds &&
+      activePlayerBackyardFilter.fishIds.size > 0) {
+    return activePlayerBackyardFilter.fishIds;
+  }
+  if (typeof backyardFishIds !== 'undefined' && backyardFishIds && backyardFishIds.size > 0) {
+    return backyardFishIds;
+  }
+  return null;
+}
+
+/**
  * Ranks a fish's valid baits per location/sub-area by fewest competing fish
  * and lowest competitor spawn weight (uses spot index + memoization).
  */
@@ -1899,8 +1916,18 @@ function computeFishBaitRecommendations(fish, options) {
   var filterLoc = opts.filterLoc || '';
   var filterArea = opts.filterArea || '';
   var onlyUnlockedClub = Boolean(opts.onlyUnlockedClub);
+  var backyardPool = ('backyardPool' in opts)
+    ? ((opts.backyardPool && opts.backyardPool.size > 0) ? opts.backyardPool : null)
+    : getActiveBackyardPool();
   var nowCtx = opts.nowCtx || (timeMode === 'now' ? createTimeNowContext() : null);
   var lang = getLang();
+
+  var locKeys = (Array.isArray(fish.locations) && fish.locations.length)
+    ? fish.locations.slice()
+    : (fish.is_club ? ['location_112'] : []);
+  if (filterLoc && locKeys.indexOf(filterLoc) !== -1) {
+    locKeys = [filterLoc];
+  }
 
   var cacheKey = lang + '|' + timeMode + '|' + fish.id + '|' + filterLoc + '|' + filterArea;
   if (timeMode === 'now') {
@@ -1911,6 +1938,9 @@ function computeFishBaitRecommendations(fish, options) {
     cacheKey += '|club:' + currentClubPoints + ':' +
       currentClubUnlockedFcFishIds.size + ':' + currentClubUnlockedMonsterIds.size;
   }
+  if (backyardPool && locKeys.indexOf('location_300') !== -1) {
+    cacheKey += '|by:' + Array.from(backyardPool).sort(function (a, b) { return a - b; }).join(',');
+  }
 
   var cachedRec = _baitRecCache.get(cacheKey);
   if (cachedRec) return cachedRec;
@@ -1918,13 +1948,6 @@ function computeFishBaitRecommendations(fish, options) {
   // Keep cache bounded when switching UTC minutes over long-lived tabs
   if (_baitRecCache.size > 4000) {
     _baitRecCache.clear();
-  }
-
-  var locKeys = (Array.isArray(fish.locations) && fish.locations.length)
-    ? fish.locations.slice()
-    : (fish.is_club ? ['location_112'] : []);
-  if (filterLoc && locKeys.indexOf(filterLoc) !== -1) {
-    locKeys = [filterLoc];
   }
 
   var targetRating = fish.rating || 1;
@@ -1955,6 +1978,9 @@ function computeFishBaitRecommendations(fish, options) {
         if (indexedPool === allFishes && !isFishInSpot(other, locKey, placeKey)) continue;
         if (onlyUnlockedClub && locKey === 'location_112' && typeof getUnlockStatus === 'function') {
           if (!getUnlockStatus(other, currentClubPoints).isUnlocked) continue;
+        }
+        if (backyardPool && locKey === 'location_300') {
+          if (!backyardPool.has(other.id)) continue;
         }
         if (timeMode === 'now') {
           if (!isFishActiveNow(other.raw_times, other.raw_dates, nowCtx)) continue;
@@ -2119,11 +2145,16 @@ function renderFishBaitsCell(fish, filterCtx) {
     hideLocked = (currentView === 'club' && hideLockedEl && hideLockedEl.checked);
   }
 
+  var backyardPool = (filterCtx && 'backyardPool' in filterCtx)
+    ? filterCtx.backyardPool
+    : getActiveBackyardPool();
+
   var rec = computeFishBaitRecommendations(fish, {
     timeMode: timeMode,
     filterLoc: locFilter,
     filterArea: areaFilter,
-    onlyUnlockedClub: hideLocked
+    onlyUnlockedClub: hideLocked,
+    backyardPool: backyardPool
   });
 
   if (!rec.spots.length) {
