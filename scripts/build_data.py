@@ -82,9 +82,11 @@ SUPPORTED_FISHING_PLACES = {
 }
 
 def is_night_time_window(times):
-    """Returns True if any catch time window touches night hours (20:00-05:00 UTC)."""
+    """Returns True if at least half of the active catch time falls in night hours (20:00-05:00 UTC)."""
     if not times:
         return False
+    total_mins = 0
+    night_mins = 0
     for part in times:
         clean = part.strip()
         if '-' not in clean:
@@ -94,11 +96,19 @@ def is_night_time_window(times):
         eh, em = [int(x) for x in e_str.split(':')]
         st = sh * 60 + sm
         et = eh * 60 + em
-        if et == 0:
+        if et == 0 and st > 0:
             et = 24 * 60
-        if et <= st or st < 5 * 60 or et > 20 * 60:
-            return True
-    return False
+        if et > st:
+            intervals = [(st, et)]
+        elif et < st:
+            intervals = [(st, 24 * 60), (0, et)]
+        else:
+            intervals = [(0, 24 * 60)]
+        for a, b in intervals:
+            total_mins += b - a
+            night_mins += max(0, min(b, 5 * 60) - max(a, 0))
+            night_mins += max(0, min(b, 24 * 60) - max(a, 20 * 60))
+    return total_mins > 0 and night_mins * 2 >= total_mins
 
 # 1. Build club metadata (salt/fresh ordering, unlock type, order) for the 80 club fishes.
 # The separate club array is no longer emitted; these fields are embedded in
