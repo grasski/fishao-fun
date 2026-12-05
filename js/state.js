@@ -2004,7 +2004,6 @@ function computeFishBaitRecommendations(fish, options) {
         var rareCount = 0;
         var competitorWeight = 0;
         var starCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        if (starCounts[targetRating] !== undefined) starCounts[targetRating]++;
         for (var si = 0; si < spotFishes.length; si++) {
           var cand = spotFishes[si];
           if (cand._baitsSet ? cand._baitsSet.has(baitCode) : (Array.isArray(cand.baits) && cand.baits.indexOf(baitCode) !== -1)) {
@@ -2026,7 +2025,7 @@ function computeFishBaitRecommendations(fish, options) {
         var competitorCount = competitors.length;
         var availableRaritiesCount = 0;
         for (var sr = 1; sr <= 5; sr++) {
-          if (starCounts[sr] > 0) availableRaritiesCount++;
+          if (starCounts[sr] > 0 || sr === targetRating) availableRaritiesCount++;
         }
         availableRaritiesCount = Math.max(1, availableRaritiesCount);
         var rawChance = (targetStarRate * 100) * (targetRf / Math.max(1, sameRatingRfSum));
