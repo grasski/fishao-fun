@@ -1121,6 +1121,7 @@ function onModalOverlayClick(e, id) {
   if (typeof document === 'undefined') return;
   var _prevPaddingRight = '';
   var _isLocked = false;
+  var _touchStartX = 0;
   var _touchStartY = 0;
   var _lastFocusedBeforeModal = null;
 
@@ -1160,6 +1161,7 @@ function onModalOverlayClick(e, id) {
 
   function handleModalTouchStart(e) {
     if (_isLocked && e.touches && e.touches.length) {
+      _touchStartX = e.touches[0].clientX;
       _touchStartY = e.touches[0].clientY;
     }
   }
@@ -1174,8 +1176,9 @@ function onModalOverlayClick(e, id) {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
       return;
     }
+    var deltaX = (e.touches && e.touches.length) ? (e.touches[0].clientX - _touchStartX) : 0;
     var deltaY = (e.touches && e.touches.length) ? (e.touches[0].clientY - _touchStartY) : 0;
-    if (!canScrollInModal(target, deltaY)) {
+    if (!canScrollInModal(target, deltaY, deltaX)) {
       e.preventDefault();
     }
   }
@@ -1186,7 +1189,7 @@ function onModalOverlayClick(e, id) {
       syncModalBodyLock();
       return;
     }
-    if (!canScrollInModal(e.target, -e.deltaY)) {
+    if (!canScrollInModal(e.target, -e.deltaY, -e.deltaX)) {
       e.preventDefault();
     }
   }
@@ -1218,7 +1221,7 @@ function onModalOverlayClick(e, id) {
       }
       root.classList.add('modal-open');
       body.classList.add('modal-open');
-      if (pageContainer) pageContainer.inert = true;
+      if (pageContainer) pageContainer.setAttribute('aria-hidden', 'true');
       document.addEventListener('touchstart', handleModalTouchStart, { passive: true });
       document.addEventListener('touchmove', handleModalTouchMove, { passive: false });
       document.addEventListener('wheel', handleModalWheel, { passive: false });
@@ -1227,7 +1230,7 @@ function onModalOverlayClick(e, id) {
       root.classList.remove('modal-open');
       body.classList.remove('modal-open');
       body.style.paddingRight = _prevPaddingRight;
-      if (pageContainer) pageContainer.inert = false;
+      if (pageContainer) pageContainer.removeAttribute('aria-hidden');
       document.removeEventListener('touchstart', handleModalTouchStart);
       document.removeEventListener('touchmove', handleModalTouchMove);
       document.removeEventListener('wheel', handleModalWheel);
@@ -1269,16 +1272,25 @@ function onModalOverlayClick(e, id) {
     }
   });
 
-  function canScrollInModal(startEl, deltaY) {
+  function canScrollInModal(startEl, deltaY, deltaX) {
+    var dx = deltaX || 0;
+    var dy = deltaY || 0;
+    var isHorizontalIntent = Math.abs(dx) >= Math.abs(dy);
     var el = (startEl && startEl.nodeType === 1) ? startEl : (startEl && startEl.parentElement);
     while (el && el !== document.body && el !== document.documentElement) {
       if (el.classList && el.classList.contains('modal-overlay')) return false;
       var style = window.getComputedStyle(el);
-      var ovY = style ? style.overflowY : '';
-      if ((ovY === 'auto' || ovY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
-        if (deltaY === 0) return true;
-        if (deltaY > 0 && el.scrollTop > 0) return true;
-        if (deltaY < 0 && (el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+      if (style) {
+        var ovX = style.overflowX;
+        if (isHorizontalIntent && (ovX === 'auto' || ovX === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
+          return true;
+        }
+        var ovY = style.overflowY;
+        if ((ovY === 'auto' || ovY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+          if (dy === 0) return true;
+          if (dy > 0 && el.scrollTop > 0) return true;
+          if (dy < 0 && (el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+        }
       }
       el = el.parentElement;
     }

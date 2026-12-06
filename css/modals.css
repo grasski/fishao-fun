@@ -2,8 +2,7 @@
    8. MODAL OVERLAYS (Detail ryby & Fish Market)
    =================================================================== */
 
-html.modal-open,
-body.modal-open {
+html.modal-open {
   overflow: hidden !important;
   overscroll-behavior: none !important;
 }
@@ -19,8 +18,16 @@ body.modal-open {
   justify-content: center;
   padding: 20px;
   overscroll-behavior: contain;
+  contain: layout style;
 }
 .modal-overlay.active { display: flex; }
+
+.modal-overlay:focus,
+.modal-overlay:focus-visible,
+.modal-box:focus,
+.modal-box:focus-visible {
+  outline: none;
+}
 
 /* Modal stacking hierarchy (detail / player / request / report / confirmation) */
 #priceModalOverlay {

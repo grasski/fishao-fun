@@ -1012,6 +1012,9 @@ function openPriceModal(fid, skipSync) {
   renderModalHistory(fid);
   var overlayEl = document.getElementById("priceModalOverlay");
   overlayEl.classList.add("active");
+  if (typeof window.syncModalBodyLock === "function") {
+    window.syncModalBodyLock();
+  }
 
   var modalBody = overlayEl.querySelector(".modal-body");
   if (modalBody) {
@@ -1033,6 +1036,9 @@ function openPriceModal(fid, skipSync) {
 
 function closePriceModal(skipSync) {
   document.getElementById("priceModalOverlay").classList.remove("active");
+  if (typeof window.syncModalBodyLock === "function") {
+    window.syncModalBodyLock();
+  }
   selectedModalFishId = null;
   try {
     var defTitle = t("seo_page_title");
