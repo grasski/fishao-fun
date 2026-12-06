@@ -1244,8 +1244,6 @@
       "guide_fossil_mark_all_title": "Markeer alle 5 stukken (A–E)",
       "guide_fossil_unmark_all_title": "Demarkeer alle 5 stukken (A–E)",
       "guide_fossil_fish_caught": "✓ Gevangen",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Visprijzen",
       "subnav_tools_planner": "Wat nu vangen?",
       "subnav_tools_profit": "Winstcalculator",
@@ -1336,8 +1334,6 @@
       "tools_profit_how_empty": "Lege worpen (geen beet) tellen al mee als 0 FB. Nettowinst trekt de goedkoopste FB-aaskosten per worp af.",
       "tools_profit_how_fc": "Alleen-FC aas (indien ingeschakeld) heeft geen vaste FC/FB-koers, dus de FC-kosten worden niet afgetrokken — de getoonde winst is bruto FB-opbrengst, met FC / worp naast het aas. Het FC-locatiefilter omvat: {fcLocs}.",
       "tools_render_error": "Fout bij het berekenen van het hulpmiddel. Vernieuw de pagina.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "Nieuw in deze update",
       "release_20261206_intro": "Er zijn nieuwe hulpmiddelen en collectietrackers toegevoegd:",
       "release_20261206_item_planner_t": "Wat nu vangen? (Sessieplanner)",

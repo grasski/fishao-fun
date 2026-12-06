@@ -1244,8 +1244,6 @@
       "guide_fossil_mark_all_title": "Mark all 5 pieces (A–E)",
       "guide_fossil_unmark_all_title": "Unmark all 5 pieces (A–E)",
       "guide_fossil_fish_caught": "✓ Caught",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Fish Prices",
       "subnav_tools_planner": "What to fish now?",
       "subnav_tools_profit": "Profit Calculator",
@@ -1336,8 +1334,6 @@
       "tools_profit_how_empty": "Empty casts (no bite) are already counted as 0 FB. Net profit subtracts the cheapest FB bait cost per cast.",
       "tools_profit_how_fc": "FC-only baits (when enabled) have no fixed FC-to-FB rate, so their FC cost is not subtracted — the shown profit is gross FB return, with FC / cast displayed next to the bait. The FC locations filter includes: {fcLocs}.",
       "tools_render_error": "Failed to calculate tool results. Please reload the page.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "What's new in this update",
       "release_20261206_intro": "New tools and collection tracking have just arrived:",
       "release_20261206_item_planner_t": "What to fish now? (Session Planner)",

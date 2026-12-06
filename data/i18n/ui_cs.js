@@ -1256,8 +1256,6 @@
       "guide_fossil_mark_all_title": "Označit všech 5 částí (A–E)",
       "guide_fossil_unmark_all_title": "Zrušit všech 5 částí (A–E)",
       "guide_fossil_fish_caught": "✓ Chyceno",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Ceny ryb",
       "subnav_tools_planner": "Co teď lovit?",
       "subnav_tools_profit": "Kalkulačka zisku",
@@ -1348,8 +1346,6 @@
       "tools_profit_how_empty": "Prázdné hody (když ryba nezabere) jsou už započítané jako 0 FB. Čistý zisk odečítá cenu nejlevnější FB návnady na 1 hod.",
       "tools_profit_how_fc": "Návnady jen za FC (po zapnutí filtru) nemají pevný kurz na FB, takže se jejich FC cena z FB zisku neodečítá — zobrazený zisk je hrubý FB výnos a vedle návnady vidíš její cenu v FC / hod. Filtr FC lokací zahrnuje: {fcLocs}.",
       "tools_render_error": "Při výpočtu nástroje došlo k chybě. Zkus obnovit stránku.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "Novinky v aktualizaci",
       "release_20261206_intro": "Na web právě přibyly nové nástroje a sledování sbírek:",
       "release_20261206_item_planner_t": "Co teď lovit? (Plánovač relace)",

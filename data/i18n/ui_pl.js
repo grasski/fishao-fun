@@ -1256,8 +1256,6 @@
       "guide_fossil_mark_all_title": "Zaznacz wszystkie 5 części (A–E)",
       "guide_fossil_unmark_all_title": "Odznacz wszystkie 5 części (A–E)",
       "guide_fossil_fish_caught": "✓ Złowiona",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Ceny ryb",
       "subnav_tools_planner": "Co teraz łowić?",
       "subnav_tools_profit": "Kalkulator zysku",
@@ -1348,8 +1346,6 @@
       "tools_profit_how_empty": "Puste rzuty (brak brania) są już liczone jako 0 FB. Zysk netto odejmuje koszt najtańszej przynęty za FB na 1 rzut.",
       "tools_profit_how_fc": "Przynęty tylko za FC (po włączeniu filtra) nie mają stałego kursu FC/FB, więc ich koszt w FC nie jest odejmowany — pokazany zysk to przychód brutto w FB, a obok przynęty widać koszt FC / rzut. Filtr lokacji za FC obejmuje: {fcLocs}.",
       "tools_render_error": "Nie udało się obliczyć wyników narzędzia. Odśwież stronę.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "Nowości w aktualizacji",
       "release_20261206_intro": "Na stronie pojawiły się nowe narzędzia i śledzenie kolekcji:",
       "release_20261206_item_planner_t": "Co teraz łowić? (Planer sesji)",

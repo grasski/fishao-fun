@@ -1256,8 +1256,6 @@
       "guide_fossil_mark_all_title": "Marchează toate cele 5 piese (A–E)",
       "guide_fossil_unmark_all_title": "Demarchează toate cele 5 piese (A–E)",
       "guide_fossil_fish_caught": "✓ Prins",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Prețuri pești",
       "subnav_tools_planner": "Ce pescuiesc acum?",
       "subnav_tools_profit": "Calculator profit",
@@ -1348,8 +1346,6 @@
       "tools_profit_how_empty": "Aruncările goale (fără mușcătură) sunt deja calculate ca 0 FB. Profitul net scade costul celei mai ieftine momeli FB per aruncare.",
       "tools_profit_how_fc": "Momelile doar cu FC (când sunt activate) nu au un curs fix FC/FB, deci costul FC nu se scade — profitul afișat este venitul brut în FB, cu FC / aruncare lângă momeală. Filtrul de locații FC include: {fcLocs}.",
       "tools_render_error": "Eroare la calcularea instrumentului. Reîncarcă pagina.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "Noutăți în actualizare",
       "release_20261206_intro": "Pe site au apărut instrumente noi și salvarea colecțiilor:",
       "release_20261206_item_planner_t": "Ce pescuiesc acum? (Planificator sesiune)",

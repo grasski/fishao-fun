@@ -1244,8 +1244,6 @@
       "guide_fossil_mark_all_title": "5 parçanın tümünü işaretle (A–E)",
       "guide_fossil_unmark_all_title": "5 parçanın tümünü kaldır (A–E)",
       "guide_fossil_fish_caught": "✓ Yakalandı",
-
-      // Active Player Tools (Session Planner #25 & Profit Calculator #26)
       "subnav_market_prices": "Balık Fiyatları",
       "subnav_tools_planner": "Şimdi ne avlamalı?",
       "subnav_tools_profit": "Kâr Hesaplayıcı",
@@ -1336,8 +1334,6 @@
       "tools_profit_how_empty": "Boş atışlar (vuruş olmaması) zaten 0 FB olarak sayılır. Net kâr, atış başına en ucuz FB yem maliyetini düşer.",
       "tools_profit_how_fc": "Yalnızca FC yemlerinin (açıldığında) sabit bir FC/FB kuru yoktur, bu yüzden FC maliyeti düşülmez — gösterilen kâr brüt FB geliridir ve yemin yanında FC / atış görünür. FC bölgeleri filtresi şunları içerir: {fcLocs}.",
       "tools_render_error": "Araç hesaplanırken hata oluştu. Lütfen sayfayı yenile.",
-
-      // Release announcement (Dec 2026)
       "release_20261206_title": "Güncelleme yenilikleri",
       "release_20261206_intro": "Siteye yeni araçlar ve koleksiyon takibi eklendi:",
       "release_20261206_item_planner_t": "Şimdi ne avlamalı? (Seans Planlayıcı)",
