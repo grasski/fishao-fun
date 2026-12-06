@@ -35,7 +35,7 @@ function clonePriceSummary(map) {
   return compactSummaryMap(map);
 }
 
-function mergeSummaryShard(shardIdx, shardPrices, metaLastUpdated) {
+function mergeSummaryShard(shardIdx, shardPrices, metaLastUpdated, skipPersist) {
   var nextSum = clonePriceSummary(priceSummary);
   Object.keys(nextSum).forEach(function (k) {
     if (getMarketSummaryShardIndex(k) === shardIdx) {
@@ -47,7 +47,9 @@ function mergeSummaryShard(shardIdx, shardPrices, metaLastUpdated) {
     nextSum[k] = cleanShard[k];
   });
   priceSummary = nextSum;
-  saveLocalPriceSummary(metaLastUpdated);
+  if (!skipPersist) {
+    saveLocalPriceSummary(metaLastUpdated);
+  }
 }
 
 function toDayEntryList(rawVal) {
@@ -517,7 +519,7 @@ function openSpotBaitInFishdex(locKey, placeKey, baitCode) {
     areaArg = AREA_FILTER_ANY;
   }
   if (typeof openLocationInFishdex === 'function') {
-    openLocationInFishdex(locKey, areaArg, timeArg, 'all');
+    openLocationInFishdex(locKey, areaArg, timeArg, 'all', !!baitCode);
   }
   if (baitCode) {
     var baitSelect = document.getElementById('baitFilter');
@@ -988,7 +990,18 @@ function openPriceModal(fid, skipSync) {
 
   var initialPriceDate = getTodayISO();
   var elNewDate = document.getElementById("newPriceDate");
-  if (elNewDate) elNewDate.value = initialPriceDate;
+  if (elNewDate) {
+    elNewDate.value = initialPriceDate;
+    if (!isAdmin) {
+      elNewDate.min = initialPriceDate;
+      elNewDate.max = initialPriceDate;
+      elNewDate.readOnly = true;
+    } else {
+      elNewDate.removeAttribute("min");
+      elNewDate.removeAttribute("max");
+      elNewDate.readOnly = false;
+    }
+  }
   var elNewVal = document.getElementById("newPriceValue");
   if (elNewVal) elNewVal.value = "";
 
@@ -1083,8 +1096,8 @@ function getCandidateMonthsForFish(fid, list) {
   });
 
   var startMonth = minMonth;
-  if (earliestListMonth && earliestListMonth < startMonth) {
-    startMonth = earliestListMonth < "2026-11" ? "2026-11" : earliestListMonth;
+  if (earliestListMonth && earliestListMonth > startMonth) {
+    startMonth = earliestListMonth;
   }
   if (maxMonth < startMonth) return [];
 
@@ -1607,7 +1620,8 @@ async function submitNewPrice() {
     return;
   }
 
-  var d = document.getElementById("newPriceDate").value;
+  var todayISO = getTodayISO();
+  var d = isAdmin ? document.getElementById("newPriceDate").value : todayISO;
   var p = parseInt(document.getElementById("newPriceValue").value, 10);
 
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
@@ -1628,7 +1642,6 @@ async function submitNewPrice() {
   var fidStr = selectedModalFishId.toString();
   var fid = selectedModalFishId;
   var monthId = d.slice(0, 7);
-  var todayISO = getTodayISO();
 
   // Fast local duplicate check for the exact (date, price) pair.
   var localDuplicate = getFishPrices(fid).find(function (it) {
@@ -1920,7 +1933,18 @@ function openBulkModal() {
   }
   var initialBulkDate = getTodayISO();
   var dt = document.getElementById("bulkImportDate");
-  if (dt) dt.value = initialBulkDate;
+  if (dt) {
+    dt.value = initialBulkDate;
+    if (!isAdmin) {
+      dt.min = initialBulkDate;
+      dt.max = initialBulkDate;
+      dt.readOnly = true;
+    } else {
+      dt.removeAttribute("min");
+      dt.removeAttribute("max");
+      dt.readOnly = false;
+    }
+  }
   onBulkDateChange(initialBulkDate);
 
   document.getElementById("bulkModalOverlay").classList.add("active");
@@ -2068,7 +2092,7 @@ function onBulkInputKeyDown(e) {
 }
 
 function addFishToBulkList() {
-  var dateVal = document.getElementById("bulkImportDate").value || getTodayISO();
+  var dateVal = isAdmin ? (document.getElementById("bulkImportDate").value || getTodayISO()) : getTodayISO();
   if (isDateSunday(dateVal)) {
     showToast(t('bulk_sunday_blocked'), "error");
     return;
@@ -2139,7 +2163,7 @@ async function processBulkImport() {
     showAuthNotice(t('auth_notice_bulk'));
     return;
   }
-  var dateVal = document.getElementById("bulkImportDate").value || getTodayISO();
+  var dateVal = isAdmin ? (document.getElementById("bulkImportDate").value || getTodayISO()) : getTodayISO();
   var text = document.getElementById("bulkInputText").value.trim();
   var resEl = document.getElementById("bulkResultMsg");
 
@@ -2358,7 +2382,8 @@ async function processBulkImport() {
         if (txResult && txResult.shardMaps) {
           var shardKeys = Object.keys(txResult.shardMaps);
           shardKeys.forEach(function (sKey, kIdx) {
-            mergeSummaryShard(Number(sKey), txResult.shardMaps[sKey], kIdx === shardKeys.length - 1 ? txResult.lastUpdated : false);
+            var isLast = (kIdx === shardKeys.length - 1);
+            mergeSummaryShard(Number(sKey), txResult.shardMaps[sKey], isLast ? txResult.lastUpdated : false, !isLast);
           });
         }
         added = (txResult && txResult.added) || 0;
@@ -2489,8 +2514,12 @@ async function toggleManualImportFlag() {
       manualImportEnabled: nextVal,
       lastUpdated: new Date().toISOString()
     });
-    manualImportEnabled = nextVal;
-    syncManualImportVisibility();
+    if (typeof window._applyManualImportFlagChange === "function") {
+      window._applyManualImportFlagChange(nextVal);
+    } else {
+      manualImportEnabled = nextVal;
+      syncManualImportVisibility();
+    }
     showToast(nextVal ? t('admin_manual_import_enabled_toast') : t('admin_manual_import_disabled_toast'));
   } catch (err) {
     console.error("Failed to toggle manualImportEnabled:", err);
@@ -2763,7 +2792,8 @@ async function onAdminJsonFileSelected(inputEl) {
     }
     if (txResult && Array.isArray(txResult.shardMaps)) {
       for (var mi = 0; mi < txResult.shardMaps.length; mi++) {
-        mergeSummaryShard(mi, txResult.shardMaps[mi], mi === txResult.shardMaps.length - 1 ? txResult.lastUpdated : false);
+        var isLastShard = (mi === txResult.shardMaps.length - 1);
+        mergeSummaryShard(mi, txResult.shardMaps[mi], isLastShard ? txResult.lastUpdated : false, !isLastShard);
       }
     }
 
@@ -2837,7 +2867,7 @@ async function onAdminJsonFileSelected(inputEl) {
  * Updates visibility of the floating Bulk Import button in the Fish Market view
  * when the user scrolls past the top Market action bar.
  */
-function updateMarketFloatingImportBtn() {
+function updateMarketFloatingImportBtn(fromScrollTopRaf) {
   var btn = document.getElementById("marketFloatingImportBtn");
   if (!btn) return;
 
@@ -2856,19 +2886,14 @@ function updateMarketFloatingImportBtn() {
   }
 
   if (isScrolledPastBanner) {
-    var cookieBanner = document.getElementById("cookieConsentBanner");
-    var cookieVisible = !!(cookieBanner && cookieBanner.style.display !== "none");
-    btn.classList.toggle("above-cookie", cookieVisible);
     btn.style.display = "inline-flex";
   } else {
     btn.style.display = "none";
   }
-  if (typeof updateScrollTopButton === "function") {
+  if (!fromScrollTopRaf && typeof updateScrollTopButton === "function") {
     updateScrollTopButton();
   }
 }
-
-window.addEventListener("scroll", updateMarketFloatingImportBtn, { passive: true });
 
 
 

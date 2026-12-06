@@ -17,7 +17,7 @@ This skill provides the complete reference for developing and maintaining the **
 * **Platform:** Static Single-Page Application (SPA) hosted on **GitHub Pages**.
 * **Repository:** `https://github.com/grasski/fishao-fun` on branch `main`.
 * **Runtime Stack:** Pure **Vanilla JavaScript (ES6)**, native CSS3 with custom properties, HTML5.
-* **Static Build & CI Pipeline:** Raw modular files load directly in local development without any bundler step. On deployment (`.github/workflows/deploy-pages.yml`), `scripts/build_dist.py` bundles & minifies (with `esbuild` when installed) CSS/JS and hashed `en`/`pl` i18n chunks into `_site/dist/`.
+* **Static Build & CI Pipeline:** Raw modular files load directly in local development without any bundler step. On deployment (`.github/workflows/deploy-pages.yml`), `scripts/build_dist.py` bundles & minifies (with pinned `esbuild`) CSS/JS and hashed `en`/`pl`/`nl`/`ro`/`tr` i18n chunks into `_site/dist/`, runs `node --check` (including `sw.js` and `firebase-config.js`), and runs `node --test tests/*.test.mjs`.
 * **Backend Services (Firebase):**
   * **Firebase Auth:** Google Identity Popup sign-in.
   * **Cloud Firestore:** Real-time synchronization of Fish Market prices, Clubs, and User Profiles.
@@ -113,18 +113,15 @@ header, and the shared "specific area" filter is populated from
 > * **21 Fishcoin Fishes:** `unlock_type: "fc"`, unlocked manually by club creator/members.
 > * **3 Monster Fishes:** `unlock_type: "monster"`, unlocked manually for the club.
 
-### 2.2 Fish Market Pricing Schema (`prices_summary` + `/fishao_market_daily/{YYYY-MM}`)
-Market prices are stored compactly in `/fishao_market/prices_summary` for fast initial load, while full per-day price logs live in monthly archives `/fishao_market_daily/{YYYY-MM}` (loaded lazily per fish/month in the modal).
+### 2.2 Fish Market Pricing Schema (`prices_summary_0..3` + `/fishao_market_daily/{YYYY-MM}`)
+Market prices are stored compactly across 4 sharded documents `/fishao_market/prices_summary_0..3` for fast initial load, while full per-day price logs live in monthly archives `/fishao_market_daily/{YYYY-MM}` (loaded lazily per fish/month in the modal). Estimated price ranges live in `data/estimated_prices.js`.
 
 ```javascript
-// /fishao_market/prices_summary -> data.prices
+// /fishao_market/prices_summary_0..3 -> data.prices (compact string format)
 {
   "1": {
-    "byPrice": {
-      "142": { "l": "2026-11-07", "c": 3 },
-      "138": { "l": "2026-11-06", "c": 1 }
-    },
-    "td": "2026-11-07",
+    "p": "142:261107:3|138:261106",
+    "td": "261107",
     "t": [142]
   }
 }
@@ -149,14 +146,14 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
 
 ### 2.3 Cloud Firestore Collections
 
-* `/fishao_market/prices_summary`:
-  * Document `prices_summary`: Contains `{ prices: { [fishId]: { byPrice, td, t } }, lastUpdated: ISOString }`.
-  * Publicly readable. Writable by admins or signed-in users when `manualImportEnabled == true` (plus automated CI sync via Admin SDK).
+* `/fishao_market/prices_summary_0..3`:
+  * 4 sharded documents containing `{ prices: { [fishId]: { p, td, t } }, lastUpdated: ISOString }`.
+  * Publicly readable. Writable by admins or signed-in users when `manualImportEnabled == true` (non-admin writes strictly additive-only and non-Sunday UTC; automated CI sync via Admin SDK).
 * `/fishao_market_daily/{YYYY-MM}`:
   * Monthly daily log document `{ days: { [YYYY-MM-DD]: { [fishId]: number | number[] } }, lastUpdated: ISOString }`.
-  * Publicly readable; writable under the same rule as `prices_summary`.
-* `/fishao_market/prices_history`:
-  * Legacy flat price history doc kept read-compatible during migration (`--migrate-only`).
+  * Publicly readable; non-admin writes when `manualImportEnabled == true` strictly restricted to today's UTC date and additive-only.
+* `/fishao_market/herb_daily`:
+  * Daily Herb quest document `{ date, loc, fish, bait, amount, leaves, syncedAt }` synced daily by `.github/workflows/sync-herb.yml` + `scripts/sync-herb.mjs`. Publicly readable, admin/CI writable.
 * `/fishao_market/sync_status`:
   * Compact `{ lastSuccessDate, lastSuccessAt, pricesFetched, addedCount, duplicateCount, summaryBytes?, summaryLimitPct?, summaryUniquePrices? }` marker used both for daily idempotency in `.github/workflows/sync-market-prices.yml` (primary external **cron-job.org** trigger at **00:02 UTC** via `workflow_dispatch`, fallback GitHub `schedule` at **00:05 UTC**), `prices_summary` size monitoring (logs GitHub warning at >= 700 KiB), and by `js/auth.js` for cheap staleness checks when `manualImportEnabled == false`.
 * `/fishao_market/config`:
@@ -176,8 +173,10 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
 * `/users/{userId}` (public community profile):
   * `displayName`: String (Player game nickname, max 40 chars).
   * `avatarUrl`: String (strictly `https://` URL max 500 chars, or emoji preset).
-  * `preferredLang`: String (optional; one of `cs`, `en`, `pl`, `nl`, `ro`, `tr`; opt-in flag rendered next to the nickname).
+  * `preferredLang`: String (optional; one of `cs`, `en`, `pl`, `nl`, `ro`, `tr` or ISO alpha-2 country code `^[A-Z]{2}$`).
+  * `playerLevel`: Number (optional integer `1..999`).
   * `role`: String ('member' | 'admin', immutable by client).
+  * `badges`: Array<String> (admin-only custom badges, max 20).
   * `clubId`: String | null.
   * `clubName`: String | null.
   * `caughtFishIds`: Array<Number> (List of caught fish IDs, max 1000).
@@ -187,9 +186,12 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
 * `/users/{userId}/private/settings` (owner & admin only):
   * `friendUids`: Array<String> (Favorited player UIDs, max 300).
   * `reminders`: Array<Object> (Custom event reminders, max 100).
+  * `basketFishIds`: Array<Number> (Fish Basket / Plán lovu fish IDs, max 200).
   * `treeLevel`: Number (Optional saved Money Tree current level, integer `1..20`).
   * `lineLevel`: Number (Optional saved Fishing Line current level, integer `1..20`).
   * `lastLogin`, `updatedAt`.
+* `/players_directory/shard_0..3` (signed-in community directory; 4 reads total):
+  * `players`: Map<UID, `{ displayName, avatarUrl, preferredLang, playerLevel, role, badges, clubId, clubName, caughtCount, caughtClubCount, shinyCount, backyardFishIds, createdAt }`>, `updatedAt`. Self-synced and cross-checked against `/users/{uid}` in `firestore.rules`.
 * `/chats/{pairId}` (private to the 2 participants; deterministic `minUid_maxUid`):
   * `participants`: `[uid0, uid1]` (`uid0 < uid1`).
   * `participantInfo`: `{ [uid]: { displayName, avatarUrl, deleted?, lang? } }`.
@@ -211,7 +213,7 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
   * `createdAt`: Timestamp (`request.time`, enforced with `getAfter()` on parent chat doc and 2s cooldown).
   * `expiresAt`: Timestamp (+14 days).
 * `/chat_reports/{reportId}` (deterministic `{reporterUid}_{reportedUid}`; readable/manageable by admins, single-doc `get` allowed for reporter):
-  * `chatId`, `reporterUid`, `reportedUid`, `category` (`'illegal_content' | 'phishing_scam' | 'harassment' | 'spam' | 'other'`), `note` (<=300 chars), `evidenceMessages` (snapshot of up to 15 messages), `status` (`'open' | 'resolved' | 'dismissed'`), `createdAt`, `expiresAt` (+90 days).
+  * `chatId`, `reporterUid`, `reportedUid`, `category` (`'illegal_content' | 'phishing_scam' | 'harassment' | 'spam' | 'other'`), `note` (<=300 chars), `evidenceMessages` (up to 6 messages `{ id, senderUid, text, createdAt }`, each verified in `firestore.rules` against `/chats/{chatId}/messages/{ev.id}`), `status` (`'open' | 'resolved' | 'dismissed'`), `createdAt`, `expiresAt` (+90 days).
   * At most 1 `'open'` report per `(reporterUid, reportedUid)` pair; reporter can only overwrite after status becomes `'resolved'` or `'dismissed'`.
 * `/chat_bans/{userId}` (readable by affected user or admin; writable strictly by admin):
   * `reason` (<=120 chars), `bannedAt`, `bannedUntil` (Timestamp or `null` for permanent), `bannedBy`.
@@ -339,7 +341,10 @@ View Key        | Tab Button       | Main Header Sub-Toolbar
 `"players"`     | `#tabPlayers`    | `#bannerPlayers` (Teal theme – player search, backyard filter, bred fish dropdown)
 `"guide_tree"`  | `#tabGuide`      | `#bannerGuide` (Green theme – Money Tree 20 levels, calculator & FC payback ROI)
 `"guide_line"`  | `#tabGuide`      | `#bannerGuide` (Gold theme – Fishing Line 20 levels, calculator, max length & colors)
-`"guide_shop"`  | `#tabGuide`      | `#bannerGuide` (Cyan theme – In-game Shop catalog for baits, rods, bobbers & resources with icons)
+`"guide_shop"`        | `#tabGuide`      | `#bannerGuide` (Cyan theme – In-game Shop catalog for baits, rods, bobbers & resources with icons)
+`"guide_decorations"` | `#tabGuide`      | `#bannerGuide` (Purple theme – Private house decorations & fossil collection catalog)
+`"locations"`         | `#tabLocations`  | Locations Overview dashboard with player-level unlock badges
+`"calendar"`          | `#tabCalendar`   | Seasonal Fish Calendar timeline and status filters
 
 **Turnaj Moray tracker (`view === "moray"`):** Fishdex sub-tab (`?tab=moray`) reusing `#filterCard` and `#sectionFishTable`, restricted to fish with `location_204`. Each row has two toggles: the cloud toggle (`caughtFishIds`/`shinyFishIds`, Firestore) and a local toggle (`morayCaughtIds`, `localStorage` key `fishao_moray_caught_v1`, works for guests, never written to Firestore). Sync: local off→on marks cloud `caught` if not caught yet (signed-in); cloud none→caught or caught→shiny (while in Moray view) marks local on; every other change is a no-op on the other toggle. State and helpers live in `js/state.js` / `js/main.js` (`toggleMorayCaughtFish`, `resetMorayCaught`, `setMorayFilter`), rendering in `js/table.js` (`renderMorayCaughtCell`).
 

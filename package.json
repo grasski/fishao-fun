@@ -1,0 +1,13 @@
+{
+  "name": "fishao-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FISHAO Tracker – Fishdex, Fish Market & Clubs (CI tooling & tests)",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "firebase-admin": "13.0.2"
+  }
+}

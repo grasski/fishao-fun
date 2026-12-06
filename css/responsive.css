@@ -685,37 +685,6 @@
     padding: 1px 2px;
   }
 
-  .quick-status-toggles .player-level-group {
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    min-height: 34px;
-    display: flex;
-    align-items: stretch;
-    box-sizing: border-box;
-  }
-
-  .quick-status-toggles .player-level-group .player-level-label {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: auto;
-    justify-content: center;
-    padding: 6px 8px 6px 10px;
-  }
-
-  .quick-status-toggles .player-level-group .player-level-wrap {
-    flex: 0 0 auto;
-    height: auto;
-    padding: 0 9px 0 8px;
-  }
-
-  .quick-status-toggles .player-level-group .player-level-input {
-    width: 38px;
-    font-size: 12.5px;
-    color: #f8fafc;
-    padding: 1px 2px;
-  }
-
   /* Table and Counter on Mobile */
   .status-counter-bar {
     flex-direction: column;
@@ -868,43 +837,11 @@
     font-size: 12px;
   }
 
-  .market-fab-btn.above-cookie {
-    bottom: 110px;
-  }
-
   .scroll-top-fab {
     bottom: 16px;
     right: 16px;
     width: 40px;
     height: 40px;
-  }
-
-  .scroll-top-fab.above-cookie {
-    bottom: 110px;
-  }
-
-  .scroll-top-fab.above-import-fab {
-    bottom: 68px;
-  }
-
-  .scroll-top-fab.above-cookie.above-import-fab {
-    bottom: 162px;
-  }
-
-  .scroll-top-fab.above-snapshot-fab {
-    bottom: 64px;
-  }
-
-  .scroll-top-fab.above-cookie.above-snapshot-fab {
-    bottom: 158px;
-  }
-
-  .scroll-top-fab.above-import-fab.above-snapshot-fab {
-    bottom: 116px;
-  }
-
-  .scroll-top-fab.above-cookie.above-import-fab.above-snapshot-fab {
-    bottom: 210px;
   }
 
   .table-snapshot-fab {
@@ -919,18 +856,6 @@
     right: 16px;
     width: 40px;
     height: 40px;
-  }
-
-  .table-snapshot-fab.above-cookie {
-    bottom: 110px;
-  }
-
-  .table-snapshot-fab.above-import-fab {
-    bottom: 68px;
-  }
-
-  .table-snapshot-fab.above-cookie.above-import-fab {
-    bottom: 162px;
   }
 
   .table-snapshot-controls {
@@ -1605,11 +1530,6 @@
   select,
   textarea {
     font-size: 16px !important;
-  }
-
-  select.lang-select.ts-lang-select,
-  input.filter-control.ts-search-input {
-    font-size: 13px !important;
   }
 
   .pct-input {

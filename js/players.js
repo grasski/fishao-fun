@@ -528,6 +528,7 @@ async function loadAllPlayers(force) {
       if (!currentUser) return;
 
       var list = [];
+      var seenUids = Object.create(null);
 
       shardSnaps.forEach(function (shardSnap) {
         if (!shardSnap || !shardSnap.exists()) return;
@@ -536,8 +537,11 @@ async function loadAllPlayers(force) {
         var uids = Object.keys(playersMap);
         for (var ui = 0; ui < uids.length; ui++) {
           var uid = uids[ui];
+          if (seenUids[uid]) continue;
+          if (shardSnap.id !== getPlayersDirectoryShardId(uid)) continue;
           var entry = playersMap[uid];
           if (!entry || typeof entry !== "object") continue;
+          seenUids[uid] = true;
           list.push(directoryEntryToPlayerRow(uid, entry));
         }
       });
@@ -1032,6 +1036,29 @@ function renderPlayersActiveFiltersBar() {
 
 var activeBackyardMenuUid = null;
 
+var _backyardPopoverPayloads = Object.create(null);
+
+function populateBackyardPopoverMenu(menu, uid) {
+  var payload = _backyardPopoverPayloads[uid];
+  if (!menu || !payload) return;
+  var escapedUid = escapeHtml(uid);
+  var html = '<div class="pbm-header">' +
+    '<span class="pbm-title">🏡 ' + escapeHtml(payload.displayName) + ' – ' + escapeHtml(t('player_backyard_menu_title', { count: payload.totalCount })) + '</span>' +
+    '<button type="button" class="pbm-close" data-uid="' + escapedUid + '" title="' + escapeHtml(t('action_close')) + '">&times;</button>' +
+    '</div>' +
+    '<div class="pbm-list">';
+  payload.popoverFishes.forEach(function (fid) {
+    var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
+    if (fObj) {
+      var matchCls = (payload.matchedSet && payload.matchedSet.has(fid)) ? 'is-filter-match' : '';
+      html += createRichBackyardFishCard(fObj, matchCls);
+    }
+  });
+  html += '</div>';
+  menu.innerHTML = html;
+  menu.dataset.populated = "1";
+}
+
 function toggleBackyardMenu(uid, event) {
   if (event) {
     event.stopPropagation();
@@ -1044,6 +1071,9 @@ function toggleBackyardMenu(uid, event) {
   activeBackyardMenuUid = uid;
   var menu = document.getElementById("backyardMenu_" + sanitizeDomId(uid));
   if (menu) {
+    if (menu.dataset.populated !== "1") {
+      populateBackyardPopoverMenu(menu, uid);
+    }
     menu.style.display = "flex";
   }
 }
@@ -1172,53 +1202,55 @@ function renderPlayersList() {
     return true;
   });
 
+  // Precompute sort keys once per player (avoids repeating Array.from + filter inside O(N log N) comparator)
+  var sortMetaByUid = Object.create(null);
+  var myBackyardCountCached = Array.from(backyardFishIds).filter(isBackyardBreedable).length;
+  for (var smi = 0; smi < filtered.length; smi++) {
+    var sp = filtered[smi];
+    var isSelf = (sp.uid === myUid);
+    sortMetaByUid[sp.uid] = {
+      cCount: isSelf
+        ? caughtFishIds.size
+        : (typeof sp.caughtCount === "number" ? sp.caughtCount : ((sp.caughtFishIds && sp.caughtFishIds.length) || 0)),
+      bCount: isSelf
+        ? myBackyardCountCached
+        : (Array.isArray(sp.backyardFishIds) ? sp.backyardFishIds.filter(isBackyardBreedable).length : 0),
+      shiny: isSelf ? shinyFishIds.size : (typeof sp.shinyCount === "number" ? sp.shinyCount : 0),
+      club: typeof sp.caughtClubCount === "number" ? sp.caughtClubCount : 0,
+      createdAt: sp.createdAt || "9999",
+      isFriend: friendUids.has(sp.uid) ? 1 : 0
+    };
+  }
+
   // Sort order:
   // 1. Current user (isMe)
   // 2. Friends (friendUids)
   // 3. Most backyard fish
   // 4. Most catches
   filtered.sort(function (a, b) {
-    var cCountA = (a.uid === myUid)
-      ? caughtFishIds.size
-      : (typeof a.caughtCount === "number" ? a.caughtCount : ((a.caughtFishIds && a.caughtFishIds.length) || 0));
-    var cCountB = (b.uid === myUid)
-      ? caughtFishIds.size
-      : (typeof b.caughtCount === "number" ? b.caughtCount : ((b.caughtFishIds && b.caughtFishIds.length) || 0));
-    var bArrA = (a.uid === myUid) ? Array.from(backyardFishIds) : (Array.isArray(a.backyardFishIds) ? a.backyardFishIds : []);
-    var bArrB = (b.uid === myUid) ? Array.from(backyardFishIds) : (Array.isArray(b.backyardFishIds) ? b.backyardFishIds : []);
-    var bCountA = bArrA.filter(isBackyardBreedable).length;
-    var bCountB = bArrB.filter(isBackyardBreedable).length;
+    var mA = sortMetaByUid[a.uid];
+    var mB = sortMetaByUid[b.uid];
 
     if (sortPlayersBy === "caught") {
-      if (cCountB !== cCountA) return cCountB - cCountA;
-      var shinyA = (a.uid === myUid) ? shinyFishIds.size : (typeof a.shinyCount === "number" ? a.shinyCount : 0);
-      var shinyB = (b.uid === myUid) ? shinyFishIds.size : (typeof b.shinyCount === "number" ? b.shinyCount : 0);
-      if (shinyB !== shinyA) return shinyB - shinyA;
-      var clubA = typeof a.caughtClubCount === "number" ? a.caughtClubCount : 0;
-      var clubB = typeof b.caughtClubCount === "number" ? b.caughtClubCount : 0;
-      if (clubB !== clubA) return clubB - clubA;
-      var caA = a.createdAt || "9999";
-      var caB = b.createdAt || "9999";
-      return caA < caB ? -1 : (caA > caB ? 1 : 0);
+      if (mB.cCount !== mA.cCount) return mB.cCount - mA.cCount;
+      if (mB.shiny !== mA.shiny) return mB.shiny - mA.shiny;
+      if (mB.club !== mA.club) return mB.club - mA.club;
+      return mA.createdAt < mB.createdAt ? -1 : (mA.createdAt > mB.createdAt ? 1 : 0);
     }
 
     if (sortPlayersBy === "backyard") {
-      if (bCountB !== bCountA) return bCountB - bCountA;
-      if (cCountB !== cCountA) return cCountB - cCountA;
-      var baA = a.createdAt || "9999";
-      var baB = b.createdAt || "9999";
-      return baA < baB ? -1 : (baA > baB ? 1 : 0);
+      if (mB.bCount !== mA.bCount) return mB.bCount - mA.bCount;
+      if (mB.cCount !== mA.cCount) return mB.cCount - mA.cCount;
+      return mA.createdAt < mB.createdAt ? -1 : (mA.createdAt > mB.createdAt ? 1 : 0);
     }
 
     if (a.uid === myUid) return -1;
     if (b.uid === myUid) return 1;
 
-    var isFriendA = friendUids.has(a.uid) ? 1 : 0;
-    var isFriendB = friendUids.has(b.uid) ? 1 : 0;
-    if (isFriendB !== isFriendA) return isFriendB - isFriendA;
+    if (mB.isFriend !== mA.isFriend) return mB.isFriend - mA.isFriend;
 
-    if (bCountB !== bCountA) return bCountB - bCountA;
-    return cCountB - cCountA;
+    if (mB.bCount !== mA.bCount) return mB.bCount - mA.bCount;
+    return mB.cCount - mA.cCount;
   });
 
   if (countBadge) {
@@ -1260,6 +1292,7 @@ function renderPlayersList() {
   var pageItems = filtered.slice(startIndex, startIndex + PLAYERS_PER_PAGE);
 
   var html = "";
+  _backyardPopoverPayloads = Object.create(null);
   var totalClub = clubFishes.length || 80;
   var lbBadgesMap = computeLeaderboardBadgesMap();
   pageItems.forEach(function (p) {
@@ -1320,27 +1353,20 @@ function renderPlayersList() {
           '+ ' + escapeHtml(t('backyard_show_all', { count: bFishes.length })) +
           '</button>';
 
-        // Floating Popover Menu (renders all fish without expanding card height or stretching grid)
+        // Floating Popover Menu shell — cards are populated lazily on open in toggleBackyardMenu()
         var popoverFishes = bFishes;
         var matchedSet = null;
         if (isFishFiltered) {
           matchedSet = new Set(matchedFishes);
           popoverFishes = matchedFishes.concat(bFishes.filter(function (fid) { return !matchedSet.has(fid); }));
         }
-        backyardCardsHtml += '<div id="backyardMenu_' + safeDomUid + '" class="player-backyard-popover-menu" style="display: none;">' +
-          '<div class="pbm-header">' +
-          '<span class="pbm-title">🏡 ' + escapeHtml(p.displayName) + ' – ' + escapeHtml(t('player_backyard_menu_title', { count: bFishes.length })) + '</span>' +
-          '<button type="button" class="pbm-close" data-uid="' + escapedUid + '" title="' + escapeHtml(t('action_close')) + '">&times;</button>' +
-          '</div>' +
-          '<div class="pbm-list">';
-        popoverFishes.forEach(function (fid) {
-          var fObj = (typeof getFishById === 'function') ? getFishById(fid) : allFishes.find(function (x) { return x.id === fid; });
-          if (fObj) {
-            var matchCls = (matchedSet && matchedSet.has(fid)) ? 'is-filter-match' : '';
-            backyardCardsHtml += createRichBackyardFishCard(fObj, matchCls);
-          }
-        });
-        backyardCardsHtml += '</div></div>';
+        _backyardPopoverPayloads[p.uid] = {
+          displayName: p.displayName,
+          totalCount: bFishes.length,
+          popoverFishes: popoverFishes,
+          matchedSet: matchedSet
+        };
+        backyardCardsHtml += '<div id="backyardMenu_' + safeDomUid + '" class="player-backyard-popover-menu" style="display: none;"></div>';
       }
     } else {
       backyardCardsHtml = '<div class="player-card-empty-backyard">' + escapeHtml(t('player_card_backyard_empty')) + '</div>';
@@ -1774,11 +1800,17 @@ function toggleBackyardAllGrid() {
   }
 }
 
+var _profileBackyardCatalogSearch = "";
+
 function renderProfileBackyardCatalog(searchTerm) {
   var container = document.getElementById("profileAllBackyardCatalog");
   if (!container || !isProfileBackyardCatalogOpen) return;
 
-  var q = normStr(searchTerm || "");
+  if (typeof searchTerm === "string") {
+    _profileBackyardCatalogSearch = searchTerm;
+  }
+  var activeTerm = _profileBackyardCatalogSearch || "";
+  var q = normStr(activeTerm);
   var bBreedables = allFishes.filter(isBackyardBreedable);
   var curLang = getLang();
   bBreedables.sort(function (a, b) {
@@ -1797,30 +1829,50 @@ function renderProfileBackyardCatalog(searchTerm) {
     });
   }
 
-  var html = '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">' +
-    '<span style="font-size: 11.5px; font-weight: 700; color: #2dd4bf;">' +
-    t('profile_catalog_header', { count: bBreedables.length }) +
-    '</span>' +
-    '<input type="text" class="dash-input" style="height: 28px; font-size: 11px; padding: 2px 8px; width: 150px;" placeholder="' + escapeHtml(t('profile_catalog_filter_placeholder')) + '" value="' + escapeHtml(searchTerm || '') + '" oninput="window.fishaoApp.filterBackyardCatalog(this.value)">' +
-    '</div>';
+  // Keep header & search input persistent so typing never destroys focus/caret position
+  var headerCountEl = container.querySelector("#profileBackyardCatalogCount");
+  var inputEl = container.querySelector("#profileBackyardCatalogSearchInput");
+  var gridEl = container.querySelector("#profileBackyardCatalogGrid");
 
-  html += '<div class="profile-catalog-grid">';
+  if (!headerCountEl || !inputEl || !gridEl) {
+    container.innerHTML =
+      '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">' +
+        '<span id="profileBackyardCatalogCount" style="font-size: 11.5px; font-weight: 700; color: #2dd4bf;"></span>' +
+        '<input type="text" id="profileBackyardCatalogSearchInput" class="dash-input" style="height: 28px; font-size: 11px; padding: 2px 8px; width: 150px;" placeholder="' + escapeHtml(t('profile_catalog_filter_placeholder')) + '" value="' + escapeHtml(activeTerm) + '" oninput="window.fishaoApp.filterBackyardCatalog(this.value)">' +
+      '</div>' +
+      '<div id="profileBackyardCatalogGrid" class="profile-catalog-grid"></div>';
+    headerCountEl = container.querySelector("#profileBackyardCatalogCount");
+    inputEl = container.querySelector("#profileBackyardCatalogSearchInput");
+    gridEl = container.querySelector("#profileBackyardCatalogGrid");
+  } else {
+    inputEl.placeholder = t('profile_catalog_filter_placeholder');
+    if (document.activeElement !== inputEl && inputEl.value !== activeTerm) {
+      inputEl.value = activeTerm;
+    }
+  }
+
+  if (headerCountEl) {
+    headerCountEl.innerHTML = t('profile_catalog_header', { count: bBreedables.length });
+  }
+
+  var gridHtml = '';
   bBreedables.forEach(function (f) {
     var fid = f.id;
     var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f) : f.name;
     var isSelected = backyardFishIds.has(fid);
     var stars = '★'.repeat(f.rating || 1);
 
-    html += '<div class="catalog-fish-card ' + (isSelected ? 'selected' : '') + '" onclick="window.fishaoApp.toggleBackyardFish(' + fid + ')" title="' + escapeHtml(fName) + ' (' + stars + ')">' +
+    gridHtml += '<div class="catalog-fish-card ' + (isSelected ? 'selected' : '') + '" onclick="window.fishaoApp.toggleBackyardFish(' + fid + ')" title="' + escapeHtml(fName) + ' (' + stars + ')">' +
       (isSelected ? '<span class="catalog-fish-check">✓</span>' : '') +
       '<img src="/images/fish_' + fid + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
       '<span class="catalog-fish-name">' + escapeHtml(fName) + '</span>' +
       '<span class="catalog-fish-stars">' + stars + '</span>' +
       '</div>';
   });
-  html += '</div>';
 
-  container.innerHTML = html;
+  if (gridEl) {
+    gridEl.innerHTML = gridHtml;
+  }
 }
 
 var _debouncedFilterBackyardCatalog = (typeof debounce === "function")
@@ -1943,6 +1995,10 @@ function updateModalFriendBtn(uid) {
 async function openPlayerModal(uid) {
   if (!uid) return;
 
+  if (!uid || typeof uid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) {
+    return;
+  }
+
   var player = allPlayersList.find(function (p) { return p.uid === uid; });
   var clubMem = (currentClubMembersMap && currentClubMembersMap[uid]) || null;
   var isMe = !!(currentUser && uid === currentUser.uid);
@@ -1988,6 +2044,10 @@ async function openPlayerModal(uid) {
       }
     } catch (e) {
       console.warn("Failed to load user doc for modal:", e);
+      if (!player && !clubMem) {
+        showToast(t('player_profile_deleted_toast'), 'info');
+        return;
+      }
     }
   }
 
@@ -2117,17 +2177,18 @@ async function openPlayerModal(uid) {
   if (backyardWrap) {
     var backyardActionsHtml = '';
     if (bFishes.length > 0) {
+      var safeUidAttr = escapeHtml(uid);
       backyardActionsHtml =
         '<div class="player-modal-backyard-actions">' +
-        '<button type="button" class="pill-btn primary pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', false)">' +
+        '<button type="button" class="pill-btn primary pmba-btn" data-pmba-action="open-all" data-uid="' + safeUidAttr + '">' +
         escapeHtml(t('player_modal_backyard_open_list')) +
         '</button>' +
         (currentUser
-          ? '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.openPlayerBackyardInFishdex(\'' + escapeHtml(uid) + '\', true)">' +
+          ? '<button type="button" class="pill-btn pmba-btn" data-pmba-action="open-missing" data-uid="' + safeUidAttr + '">' +
           escapeHtml(t('player_modal_backyard_open_missing')) +
           '</button>'
           : '') +
-        '<button type="button" class="pill-btn pmba-btn" onclick="window.fishaoApp.addPlayerBackyardToBasket(\'' + escapeHtml(uid) + '\')">' +
+        '<button type="button" class="pill-btn pmba-btn" data-pmba-action="add-basket" data-uid="' + safeUidAttr + '">' +
         escapeHtml(t('player_modal_backyard_add_basket')) +
         '</button>' +
         '</div>';
@@ -2136,7 +2197,7 @@ async function openPlayerModal(uid) {
     var backyardHtml = '<div class="player-modal-backyard-section">' +
       '<div class="player-modal-backyard-header">' +
       '<span>' + t('player_modal_backyard_title', { count: bFishes.length }) + '</span>' +
-      (isMe ? '<button type="button" class="btn-subtle-link" onclick="window.fishaoApp.closePlayerModal(); window.fishaoApp.openProfileModal();" style="font-size: 11.5px; color: #2dd4bf;">' + t('player_modal_edit_backyard') + '</button>' : '') +
+      (isMe ? '<button type="button" class="btn-subtle-link" data-pmba-action="edit-backyard" style="font-size: 11.5px; color: #2dd4bf;">' + t('player_modal_edit_backyard') + '</button>' : '') +
       '</div>' +
       backyardActionsHtml;
 
@@ -2156,6 +2217,25 @@ async function openPlayerModal(uid) {
     }
     backyardHtml += '</div>';
     backyardWrap.innerHTML = backyardHtml;
+    if (!backyardWrap.dataset.boundPmba) {
+      backyardWrap.dataset.boundPmba = "1";
+      backyardWrap.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("[data-pmba-action]") : null;
+        if (!btn) return;
+        var act = btn.dataset.pmbaAction;
+        var targetUid = btn.dataset.uid || "";
+        if (act === "open-all") {
+          window.fishaoApp.openPlayerBackyardInFishdex(targetUid, false);
+        } else if (act === "open-missing") {
+          window.fishaoApp.openPlayerBackyardInFishdex(targetUid, true);
+        } else if (act === "add-basket") {
+          window.fishaoApp.addPlayerBackyardToBasket(targetUid);
+        } else if (act === "edit-backyard") {
+          window.fishaoApp.closePlayerModal();
+          window.fishaoApp.openProfileModal();
+        }
+      });
+    }
   }
 
   var selfActions = document.getElementById("playerModalSelfActions");
@@ -2196,12 +2276,24 @@ function renderPlayerModalAdminBadges(uid, badgesList) {
     var def = PLAYER_BADGE_DEFS[k];
     var isOn = activeSet.has(k);
     html += '<button type="button" class="player-admin-badge-toggle' + (isOn ? ' active' : '') + '" ' +
-      'onclick="window.fishaoApp.togglePlayerBadge(\'' + escapeHtml(uid) + '\', \'' + escapeHtml(k) + '\')" ' +
+      'data-uid="' + escapeHtml(uid) + '" data-badge-key="' + escapeHtml(k) + '" ' +
       'title="' + escapeHtml(t(def.titleKey)) + '">' +
       (isOn ? '✓ ' : '+ ') + def.icon + ' ' + escapeHtml(t(def.labelKey)) +
       '</button>';
   }
   box.innerHTML = html;
+  if (!box.dataset.boundAdminBadges) {
+    box.dataset.boundAdminBadges = "1";
+    box.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest(".player-admin-badge-toggle") : null;
+      if (!btn) return;
+      var targetUid = btn.dataset.uid;
+      var badgeKey = btn.dataset.badgeKey;
+      if (targetUid && badgeKey) {
+        window.fishaoApp.togglePlayerBadge(targetUid, badgeKey);
+      }
+    });
+  }
   box.style.display = "flex";
 }
 
@@ -2245,6 +2337,12 @@ async function togglePlayerBadge(uid, badgeKey) {
       var roleEl = document.getElementById("playerModalRole");
       if (roleEl) {
         var badges = renderPlayerBadgesHtml(role, cur, false, computeLeaderboardBadgesMap()[uid]);
+        var modalLvl = (typeof normalizePlayerLevel === "function")
+          ? normalizePlayerLevel((pObj && pObj.playerLevel) || data.playerLevel)
+          : null;
+        if (modalLvl) {
+          badges.push(renderPlayerLevelBadge(modalLvl, false));
+        }
         if (clubName) {
           badges.push('<span class="pill-btn gold active" style="font-size: 11px; padding: 2px 10px;">🏆 ' + escapeHtml(clubName) + '</span>');
         } else {

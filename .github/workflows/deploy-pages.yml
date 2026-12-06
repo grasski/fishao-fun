@@ -32,11 +32,12 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Validate JavaScript syntax & i18n keys
+      - name: Validate JavaScript syntax, unit tests & i18n keys
         run: |
-          for f in js/*.js data/*.js data/i18n/*.js scripts/*.mjs; do
+          for f in sw.js firebase-config.js js/*.js data/*.js data/i18n/*.js scripts/*.mjs; do
             node --check "$f"
           done
+          node --test tests/*.test.mjs
           node -e "
             const cs = Object.keys(require('./data/i18n/ui_cs.js'));
             const langs = {
@@ -80,8 +81,16 @@ jobs:
           print('CSS validation OK')
           EOF
 
-      - name: Install esbuild for JS/CSS minification
-        run: npm install --no-save esbuild@^0.24.0
+      - name: Cache CI dependencies
+        id: cache-ci-deps
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-ci-deps-${{ hashFiles('package-lock.json') }}
+
+      - name: Install pinned esbuild for JS/CSS minification
+        if: steps.cache-ci-deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
 
       - name: Build bundled dist
         run: python scripts/build_dist.py --out _site

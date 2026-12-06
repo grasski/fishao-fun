@@ -38,11 +38,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: ${{ runner.os }}-firebase-admin-13
+          key: ${{ runner.os }}-ci-deps-${{ hashFiles('package-lock.json') }}
 
-      - name: Install firebase-admin
+      - name: Install pinned firebase-admin
         if: steps.cache-firebase-admin.outputs.cache-hit != 'true'
-        run: npm install --no-save --no-audit --no-fund firebase-admin@^13.0.0
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Purge prices of fish with rarity_factor != 1
         env:

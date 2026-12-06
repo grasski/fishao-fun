@@ -1,6 +1,7 @@
 const CACHE_IMAGES = 'fishao-images-v1';
-const CACHE_STATIC = 'fishao-static-v3';
+const CACHE_STATIC = 'fishao-static-v4';
 const IS_LOCAL_DEV = (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1');
+const MUTABLE_IMAGE_RE = /\/images\/(og-preview\.png|herb\.svg)$/i;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -70,8 +71,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Images: Cache-First (long-term cache for fish/bait/location WebP assets)
+  // Images: Stale-While-Revalidate for mutable banners/icons; Cache-First for fish/bait/location WebP assets
   if (url.pathname.includes('/images/')) {
+    if (MUTABLE_IMAGE_RE.test(url.pathname)) {
+      event.respondWith(
+        caches.open(CACHE_IMAGES).then((cache) =>
+          cache.match(req).then((cached) => {
+            const networkPromise = fetch(req).then((res) => {
+              if (res && res.ok) cache.put(req, res.clone());
+              return res;
+            }).catch(() => cached);
+            return cached || networkPromise;
+          })
+        )
+      );
+      return;
+    }
     event.respondWith(
       caches.open(CACHE_IMAGES).then((cache) =>
         cache.match(req).then((cached) => {
@@ -86,8 +101,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Versioned / hashed CSS & JS: Cache-First (URL changes on every build)
-  if (/\.(css|js)(\?.*)?$/.test(url.pathname + url.search)) {
+  // Hashed /dist/ CSS & JS bundles: Cache-First (content hash changes on every build)
+  if (url.pathname.includes('/dist/') && /\.(css|js)$/.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_STATIC).then((cache) =>
         cache.match(req).then((cached) => {
@@ -96,6 +111,22 @@ self.addEventListener('fetch', (event) => {
             if (res && res.ok) cache.put(req, res.clone());
             return res;
           });
+        })
+      )
+    );
+    return;
+  }
+
+  // Unhashed same-origin CSS/JS (e.g. firebase-config.js or raw dev files): Stale-While-Revalidate
+  if (/\.(css|js)(\?.*)?$/.test(url.pathname + url.search)) {
+    event.respondWith(
+      caches.open(CACHE_STATIC).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkPromise = fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || networkPromise;
         })
       )
     );

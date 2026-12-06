@@ -424,7 +424,15 @@
       if (!fish || !query) return '';
       var q = norm(query);
       if (!q) return '';
-      if (norm(FISHAO_I18N.getFishName(fish)).indexOf(q) !== -1) return '';
+      var tokens = q.split(/\s+/).filter(Boolean);
+      var matchesTokens = function (nameStr) {
+        var n = norm(nameStr);
+        for (var t = 0; t < tokens.length; t++) {
+          if (n.indexOf(tokens[t]) === -1) return false;
+        }
+        return tokens.length > 0;
+      };
+      if (matchesTokens(FISHAO_I18N.getFishName(fish))) return '';
 
       var id = (typeof fish === 'object') ? fish.id : fish;
       var entry = fishNames[id];
@@ -433,7 +441,7 @@
       var otherLangs = LANGUAGE_ORDER.filter(function (k) { return k !== curLang && entry[k]; });
       for (var i = 0; i < otherLangs.length; i++) {
         var alt = entry[otherLangs[i]];
-        if (norm(alt).indexOf(q) !== -1) {
+        if (matchesTokens(alt)) {
           return otherLangs[i].toUpperCase() + ': ' + alt;
         }
       }

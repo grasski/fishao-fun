@@ -227,7 +227,6 @@ function getCurrentPlayerLevel() {
   return normalizePlayerLevel(userProfile.playerLevel);
 }
 var activePlayerBackyardFilter = null; // null | { uid: string, displayName: string, fishIds: Set<number> }
-var sortBestChanceOverride = false;
 var collectionFilterMode = "all"; // 'all' | 'caught' | 'missing' | 'missing_shiny'
 var ratingFilterValues = []; // Selected star ratings (["1".."5"]); empty = all ratings
 var locationFilterValues = []; // Selected location keys; empty = all locations
@@ -484,8 +483,8 @@ function setPriceDisplayMode(mode) {
   if (typeof syncTodayHighPriceUI === "function") syncTodayHighPriceUI();
   if (typeof renderTableHead === "function") renderTableHead();
   if (typeof applyFilters === "function") applyFilters();
-  if (typeof currentView !== "undefined" && currentView === "basket" && typeof renderBasketView === "function") {
-    renderBasketView();
+  if (typeof refreshOpenBasketModal === "function") {
+    refreshOpenBasketModal();
   }
 }
 
@@ -1024,6 +1023,11 @@ function showToast(msg, type) {
 }
 
 function showConfirmModal(title, message, confirmText, isDanger) {
+  if (typeof confirmModalResolver === "function") {
+    var prevResolver = confirmModalResolver;
+    confirmModalResolver = null;
+    try { prevResolver(false); } catch (e) { }
+  }
   return new Promise(function (resolve) {
     confirmModalResolver = resolve;
     var titleEl = document.getElementById("confirmModalTitle");
@@ -1050,17 +1054,26 @@ function resolveConfirmModal(result) {
   }
 }
 
+var _authNoticeTimer = null;
+
 function showAuthNotice(msg) {
   var notice = document.getElementById("authNotice");
   if (!notice) return;
+  if (_authNoticeTimer) {
+    clearTimeout(_authNoticeTimer);
+    _authNoticeTimer = null;
+  }
   notice.innerText = "🔑 " + (msg || t('auth_notice_default'));
   notice.style.display = "block";
   notice.style.position = "fixed";
   notice.style.bottom = "24px";
   notice.style.left = "50%";
   notice.style.transform = "translateX(-50%)";
-  notice.style.zIndex = "9999";
-  setTimeout(function () { notice.style.display = "none"; }, 4000);
+  notice.style.zIndex = "var(--z-toast, 10002)";
+  _authNoticeTimer = setTimeout(function () {
+    _authNoticeTimer = null;
+    notice.style.display = "none";
+  }, 4000);
 }
 
 var BAIT_ICON_IDS = {

@@ -520,9 +520,9 @@ function resetLocationsFilters(skipRender) {
   }
 }
 
-function openLocationInFishdex(locKey, areaKey, timeMode, collMode) {
+function openLocationInFishdex(locKey, areaKey, timeMode, collMode, skipRender) {
   if (typeof switchView === 'function') {
-    switchView('all');
+    switchView('all', false, true);
   }
 
   locationFilterValues = locKey ? [locKey] : [];
@@ -559,7 +559,7 @@ function openLocationInFishdex(locKey, areaKey, timeMode, collMode) {
     if (collMissingShiny) collMissingShiny.classList.toggle('active', collMode === 'missing_shiny');
   }
 
-  if (typeof applyFilters === 'function') {
+  if (!skipRender && typeof applyFilters === 'function') {
     applyFilters();
   }
 

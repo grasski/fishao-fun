@@ -440,7 +440,12 @@ async function _runInitFirebaseSync() {
               await fetchMarketSummaryShards();
             }
           } catch (e) {
-            await fetchMarketSummaryShards();
+            var hasHydratedSummary = !!(priceSummary && Object.keys(priceSummary).length > 0);
+            var isOfflineOrQuota = (typeof navigator !== "undefined" && navigator.onLine === false)
+              || (typeof isFirestoreAvailabilityError === "function" && isFirestoreAvailabilityError(e));
+            if (!(isOfflineOrQuota && hasHydratedSummary)) {
+              await fetchMarketSummaryShards();
+            }
           } finally {
             autoSyncInFlight = null;
           }
@@ -476,12 +481,40 @@ async function _runInitFirebaseSync() {
       await checkAutoSyncMarketPrices();
     };
 
+    var _lastSignedInUid = "";
+
+    function clearSignedInPrivateStorage(uid) {
+      var keys = [
+        'fishao_backyard_fish_ids',
+        'fishao_friends_uids',
+        'fishao_reminders_v1',
+        'fishao_basket_v1',
+        'fishao_players_cache_v3',
+        'fishao_guide_tree_from',
+        'fishao_guide_tree_to',
+        'fishao_guide_tree_saved',
+        'fishao_guide_line_from',
+        'fishao_guide_line_to',
+        'fishao_guide_line_saved'
+      ];
+      if (uid) {
+        keys.push(
+          'fishao_dir_sync_sig_' + uid,
+          'fishao_last_login_sync_' + uid,
+          'fishao_chat_rules_v1_' + uid
+        );
+      }
+      keys.forEach(function (k) { safeStorageRemove(k); });
+    }
+
     authModule.onAuthStateChanged(auth, function (user) {
+      var prevUid = _lastSignedInUid;
       currentUser = user;
       var isInitialGuest = !hasHandledInitialAuth && !user && !wasSignedIn;
       hasHandledInitialAuth = true;
 
       if (user) {
+        _lastSignedInUid = user.uid;
         wasSignedIn = true;
         var hadCached = hydrateProfileFromCache(user.uid);
         var cachedClubId = (hadCached && userProfile && userProfile.clubId) ? userProfile.clubId : "";
@@ -499,6 +532,7 @@ async function _runInitFirebaseSync() {
         }
         return;
       } else {
+        _lastSignedInUid = "";
         wasSignedIn = false;
         if (typeof _guideCloudSyncAttempted !== "undefined") {
           _guideCloudSyncAttempted = false;
@@ -512,6 +546,12 @@ async function _runInitFirebaseSync() {
         if (typeof cancelPendingPlayersDirectorySync === 'function') {
           cancelPendingPlayersDirectorySync();
         }
+        if (typeof cancelPendingCaughtSync === 'function') {
+          cancelPendingCaughtSync();
+        }
+        if (typeof cancelPendingBasketSync === 'function') {
+          cancelPendingBasketSync();
+        }
         if (typeof allPlayersList !== 'undefined') {
           allPlayersList = [];
         }
@@ -519,28 +559,47 @@ async function _runInitFirebaseSync() {
           lastPlayersFetchTime = 0;
         }
         clearProfileCache();
-        try {
-          localStorage.removeItem('fishao_backyard_fish_ids');
-          localStorage.removeItem('fishao_friends_uids');
-        } catch (e) { }
         if (isInitialGuest) {
+          try {
+            localStorage.removeItem('fishao_backyard_fish_ids');
+            localStorage.removeItem('fishao_friends_uids');
+          } catch (e) { }
+          if (window._pendingClubViewRoute) {
+            window._pendingClubViewRoute = false;
+            if (currentView === "club" && typeof switchView === "function") {
+              switchView("all", true);
+            }
+          }
           updateAuthUI();
           if (typeof checkRemindersOnStartup === 'function') {
             checkRemindersOnStartup(false);
           }
           return;
         }
+        clearSignedInPrivateStorage(prevUid);
         userProfile = null;
         isAdmin = false;
         caughtFishIds = new Set();
         shinyFishIds = new Set();
         backyardFishIds = new Set();
         friendUids = new Set();
+        if (typeof basketFishIds !== 'undefined' && basketFishIds && typeof basketFishIds.clear === 'function') {
+          basketFishIds.clear();
+        }
+        if (typeof filterOnlyBasket !== 'undefined') {
+          filterOnlyBasket = false;
+        }
+        if (typeof filterOnlyClubUnlocked !== 'undefined') {
+          filterOnlyClubUnlocked = false;
+        }
+        if (typeof activePlayerBackyardFilter !== 'undefined') {
+          activePlayerBackyardFilter = null;
+        }
         if (typeof resetRemindersStartupState === 'function') {
           resetRemindersStartupState();
         }
-        if (typeof loadLocalReminders === 'function') {
-          userReminders = loadLocalReminders();
+        if (typeof userReminders !== 'undefined') {
+          userReminders = [];
         }
         if (typeof updateRemindersBellBadge === 'function') {
           updateRemindersBellBadge();
@@ -561,6 +620,10 @@ async function _runInitFirebaseSync() {
         currentClubName = "";
         currentClubPoints = 0;
         currentClubMemberCount = 1;
+        currentClubMembersMap = {};
+        if (typeof currentClubCreatorId !== 'undefined') {
+          currentClubCreatorId = "";
+        }
         currentClubUnlockedFcFishIds.clear();
         currentClubUnlockedMonsterIds.clear();
         var ptsManage = document.getElementById("clubPointsManageInput");
@@ -573,11 +636,42 @@ async function _runInitFirebaseSync() {
     (async function syncMarketConfigAndPrices() {
       var CONFIG_CACHE_KEY = 'fishao_market_config_v1';
       var CONFIG_TTL_MS = 5 * 60 * 1000;
+      var marketConfigUnsubscribe = null;
       var cachedCfg = null;
       try {
         var rawCfg = safeStorageGet(CONFIG_CACHE_KEY);
         if (rawCfg) cachedCfg = JSON.parse(rawCfg);
       } catch (e) { }
+
+      var bindConfigRealtime = function () {
+        if (marketConfigUnsubscribe) return;
+        marketConfigUnsubscribe = firestoreModule.onSnapshot(marketConfigDocRef, function (docSnap) {
+          var d = docSnap.exists() ? docSnap.data() : null;
+          var nextFlag = !!(d && d.manualImportEnabled === true);
+          safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: nextFlag, ts: Date.now() }));
+          if (nextFlag !== manualImportEnabled) {
+            manualImportEnabled = nextFlag;
+            if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
+            syncMarketPricesMode(nextFlag);
+          }
+        }, function (error) {
+          console.warn("Firestore market config warning:", error);
+        });
+      };
+
+      window._applyManualImportFlagChange = function (nextFlag) {
+        var normalized = !!nextFlag;
+        manualImportEnabled = normalized;
+        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: normalized, ts: Date.now() }));
+        if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
+        syncMarketPricesMode(normalized);
+        if (normalized) {
+          bindConfigRealtime();
+        } else if (marketConfigUnsubscribe) {
+          try { marketConfigUnsubscribe(); } catch (e) { }
+          marketConfigUnsubscribe = null;
+        }
+      };
 
       var initialManualFlag = !!(cachedCfg && cachedCfg.manualImportEnabled === true);
       manualImportEnabled = initialManualFlag;
@@ -591,21 +685,6 @@ async function _runInitFirebaseSync() {
       syncMarketPricesMode(initialManualFlag);
 
       if (hasFreshCfgCache) return;
-
-      var bindConfigRealtime = function () {
-        firestoreModule.onSnapshot(marketConfigDocRef, function (docSnap) {
-          var d = docSnap.exists() ? docSnap.data() : null;
-          var nextFlag = !!(d && d.manualImportEnabled === true);
-          safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: nextFlag, ts: Date.now() }));
-          if (nextFlag !== manualImportEnabled) {
-            manualImportEnabled = nextFlag;
-            if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
-            syncMarketPricesMode(nextFlag);
-          }
-        }, function (error) {
-          console.warn("Firestore market config warning:", error);
-        });
-      };
 
       if (initialManualFlag) {
         bindConfigRealtime();
@@ -824,6 +903,12 @@ async function signIn() {
 async function signOut() {
   if (!auth) return;
   try {
+    if (typeof flushPendingCaughtSync === "function") {
+      try { await flushPendingCaughtSync(); } catch (e) { }
+    }
+    if (typeof flushPendingBasketSync === "function") {
+      try { await flushPendingBasketSync(); } catch (e) { }
+    }
     var authModule = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
     await authModule.signOut(auth);
   } catch (err) {
@@ -865,21 +950,29 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
     };
 
-    if (hadCachedProfile && userProfile) {
+    var buildProfileSig = function (prof, friendsArr) {
+      if (!prof) return "";
       try {
-        lastAppliedProfileSig = JSON.stringify({
-          displayName: userProfile.displayName || "",
-          avatarUrl: userProfile.avatarUrl || "",
-          preferredLang: userProfile.preferredLang || "",
-          role: userProfile.role || "member",
-          badges: Array.isArray(userProfile.badges) ? userProfile.badges : [],
-          clubId: userProfile.clubId || "",
-          caughtFishIds: userProfile.caughtFishIds || [],
-          shinyFishIds: userProfile.shinyFishIds || [],
-          backyardFishIds: userProfile.backyardFishIds || [],
-          friendUids: userProfile.friendUids || []
+        return JSON.stringify({
+          displayName: prof.displayName || "",
+          avatarUrl: prof.avatarUrl || "",
+          preferredLang: prof.preferredLang || "",
+          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(prof.playerLevel) : null,
+          role: prof.role || "member",
+          badges: Array.isArray(prof.badges) ? prof.badges : [],
+          clubId: prof.clubId || "",
+          caughtFishIds: prof.caughtFishIds || [],
+          shinyFishIds: prof.shinyFishIds || [],
+          backyardFishIds: prof.backyardFishIds || [],
+          friendUids: Array.isArray(friendsArr) ? friendsArr : []
         });
-      } catch (e) { }
+      } catch (e) {
+        return "";
+      }
+    };
+
+    if (hadCachedProfile && userProfile) {
+      lastAppliedProfileSig = buildProfileSig(userProfile, userProfile.friendUids || []);
     }
 
     userPrivateUnsubscribe = fsModule.onSnapshot(privDocRef, async function (privSnap) {
@@ -1066,26 +1159,17 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         unbindClubListener();
       }
 
-      var nextSig = "";
-      try {
-        nextSig = JSON.stringify({
-          displayName: userProfile.displayName || "",
-          avatarUrl: userProfile.avatarUrl || "",
-          preferredLang: userProfile.preferredLang || "",
-          playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(userProfile.playerLevel) : null,
-          role: userProfile.role || "member",
-          badges: Array.isArray(userProfile.badges) ? userProfile.badges : [],
-          clubId: userProfile.clubId || "",
-          caughtFishIds: userProfile.caughtFishIds || [],
-          shinyFishIds: userProfile.shinyFishIds || [],
-          backyardFishIds: userProfile.backyardFishIds || [],
-          friendUids: Array.from(friendUids || [])
-        });
-      } catch (e) { }
+      var nextSig = buildProfileSig(userProfile, Array.from(friendUids || []));
 
       if (!nextSig || nextSig !== lastAppliedProfileSig) {
         lastAppliedProfileSig = nextSig;
         scheduleViewRefresh({ auth: true, stats: true, filters: true });
+      }
+      if (window._pendingClubViewRoute) {
+        window._pendingClubViewRoute = false;
+        if (currentClubId && typeof switchView === "function") {
+          switchView("club", true);
+        }
       }
 
       if (isFirst) {
@@ -1161,7 +1245,7 @@ function updateAuthUI() {
 
   var btnOnlyCaught = document.getElementById("btnOnlyCaught");
   if (btnOnlyCaught) {
-    var wantCaughtBtnDisp = currentUser ? "" : "none";
+    var wantCaughtBtnDisp = (currentUser && currentView !== "moray") ? "" : "none";
     if (btnOnlyCaught.style.display !== wantCaughtBtnDisp) {
       btnOnlyCaught.style.display = wantCaughtBtnDisp;
     }
@@ -1326,8 +1410,12 @@ function updateAuthUI() {
     }
   }
 
-  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop") && typeof renderGuideView === "function") {
-    renderGuideView(currentView === "guide_line" ? "line" : (currentView === "guide_shop" ? "shop" : "tree"));
+  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations") && typeof renderGuideView === "function") {
+    renderGuideView(
+      currentView === "guide_line" ? "line"
+        : (currentView === "guide_shop" ? "shop"
+          : (currentView === "guide_decorations" ? "decorations" : "tree"))
+    );
   }
 }
 
@@ -1878,6 +1966,13 @@ async function deleteAccount() {
     safeStorageRemove('fishao_backyard_fish_ids');
     safeStorageRemove('fishao_friends_uids');
     safeStorageRemove('fishao_reminders_v1');
+    safeStorageRemove('fishao_basket_v1');
+    safeStorageRemove('fishao_guide_tree_from');
+    safeStorageRemove('fishao_guide_tree_to');
+    safeStorageRemove('fishao_guide_tree_saved');
+    safeStorageRemove('fishao_guide_line_from');
+    safeStorageRemove('fishao_guide_line_to');
+    safeStorageRemove('fishao_guide_line_saved');
     safeStorageRemove('fishao_nick_prompted_' + uid);
     safeStorageRemove('fishao_last_login_sync_' + uid);
     safeStorageRemove('fishao_chat_rules_v1_' + uid);

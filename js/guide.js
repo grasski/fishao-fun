@@ -1056,7 +1056,7 @@ function renderShopItemImage(kind, id, altText) {
   if (kind === 'decoration') {
     var decSrc = 'https://play.fishao.net/data/image/private_house/graphics_128x128_' + id + '.png';
     return '<div class="shop-img-box is-decoration">' +
-      '<img src="' + escapeHtml(decSrc) + '" alt="' + escapeHtml(altText) + '" class="shop-img" loading="lazy" decoding="async" onerror="this.style.display=\'none\';">' +
+      '<img src="' + escapeHtml(decSrc) + '" alt="' + escapeHtml(altText) + '" class="shop-img" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';">' +
     '</div>';
   }
   var localSrc = '/images/shop_' + kind + '_' + id + '.webp';
@@ -1069,7 +1069,7 @@ function renderShopItemImage(kind, id, altText) {
   var fallbackSrc = remoteMap[kind] || '';
   var boxCls = (kind === 'rod') ? 'shop-img-box is-rod' : 'shop-img-box';
   return '<div class="' + boxCls + '">' +
-    '<img src="' + escapeHtml(localSrc) + '" alt="' + escapeHtml(altText) + '" class="shop-img" loading="lazy" decoding="async" ' +
+    '<img src="' + escapeHtml(localSrc) + '" alt="' + escapeHtml(altText) + '" class="shop-img" loading="lazy" decoding="async" referrerpolicy="no-referrer" ' +
     'data-fb="' + escapeHtml(fallbackSrc) + '" ' +
     'onerror="if(!this.dataset.triedFb&&this.dataset.fb){this.dataset.triedFb=1;this.src=this.dataset.fb;}else{this.style.display=\'none\';}">' +
   '</div>';
@@ -1223,9 +1223,13 @@ function setGuideShopCategory(cat) {
   renderGuideView('shop');
 }
 
+var _debouncedRenderGuideShopTable = (typeof debounce === 'function')
+  ? debounce(function () { renderGuideShopTable(); }, 120)
+  : function () { renderGuideShopTable(); };
+
 function onGuideShopSearchInput(val) {
   guideShopSearchQuery = val || '';
-  renderGuideShopTable();
+  _debouncedRenderGuideShopTable();
 }
 
 function toggleGuideShopFbOnly() {
@@ -1498,7 +1502,7 @@ function formatDecorationPriceFbHtml(fbVal) {
     return '<span class="shop-free-badge">' + escapeHtml(t('guide_shop_free')) + '</span>';
   }
   if (isFinite(fb) && fb > 0) {
-    var locale = typeof getLang === 'function' ? getLang() : 'cs';
+    var locale = typeof getGuideLocale === 'function' ? getGuideLocale() : (typeof getLocale === 'function' ? getLocale() : 'cs-CZ');
     return '<span class="price-range-single price-today-val">' + escapeHtml(fb.toLocaleString(locale)) + '</span>';
   }
   return formatShopPriceFbHtml(fbVal);
@@ -1574,7 +1578,7 @@ var _decMonthKeyList = [
 
 function getDecorationSeasonStatus(val) {
   if (!val) return { isAlways: true, inSeason: true, endingSoon: false, startingSoon: false };
-  var curMonth = (new Date()).getMonth() + 1;
+  var curMonth = (new Date()).getUTCMonth() + 1;
   var nextMonth = (curMonth % 12) + 1;
   if (Array.isArray(val)) {
     if (val.length === 0) return { isAlways: true, inSeason: true, endingSoon: false, startingSoon: false };
@@ -1824,9 +1828,13 @@ function setGuideDecType(type) {
   renderGuideView('decorations');
 }
 
+var _debouncedRenderGuideDecTable = (typeof debounce === 'function')
+  ? debounce(function () { renderGuideDecorationsTable(); }, 120)
+  : function () { renderGuideDecorationsTable(); };
+
 function onGuideDecSearchInput(val) {
   guideDecSearchQuery = val || '';
-  renderGuideDecorationsTable();
+  _debouncedRenderGuideDecTable();
 }
 
 function onGuideDecCollectionChange(val) {
@@ -2204,8 +2212,7 @@ function openGuideShopItemModal(kind, id, skipSync) {
   }
 
   overlay.classList.add('active');
-  if (document.documentElement) document.documentElement.classList.add('modal-open');
-  if (document.body) document.body.classList.add('modal-open');
+  setDynamicModalScrollLock(true);
 
   if (!skipSync && window.fishaoApp && typeof window.fishaoApp.syncUrlRoute === 'function') {
     window.fishaoApp.syncUrlRoute(currentView, null, false, { kind: kind, id: item.id });
@@ -2214,6 +2221,10 @@ function openGuideShopItemModal(kind, id, skipSync) {
 
 function setDynamicModalScrollLock(isOpen) {
   if (typeof document === 'undefined') return;
+  if (typeof window.syncModalBodyLock === 'function') {
+    window.syncModalBodyLock();
+    return;
+  }
   if (isOpen) {
     if (document.documentElement) document.documentElement.classList.add('modal-open');
     if (document.body) document.body.classList.add('modal-open');
@@ -2834,37 +2845,14 @@ function downloadGuideSnapshotPng() {
   var fname = (_lastGuideSnapshotState.type === 'line'
     ? 'fishao-line-upgrades'
     : 'fishao-tree-upgrades') + langSuffix + '.png';
-  var a = document.createElement('a');
-  a.href = _lastGuideSnapshotState.dataUrl;
-  a.download = fname;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  if (typeof showToast === 'function') {
-    showToast(t('guide_snapshot_downloaded_toast'), 'success');
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    window.FISHAO_SNAPSHOT_UTILS.downloadDataUrl(_lastGuideSnapshotState.dataUrl, fname, 'guide_snapshot_downloaded_toast');
   }
 }
 
 async function copyGuideSnapshotToClipboard() {
-  if (!_lastGuideSnapshotState.dataUrl) return;
-  try {
-    var blob = _lastGuideSnapshotState.blob;
-    if (!blob && _lastGuideSnapshotState.canvas && typeof _lastGuideSnapshotState.canvas.toBlob === 'function') {
-      blob = await new Promise(function (resolve) {
-        _lastGuideSnapshotState.canvas.toBlob(resolve, 'image/png');
-      });
-    }
-    if (!blob || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') {
-      downloadGuideSnapshotPng();
-      return;
-    }
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    if (typeof showToast === 'function') {
-      showToast(t('guide_snapshot_copied_toast'), 'success');
-    }
-  } catch (err) {
-    console.warn('Could not copy table snapshot to clipboard:', err);
-    downloadGuideSnapshotPng();
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    return window.FISHAO_SNAPSHOT_UTILS.copySnapshotToClipboard(_lastGuideSnapshotState, downloadGuideSnapshotPng);
   }
 }
 

@@ -490,17 +490,17 @@ select.filter-control option {
   border-color: rgba(255, 255, 255, 0.18);
 }
 .pill-btn.active {
-  background: #0284c7;
+  background: #0369a1;
   border-color: #38bdf8;
   color: #fff;
   box-shadow: none;
 }
 
 #btnBestChance.active {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-  border-color: #34d399 !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3) !important;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
 }
 
 /* Reset button */

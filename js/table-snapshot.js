@@ -65,67 +65,23 @@ function tsSlugify(str) {
 }
 
 function tsLoadImage(src) {
-  if (!src || typeof Image === 'undefined') return Promise.resolve(null);
-  if (_tableSnapshotImgCache[src] !== undefined) {
-    return Promise.resolve(_tableSnapshotImgCache[src]);
-  }
-  return new Promise(function (resolve) {
-    var img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = function () {
-      _tableSnapshotImgCache[src] = img;
-      resolve(img);
-    };
-    img.onerror = function () {
-      _tableSnapshotImgCache[src] = null;
-      resolve(null);
-    };
-    img.src = src;
-  });
+  if (window.FISHAO_SNAPSHOT_UTILS) return window.FISHAO_SNAPSHOT_UTILS.loadImage(src);
+  return Promise.resolve(null);
 }
 
 function tsRoundRect(ctx, x, y, w, h, r) {
-  var radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
+  if (window.FISHAO_SNAPSHOT_UTILS) return window.FISHAO_SNAPSHOT_UTILS.roundRect(ctx, x, y, w, h, r);
 }
 
 function tsFitText(ctx, text, maxW) {
-  var s = String(text || '');
-  if (maxW <= 0) return '';
-  if (ctx.measureText(s).width <= maxW) return s;
-  var ell = '…';
-  while (s.length > 1 && ctx.measureText(s + ell).width > maxW) {
-    s = s.slice(0, -1);
-  }
-  return s + ell;
+  return window.FISHAO_SNAPSHOT_UTILS ? window.FISHAO_SNAPSHOT_UTILS.fitText(ctx, text, maxW) : String(text || '');
 }
 
 function tsDrawPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, height, fontSpec, radius) {
-  ctx.font = fontSpec || '700 11px Inter, "Segoe UI", system-ui, sans-serif';
-  var tw = ctx.measureText(text).width;
-  var pw = tw + padX * 2;
-  tsRoundRect(ctx, x, y, pw, height, typeof radius === 'number' ? radius : 5);
-  ctx.fillStyle = bgColor;
-  ctx.fill();
-  if (borderColor) {
-    ctx.strokeStyle = borderColor;
-    ctx.lineWidth = 1;
-    ctx.stroke();
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    return window.FISHAO_SNAPSHOT_UTILS.drawPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, height, fontSpec, radius);
   }
-  ctx.fillStyle = textColor;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + padX, y + height / 2 + 0.5);
-  return pw;
+  return 0;
 }
 
 /**
@@ -752,8 +708,13 @@ async function renderFishTableSnapshotCanvas(st) {
   ctx.fillRect(0, 0, W, 4);
 
   // Header left: view title + highlighted fish pill / subtitle
-  var titleKey = view === 'market' ? 'table_snapshot_title_market' : (isClub ? 'table_snapshot_title_club' : 'table_snapshot_title_all');
-  var titleStr = tr(titleKey);
+  var titleStr;
+  if (view === 'moray') {
+    titleStr = '🏆 FISHAO ' + tr('nav_moray');
+  } else {
+    var titleKey = view === 'market' ? 'table_snapshot_title_market' : (isClub ? 'table_snapshot_title_club' : 'table_snapshot_title_all');
+    titleStr = tr(titleKey);
+  }
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#f8fafc';
   ctx.font = '800 22px ' + fontFamily;
@@ -1647,7 +1608,7 @@ function openTableSnapshotModal(optHighlightFishId) {
 
   _tableSnapshotRenderSeq++;
   _tableSnapshotState = {
-    view: currentView === 'market' ? 'market' : (currentView === 'club' ? 'club' : 'all'),
+    view: currentView === 'market' ? 'market' : (currentView === 'club' ? 'club' : (currentView === 'moray' ? 'moray' : 'all')),
     lang: getLang(),
     list: list,
     startIdx: startIdx,
@@ -1672,8 +1633,12 @@ function openTableSnapshotModal(optHighlightFishId) {
   if (drop) drop.style.display = 'none';
 
   overlay.classList.add('active');
-  if (document.documentElement) document.documentElement.classList.add('modal-open');
-  if (document.body) document.body.classList.add('modal-open');
+  if (typeof window.syncModalBodyLock === 'function') {
+    window.syncModalBodyLock();
+  } else {
+    if (document.documentElement) document.documentElement.classList.add('modal-open');
+    if (document.body) document.body.classList.add('modal-open');
+  }
   updateTableSnapshotFab();
   if (typeof updateScrollTopButton === 'function') updateScrollTopButton();
 
@@ -1684,7 +1649,9 @@ function closeTableSnapshotModal() {
   _tableSnapshotRenderSeq++;
   var overlay = document.getElementById('tableSnapshotModalOverlay');
   if (overlay) overlay.classList.remove('active');
-  if (!document.querySelector('.modal-overlay.active')) {
+  if (typeof window.syncModalBodyLock === 'function') {
+    window.syncModalBodyLock();
+  } else if (!document.querySelector('.modal-overlay.active')) {
     if (document.documentElement) document.documentElement.classList.remove('modal-open');
     if (document.body) document.body.classList.remove('modal-open');
   }
@@ -1868,7 +1835,7 @@ function downloadTableSnapshotPng() {
   var st = _tableSnapshotState;
   if (!st.dataUrl || typeof document === 'undefined') return;
   var langSuffix = st.lang ? ('-' + st.lang) : '';
-  var base = 'fishao-' + (st.view === 'market' ? 'market' : (st.view === 'club' ? 'club' : 'fishdex'));
+  var base = 'fishao-' + (st.view === 'market' ? 'market' : (st.view === 'club' ? 'club' : (st.view === 'moray' ? 'moray' : 'fishdex')));
   if (st.highlightedIds.length === 1) {
     var f = getFishById(st.highlightedIds[0]);
     if (f) {
@@ -1878,37 +1845,13 @@ function downloadTableSnapshotPng() {
   } else if (st.highlightedIds.length > 1 && st.scopeMode === 'single') {
     base = 'fishao-selected-' + st.highlightedIds.length;
   }
-  var a = document.createElement('a');
-  a.href = st.dataUrl;
-  a.download = base + langSuffix + '.png';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  if (typeof showToast === 'function') {
-    showToast(t('guide_snapshot_downloaded_toast'), 'success');
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    window.FISHAO_SNAPSHOT_UTILS.downloadDataUrl(st.dataUrl, base + langSuffix + '.png', 'guide_snapshot_downloaded_toast');
   }
 }
 
 async function copyTableSnapshotToClipboard() {
-  var st = _tableSnapshotState;
-  if (!st.dataUrl) return;
-  try {
-    var blob = st.blob;
-    if (!blob && st.canvas && typeof st.canvas.toBlob === 'function') {
-      blob = await new Promise(function (resolve) {
-        st.canvas.toBlob(resolve, 'image/png');
-      });
-    }
-    if (!blob || !navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem !== 'function') {
-      downloadTableSnapshotPng();
-      return;
-    }
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    if (typeof showToast === 'function') {
-      showToast(t('guide_snapshot_copied_toast'), 'success');
-    }
-  } catch (err) {
-    console.warn('Could not copy fish table snapshot to clipboard:', err);
-    downloadTableSnapshotPng();
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    return window.FISHAO_SNAPSHOT_UTILS.copySnapshotToClipboard(_tableSnapshotState, downloadTableSnapshotPng);
   }
 }

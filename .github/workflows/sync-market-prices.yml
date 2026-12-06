@@ -36,19 +36,20 @@ jobs:
         uses: actions/cache@v6
         with:
           path: node_modules
-          key: ${{ runner.os }}-sync-market-firebase-13
+          key: ${{ runner.os }}-ci-deps-${{ hashFiles('package-lock.json') }}
 
-      - name: Install sync dependencies
+      - name: Install pinned sync dependencies
         if: steps.cache-sync-deps.outputs.cache-hit != 'true'
-        run: npm install --no-save --no-audit --no-fund firebase-admin@^13.0.0
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Sync market prices to Firestore
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SCRAPE_API_TOKEN: ${{ secrets.SCRAPE_API_TOKEN }}
           FORCE_SYNC: ${{ inputs.force && '1' || '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${DRY_RUN}" = "true" ]; then
             node scripts/sync-market-prices.mjs --dry-run
           else
             node scripts/sync-market-prices.mjs

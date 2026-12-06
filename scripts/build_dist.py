@@ -3,12 +3,11 @@
 FISHAO - Production Bundle & Static SEO Builder (scripts/build_dist.py)
 -----------------------------------------------------------------------
 Concatenates and minifies modular CSS and JS files into hashed bundles
-under dist/, writes version.json, generates localized index pages
-(/index.html, /en/index.html, /pl/index.html), pre-renders the first
-20 fish rows into the initial HTML for instant LCP and SEO indexing,
-generates static multilingual fish wiki pages (/ryba/<id>-<slug>/,
-/en/fish/<id>-<slug>/, /pl/ryba/<id>-<slug>/) + index catalogs
-(/ryby/, /en/fish/, /pl/ryby/), and builds a complete sitemap.xml.
+under dist/ (including lazy UI language bundles for en, pl, nl, ro, tr),
+writes version.json, generates localized index pages for all 6 languages
+(cs, en, pl, nl, ro, tr), pre-renders the first 20 fish rows into the
+initial HTML for instant LCP and SEO indexing, generates static
+multilingual fish wiki pages and index catalogs, and builds sitemap.xml.
 
 Usage:
   python scripts/build_dist.py --out _site
@@ -62,6 +61,7 @@ JS_FILES = [
     "js/firestore-tx.js",
     "js/table.js",
     "js/basket.js",
+    "js/snapshot-utils.js",
     "js/table-snapshot.js",
     "js/clubs.js",
     "js/market.js",
@@ -80,6 +80,7 @@ JS_FILES = [
 STATIC_COPY_DIRS = ["images"]
 STATIC_COPY_FILES = [
     "sw.js",
+    "site.webmanifest",
     "CNAME",
     "robots.txt",
     "favicon.ico",
@@ -87,6 +88,8 @@ STATIC_COPY_FILES = [
     "favicon-48x48.png",
     "favicon-96x96.png",
     "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
 ]
 
 ALL_LANGS = ("cs", "en", "pl", "nl", "ro", "tr")
@@ -580,7 +583,7 @@ def localize_index_html(
                     "Fishao Guide",
                 ],
                 "url": canonical_url,
-                "applicationCategory": "GameApplication, ReferenceApplication",
+                "applicationCategory": ["GameApplication", "ReferenceApplication"],
                 "operatingSystem": "All",
                 "inLanguage": list(ALL_LANGS),
                 "image": {"@id": f"{SITE_ORIGIN}/#primaryimage"},
@@ -652,30 +655,29 @@ def localize_index_html(
             html = pat.sub(sub_fn, html)
 
         # Translate leaf elements with data-i18n="key">...<
-        def _sub_text(m):
-            open_tag, key, inner, close_tag = m.group(1), m.group(2), m.group(3), m.group(4)
-            if 'id="tzLocalBtn"' in open_tag or 'id="clockLabel"' in open_tag or 'id="marketSundayNoticeDesc"' in open_tag:
-                return m.group(0)
-            val = t(key)
-            if not val or val == key:
-                return m.group(0)
-            return f"{open_tag}{val}{close_tag}"
-
         html = re.sub(
             r'(<([a-zA-Z0-9]+)\b[^>]*?\bdata-i18n="([^"]+)"[^>]*>)([^<]*)(</\2>)',
             lambda m: _sub_leaf(m, t),
             html,
         )
 
-        # Footer recaptcha notice contains <a> tags inside <p data-i18n="footer_recaptcha_notice">
-        recap_val = t("footer_recaptcha_notice")
-        if recap_val and recap_val != "footer_recaptcha_notice":
-            html = re.sub(
-                r'(<p class="footer-recaptcha" data-i18n="footer_recaptcha_notice">)[\s\S]*?(</p>)',
-                lambda m: f"{m.group(1)}{recap_val}{m.group(2)}",
-                html,
-                count=1,
-            )
+        # Translate elements whose data-i18n value intentionally contains nested HTML tags
+        for html_key, tag_name in (
+            ("footer_recaptcha_notice", "p"),
+            ("players_community_notice", "span"),
+            ("club_community_notice", "span"),
+            ("market_reset_alert", "span"),
+            ("bulk_desc", "p"),
+            ("reminders_preset_sid_btn", "button"),
+        ):
+            tr_val = t(html_key)
+            if tr_val and tr_val != html_key:
+                html = re.sub(
+                    rf'(<{tag_name}\b[^>]*?\bdata-i18n="{re.escape(html_key)}"[^>]*>)[\s\S]*?(</{tag_name}>)',
+                    lambda m, _v=tr_val: f"{m.group(1)}{_v}{m.group(2)}",
+                    html,
+                    count=1,
+                )
 
         # Mark selected option in #langSelect
         html = html.replace(f'<option value="{lang}">', f'<option value="{lang}" selected>', 1)
@@ -955,7 +957,7 @@ def generate_wiki_pages(
             "priority": "0.7",
             "changefreq": "weekly",
             "image": f"{SITE_ORIGIN}/images/fish_{fid}.webp",
-            "image_title": get_fish_name(f, fish_names, "cs"),
+            "image_titles": {lc: get_fish_name(f, fish_names, lc) for lc in ALL_LANGS},
         })
 
         for lang in ALL_LANGS:
@@ -1337,7 +1339,7 @@ def generate_wiki_pages(
     return sitemap_entries
 
 
-def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list) -> None:
+def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list, ui_dicts: dict) -> None:
     today = datetime.date.today().isoformat()
     esc = html_lib.escape
 
@@ -1349,7 +1351,7 @@ def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list) -> None:
             "priority": "1.0",
             "changefreq": "daily",
             "image": f"{SITE_ORIGIN}/images/og-preview.png",
-            "image_title": "FISHAO Tracker – Wiki & Encyklopedie ryb, Fish Market ceník a Kluby",
+            "image_titles": {lc: tr_ui(ui_dicts, lc, "seo_page_title") for lc in ALL_LANGS},
         }
     ] + wiki_entries
 
@@ -1360,16 +1362,20 @@ def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list) -> None:
             [f'    <xhtml:link rel="alternate" hreflang="{lc}" href="{locs[lc]}"/>' for lc in ALL_LANGS]
             + [f'    <xhtml:link rel="alternate" hreflang="x-default" href="{locs["cs"]}"/>']
         )
-        img_block = ""
-        if grp.get("image"):
-            img_block = (
-                f"\n    <image:image>\n"
-                f"      <image:loc>{esc(grp['image'])}</image:loc>\n"
-                f"      <image:title>{esc(grp.get('image_title', 'FISHAO'))}</image:title>\n"
-                f"    </image:image>"
-            )
+        image_url = grp.get("image")
+        image_titles = grp.get("image_titles") or {}
+        fallback_img_title = grp.get("image_title", "FISHAO")
 
         for lang in ALL_LANGS:
+            img_block = ""
+            if image_url:
+                lang_img_title = image_titles.get(lang) or fallback_img_title
+                img_block = (
+                    f"\n    <image:image>\n"
+                    f"      <image:loc>{esc(image_url)}</image:loc>\n"
+                    f"      <image:title>{esc(lang_img_title)}</image:title>\n"
+                    f"    </image:image>"
+                )
             url_blocks.append(
                 f"  <url>\n"
                 f"    <loc>{locs[lang]}</loc>\n"
@@ -1497,7 +1503,7 @@ def build(out_dir: pathlib.Path) -> None:
             shutil.copy2(src, dst)
 
     # 6. Generate complete sitemap.xml
-    generate_sitemap(out_dir, wiki_entries)
+    generate_sitemap(out_dir, wiki_entries, ui_dicts)
 
     print(
         f"Built {out_dir}: {css_name} ({len(css_bundle)/1024:.1f} KB), "

@@ -422,6 +422,16 @@ function refreshViewAfterCaughtChange(changedFishId) {
   updateCaughtStats();
 }
 
+function cancelPendingCaughtSync() {
+  if (_caughtSyncTimer) {
+    clearTimeout(_caughtSyncTimer);
+    _caughtSyncTimer = null;
+  }
+  _caughtSyncDirty = false;
+  _pendingCaughtBaseArr = null;
+  _pendingCaughtUid = "";
+}
+
 async function flushPendingCaughtSync() {
   if (_caughtSyncTimer) {
     clearTimeout(_caughtSyncTimer);
@@ -654,19 +664,7 @@ function buildMarketStatsSummaryText(isSunday) {
 }
 
 function updateMarketTabStatus() {
-  var pill = document.getElementById("tabMarketPill");
   var isSunday = isMarketClosedToday();
-  if (pill) {
-    if (isSunday) {
-      pill.innerHTML = '🔒 ' + t('market_closed_tag');
-      pill.classList.add("pill-closed");
-      pill.setAttribute("title", t('market_closed_sunday_tooltip'));
-    } else {
-      pill.innerText = "";
-      pill.classList.remove("pill-closed");
-      pill.removeAttribute("title");
-    }
-  }
   if (typeof syncMobileNavTrigger === 'function') syncMobileNavTrigger();
 
   var bannerSunday = document.getElementById("bannerMarketSunday");
@@ -1046,7 +1044,11 @@ function renderTableBody(data) {
   bindTableDelegation(tbody);
   var sentinel = ensureTableScrollSentinel(tbody);
 
-  var total = currentView === "club" ? clubFishes.length : allFishes.length;
+  var total = currentView === "club"
+    ? clubFishes.length
+    : (currentView === "moray"
+      ? allFishes.filter(function (f) { return (f.locations || []).indexOf(MORAY_LOCATION_KEY) !== -1; }).length
+      : allFishes.length);
   var token = ++_tableRenderToken;
   _tableScrollState.token = token;
   _tableScrollState.data = data || [];

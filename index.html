@@ -26,6 +26,8 @@
   <link rel="alternate" hreflang="x-default" href="https://fishao-tracker.cz/">
 
   <!-- Favicon & App Icons -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="manifest" href="/site.webmanifest">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -78,7 +80,7 @@
         "name": "FISHAO Tracker – Wiki & Encyklopedie ryb, Fish Market ceník a Kluby",
         "alternateName": ["FISHAO Tracker", "fishao-tracker.cz", "FISHAO Wiki", "FISHAO Encyklopedie", "FISHAO Ryby Tracker", "FISHAO Fishdex", "Fishao Guide"],
         "url": "https://fishao-tracker.cz/",
-        "applicationCategory": "GameApplication, ReferenceApplication",
+        "applicationCategory": ["GameApplication", "ReferenceApplication"],
         "operatingSystem": "All",
         "inLanguage": ["cs", "en", "pl", "nl", "ro", "tr"],
         "image": {
@@ -110,6 +112,7 @@
         "@id": "https://fishao-tracker.cz/#webpage",
         "url": "https://fishao-tracker.cz/",
         "name": "FISHAO Tracker – Wiki & Encyklopedie ryb, Fish Market ceník a Kluby",
+        "inLanguage": "cs",
         "description": "FISHAO Tracker (fishao-tracker.cz) – kompletní FISHAO wiki a encyklopedie všech 615 ryb, Fish Market ceník, časy lovu, kluby a dvorek.",
         "isPartOf": {
           "@id": "https://fishao-tracker.cz/#website"
@@ -146,6 +149,7 @@
 </head>
 
 <body>
+  <a href="#mainContent" class="skip-to-main" data-i18n="skip_to_content">Přeskočit na hlavní obsah</a>
 
   <!-- Global heavy-load / Firestore quota notice (shown automatically on resource-exhausted) -->
   <div id="heavyLoadBanner" class="heavy-load-banner" role="alert" aria-live="assertive" style="display: none;">
@@ -244,7 +248,7 @@
         <div class="auth-panel" id="authPanel">
           <button type="button" class="sign-in-btn" id="signInBtn" onclick="window.fishaoApp.signIn()" style="display: none;"
             title="Přihlásit se přes Google" data-i18n-title="sign_in_google">
-            <svg width="16" height="16" viewBox="0 0 24 24">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4"
                 d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
               <path fill="#34A853"
@@ -256,24 +260,28 @@
             </svg>
             <span data-i18n="sign_in">Přihlásit se</span>
           </button>
-          <div class="user-info-bar" id="userInfoBar" style="display: none;"
-            onclick="window.fishaoApp.openProfileModal()" title="Upravit hráčský profil"
-            data-i18n-title="profile_edit_tooltip">
-            <img class="user-avatar-img" id="userAvatarImg" alt="Avatar" referrerpolicy="no-referrer" style="display: none;"
-              onerror="this.style.display='none'; document.getElementById('userAvatarBadge').style.display='flex';">
-            <div class="user-avatar-badge" id="userAvatarBadge">🎣</div>
+          <div class="user-info-bar" id="userInfoBar" style="display: none;">
+            <button type="button" class="user-profile-trigger" onclick="window.fishaoApp.openProfileModal()"
+              title="Upravit hráčský profil" data-i18n-title="profile_edit_tooltip"
+              aria-label="Upravit hráčský profil" data-i18n-aria-label="profile_edit_tooltip">
+              <img class="user-avatar-img" id="userAvatarImg" alt="" referrerpolicy="no-referrer" style="display: none;"
+                onerror="this.style.display='none'; document.getElementById('userAvatarBadge').style.display='flex';">
+              <span class="user-avatar-badge" id="userAvatarBadge" aria-hidden="true">🎣</span>
+            </button>
             <div class="user-details">
               <div class="user-name-row">
-                <span class="user-name" id="userName" data-i18n="user_default">Uživatel</span>
-                <span id="userLangFlag" class="user-lang-flag"></span>
-                <button type="button" class="edit-nick-btn" onclick="event.stopPropagation(); window.fishaoApp.openProfileModal()"
-                  title="Změnit přezdívku a avatar" data-i18n-title="modal_profile_title">✏️</button>
+                <button type="button" class="user-profile-trigger user-name-btn" onclick="window.fishaoApp.openProfileModal()"
+                  title="Změnit přezdívku a avatar" data-i18n-title="modal_profile_title">
+                  <span class="user-name" id="userName" data-i18n="user_default">Uživatel</span>
+                  <span id="userLangFlag" class="user-lang-flag"></span>
+                  <span class="edit-nick-btn" aria-hidden="true">✏️</span>
+                </button>
               </div>
-              <span class="admin-badge" id="adminBadge" style="display: none;"
-                onclick="event.stopPropagation(); window.fishaoApp.openProfileModal(true);">🛡️ <span
-                  data-i18n="admin_badge">Admin</span><span id="adminHeaderReportCount" class="admin-header-report-count" style="display: none;">🚩 0</span></span>
+              <button type="button" class="admin-badge" id="adminBadge" style="display: none;"
+                onclick="window.fishaoApp.openProfileModal(true);">🛡️ <span
+                  data-i18n="admin_badge">Admin</span><span id="adminHeaderReportCount" class="admin-header-report-count" style="display: none;">🚩 0</span></button>
             </div>
-            <button type="button" class="sign-out-btn" onclick="event.stopPropagation(); window.fishaoApp.signOut()"
+            <button type="button" class="sign-out-btn" onclick="window.fishaoApp.signOut()"
               title="Odhlásit se" data-i18n="sign_out" data-i18n-title="sign_out">Odhlásit</button>
           </div>
         </div>
@@ -386,6 +394,7 @@
       </button>
     </div>
 
+    <main id="mainContent">
     <!-- Inline Sub-Nav Notices (Clubs & Players views) -->
     <div class="nav-sub-notice" id="subNoticePlayers" style="display: none;">
       <span class="notice-bullet">💡</span>
@@ -500,7 +509,7 @@
         </div>
         <div class="action-bar-right">
           <button type="button" class="sign-in-btn sm" onclick="window.fishaoApp.signIn()">
-            <svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;">
+            <svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;" aria-hidden="true">
               <path fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
               <path fill="#34A853"
@@ -792,7 +801,7 @@
           Data nejsou napojena na herní servery hry FISHAO (neodpovídají stavu ve hře) a zobrazují se pouze rybáři
           registrovaní na tomto webu. Pro zobrazení se prosím přihlas.</p>
         <button type="button" class="sign-in-btn" onclick="window.fishaoApp.signIn()" style="margin-top: 6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4"
               d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
             <path fill="#34A853"
@@ -847,7 +856,7 @@
           servery hry FISHAO). Zobrazují se pouze kluby a hráči registrovaní na tomto webu. Přihlas se svým Google účtem
           pro správu nebo připojení ke klubu.</p>
         <button type="button" class="sign-in-btn" onclick="window.fishaoApp.signIn()" style="margin-top: 6px;">
-          <svg width="16" height="16" viewBox="0 0 24 24">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4"
               d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
             <path fill="#34A853"
@@ -1248,6 +1257,7 @@
         </table>
       </div>
     </div> <!-- Closes #sectionFishTable -->
+    </main>
 
     <!-- Application Footer: Disclaimer & Privacy -->
     <footer class="app-footer">
@@ -1294,7 +1304,7 @@
   </div> <!-- Closes .container -->
 
   <!-- Authentication notice popup -->
-  <div class="auth-notice" id="authNotice" style="display: none;" data-i18n="toast_login_required"> 🔑 Pro tuto akci se
+  <div class="auth-notice" id="authNotice" role="alert" aria-live="assertive" style="display: none;" data-i18n="toast_login_required"> 🔑 Pro tuto akci se
     musíš nejdříve přihlásit přes Google účet. </div>
 
   <!-- Price detail and history modal -->
@@ -1306,7 +1316,7 @@
           <span data-i18n="modal_fish_detail">🐟 Detail ryby &amp; Fish Market</span>
           <span id="modalTitleFishName" style="color: #cbd5e1; font-weight: 700;"></span>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closePriceModal()">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.closePriceModal()">&times;</button>
       </div>
       <div class="modal-body">
         <!-- Fish Hero Card -->
@@ -1489,7 +1499,7 @@
         <div class="modal-title" id="bulkModalTitleText">
           <span data-i18n="bulk_header_title">💵 Správa a hromadný import cen do Fish Marketu</span>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closeBulkModal()">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.closeBulkModal()">&times;</button>
       </div>
       <div class="modal-body">
         <p style="font-size: 13px; color: var(--text-muted);" data-i18n="bulk_desc"> Zde můžeš vložit seznam cen
@@ -1504,7 +1514,7 @@
         </div>
 
         <div>
-          <label
+          <label for="bulkImportDate"
             style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;"
             data-i18n="bulk_date_label"> Datum pro tento import: </label>
           <input type="date" id="bulkImportDate" class="filter-control" style="width: 180px;"
@@ -1514,7 +1524,7 @@
 
         <!-- Quick Add with Fish Autocomplete -->
         <div class="bulk-autocomplete-container">
-          <label style="font-size: 12px; font-weight: 700; color: var(--gold); display: block; margin-bottom: 4px;"
+          <label for="bulkFishInput" style="font-size: 12px; font-weight: 700; color: var(--gold); display: block; margin-bottom: 4px;"
             data-i18n="bulk_quick_add_label">
             🔍 Rychlé přidání ryby (našeptávač jmen):
           </label>
@@ -1536,7 +1546,7 @@
         </div>
 
         <div>
-          <label
+          <label for="bulkInputText"
             style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px;"
             data-i18n="bulk_textarea_label"> Vložit text se seznamem ryb a cen: </label>
           <textarea id="bulkInputText" class="bulk-input"
@@ -1571,17 +1581,17 @@
         <div class="modal-title" id="profileModalTitleText">
           <span data-i18n="modal_profile_title">👤 Hráčský profil &amp; Avatar</span>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closeProfileModal()">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.closeProfileModal()">&times;</button>
       </div>
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
         <!-- Avatar & Nickname Grid -->
         <div class="profile-top-grid">
           <!-- Avatar selection -->
           <div class="profile-avatar-block">
-            <label style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 8px;"
+            <span style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 8px;"
               data-i18n="profile_avatar_label">
               Vyber si ikonu nebo vlož URL fotky:
-            </label>
+            </span>
             <div class="profile-avatar-row">
               <div class="profile-preview-box">
                 <img id="profilePreviewImg" alt="Avatar" referrerpolicy="no-referrer" style="display: none;"
@@ -1676,7 +1686,7 @@
         <!-- Backyard fish selection -->
         <div class="profile-backyard-section">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <label style="font-size: 12px; font-weight: 700; color: #cbd5e1;" data-i18n="profile_backyard_label">
+            <label for="inputBackyardSearch" style="font-size: 12px; font-weight: 700; color: #cbd5e1;" data-i18n="profile_backyard_label">
               🏡 Moje ryby za domem (odchované v jezírku):
             </label>
             <span id="profileBackyardCount" style="font-size: 11px; color: #2dd4bf; font-weight: 700;">0 ryb</span>
@@ -1813,7 +1823,7 @@
         <div class="modal-title">
           <span id="confirmModalTitle">Potvrzení akce</span>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.resolveConfirmModal(false)">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.resolveConfirmModal(false)">&times;</button>
       </div>
       <div class="modal-body" style="padding: 18px 20px;">
         <p id="confirmModalMessage" style="font-size: 14px; color: #cbd5e1; margin: 0 0 20px 0; line-height: 1.5;"></p>
@@ -1832,7 +1842,7 @@
     onclick="window.fishaoApp.onModalOverlayClick(event, 'playerModalOverlay')">
     <div class="modal-box" style="max-width: 500px; text-align: center;">
       <div class="modal-header" style="justify-content: flex-end; padding-bottom: 0; border-bottom: none;">
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closePlayerModal()">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.closePlayerModal()">&times;</button>
       </div>
       <div class="modal-body" style="padding-top: 0;">
         <div class="player-modal-avatar-wrap" id="playerModalAvatarWrap">
@@ -1922,7 +1932,7 @@
         <div class="modal-title" id="privacyModalTitleText">
           <span>🛡️ <span data-i18n="privacy_modal_title">Zásady ochrany soukromí &amp; GDPR</span></span>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closePrivacyModal()">&times;</button>
+        <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.closePrivacyModal()">&times;</button>
       </div>
       <div class="modal-body" style="padding: 20px 24px; max-height: 70vh; overflow-y: auto;">
         <div
@@ -1943,7 +1953,7 @@
 
           <div>
             <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec3_title">3. Volitelná analytika &amp; Cookies</h4>
-            <p style="margin: 0 0 10px 0;" data-i18n="privacy_sec3_desc">Web standardně neukládá žádné sledovací cookies třetích stran a funguje plně bez nich. Pokud v dolní liště udělíš souhlas s analytikou, spustí se volitelná anonymní služba Google Firebase Analytics (výhradně pro zjištění celkové návštěvnosti, oblíbených ryb a typů zařízení). Pokud souhlas odmítneš nebo neudělíš, analytika se vůbec nenačte a žádná data se neodesílají. Do technického úložiště prohlížeče (localStorage/sessionStorage) se ukládají pouze funkční nastavení webu (zvolený jazyk, časové pásmo, mezipaměť dat). Svůj souhlas s analytikou můžeš kdykoliv změnit níže.</p>
+            <p style="margin: 0 0 10px 0;" data-i18n="privacy_sec3_desc">Web standardně neukládá žádné sledovací cookies třetích stran a funguje plně bez nich. Pro základní anonymní statistiku provozu bez cookies využívá lehkou službu Cloudflare Web Analytics (neukládá cookies ani osobní údaje). Pokud v dolní liště udělíš souhlas s analytickými cookies, spustí se navíc volitelná anonymní služba Google Firebase Analytics (výhradně pro zjištění oblíbených ryb a typů zařízení). Pokud souhlas odmítneš nebo neudělíš, Firebase Analytics se vůbec nenačte. Do technického úložiště prohlížeče (localStorage/sessionStorage) se ukládají pouze funkční nastavení webu (zvolený jazyk, časové pásmo, mezipaměť dat). Svůj souhlas můžeš kdykoliv změnit níže.</p>
             <div id="privacyConsentStatusWrap" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
               <div style="font-size: 12px; display: flex; align-items: center; gap: 6px;">
                 <span data-i18n="cookie_privacy_status_label">Stav analytických cookies:</span>
@@ -2002,7 +2012,7 @@
           <span class="reminders-hero-icon">🔔</span>
           <h2 id="remindersModalTitle" data-i18n="reminders_modal_title">Herní upomínky</h2>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeRemindersModal()" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeRemindersModal()" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body">
         <div class="reminders-presets-row">
@@ -2062,7 +2072,7 @@
           <span class="reminders-hero-icon">🔔</span>
           <h2 id="remindersAlertTitle" data-i18n="reminders_alert_title">Připomenutí událostí</h2>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeRemindersAlertModal(false)" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeRemindersAlertModal(false)" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body">
         <div id="remindersAlertListContainer" class="reminders-list"></div>
@@ -2099,7 +2109,7 @@
     </svg>
     <span id="basketFabBadge" class="fab-count-badge" style="display: none;">0</span>
     <span id="basketFabEditBadge" class="fab-edit-badge" style="display: none;" aria-hidden="true">
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 20h9" />
         <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
       </svg>
@@ -2148,7 +2158,7 @@
           <span class="reminders-hero-icon">💬</span>
           <h2 id="chatIntroTitle" data-i18n="chat_intro_title">Novinka: Soukromé zprávy mezi hráči!</h2>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatIntroModal(false)" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatIntroModal(false)" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body">
         <p class="reminders-intro-desc" data-i18n="chat_intro_desc">
@@ -2175,7 +2185,7 @@
           <span class="reminders-hero-icon">💬</span>
           <h2 id="chatModalTitle" data-i18n="chat_modal_title">Zprávy &amp; Žádosti o chat</h2>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatModal()" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatModal()" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body chat-modal-body">
         <div id="chatLayout" class="chat-layout">
@@ -2218,14 +2228,14 @@
         <div class="modal-title" id="chatRequestModalTitle">
           <span>💬 <span data-i18n="chat_req_modal_title">Poslat žádost o chat</span></span>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatRequestModal()" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatRequestModal()" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
         <div id="chatRequestTargetBox" class="chat-req-target-box"></div>
 
-        <div>
-          <label style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
-            data-i18n="chat_req_reason_label">Důvod žádosti (vyber kategorii):</label>
+        <fieldset style="border: none; padding: 0; margin: 0;">
+          <legend style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px; padding: 0;"
+            data-i18n="chat_req_reason_label">Důvod žádosti (vyber kategorii):</legend>
           <div class="chat-reason-list">
             <label class="chat-reason-option">
               <input type="radio" name="chatRequestReason" value="meetup" checked>
@@ -2252,7 +2262,7 @@
               <span data-i18n="chat_reason_general">💬 Obecná herní domluva</span>
             </label>
           </div>
-        </div>
+        </fieldset>
 
         <div class="chat-req-info-note" data-i18n="chat_req_info_note">
           🔒 Žádost odešle pouze tvou herní přezdívku a zvolenou kategorii (žádný e-mail ani vlastní text). Psát zprávy (max 300 znaků, pouze prostý text bez odkazů a příloh) lze až po schválení druhou stranou. Zprávy se po 14 dnech automaticky mažou.
@@ -2278,7 +2288,7 @@
         <div class="modal-title" id="chatReportModalTitle">
           <span>🚩 <span data-i18n="chat_report_modal_title">Nahlásit konverzaci / hráče</span></span>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatReportModal()" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeChatReportModal()" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
         <div>
@@ -2306,7 +2316,7 @@
         </label>
 
         <div class="chat-req-info-note" data-i18n="chat_report_info_note">
-          🛡️ Odesláním nahlášení předáš správci webu snímek posledních 15 zpráv k posouzení a případnému zablokování účtu. Závažné protiprávní jednání může být předáno příslušným orgánům.
+          🛡️ Odesláním nahlášení předáš správci webu ověřený snímek posledních 6 zpráv k posouzení a případnému zablokování účtu. Závažné protiprávní jednání může být předáno příslušným orgánům.
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px;">
@@ -2325,7 +2335,7 @@
           <span class="herb-modal-badge" data-i18n="herb_modal_badge">Denní úkol</span>
           <h2 class="modal-title" id="herbModalTitle" data-i18n="herb_modal_title">Herb dnes</h2>
         </div>
-        <button type="button" class="modal-close" onclick="window.fishaoApp.closeHerbModal()" aria-label="Zavřít">&times;</button>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeHerbModal()" aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body herb-modal-body">
         <div class="herb-hero-card">
@@ -2366,7 +2376,7 @@
   </div>
 
   <!-- App Floating Toast Notification -->
-  <div id="appToast" class="app-toast" style="display: none;"></div>
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
 
   <!-- Cloudflare Web Analytics -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e576a227071416ea49fa8729d8ee907"}'></script>
@@ -2385,6 +2395,7 @@
   <script defer src="js/firestore-tx.js?v=3.4"></script>
   <script defer src="js/table.js?v=4.9"></script>
   <script defer src="js/basket.js?v=1.8"></script>
+  <script defer src="js/snapshot-utils.js?v=1.0"></script>
   <script defer src="js/table-snapshot.js?v=1.8"></script>
   <script defer src="js/clubs.js?v=4.0"></script>
   <script defer src="js/market.js?v=4.22"></script>

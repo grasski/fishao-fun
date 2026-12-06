@@ -6,46 +6,73 @@
   --bg-gradient: radial-gradient(circle at top right, #111a2e 0%, #080c14 100%);
   --surface: #101726;
   --surface-raised: #151f33;
-  --surface-hover: #1c2942;
   --surface-input: #0c121e;
   --bg-card: #151f33;
   --bg-tertiary: rgba(255, 255, 255, 0.04);
   --border-color: rgba(255, 255, 255, 0.1);
-  
+
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --border-focus: #38bdf8;
-  
+
   --text-main: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #8492a6;
-  --text-disabled: #475569;
-  
+
   /* Feature Accent Colors */
-  --ocean: #0284c7;
   --ocean-light: #38bdf8;
-  --ocean-glow: rgba(56, 189, 248, 0.25);
-  
+
   --emerald: #10b981;
   --emerald-light: #34d399;
-  --emerald-glow: rgba(16, 185, 129, 0.25);
-  
+
   --gold: #f59e0b;
   --gold-light: #fbbf24;
-  --gold-glow: rgba(245, 158, 11, 0.25);
-  
+
   --purple: #8b5cf6;
-  --purple-light: #c084fc;
-  
+
   --rose: #ef4444;
   --rose-light: #f87171;
 
   /* Theme tokens for views */
-  --theme-club: #f59e0b;
   --theme-all: #0284c7;
-  --theme-manage: #8b5cf6;
-  --theme-collection: #10b981;
   --theme-market: #22c55e;
+
+  /* Centralized Z-Index Scale */
+  --z-dropdown: 200;
+  --z-banner: 900;
+  --z-fab: 949;
+  --z-heavy-banner: 980;
+  --z-modal: 1000;
+  --z-modal-2: 1050;
+  --z-modal-3: 1100;
+  --z-modal-4: 1200;
+  --z-confirm: 10000;
+  --z-toast: 10002;
+}
+
+.skip-to-main {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: var(--z-toast);
+  background: #0369a1;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  transition: top 0.15s ease;
+}
+.skip-to-main:focus {
+  top: 12px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 * {

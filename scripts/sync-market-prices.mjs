@@ -217,7 +217,8 @@ async function fetchAllMarketPrices() {
       return { status: 'ok', pricesById };
     } catch (err) {
       if (attempt === MAX_RETRIES) {
-        return { status: 'error', pricesById: null, error: err.message };
+        const safeMsg = String(err && err.message ? err.message : err).replace(/token=[^&\s]+/gi, 'token=[REDACTED]');
+        return { status: 'error', pricesById: null, error: safeMsg };
       }
       await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
     } finally {

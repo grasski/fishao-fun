@@ -695,4 +695,13 @@ function renderRemindersModal() {
 
 // Initialize local reminders immediately on script load
 userReminders = loadLocalReminders();
-setInterval(updateRemindersBellBadge, 30000);
+setInterval(function () {
+  if (typeof document === 'undefined' || !document.hidden) {
+    updateRemindersBellBadge();
+  }
+}, 30000);
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) updateRemindersBellBadge();
+  });
+}

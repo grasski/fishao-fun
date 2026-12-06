@@ -315,7 +315,7 @@ function closePlayerModal() {
   if (modal) modal.classList.remove("active");
 }
 
-function unbindClubListener() {
+function unbindClubListener(skipRender) {
   if (clubUnsubscribe) {
     clubUnsubscribe();
     clubUnsubscribe = null;
@@ -329,6 +329,10 @@ function unbindClubListener() {
   currentClubUnlockedFcFishIds.clear();
   currentClubUnlockedMonsterIds.clear();
   currentClubMembersMap = {};
+  if (typeof currentClubCreatorId !== "undefined") {
+    currentClubCreatorId = "";
+  }
+  if (skipRender) return;
   renderClubMembers({}, "");
   updateClubStats();
   if (currentView === 'club_manage') {
@@ -497,6 +501,9 @@ async function createClub(name) {
       caughtCount: caughtFishIds.size,
       caughtClubCount: myClubCount
     };
+    if (userProfile && userProfile.preferredLang) {
+      memberData.preferredLang = userProfile.preferredLang;
+    }
     var initialMembers = {};
     initialMembers[currentUser.uid] = memberData;
     var nowIso = new Date().toISOString();
@@ -570,6 +577,9 @@ async function joinClub(clubId, clubName) {
       caughtCount: caughtFishIds.size,
       caughtClubCount: myJoinClubCount
     };
+    if (userProfile && userProfile.preferredLang) {
+      memberData.preferredLang = userProfile.preferredLang;
+    }
 
     var resolvedClubName = await window.FISHAO_FS_TX.runTx(db, async function (tx, fs) {
       var newClubRef = fs.doc(db, "clubs", clubId);
@@ -631,7 +641,7 @@ async function leaveClub() {
   var clubToLeave = currentClubId;
 
   // 1. Unbind club listener FIRST so snapshot cannot trigger anything for stale club
-  unbindClubListener();
+  unbindClubListener(true);
   currentClubId = "";
   currentClubName = "";
   currentClubPoints = 0;

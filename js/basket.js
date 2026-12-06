@@ -21,6 +21,25 @@ function persistBasketLocal() {
   } catch (e) { }
 }
 
+function cancelPendingBasketSync() {
+  if (_basketSyncTimer) {
+    clearTimeout(_basketSyncTimer);
+    _basketSyncTimer = null;
+  }
+}
+
+async function flushPendingBasketSync() {
+  if (!_basketSyncTimer) return;
+  clearTimeout(_basketSyncTimer);
+  _basketSyncTimer = null;
+  if (!currentUser || !db || typeof savePrivateUserSettings !== 'function') return;
+  try {
+    await savePrivateUserSettings({ basketFishIds: Array.from(basketFishIds) });
+  } catch (err) {
+    console.warn('Failed to flush fish basket to Firestore:', err);
+  }
+}
+
 function scheduleBasketCloudSync() {
   persistBasketLocal();
   if (userProfile && currentUser) {
@@ -474,7 +493,7 @@ function openPlayerBackyardInFishdex(uid, onlyMissing) {
   if (typeof closeAllModals === 'function') closeAllModals();
 
   if (typeof switchView === 'function') {
-    switchView('all');
+    switchView('all', false, true);
   }
 
   activePlayerBackyardFilter = {
@@ -1003,10 +1022,23 @@ function renderBasketModalContent() {
       return (getTopChance(b) - getTopChance(a)) || (b.rating - a.rating);
     });
   } else if (sortMode === 'price_desc') {
+    var pMap = new Map();
+    var isEst = (typeof getPriceDisplayMode === 'function' && getPriceDisplayMode() === 'estimated');
+    var getSortPrice = function (f) {
+      if (pMap.has(f.id)) return pMap.get(f.id);
+      var val = 0;
+      if (isEst && typeof getEstimatedPrice === 'function') {
+        var est = getEstimatedPrice(f.id);
+        val = est ? (est.max || est.min || 0) : 0;
+      } else if (typeof getMaxPrice === 'function') {
+        var mp = getMaxPrice(f.id);
+        val = mp ? mp.price : 0;
+      }
+      pMap.set(f.id, val);
+      return val;
+    };
     shown.sort(function (a, b) {
-      var pa = (typeof getMaxPrice === 'function' && getMaxPrice(a.id)) ? getMaxPrice(a.id).price : 0;
-      var pb = (typeof getMaxPrice === 'function' && getMaxPrice(b.id)) ? getMaxPrice(b.id).price : 0;
-      return (pb - pa) || (b.rating - a.rating);
+      return (getSortPrice(b) - getSortPrice(a)) || (b.rating - a.rating);
     });
   } else if (sortMode === 'rating_desc') {
     shown.sort(function (a, b) {

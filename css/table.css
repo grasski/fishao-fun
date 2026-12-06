@@ -112,7 +112,7 @@ tr.row-shiny {
   border-radius: 50%;
   background: transparent;
   border: 2px dashed #4b5563;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
@@ -695,7 +695,7 @@ tbody tr:hover .fish-img {
 }
 
 .price-range-sep {
-  color: #475569;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -706,7 +706,7 @@ tbody tr:hover .fish-img {
 }
 
 .price-unit {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 10px;
   font-weight: 600;
 }
@@ -1337,16 +1337,12 @@ tbody tr:hover .fish-img {
   transform: translateY(0);
 }
 
-.market-fab-btn.above-cookie {
-  bottom: 78px;
-}
-
 /* Floating Action Button: Scroll Back to Top */
 .scroll-top-fab {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 949;
+  z-index: var(--z-fab);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -1382,40 +1378,12 @@ tbody tr:hover .fish-img {
   outline-offset: 2px;
 }
 
-.scroll-top-fab.above-cookie {
-  bottom: 78px;
-}
-
-.scroll-top-fab.above-import-fab {
-  bottom: 78px;
-}
-
-.scroll-top-fab.above-cookie.above-import-fab {
-  bottom: 132px;
-}
-
-.scroll-top-fab.above-snapshot-fab {
-  bottom: 78px;
-}
-
-.scroll-top-fab.above-cookie.above-snapshot-fab {
-  bottom: 132px;
-}
-
-.scroll-top-fab.above-import-fab.above-snapshot-fab {
-  bottom: 132px;
-}
-
-.scroll-top-fab.above-cookie.above-import-fab.above-snapshot-fab {
-  bottom: 186px;
-}
-
 /* Floating Action Button: Fish Table Localized Snapshot */
 .table-snapshot-fab {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 949;
+  z-index: var(--z-fab);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -1451,24 +1419,12 @@ tbody tr:hover .fish-img {
   outline-offset: 2px;
 }
 
-.table-snapshot-fab.above-cookie {
-  bottom: 78px;
-}
-
-.table-snapshot-fab.above-import-fab {
-  bottom: 78px;
-}
-
-.table-snapshot-fab.above-cookie.above-import-fab {
-  bottom: 132px;
-}
-
 /* Floating Action Button: Fish Basket ("Košík ryb") */
 .basket-fab {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 949;
+  z-index: var(--z-fab);
   width: 44px;
   height: 44px;
   padding: 0;
@@ -1520,7 +1476,7 @@ tbody tr:hover .fish-img {
   padding: 0 5px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #0ea5e9;
+  background: #0369a1;
   border: 2px solid #0f172a;
   color: #ffffff;
   font-size: 10.5px;
@@ -1753,7 +1709,7 @@ input.filter-control.ts-search-input {
 
 .ts-chips-hint {
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -1814,7 +1770,7 @@ input.filter-control.ts-search-input {
 .ts-row-chip-num {
   font-size: 10.5px;
   font-weight: 800;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .ts-row-chip.is-highlighted .ts-row-chip-num {

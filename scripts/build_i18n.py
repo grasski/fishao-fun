@@ -2,16 +2,19 @@
 FISHAO - i18n Generator (build_i18n.py)
 ---------------------------------------
 Regenerates data/i18n/fish_names.js and data/i18n/taxonomies.js from the
-official game localization files in the repository root:
+official game localization files in data/raw/:
 
-    lang_cz.json  -> "cs"
-    lang_en.json  -> "en"
-    lang_pl.json  -> "pl"
+    data/raw/lang_cz.json  -> "cs"
+    data/raw/lang_en.json  -> "en"
+    data/raw/lang_pl.json  -> "pl"
+    data/raw/lang_nl.json  -> "nl"
+    data/raw/lang_ro.json  -> "ro"
+    data/raw/lang_tr.json  -> "tr"
 
-Each fish / bait / location entry gets one key per language for which the game
-file has a non-empty value (with concise UI overrides where desired). Missing
+Each fish / bait / location / shop entry gets one key per language for which the
+game file has a non-empty value (with concise UI overrides where desired). Missing
 languages are simply omitted; the runtime (data/i18n.js) resolves them through
-the language fallback chain (pl -> en -> cs, en -> cs).
+the language fallback chain (pl/nl/ro/tr -> en -> cs, en -> cs).
 
 To add another language: add it to LANG_FILES below, register it in the
 LANGUAGES map in data/i18n.js and create data/i18n/ui_<code>.js.

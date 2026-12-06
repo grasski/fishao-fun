@@ -247,7 +247,10 @@ function validateChatPlainTextClient(rawText, maxLen) {
   if (/(\bdiscord\.gg|\bdiscord\.com\/invite|\bt\.me|\bbit\.ly|\btinyurl\.com|\bgoo\.gl|\brb\.gy|\bshorturl\.at|\bis\.gd|\bcutt\.ly)/i.test(txt)) {
     return { ok: false, errorKey: 'chat_err_no_links' };
   }
-  if (/(^|[^a-z0-9@._%+-])[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|cz|sk|pl|eu|io|gg|xyz|info|biz|ru)\b/i.test(txt)) {
+  if (/(^|[^a-z0-9@._%+-])[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|cz|sk|pl|nl|ro|tr|de|uk|fr|it|es|eu|io|gg|co|me|tv|app|dev|site|online|cc|xyz|info|biz|ru)\b/i.test(txt)) {
+    return { ok: false, errorKey: 'chat_err_no_links' };
+  }
+  if (/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(txt)) {
     return { ok: false, errorKey: 'chat_err_no_links' };
   }
   return { ok: true, text: txt };
@@ -495,6 +498,7 @@ async function initChatSync() {
   var myUid = currentUser.uid;
   try {
     var fsModule = await getFirestoreModule();
+    if (!currentUser || currentUser.uid !== myUid) return;
 
     if (chatBanUnsubscribe) {
       try { chatBanUnsubscribe(); } catch (e) {}
@@ -1227,10 +1231,12 @@ async function sendChatMessage() {
     return;
   }
 
-  var chatObj = allMyChats.find(function (c) { return c.id === activeChatId; });
+  var targetChatId = activeChatId;
+  var myUid = currentUser.uid;
+  var chatObj = allMyChats.find(function (c) { return c.id === targetChatId; });
   if (!chatObj || chatObj.status !== 'accepted') return;
 
-  var peerUid = getOtherChatParticipantUid(chatObj, currentUser.uid);
+  var peerUid = getOtherChatParticipantUid(chatObj, myUid);
   var peerDisplay = getChatParticipantDisplay(chatObj, peerUid);
   if (peerDisplay.isDeleted) {
     showToast(t('chat_deleted_peer_notice'), 'error');
@@ -1256,13 +1262,12 @@ async function sendChatMessage() {
       t('chat_email_warn_send_anyway'),
       true
     );
-    if (!confirmEmailSend) {
+    if (!confirmEmailSend || !currentUser || currentUser.uid !== myUid || activeChatId !== targetChatId) {
       return;
     }
   }
 
   var preview = buildSafeChatPreview(cleanText);
-  var myUid = currentUser.uid;
   var myInfo = getMyChatParticipantInfo();
 
   isSendingChatMsg = true;
@@ -1280,8 +1285,8 @@ async function sendChatMessage() {
     }
 
     await txApi.commitBatch(db, function (batch, fsModule) {
-      var chatRef = fsModule.doc(db, 'chats', activeChatId);
-      var msgRef = fsModule.doc(fsModule.collection(db, 'chats', activeChatId, 'messages'));
+      var chatRef = fsModule.doc(db, 'chats', targetChatId);
+      var msgRef = fsModule.doc(fsModule.collection(db, 'chats', targetChatId, 'messages'));
       var expiresTs = fsModule.Timestamp.fromMillis(Date.now() + CHAT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 
       batch.set(msgRef, {
@@ -1911,20 +1916,21 @@ async function submitChatReport() {
       }
     }
 
+    var EVIDENCE_MAX = 6;
     var sourceMsgs = (activeChatId === chatObj.id && Array.isArray(activeChatMessages) && activeChatMessages.length > 0)
-      ? activeChatMessages.slice(-15)
+      ? activeChatMessages.slice(-EVIDENCE_MAX)
       : [];
     if (sourceMsgs.length === 0 && (chatObj.lastMessageAt || chatObj.status === 'accepted' || chatObj.preBlockStatus === 'accepted')) {
       try {
         var evQ = fsModule.query(
           fsModule.collection(db, 'chats', chatObj.id, 'messages'),
           fsModule.orderBy('createdAt', 'desc'),
-          fsModule.limit(15)
+          fsModule.limit(EVIDENCE_MAX)
         );
         var evSnap = await fsModule.getDocs(evQ);
         var fetched = [];
         evSnap.forEach(function (d) {
-          fetched.push(d.data({ serverTimestamps: 'estimate' }) || {});
+          fetched.push(Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' }) || {}));
         });
         fetched.reverse();
         sourceMsgs = fetched;
@@ -1933,13 +1939,17 @@ async function submitChatReport() {
       }
     }
 
-    var evidence = sourceMsgs.map(function (m) {
-      return {
-        senderUid: String(m.senderUid || ''),
-        text: String(m.text || '').slice(0, CHAT_MAX_MSG_LEN),
-        createdAt: formatChatTimeLabel(m.createdAt) || ''
-      };
-    });
+    var evidence = sourceMsgs
+      .filter(function (m) { return m && typeof m.id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(m.id); })
+      .slice(-EVIDENCE_MAX)
+      .map(function (m) {
+        return {
+          id: m.id,
+          senderUid: String(m.senderUid || ''),
+          text: String(m.text || '').slice(0, CHAT_MAX_MSG_LEN),
+          createdAt: String(formatChatTimeLabel(m.createdAt) || '').slice(0, 40)
+        };
+      });
 
     var expiresTs = fsModule.Timestamp.fromMillis(Date.now() + CHAT_REPORT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 

@@ -864,7 +864,7 @@
 .cal-month-lbl {
   font-size: 9.5px;
   font-weight: 700;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1;
 }
 .cal-month-seg.active-full .cal-month-lbl,

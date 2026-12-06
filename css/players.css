@@ -837,27 +837,27 @@
 
 /* --- High-Contrast Active States for Filter Card Buttons --- */
 #bannerPlayers #filterPlayerFriendsOnlyBtn.active {
-  background: linear-gradient(135deg, #d97706, #b45309) !important;
-  border-color: #fbbf24 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
+  background: linear-gradient(135deg, #d97706, #b45309);
+  border-color: #fbbf24;
+  color: #ffffff;
+  box-shadow: none;
+  font-weight: 700;
 }
 
 #bannerPlayers #filterPlayerBackyardOnlyBtn.active {
-  background: linear-gradient(135deg, #0d9488, #0f766e) !important;
-  border-color: #2dd4bf !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
+  background: linear-gradient(135deg, #0d9488, #0f766e);
+  border-color: #2dd4bf;
+  color: #ffffff;
+  box-shadow: none;
+  font-weight: 700;
 }
 
 #bannerPlayers #filterPlayerActiveNowBtn.active {
-  background: linear-gradient(135deg, #059669, #047857) !important;
-  border-color: #34d399 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
+  background: linear-gradient(135deg, #059669, #047857);
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: none;
+  font-weight: 700;
 }
 
 /* --- Profile Modal Enlarged & Visual Catalog --- */

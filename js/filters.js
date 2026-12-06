@@ -141,17 +141,11 @@ function toggleNowActive() {
 }
 
 function onSortByChange() {
-  sortBestChanceOverride = false;
   applyFilters();
 }
 
 function toggleBestChanceSort() {
-  if (currentView === "market") {
-    sortBestChanceOverride = !sortBestChanceOverride;
-    applyFilters();
-    return;
-  }
-  sortBestChanceOverride = false;
+  if (currentView === "market") return;
   var sortEl = document.getElementById("sortBy");
   if (!sortEl) return;
   if (sortEl.value === "chance_desc") {
@@ -194,7 +188,7 @@ function applyFilters() {
   var areaEl = document.getElementById("areaFilter");
   var area = areaEl ? areaEl.value : "";
   var timeVal = document.getElementById("timeFilter").value;
-  var sortBy = sortBestChanceOverride ? "chance_desc" : document.getElementById("sortBy").value;
+  var sortBy = document.getElementById("sortBy").value;
   var hideLockedCheckbox = document.getElementById("hideLockedCheckbox");
   var hideLocked = hideLockedCheckbox ? hideLockedCheckbox.checked : false;
   var filterUncaught = document.getElementById("filterUncaughtCheckbox") ? document.getElementById("filterUncaughtCheckbox").checked : false;
@@ -211,7 +205,6 @@ function applyFilters() {
   var btnNow = document.getElementById("btnNow");
   if (btnNow) btnNow.classList.toggle("active", filterNowActive);
 
-  sortBestChanceOverride = false;
   var btnBestChance = document.getElementById("btnBestChance");
   if (btnBestChance) btnBestChance.classList.toggle("active", sortBy === "chance_desc");
 
@@ -550,7 +543,7 @@ function applyFilters() {
   renderTableBody(filtered);
 }
 
-function resetFilters() {
+function resetFilters(skipRender) {
   var searchEl = document.getElementById("search");
   if (searchEl) searchEl.value = "";
   var baitEl = document.getElementById("baitFilter");
@@ -582,7 +575,6 @@ function resetFilters() {
   var btnNow = document.getElementById("btnNow");
   if (btnNow) btnNow.classList.remove("active");
 
-  sortBestChanceOverride = false;
   var btnBestChance = document.getElementById("btnBestChance");
   if (btnBestChance) btnBestChance.classList.remove("active");
 
@@ -637,7 +629,9 @@ function resetFilters() {
   if (activeDesc) activeDesc.innerText = "";
 
   renderTableHead();
-  applyFilters();
+  if (!skipRender) {
+    applyFilters();
+  }
 }
 
 function initLocationOptions() {
