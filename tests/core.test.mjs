@@ -296,3 +296,34 @@ test('Decorations and fossils tracker computes remaining costs and enforces sign
   assert.equal(ctx.ownedDecorationIds.size, 0);
   assert.equal(ctx.ownedFossilPieces.size, 0);
 });
+
+test('Guide shop bait per-cast price calculation and formatting', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/guide.js');
+
+  assert.equal(ctx.getShopPricePerCast(150, 25), 6);
+  assert.equal(ctx.getShopPricePerCast(79, 40), 1.975);
+  assert.equal(ctx.getShopPricePerCast(2, 40), 0.05);
+  assert.equal(ctx.getShopPricePerCast(1, -1), null);
+  assert.equal(ctx.getShopPricePerCast(-1, 20), null);
+  assert.equal(ctx.getShopPricePerCast(0, 75), null);
+  assert.equal(ctx.getShopPricePerCast(150, undefined), null);
+
+  const fbHtml = ctx.formatShopPriceFbHtml(150, 25);
+  assert.ok(fbHtml.includes('150 FB'));
+  assert.ok(fbHtml.includes('6 FB / hod'));
+
+  const fcHtml = ctx.formatShopPriceFcHtml(1, 40);
+  assert.ok(fcHtml.includes('1 FC'));
+  assert.ok(fcHtml.includes('0,025 FC / hod') || fcHtml.includes('0.025 FC / hod'));
+
+  const fbNoUsesHtml = ctx.formatShopPriceFbHtml(150);
+  assert.ok(fbNoUsesHtml.includes('150 FB'));
+  assert.ok(!fbNoUsesHtml.includes('guide-sub-meta'));
+});

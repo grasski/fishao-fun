@@ -1502,19 +1502,37 @@ function renderShopItemImage(kind, id, altText) {
   '</div>';
 }
 
-function formatShopPriceFcHtml(fcVal) {
+function getShopPricePerCast(priceVal, usesVal) {
+  var price = Number(priceVal);
+  var uses = Number(usesVal);
+  if (!isFinite(price) || price <= 0 || !isFinite(uses) || uses <= 0) return null;
+  return price / uses;
+}
+
+function formatShopPriceFcHtml(fcVal, usesVal) {
   var fc = Number(fcVal);
   if (!isFinite(fc) || fc < 0) {
     return '<span class="shop-not-buyable-badge">' + escapeHtml(t('guide_shop_not_buyable')) + '</span>';
   }
   if (fc === 0) return '<span class="shop-free-badge">' + escapeHtml(t('guide_shop_free')) + '</span>';
-  return '<span class="guide-fc-badge">🪙 ' + formatGuideInt(fc) + ' FC</span>';
+  var badge = '<span class="guide-fc-badge">🪙 ' + formatGuideInt(fc) + ' FC</span>';
+  var perCast = getShopPricePerCast(fc, usesVal);
+  if (perCast !== null) {
+    var dec = perCast < 0.1 ? 3 : 2;
+    badge += '<div class="guide-sub-meta">' + escapeHtml(t('guide_shop_fc_per_use', { fc: formatGuideDecimal(perCast, dec) })) + '</div>';
+  }
+  return badge;
 }
 
-function formatShopPriceFbHtml(fbVal) {
+function formatShopPriceFbHtml(fbVal, usesVal) {
   var fb = Number(fbVal);
   if (!isFinite(fb) || fb <= 0) return '<span class="guide-muted-dash">—</span>';
-  return '<span class="shop-fb-badge">' + formatGuideInt(fb) + ' FB</span>';
+  var badge = '<span class="shop-fb-badge">' + formatGuideInt(fb) + ' FB</span>';
+  var perCast = getShopPricePerCast(fb, usesVal);
+  if (perCast !== null) {
+    badge += '<div class="guide-sub-meta">' + escapeHtml(t('guide_shop_fb_per_use', { fb: formatGuideDecimal(perCast, 2) })) + '</div>';
+  }
+  return badge;
 }
 
 function formatShopUsesHtml(usesVal, itemForEff) {
@@ -1527,9 +1545,6 @@ function formatShopUsesHtml(usesVal, itemForEff) {
   if (itemForEff && itemForEff.fc > 0 && u > 0) {
     var perFcStr = formatGuideDecimal(u / itemForEff.fc, 1);
     var subTxt = t('guide_shop_uses_per_fc', { n: perFcStr });
-    if (itemForEff.fb > 0) {
-      subTxt += ' • ' + t('guide_shop_fb_per_use', { fb: formatGuideDecimal(itemForEff.fb / u, 2) });
-    }
     return mainChip + '<div class="guide-sub-meta">' + escapeHtml(subTxt) + '</div>';
   }
   return mainChip;
@@ -1835,8 +1850,8 @@ function renderGuideShopTable() {
         '<td>' + renderBaitTag(item.category) + '</td>' +
         '<td>' + formatShopUsesHtml(item.uses, item) + '</td>' +
         '<td>' + formatShopReqLvlHtml(item.reqLvl, item) + '</td>' +
-        '<td>' + formatShopPriceFcHtml(item.fc) + '</td>' +
-        '<td>' + formatShopPriceFbHtml(item.fb) + '</td>' +
+        '<td>' + formatShopPriceFcHtml(item.fc, item.uses) + '</td>' +
+        '<td>' + formatShopPriceFbHtml(item.fb, item.uses) + '</td>' +
       '</tr>';
     }
 
@@ -1853,8 +1868,8 @@ function renderGuideShopTable() {
         '<td><strong class="guide-line-len">' + escapeHtml(t('guide_shop_up_to_cm', { cm: formatGuideInt(item.power) })) + '</strong></td>' +
         '<td>' + formatShopUsesHtml(item.uses) + '</td>' +
         '<td>' + formatShopReqLvlHtml(item.reqLvl) + '</td>' +
-        '<td>' + formatShopPriceFcHtml(item.fc) + '</td>' +
-        '<td>' + formatShopPriceFbHtml(item.fb) + '</td>' +
+        '<td>' + formatShopPriceFcHtml(item.fc, item.uses) + '</td>' +
+        '<td>' + formatShopPriceFbHtml(item.fb, item.uses) + '</td>' +
       '</tr>';
     }
 
@@ -3057,8 +3072,8 @@ function openGuideShopItemModal(kind, id, skipSync) {
   }
 
   if (cat !== 'decorations') {
-    detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fc'), formatShopPriceFcHtml(item.fc)));
-    detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fb'), formatShopPriceFbHtml(item.fb)));
+    detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fc'), formatShopPriceFcHtml(item.fc, item.uses)));
+    detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fb'), formatShopPriceFbHtml(item.fb, item.uses)));
   }
 
   var overlay = ensureShopItemModalOverlay();
