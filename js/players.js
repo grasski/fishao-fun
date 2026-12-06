@@ -2255,6 +2255,9 @@ async function openPlayerModal(uid) {
 
   var modal = document.getElementById("playerModalOverlay");
   if (modal) modal.classList.add("active");
+  if (typeof window.syncModalBodyLock === "function") {
+    window.syncModalBodyLock();
+  }
 }
 
 /**

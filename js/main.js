@@ -1213,14 +1213,15 @@ function onModalOverlayClick(e, id) {
       if (ae && ae !== body && ae !== root && !ae.closest('.modal-overlay')) {
         _lastFocusedBeforeModal = ae;
       }
-      var scrollbarW = window.innerWidth - root.clientWidth;
+      var widthBefore = root.clientWidth;
       _prevPaddingRight = body.style.paddingRight || '';
-      if (scrollbarW > 0) {
-        var computedPr = parseFloat(window.getComputedStyle(body).paddingRight) || 0;
-        body.style.paddingRight = (computedPr + scrollbarW) + 'px';
-      }
       root.classList.add('modal-open');
       body.classList.add('modal-open');
+      var widthDelta = root.clientWidth - widthBefore;
+      if (widthDelta > 0) {
+        var computedPr = parseFloat(window.getComputedStyle(body).paddingRight) || 0;
+        body.style.paddingRight = (computedPr + widthDelta) + 'px';
+      }
       if (pageContainer) pageContainer.setAttribute('aria-hidden', 'true');
       document.addEventListener('touchstart', handleModalTouchStart, { passive: true });
       document.addEventListener('touchmove', handleModalTouchMove, { passive: false });
