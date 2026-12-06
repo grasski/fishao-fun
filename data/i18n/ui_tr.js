@@ -1320,7 +1320,7 @@
       "tools_profit_col_bait": "Yem",
       "tools_profit_col_ev": "Gelir / atış",
       "tools_profit_col_cost": "Yem / atış",
-      "tools_profit_col_net": "Net kâr",
+      "tools_profit_col_net": "Tahm. kâr",
       "tools_profit_col_per100": "100 atış",
       "tools_profit_col_top": "Başlıca kâr kaynakları",
       "tools_profit_show_all": "Tüm {count} kombinasyonu göster",

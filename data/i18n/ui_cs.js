@@ -1332,7 +1332,7 @@
       "tools_profit_col_bait": "Návnada",
       "tools_profit_col_ev": "Výnos / hod",
       "tools_profit_col_cost": "Návnada / hod",
-      "tools_profit_col_net": "Čistý zisk",
+      "tools_profit_col_net": "Odhad zisku",
       "tools_profit_col_per100": "100 hodů",
       "tools_profit_col_top": "Hlavní tahouni zisku",
       "tools_profit_show_all": "Zobrazit všech {count} kombinací",

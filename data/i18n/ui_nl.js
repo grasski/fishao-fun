@@ -1320,7 +1320,7 @@
       "tools_profit_col_bait": "Aas",
       "tools_profit_col_ev": "Opbrengst / worp",
       "tools_profit_col_cost": "Aas / worp",
-      "tools_profit_col_net": "Nettowinst",
+      "tools_profit_col_net": "Gesch. winst",
       "tools_profit_col_per100": "100 worpen",
       "tools_profit_col_top": "Belangrijkste winstvissen",
       "tools_profit_show_all": "Toon alle {count} combinaties",

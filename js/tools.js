@@ -1084,8 +1084,8 @@ function renderProfitView() {
         '<div class="tools-plan-bait">' + renderBaitTag(featured.option.bait) + formatBaitCostHtml(featured.cost) + '</div>' +
       '</div>' +
       '<div class="tools-plan-stats cols-4">' +
-        '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_col_net')) + '</span><strong class="' + (featured.net >= 0 ? 'tools-net' : 'tools-net-neg') + '">' + escapeHtml(formatToolsFb(featured.net, 1)) + '</strong></div>' +
-        '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_col_per100')) + '</span><strong>' + escapeHtml(formatToolsFb(featured.net * 100, 0)) + '</strong></div>' +
+        '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_col_net')) + '</span><strong class="' + (featured.net >= 0 ? 'tools-net' : 'tools-net-neg') + '">~' + escapeHtml(formatToolsFb(featured.net, 1)) + '</strong></div>' +
+        '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_col_per100')) + '</span><strong>~' + escapeHtml(formatToolsFb(featured.net * 100, 0)) + '</strong></div>' +
         '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_stat_cost100')) + '</span><strong>' + escapeHtml(featuredCost100) + '</strong></div>' +
         '<div class="tools-stat"><span class="tools-stat-label">' + escapeHtml(t('tools_profit_stat_bite')) + '</span><strong>' + escapeHtml(formatToolsPct(featured.catchP)) + '</strong></div>' +
       '</div>' +
@@ -1105,10 +1105,10 @@ function renderProfitView() {
         '<td class="tools-col-rank">' + (idx + 1) + '</td>' +
         '<td><div class="tools-plan-spot">' + getToolsSpotLabelHtml(r.option.locKey, r.option.placeKey) + '</div></td>' +
         '<td><div class="tools-plan-bait">' + renderBaitTag(r.option.bait) + formatBaitCostHtml(r.cost) + '</div></td>' +
-        '<td class="tools-num">' + escapeHtml(formatToolsFb(r.ev, 1)) + '</td>' +
+        '<td class="tools-num">~' + escapeHtml(formatToolsFb(r.ev, 1)) + '</td>' +
         '<td class="tools-num">' + escapeHtml(costTxt) + '</td>' +
-        '<td class="tools-num"><strong class="' + (r.net >= 0 ? 'tools-net' : 'tools-net-neg') + '">' + escapeHtml(formatToolsFb(r.net, 1)) + '</strong></td>' +
-        '<td class="tools-num">' + escapeHtml(formatToolsFb(r.net * 100, 0)) + '</td>' +
+        '<td class="tools-num"><strong class="' + (r.net >= 0 ? 'tools-net' : 'tools-net-neg') + '">~' + escapeHtml(formatToolsFb(r.net, 1)) + '</strong></td>' +
+        '<td class="tools-num">~' + escapeHtml(formatToolsFb(r.net * 100, 0)) + '</td>' +
         '<td><div class="tools-fish-list compact">' + topHtml + '</div></td>' +
       '</tr>';
     }).join('');

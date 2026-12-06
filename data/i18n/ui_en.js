@@ -1320,7 +1320,7 @@
       "tools_profit_col_bait": "Bait",
       "tools_profit_col_ev": "Gross / cast",
       "tools_profit_col_cost": "Bait / cast",
-      "tools_profit_col_net": "Net profit",
+      "tools_profit_col_net": "Est. profit",
       "tools_profit_col_per100": "100 casts",
       "tools_profit_col_top": "Top profit drivers",
       "tools_profit_show_all": "Show all {count} combinations",

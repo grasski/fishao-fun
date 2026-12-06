@@ -1332,7 +1332,7 @@
       "tools_profit_col_bait": "Momeală",
       "tools_profit_col_ev": "Venit / aruncare",
       "tools_profit_col_cost": "Momeală / aruncare",
-      "tools_profit_col_net": "Profit net",
+      "tools_profit_col_net": "Profit est.",
       "tools_profit_col_per100": "100 aruncări",
       "tools_profit_col_top": "Principalele surse de profit",
       "tools_profit_show_all": "Arată toate {count} combinațiile",

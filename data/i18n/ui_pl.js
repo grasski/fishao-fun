@@ -1332,7 +1332,7 @@
       "tools_profit_col_bait": "Przynęta",
       "tools_profit_col_ev": "Przychód / rzut",
       "tools_profit_col_cost": "Przynęta / rzut",
-      "tools_profit_col_net": "Zysk netto",
+      "tools_profit_col_net": "Szac. zysk",
       "tools_profit_col_per100": "100 rzutów",
       "tools_profit_col_top": "Główne źródła zysku",
       "tools_profit_show_all": "Pokaż wszystkie {count} kombinacji",
