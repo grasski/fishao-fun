@@ -97,6 +97,8 @@ if (typeof document !== 'undefined') {
 }
 
 var isHandlingRoute = false;
+var _pendingLocalHash = '';
+var _pendingLocalHashTimer = null;
 
 function getHashOrQueryRoute() {
   var tab = null;
@@ -197,12 +199,23 @@ function syncUrlRoute(view, fishId, replace, shopItem) {
     var newUrl = window.location.pathname + (cleanSearch ? ('?' + cleanSearch) : '') + targetHash;
 
     var stateObj = { view: view, fishId: fishId || null, shopItem: shopItem || null };
-    if (window.history) {
-      if (replace && window.history.replaceState) {
-        window.history.replaceState(stateObj, '', newUrl);
-      } else if (window.history.pushState) {
-        window.history.pushState(stateObj, '', newUrl);
-      }
+    if (replace && window.history && window.history.replaceState) {
+      _pendingLocalHash = '';
+      if (_pendingLocalHashTimer) { clearTimeout(_pendingLocalHashTimer); _pendingLocalHashTimer = null; }
+      window.history.replaceState(stateObj, '', newUrl);
+    } else if (!hadStaleQuery && targetHash && targetHash !== curHash) {
+      // Native fragment navigation ensures Android WebView / Mi Browser PWA registers canGoBack() for Back gesture
+      _pendingLocalHash = targetHash;
+      if (_pendingLocalHashTimer) clearTimeout(_pendingLocalHashTimer);
+      _pendingLocalHashTimer = setTimeout(function () {
+        _pendingLocalHash = '';
+        _pendingLocalHashTimer = null;
+      }, 250);
+      window.location.hash = targetHash;
+    } else if (window.history && window.history.pushState) {
+      _pendingLocalHash = '';
+      if (_pendingLocalHashTimer) { clearTimeout(_pendingLocalHashTimer); _pendingLocalHashTimer = null; }
+      window.history.pushState(stateObj, '', newUrl);
     }
 
     var canLink = document.getElementById('canonicalLink');
@@ -215,6 +228,11 @@ function syncUrlRoute(view, fishId, replace, shopItem) {
 }
 
 function handleRoute() {
+  if (_pendingLocalHash && (window.location.hash || '') === _pendingLocalHash) {
+    _pendingLocalHash = '';
+    if (_pendingLocalHashTimer) { clearTimeout(_pendingLocalHashTimer); _pendingLocalHashTimer = null; }
+    return;
+  }
   if (isHandlingRoute) return;
   isHandlingRoute = true;
   try {

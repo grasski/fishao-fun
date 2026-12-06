@@ -10,13 +10,17 @@ html.modal-open {
 .modal-overlay {
   display: none;
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+  inset: 0;
   background: rgba(4, 7, 13, 0.85);
   z-index: var(--z-modal);
   align-items: center;
   justify-content: center;
   padding: 20px;
   overscroll-behavior: contain;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .modal-overlay.active { display: flex; }
 
