@@ -327,3 +327,145 @@ test('Guide shop bait per-cast price calculation and formatting', () => {
   assert.ok(fbNoUsesHtml.includes('150 FB'));
   assert.ok(!fbNoUsesHtml.includes('guide-sub-meta'));
 });
+
+test('Active player tools access gate, session planner (#25) and profit calculator (#26)', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/locations.js');
+  load('js/calendar.js');
+  load('js/guide.js');
+  load('js/tools.js');
+
+  const today = 20700;
+  // Guest -> locked
+  const guest = ctx.evaluateToolsAccess({ signedIn: false, todayNum: today });
+  assert.equal(guest.hasAccess, false);
+  assert.equal(guest.reason, 'guest');
+
+  // Admin -> always unlocked
+  const admin = ctx.evaluateToolsAccess({ signedIn: true, role: 'admin', todayNum: today });
+  assert.equal(admin.hasAccess, true);
+  assert.equal(admin.reason, 'admin');
+
+  // Manual grant -> unlocked regardless of thresholds
+  const granted = ctx.evaluateToolsAccess({ signedIn: true, role: 'member', toolsAccess: true, todayNum: today });
+  assert.equal(granted.hasAccess, true);
+  assert.equal(granted.reason, 'granted');
+
+  // Persisted unlock -> stays unlocked even if active days age out
+  const persisted = ctx.evaluateToolsAccess({
+    signedIn: true,
+    role: 'member',
+    unlockedAt: '2026-12-01T10:00:00Z',
+    activeDays: [],
+    todayNum: today
+  });
+  assert.equal(persisted.hasAccess, true);
+  assert.equal(persisted.reason, 'unlocked');
+
+  // Auto-unlock requires all 5 checks; 5 distinct days within 14-day window (old day ignored)
+  const partial = ctx.evaluateToolsAccess({
+    signedIn: true,
+    role: 'member',
+    displayName: 'Hráč #4321', // default nick -> fails
+    playerLevel: 25,
+    preferredLang: 'cs',
+    caughtCount: 40,
+    backyardCount: 0,
+    activeDays: [today - 20, today - 10, today - 7, today - 3, today], // only 4 within 14 days
+    todayNum: today
+  });
+  assert.equal(partial.hasAccess, false);
+  assert.equal(partial.checks.nickname, false);
+  assert.equal(partial.checks.fish.ok, true);
+  assert.equal(partial.checks.activeDays.raw, 4);
+  assert.equal(partial.checks.activeDays.ok, false);
+
+  // Meets all criteria via backyard (>=2) + 5 distinct ISO UTC days in 14d window
+  const unlockedByBackyard = ctx.evaluateToolsAccess({
+    signedIn: true,
+    role: 'member',
+    displayName: 'RybářJirka',
+    playerLevel: 12,
+    preferredLang: 'cs',
+    caughtCount: 5,
+    backyardCount: 2,
+    activeDays: [
+      ctx.utcDayNumberToIso(today - 13),
+      ctx.utcDayNumberToIso(today - 9),
+      ctx.utcDayNumberToIso(today - 5),
+      ctx.utcDayNumberToIso(today - 2),
+      ctx.utcDayNumberToIso(today)
+    ],
+    todayNum: today
+  });
+  assert.equal(unlockedByBackyard.hasAccess, true);
+  assert.equal(unlockedByBackyard.reason, 'auto');
+  assert.equal(unlockedByBackyard.metCount, 5);
+  assert.equal(unlockedByBackyard.checks.activeDays.todayCounted, true);
+
+  // Cheapest bait cost per cast
+  const luresCost = ctx.getCheapestBaitCostPerCast('lures');
+  assert.equal(luresCost.free, false);
+  assert.equal(luresCost.fbPerCast, 6);
+  const doughCost = ctx.getCheapestBaitCostPerCast('dough');
+  assert.equal(doughCost.free, true);
+  assert.equal(doughCost.fbPerCast, 0);
+
+  // Session Planner (#25) returns up to TOP 3 distinct spots sorted by score
+  ctx.caughtFishIds = new Set();
+  ctx.shinyFishIds = new Set();
+  const plan = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_1', 'location_2', 'location_3']),
+    useHerb: false,
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.ok(plan.picks.length > 0 && plan.picks.length <= 3);
+  const spotKeys = new Set(plan.picks.map((p) => p.option.spotKey));
+  assert.equal(spotKeys.size, plan.picks.length);
+  assert.ok(plan.picks[0].wantedP > 0 && plan.picks[0].wantedP <= 1);
+
+  // Profit Calculator (#26) uses today's price in 'today' mode and median in 'median'/Sunday mode
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const olderISO = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
+  ctx.priceHistory = {};
+  ctx.allFishes.forEach((f) => {
+    if ((f.locations || []).includes('location_1')) {
+      ctx.priceHistory[String(f.id)] = [
+        { date: todayISO, price: 80, count: 1 },
+        { date: olderISO, price: 20, count: 1 }
+      ];
+    }
+  });
+  ctx._priceDataVersion = (ctx._priceDataVersion || 0) + 1;
+  const profitToday = ctx.computeProfitRanking({
+    locSet: new Set(['location_1']),
+    includeFcBaits: false,
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  const profitMedian = ctx.computeProfitRanking({
+    locSet: new Set(['location_1']),
+    includeFcBaits: false,
+    priceMode: 'median',
+    isSunday: false,
+    todayISO
+  });
+  assert.ok(profitToday.rows.length > 0);
+  assert.equal(profitToday.effectivePriceMode, 'today');
+  assert.equal(profitMedian.effectivePriceMode, 'median');
+  assert.ok(profitToday.rows[0].ev > profitMedian.rows[0].ev);
+  assert.ok(profitToday.rows[0].net <= profitToday.rows[0].ev);
+
+  // Release announcement window (valid through Dec 11, 2026 UTC, expires after)
+  assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 6, 18, 0, 0)), true);
+  assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 12, 0, 0, 1)), false);
+});

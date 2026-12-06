@@ -46,6 +46,7 @@ CSS_FILES = [
     "css/chat.css",
     "css/locations-calendar.css",
     "css/guide.css",
+    "css/tools.css",
     "css/responsive.css",
 ]
 
@@ -74,6 +75,7 @@ JS_FILES = [
     "js/guide.js",
     "js/reminders.js",
     "js/herb.js",
+    "js/tools.js",
     "js/main.js",
 ]
 

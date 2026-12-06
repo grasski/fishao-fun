@@ -55,6 +55,9 @@ function scheduleViewRefresh(opts) {
     if ((flags.auth || flags.stats) && currentView === "locations" && typeof renderLocationsView === "function") {
       renderLocationsView();
     }
+    if ((flags.auth || flags.stats || flags.marketTab) && typeof refreshToolsViewIfVisible === "function") {
+      refreshToolsViewIfVisible();
+    }
     if (flags.marketTab && typeof updateMarketTabStatus === "function") updateMarketTabStatus();
     if (flags.modal && selectedModalFishId && typeof renderModalHistory === "function") {
       renderModalHistory(selectedModalFishId);
@@ -91,6 +94,12 @@ function saveProfileToCache(uid, profile, privData) {
     var existingOwnedFossils = (privData && Array.isArray(privData.ownedFossilPieces))
       ? privData.ownedFossilPieces
       : (typeof ownedFossilPieces !== "undefined" ? Array.from(ownedFossilPieces) : []);
+    var existingActiveDays = (privData && Array.isArray(privData.activeDays))
+      ? privData.activeDays
+      : (typeof toolsActiveDays !== "undefined" && Array.isArray(toolsActiveDays) ? toolsActiveDays : []);
+    var existingToolsUnlockedAt = (privData && typeof privData.toolsUnlockedAt === "string")
+      ? privData.toolsUnlockedAt
+      : (typeof toolsUnlockedAt === "string" ? toolsUnlockedAt : "");
     var cachePayload = {
       uid: uid,
       displayName: profile.displayName || "",
@@ -98,6 +107,7 @@ function saveProfileToCache(uid, profile, privData) {
       preferredLang: normalizePlayerLang(profile.preferredLang),
       playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(profile.playerLevel) : null,
       role: profile.role || "member",
+      toolsAccess: profile.toolsAccess === true,
       clubId: profile.clubId || "",
       clubName: profile.clubName || "",
       caughtFishIds: Array.isArray(profile.caughtFishIds) ? profile.caughtFishIds : [],
@@ -106,7 +116,9 @@ function saveProfileToCache(uid, profile, privData) {
       friendUids: existingFriends,
       basketFishIds: existingBasket,
       ownedDecorationIds: existingOwnedDecs,
-      ownedFossilPieces: existingOwnedFossils
+      ownedFossilPieces: existingOwnedFossils,
+      activeDays: existingActiveDays,
+      toolsUnlockedAt: existingToolsUnlockedAt
     };
     if (cachedTreeLevel !== null) cachePayload.treeLevel = cachedTreeLevel;
     if (cachedLineLevel !== null) cachePayload.lineLevel = cachedLineLevel;
@@ -141,6 +153,9 @@ function hydrateProfileFromCache(uid) {
     }
     if (typeof syncOwnedCollectionsFromProfile === "function") {
       syncOwnedCollectionsFromProfile(cached);
+    }
+    if (typeof syncToolsAccessFromProfile === "function") {
+      syncToolsAccessFromProfile(cached, true);
     }
     return true;
   } catch (e) {
@@ -982,6 +997,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
           preferredLang: prof.preferredLang || "",
           playerLevel: typeof normalizePlayerLevel === "function" ? normalizePlayerLevel(prof.playerLevel) : null,
           role: prof.role || "member",
+          toolsAccess: prof.toolsAccess === true,
           badges: Array.isArray(prof.badges) ? prof.badges : [],
           clubId: prof.clubId || "",
           caughtFishIds: prof.caughtFishIds || [],
@@ -1028,6 +1044,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
       if (typeof syncOwnedCollectionsFromProfile === "function") {
         syncOwnedCollectionsFromProfile(privData);
+      }
+      if (typeof syncToolsAccessFromProfile === "function") {
+        syncToolsAccessFromProfile(privData, isFromCache);
       }
 
       if (!isFromCache && !privSnap.exists() && !isBootstrappingNewUser && handledFirstSnapshot && userDocExists && userProfile) {
@@ -1123,9 +1142,11 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
 
           if (txOutcome.created) {
             try {
+              var initIsoDay = new Date().toISOString().slice(0, 10);
               await fsModule.setDoc(privDocRef, {
                 friendUids: Array.from(friendUids || []),
                 reminders: (typeof userReminders !== 'undefined' && Array.isArray(userReminders)) ? userReminders : [],
+                activeDays: [initIsoDay],
                 lastLogin: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
               }, { merge: true });
@@ -1236,6 +1257,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
 }
 
 function updateAuthUI() {
+  if (typeof onToolsProfileChanged === "function") {
+    onToolsProfileChanged();
+  }
   var tabClub = document.getElementById("tabClub");
   var subNavClub = document.getElementById("subNavClub");
   var isInClub = !!(currentUser && currentClubId);

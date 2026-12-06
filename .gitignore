@@ -13,6 +13,7 @@ Desktop.ini
 *.xls
 
 backup/
+firebase/
 _site/
 dist/
 node_modules/

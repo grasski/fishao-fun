@@ -1,9 +1,9 @@
 /**
  * FISHAO - Local User Activity Analyzer (scripts/analyze-activity.mjs)
  * --------------------------------------------------------------------
- * Analyzes registered user activity (`lastLogin` from `users_private`)
- * directly from an admin Firestore backup JSON (v2.2+), offline and
- * with zero external dependencies.
+ * Analyzes registered user activity (`lastLogin`, `activeDays` from
+ * `users_private`) directly from an admin Firestore backup JSON (v2.2+),
+ * offline and with zero external dependencies.
  *
  * Usage:
  *   node scripts/analyze-activity.mjs [path/to/fishao_firestore_backup_YYYY-MM-DD.json]
@@ -11,6 +11,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MIN_ACTIVE_DAYS = 5;
+const ACTIVE_WINDOW_DAYS = 14;
 
 function parseArgs(argv) {
   let file = '';
@@ -81,7 +85,7 @@ function formatAgo(ms, refMs) {
 
 function formatDuration(ms, refMs) {
   if (!ms) return '—';
-  const diffDays = Math.max(0, Math.floor((refMs - ms) / (24 * 60 * 60 * 1000)));
+  const diffDays = Math.max(0, Math.floor((refMs - ms) / DAY_MS));
   if (diffDays === 0) return '< 1 den';
   if (diffDays === 1) return '1 den';
   if (diffDays < 30) return `${diffDays} ${diffDays <= 4 ? 'dny' : 'dní'}`;
@@ -102,6 +106,25 @@ function makeBar(count, total, width = 24) {
 function pct(count, total) {
   if (!total) return '0.0%';
   return ((count / total) * 100).toFixed(1) + '%';
+}
+
+function countRecentActiveDays(activeDays, refMs) {
+  if (!Array.isArray(activeDays)) return 0;
+  const todayNum = Math.floor(refMs / DAY_MS);
+  const seen = new Set();
+  for (const v of activeDays) {
+    let n = null;
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
+      const ms = Date.parse(v.trim() + 'T00:00:00Z');
+      if (Number.isFinite(ms)) n = Math.floor(ms / DAY_MS);
+    } else if (Number.isInteger(Number(v))) {
+      n = Number(v);
+    }
+    if (n !== null && n <= todayNum && (todayNum - n) < ACTIVE_WINDOW_DAYS) {
+      seen.add(n);
+    }
+  }
+  return seen.size;
 }
 
 function main() {
@@ -128,7 +151,6 @@ function main() {
   }
 
   const refMs = parseIsoMs(raw.exportedAt) || Date.now();
-  const DAY = 24 * 60 * 60 * 1000;
   const SIGNUP_SESSION_MS = 15 * 60 * 1000;
 
   const rows = users.map((u) => {
@@ -137,16 +159,21 @@ function main() {
     const lastLoginMs = parseIsoMs(priv.lastLogin) || parseIsoMs(priv.updatedAt);
     const ageAfterSignupMs = (createdMs && lastLoginMs) ? (lastLoginMs - createdMs) : 0;
     const neverReturned = !lastLoginMs || (createdMs > 0 && ageAfterSignupMs < SIGNUP_SESSION_MS);
+    const recentDays = countRecentActiveDays(priv.activeDays, refMs);
+    const toolsStatus = u.role === 'admin'
+      ? 'admin'
+      : (u.toolsAccess === true ? 'flag' : ((typeof priv.toolsUnlockedAt === 'string' && priv.toolsUnlockedAt) ? 'auto' : '—'));
+
     return {
       uid: u.id,
       nick: u.displayName || '(bez nicku)',
       club: u.clubName || '',
       caught: Array.isArray(u.caughtFishIds) ? u.caughtFishIds.length : 0,
-      friends: Array.isArray(priv.friendUids) ? priv.friendUids.length : 0,
-      reminders: Array.isArray(priv.reminders) ? priv.reminders.length : 0,
+      recentDays,
+      toolsStatus,
       createdMs,
       lastLoginMs,
-      returned: ageAfterSignupMs >= DAY,
+      returned: ageAfterSignupMs >= DAY_MS,
       neverReturned
     };
   });
@@ -155,8 +182,8 @@ function main() {
   const withLogin = rows.filter((r) => r.lastLoginMs > 0);
   const withoutLogin = total - withLogin.length;
 
-  const activeWithin = (days) => withLogin.filter((r) => (refMs - r.lastLoginMs) <= days * DAY).length;
-  const registeredWithin = (days) => rows.filter((r) => r.createdMs > 0 && (refMs - r.createdMs) <= days * DAY).length;
+  const activeWithin = (days) => withLogin.filter((r) => (refMs - r.lastLoginMs) <= days * DAY_MS).length;
+  const registeredWithin = (days) => rows.filter((r) => r.createdMs > 0 && (refMs - r.createdMs) <= days * DAY_MS).length;
   const returningUsers = withLogin.filter((r) => r.returned).length;
   const neverReturnedUsers = rows.filter((r) => r.neverReturned).length;
   const neverReturnedWithLogin = withLogin.filter((r) => r.neverReturned).length;
@@ -203,6 +230,8 @@ function main() {
       Nick: r.nick,
       Klub: r.club || '—',
       Ryby: r.caught,
+      'Akt. dní': `${r.recentDays}/${MIN_ACTIVE_DAYS}`,
+      Tools: r.toolsStatus,
       'Poslední login': formatDateShort(r.lastLoginMs),
       Kdy: formatAgo(r.lastLoginMs, refMs),
       Registrace: r.createdMs ? formatDateShort(r.createdMs).slice(0, 10) : '—',

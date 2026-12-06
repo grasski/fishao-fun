@@ -289,7 +289,9 @@ service cloud.firestore {
           && (!('backyardFishIds' in request.resource.data)
               || (request.resource.data.backyardFishIds is list && request.resource.data.backyardFishIds.size() <= 300))
           && (!('badges' in request.resource.data)
-              || (request.resource.data.badges is list && request.resource.data.badges.size() <= 20));
+              || (request.resource.data.badges is list && request.resource.data.badges.size() <= 20))
+          && (!('toolsAccess' in request.resource.data)
+              || request.resource.data.toolsAccess is bool);
       }
 
       // Authenticated users can read public player profiles (nickname, avatar, club, caught & backyard fish)
@@ -323,13 +325,13 @@ service cloud.firestore {
         || (isAdmin()
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'createdAt'])
             && request.resource.data.diff(resource.data).addedKeys().hasOnly([
-                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
                ])
             && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
                ])
             && request.resource.data.diff(resource.data).removedKeys().hasOnly([
-                 'avatarUrl', 'preferredLang', 'playerLevel', 'badges'
+                 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
                ])
             && validPublicUserFields());
 
@@ -338,14 +340,59 @@ service cloud.firestore {
 
       // Private user settings (reminders, friendUids, lastLogin) - owner & admin only
       match /private/{docId} {
+        function oldPrivValue(key, fallback) {
+          return resource == null ? fallback : resource.data.get(key, fallback);
+        }
+
+        function privKeyAffected(key) {
+          return resource == null
+            ? (key in request.resource.data)
+            : request.resource.data.diff(resource.data).affectedKeys().hasAny([key]);
+        }
+
+        // activeDays: distinct UTC YYYY-MM-DD strings; clients may only append today's UTC date
+        function validActiveDays() {
+          return !('activeDays' in request.resource.data)
+            || (request.resource.data.activeDays is list
+                && request.resource.data.activeDays.size() <= 31
+                && request.resource.data.activeDays.toSet().size() == request.resource.data.activeDays.size()
+                && request.resource.data.activeDays.removeAll(oldPrivValue('activeDays', [])).hasOnly([utcDateISO(request.time)]));
+        }
+
+        // Tools auto-unlock criteria (mirrors js/tools.js): 40 caught OR 2 backyard fish,
+        // player level, custom nickname, preferred language/country, and 5 recorded active days.
+        function meetsToolsAutoCriteria() {
+          let u = get(/databases/$(database)/documents/users/$(userId)).data;
+          return request.resource.data.get('activeDays', []).size() >= 5
+            && (u.get('caughtFishIds', []).size() >= 40 || u.get('backyardFishIds', []).size() >= 2)
+            && u.get('playerLevel', 0) is int
+            && u.get('playerLevel', 0) >= 1
+            && u.get('preferredLang', '') is string
+            && u.get('preferredLang', '') != ''
+            && u.get('displayName', '') is string
+            && u.get('displayName', '').size() >= 2
+            && !u.get('displayName', '').matches('^.* #[0-9]{4}$');
+        }
+
+        function validToolsUnlockedAt() {
+          return !privKeyAffected('toolsUnlockedAt')
+            || ('toolsUnlockedAt' in request.resource.data
+                && request.resource.data.toolsUnlockedAt is string
+                && request.resource.data.toolsUnlockedAt.size() <= 40
+                && (meetsToolsAutoCriteria() || isAdmin()));
+        }
+
         allow read: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
 
         allow create, update: if ((isSignedIn() && request.auth.uid == userId) || isAdmin())
           && docId == 'settings'
           && request.resource.data.keys().hasOnly([
                'reminders', 'friendUids', 'basketFishIds', 'lastLogin', 'updatedAt',
-               'treeLevel', 'lineLevel', 'ownedDecorationIds', 'ownedFossilPieces'
+               'treeLevel', 'lineLevel', 'ownedDecorationIds', 'ownedFossilPieces',
+               'activeDays', 'toolsUnlockedAt'
              ])
+          && validActiveDays()
+          && validToolsUnlockedAt()
           && (!('reminders' in request.resource.data)
               || (request.resource.data.reminders is list && request.resource.data.reminders.size() <= 100))
           && (!('friendUids' in request.resource.data)

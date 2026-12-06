@@ -33,6 +33,7 @@ function setTimezone(tz) {
   applyFilters();
   if (currentView === 'locations' && typeof renderLocationsView === 'function') renderLocationsView();
   if (currentView === 'calendar' && typeof renderCalendarView === 'function') renderCalendarView();
+  if (typeof refreshToolsViewIfVisible === 'function') refreshToolsViewIfVisible();
   var remModal = document.getElementById("remindersModalOverlay");
   if (remModal && remModal.classList.contains("active") && typeof renderRemindersModal === 'function') {
     renderRemindersModal();
@@ -162,6 +163,10 @@ function getHashOrQueryRoute() {
         tab = 'guide_decorations';
       } else if (rawTab === 'fossils' || rawTab === 'fosilie' || rawTab === 'zkameneliny' || rawTab === 'skamienialosci' || rawTab === 'fossielen' || rawTab === 'fosile' || rawTab === 'fosiller' || rawTab === 'guide_fossils' || rawTab === 'guide-fossils') {
         tab = 'guide_fossils';
+      } else if (rawTab === 'tools' || rawTab === 'nastroje' || rawTab === 'planner' || rawTab === 'planovac' || rawTab === 'tools_planner' || rawTab === 'tools-planner') {
+        tab = 'tools_planner';
+      } else if (rawTab === 'profit' || rawTab === 'zisk' || rawTab === 'tools_profit' || rawTab === 'tools-profit') {
+        tab = 'tools_profit';
       } else if (rawTab === 'all' || rawTab === 'encyklopedie' || rawTab === 'ryby') {
         tab = 'all';
       }
@@ -441,6 +446,10 @@ function switchView(view, skipSync, skipRender) {
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "fossils") view = "guide_fossils";
     else view = "guide_tree";
   }
+  if (view === "tools") {
+    if (typeof currentToolsSubTab === "string" && currentToolsSubTab === "profit") view = "tools_profit";
+    else view = "tools_planner";
+  }
   var isTableTarget = (view === "all" || view === "market" || view === "club" || view === "moray");
   if (!isTableTarget && typeof basketPickMode !== "undefined" && basketPickMode && typeof setBasketPickMode === "function") {
     setBasketPickMode(false);
@@ -455,9 +464,11 @@ function switchView(view, skipSync, skipRender) {
     logAnalyticsEvent("screen_view", { screen_name: view });
   }
 
-  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray");
+  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "tools_planner");
+  var isMarketGroupView = (view === "market" || view === "tools_profit");
   var isClubView = (view === "club_manage" || view === "club");
   var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations" || view === "guide_fossils");
+  var isToolsTabView = (view === "tools_planner" || view === "tools_profit");
 
   var tabAllEl = document.getElementById("tabAll");
   var tabMarketEl = document.getElementById("tabMarket");
@@ -465,7 +476,7 @@ function switchView(view, skipSync, skipRender) {
   var tabPlayersEl = document.getElementById("tabPlayers");
   var tabGuideEl = document.getElementById("tabGuide");
   if (tabAllEl) tabAllEl.classList.toggle("active", isEncyclopediaView);
-  if (tabMarketEl) tabMarketEl.classList.toggle("active", view === "market");
+  if (tabMarketEl) tabMarketEl.classList.toggle("active", isMarketGroupView);
   if (tabClubManageEl) tabClubManageEl.classList.toggle("active", isClubView);
   if (tabPlayersEl) tabPlayersEl.classList.toggle("active", view === "players");
   if (tabGuideEl) tabGuideEl.classList.toggle("active", isGuideView);
@@ -477,23 +488,28 @@ function switchView(view, skipSync, skipRender) {
     "locations": "tabLocations",
     "calendar": "tabCalendar",
     "moray": "tabMoray",
+    "market": "subTabMarket",
     "club_manage": "subTabClubManage",
     "club": "tabClub",
     "guide_tree": "subTabGuideTree",
     "guide_line": "subTabGuideLine",
     "guide_shop": "subTabGuideShop",
     "guide_decorations": "subTabGuideDecorations",
-    "guide_fossils": "subTabGuideFossils"
+    "guide_fossils": "subTabGuideFossils",
+    "tools_planner": "subTabToolsPlanner",
+    "tools_profit": "subTabToolsProfit"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
 
   var subNavEncyclopedia = document.getElementById("subNavEncyclopedia");
+  var subNavMarket = document.getElementById("subNavMarket");
   var subNavClub = document.getElementById("subNavClub");
   var subNavGuide = document.getElementById("subNavGuide");
   if (subNavEncyclopedia) subNavEncyclopedia.style.display = isEncyclopediaView ? "flex" : "none";
+  if (subNavMarket) subNavMarket.style.display = isMarketGroupView ? "flex" : "none";
   if (subNavClub) subNavClub.style.display = (isClubView && isInClub) ? "flex" : "none";
   if (subNavGuide) subNavGuide.style.display = isGuideView ? "flex" : "none";
 
@@ -508,6 +524,7 @@ function switchView(view, skipSync, skipRender) {
   var secLocations = document.getElementById("sectionLocations");
   var secCalendar = document.getElementById("sectionCalendar");
   var secGuide = document.getElementById("sectionGuide");
+  var secTools = document.getElementById("sectionTools");
   var filterCard = document.getElementById("filterCard");
   var gateClub = document.getElementById("gateClubManage");
   var manageContent = document.getElementById("manageClubContent");
@@ -520,6 +537,7 @@ function switchView(view, skipSync, skipRender) {
   if (bMoray) bMoray.style.display = (view === "moray") ? "flex" : "none";
   if (bPlayers) bPlayers.style.display = (view === "players" && currentUser) ? "flex" : "none";
   if (secGuide) secGuide.style.display = isGuideView ? "block" : "none";
+  if (secTools) secTools.style.display = isToolsTabView ? "block" : "none";
 
   var subNoticePlayers = document.getElementById("subNoticePlayers");
   var subNoticeClubs = document.getElementById("subNoticeClubs");
@@ -528,6 +546,22 @@ function switchView(view, skipSync, skipRender) {
 
   updateMarketTabStatus();
   if (typeof updateCalendarTabPill === 'function') updateCalendarTabPill();
+
+  if (isToolsTabView) {
+    if (secPlayers) secPlayers.style.display = "none";
+    if (secManage) secManage.style.display = "none";
+    if (secLocations) secLocations.style.display = "none";
+    if (secCalendar) secCalendar.style.display = "none";
+    if (secGuide) secGuide.style.display = "none";
+    if (secTable) secTable.style.display = "none";
+    if (filterCard) filterCard.style.display = "none";
+    if (typeof renderToolsView === 'function') {
+      renderToolsView(view === "tools_profit" ? "profit" : "planner");
+    }
+    updateCaughtStats();
+    updateScrollTopButton();
+    return;
+  }
 
   if (isGuideView) {
     if (secPlayers) secPlayers.style.display = "none";
@@ -873,12 +907,75 @@ function updateBrowserActivityIndicator() {
   } catch (e) { }
 }
 
+var SITE_LANG_FLAG_META = {
+  cs: { cc: 'cz', code: 'CZ' },
+  en: { cc: 'gb', code: 'EN' },
+  pl: { cc: 'pl', code: 'PL' },
+  nl: { cc: 'nl', code: 'NL' },
+  ro: { cc: 'ro', code: 'RO' },
+  tr: { cc: 'tr', code: 'TR' }
+};
+
+function syncLangSwitcherUI(lang) {
+  var meta = SITE_LANG_FLAG_META[lang] || SITE_LANG_FLAG_META.cs;
+  var flagEl = document.getElementById('langTriggerFlag');
+  if (flagEl) {
+    flagEl.src = 'https://flagcdn.com/w20/' + meta.cc + '.png';
+    flagEl.srcset = 'https://flagcdn.com/w40/' + meta.cc + '.png 2x';
+  }
+  var codeEl = document.getElementById('langTriggerCode');
+  if (codeEl) codeEl.textContent = meta.code;
+  var menu = document.getElementById('langMenu');
+  if (menu) {
+    menu.querySelectorAll('.lang-option').forEach(function (btn) {
+      var isAct = btn.getAttribute('data-lang') === lang;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+  }
+}
+
+function closeLangMenu() {
+  var widget = document.getElementById('langWidget');
+  var trigger = document.getElementById('langTrigger');
+  if (widget) widget.classList.remove('open');
+  if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleLangMenu(ev) {
+  if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  var widget = document.getElementById('langWidget');
+  var trigger = document.getElementById('langTrigger');
+  if (!widget) return;
+  var nextOpen = !widget.classList.contains('open');
+  widget.classList.toggle('open', nextOpen);
+  if (trigger) trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+}
+
+function selectSiteLang(lang) {
+  closeLangMenu();
+  if (typeof setLanguage === 'function') setLanguage(lang);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', function (ev) {
+    var widget = document.getElementById('langWidget');
+    if (widget && widget.classList.contains('open') && !widget.contains(ev.target)) {
+      closeLangMenu();
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeLangMenu();
+  });
+}
+
 function updateStaticTranslations() {
   var lang = getLang();
   document.documentElement.lang = lang;
 
   var langSelect = document.getElementById("langSelect");
   if (langSelect && langSelect.value !== lang) langSelect.value = lang;
+  syncLangSwitcherUI(lang);
 
   var wikiLink = document.getElementById("footerWikiLink");
   if (wikiLink) {
@@ -1023,6 +1120,8 @@ function setLanguage(lang, opts) {
             : (currentView === 'guide_fossils' ? 'fossils' : 'tree')))
     );
   }
+
+  if (typeof refreshToolsViewIfVisible === 'function') refreshToolsViewIfVisible();
 
   var pModal = document.getElementById("playerModalOverlay");
   if (pModal && pModal.classList.contains("active")) {
@@ -1557,6 +1656,8 @@ window.fishaoApp = {
   getYesterdayISO: getYesterdayISO,
   getTodayISO: getTodayISO,
   setLanguage: setLanguage,
+  toggleLangMenu: toggleLangMenu,
+  selectSiteLang: selectSiteLang,
   isMarketClosedToday: isMarketClosedToday,
   getMarketClosedWindowText: getMarketClosedWindowText,
   getMaxPrice: getMaxPrice,
@@ -1585,6 +1686,19 @@ window.fishaoApp = {
   onGuideCalcChange: typeof onGuideCalcChange === 'function' ? onGuideCalcChange : function () {},
   onGuideRowClick: typeof onGuideRowClick === 'function' ? onGuideRowClick : function () {},
   renderGuideView: typeof renderGuideView === 'function' ? renderGuideView : function () {},
+  renderToolsView: typeof renderToolsView === 'function' ? renderToolsView : function () {},
+  setToolsPlannerMode: typeof setToolsPlannerMode === 'function' ? setToolsPlannerMode : function () {},
+  toggleToolsPlannerInfo: typeof toggleToolsPlannerInfo === 'function' ? toggleToolsPlannerInfo : function () {},
+  toggleToolsPlannerExpand: typeof toggleToolsPlannerExpand === 'function' ? toggleToolsPlannerExpand : function () {},
+  toggleToolsFcLocations: typeof toggleToolsFcLocations === 'function' ? toggleToolsFcLocations : function () {},
+  toggleToolsProfitShowAll: typeof toggleToolsProfitShowAll === 'function' ? toggleToolsProfitShowAll : function () {},
+  toggleToolsProfitFcBaits: typeof toggleToolsProfitFcBaits === 'function' ? toggleToolsProfitFcBaits : function () {},
+  onToolsProfitLocChange: typeof onToolsProfitLocChange === 'function' ? onToolsProfitLocChange : function () {},
+  toggleToolsProfitInfo: typeof toggleToolsProfitInfo === 'function' ? toggleToolsProfitInfo : function () {},
+  setToolsProfitPriceMode: typeof setToolsProfitPriceMode === 'function' ? setToolsProfitPriceMode : function () {},
+  selectToolsProfitRow: typeof selectToolsProfitRow === 'function' ? selectToolsProfitRow : function () {},
+  contactAdminForToolsAccess: typeof contactAdminForToolsAccess === 'function' ? contactAdminForToolsAccess : function () {},
+  closeReleaseAnnouncementModal: typeof closeReleaseAnnouncementModal === 'function' ? closeReleaseAnnouncementModal : function () {},
   setGuideShopCategory: typeof setGuideShopCategory === 'function' ? setGuideShopCategory : function () {},
   onGuideShopSearchInput: typeof onGuideShopSearchInput === 'function' ? onGuideShopSearchInput : function () {},
   toggleGuideShopFbOnly: typeof toggleGuideShopFbOnly === 'function' ? toggleGuideShopFbOnly : function () {},
