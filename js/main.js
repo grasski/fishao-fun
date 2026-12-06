@@ -160,6 +160,8 @@ function getHashOrQueryRoute() {
         tab = 'guide_shop';
       } else if (rawTab === 'decorations' || rawTab === 'dekorace' || rawTab === 'dekoracje' || rawTab === 'decoratie' || rawTab === 'decoratiuni' || rawTab === 'dekorasyon' || rawTab === 'guide_decorations' || rawTab === 'guide-decorations') {
         tab = 'guide_decorations';
+      } else if (rawTab === 'fossils' || rawTab === 'fosilie' || rawTab === 'zkameneliny' || rawTab === 'skamienialosci' || rawTab === 'fossielen' || rawTab === 'fosile' || rawTab === 'fosiller' || rawTab === 'guide_fossils' || rawTab === 'guide-fossils') {
+        tab = 'guide_fossils';
       } else if (rawTab === 'all' || rawTab === 'encyklopedie' || rawTab === 'ryby') {
         tab = 'all';
       }
@@ -436,6 +438,7 @@ function switchView(view, skipSync, skipRender) {
     if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "line") view = "guide_line";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "shop") view = "guide_shop";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "decorations") view = "guide_decorations";
+    else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "fossils") view = "guide_fossils";
     else view = "guide_tree";
   }
   var isTableTarget = (view === "all" || view === "market" || view === "club" || view === "moray");
@@ -454,7 +457,7 @@ function switchView(view, skipSync, skipRender) {
 
   var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray");
   var isClubView = (view === "club_manage" || view === "club");
-  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations");
+  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations" || view === "guide_fossils");
 
   var tabAllEl = document.getElementById("tabAll");
   var tabMarketEl = document.getElementById("tabMarket");
@@ -479,9 +482,10 @@ function switchView(view, skipSync, skipRender) {
     "guide_tree": "subTabGuideTree",
     "guide_line": "subTabGuideLine",
     "guide_shop": "subTabGuideShop",
-    "guide_decorations": "subTabGuideDecorations"
+    "guide_decorations": "subTabGuideDecorations",
+    "guide_fossils": "subTabGuideFossils"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
@@ -533,7 +537,12 @@ function switchView(view, skipSync, skipRender) {
     if (secTable) secTable.style.display = "none";
     if (filterCard) filterCard.style.display = "none";
     if (typeof renderGuideView === 'function') {
-      renderGuideView(view === "guide_line" ? "line" : (view === "guide_shop" ? "shop" : (view === "guide_decorations" ? "decorations" : "tree")));
+      renderGuideView(
+        view === "guide_line" ? "line"
+          : (view === "guide_shop" ? "shop"
+            : (view === "guide_decorations" ? "decorations"
+              : (view === "guide_fossils" ? "fossils" : "tree")))
+      );
     }
     updateCaughtStats();
     updateScrollTopButton();
@@ -1006,8 +1015,13 @@ function setLanguage(lang, opts) {
   if (typeof renderBackyardProfilePicker === 'function') renderBackyardProfilePicker();
   if (typeof syncProfileLangPicker === 'function') syncProfileLangPicker();
   if (typeof updateCalendarTabPill === 'function') updateCalendarTabPill();
-  if ((currentView === 'guide_tree' || currentView === 'guide_line' || currentView === 'guide_shop' || currentView === 'guide_decorations') && typeof renderGuideView === 'function') {
-    renderGuideView(currentView === 'guide_line' ? 'line' : (currentView === 'guide_shop' ? 'shop' : (currentView === 'guide_decorations' ? 'decorations' : 'tree')));
+  if ((currentView === 'guide_tree' || currentView === 'guide_line' || currentView === 'guide_shop' || currentView === 'guide_decorations' || currentView === 'guide_fossils') && typeof renderGuideView === 'function') {
+    renderGuideView(
+      currentView === 'guide_line' ? 'line'
+        : (currentView === 'guide_shop' ? 'shop'
+          : (currentView === 'guide_decorations' ? 'decorations'
+            : (currentView === 'guide_fossils' ? 'fossils' : 'tree')))
+    );
   }
 
   var pModal = document.getElementById("playerModalOverlay");
@@ -1585,7 +1599,16 @@ window.fishaoApp = {
   onGuideDecSourceChange: typeof onGuideDecSourceChange === 'function' ? onGuideDecSourceChange : function () {},
   onGuideDecSeasonChange: typeof onGuideDecSeasonChange === 'function' ? onGuideDecSeasonChange : function () {},
   onGuideDecSortChange: typeof onGuideDecSortChange === 'function' ? onGuideDecSortChange : function () {},
+  onGuideDecOwnedChange: typeof onGuideDecOwnedChange === 'function' ? onGuideDecOwnedChange : function () {},
   resetGuideDecFilters: typeof resetGuideDecFilters === 'function' ? resetGuideDecFilters : function () {},
+  toggleOwnedDecoration: typeof toggleOwnedDecoration === 'function' ? toggleOwnedDecoration : function () {},
+  toggleOwnedDecorationCollection: typeof toggleOwnedDecorationCollection === 'function' ? toggleOwnedDecorationCollection : function () {},
+  onGuideFossilSearchInput: typeof onGuideFossilSearchInput === 'function' ? onGuideFossilSearchInput : function () {},
+  setGuideFossilStatusFilter: typeof setGuideFossilStatusFilter === 'function' ? setGuideFossilStatusFilter : function () {},
+  onGuideFossilSortChange: typeof onGuideFossilSortChange === 'function' ? onGuideFossilSortChange : function () {},
+  resetGuideFossilFilters: typeof resetGuideFossilFilters === 'function' ? resetGuideFossilFilters : function () {},
+  toggleOwnedFossilPiece: typeof toggleOwnedFossilPiece === 'function' ? toggleOwnedFossilPiece : function () {},
+  toggleOwnedFossilCollection: typeof toggleOwnedFossilCollection === 'function' ? toggleOwnedFossilCollection : function () {},
   openGuideSnapshotModal: typeof openGuideSnapshotModal === 'function' ? openGuideSnapshotModal : function () {},
   selectGuideSnapshotLang: typeof selectGuideSnapshotLang === 'function' ? selectGuideSnapshotLang : function () {},
   closeGuideSnapshotModal: typeof closeGuideSnapshotModal === 'function' ? closeGuideSnapshotModal : function () {},

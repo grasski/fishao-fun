@@ -778,6 +778,37 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
   return rec;
 }
 
+function renderModalFossilPieces(fid) {
+  var fossilBox = document.getElementById("modalFishFossilBox");
+  var fossilPiecesEl = document.getElementById("modalFishFossilPieces");
+  if (!fossilBox || !fossilPiecesEl) return;
+  var f = getFishById(fid);
+  if (!f || !f.fossil_collection) {
+    fossilBox.style.display = "none";
+    return;
+  }
+  fossilBox.style.display = "block";
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var prog = (isLoggedIn && typeof getFossilCollectionProgress === 'function')
+    ? getFossilCollectionProgress(f.fossil_collection)
+    : { owned: 0, total: 5, complete: false, letters: {} };
+  var lettersHtml = ["A", "B", "C", "D", "E"].map(function (letter) {
+    var has = !!prog.letters[letter];
+    var title = !isLoggedIn
+      ? t('auth_notice_collection')
+      : t(has ? 'guide_fossil_piece_unmark_title' : 'guide_fossil_piece_mark_title', { letter: letter });
+    return '<button type="button" class="fossil-piece fossil-piece-btn' + (has ? ' is-owned' : '') + '" ' +
+      'onclick="window.fishaoApp.toggleOwnedFossilPiece(' + f.fossil_collection + ', \'' + letter + '\')" ' +
+      'title="' + escapeHtml(title) + '" aria-pressed="' + (has ? 'true' : 'false') + '">' +
+      letter + '</button>';
+  }).join('');
+  var progressHtml = isLoggedIn
+    ? '<span class="fossil-modal-progress' + (prog.complete ? ' is-complete' : '') + '">' +
+        (prog.complete ? '✓ ' : '') + prog.owned + '/' + prog.total + '</span>'
+    : '';
+  fossilPiecesEl.innerHTML = '<span class="fossil-pieces">' + lettersHtml + progressHtml + '</span>';
+}
+
 function openPriceModal(fid, skipSync) {
   selectedModalFishId = fid;
   modalBaitExpandedKeys = {};
@@ -974,19 +1005,7 @@ function openPriceModal(fid, skipSync) {
   }
 
   // Fossil collection requirement (collections_complete -> 5 pieces A-E)
-  var fossilBox = document.getElementById("modalFishFossilBox");
-  var fossilPiecesEl = document.getElementById("modalFishFossilPieces");
-  if (fossilBox && fossilPiecesEl) {
-    if (f.fossil_collection) {
-      fossilBox.style.display = "block";
-      fossilPiecesEl.innerHTML = '<span class="fossil-pieces">' +
-        ["A", "B", "C", "D", "E"].map(function (letter) {
-          return '<span class="fossil-piece" title="' + escapeHtml(t('fossil_piece_title', { letter: letter })) + '">' + letter + '</span>';
-        }).join('') + '</span>';
-    } else {
-      fossilBox.style.display = "none";
-    }
-  }
+  renderModalFossilPieces(fid);
 
   var initialPriceDate = getTodayISO();
   var elNewDate = document.getElementById("newPriceDate");

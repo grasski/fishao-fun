@@ -808,8 +808,15 @@ function renderFishRowHtml(f, idx, ctx) {
 
   var fossilBadgeHtml = "";
   if (f.fossil_collection) {
-    fossilBadgeHtml = '<span class="badge-fossil-tag" title="' +
-      escapeHtml(t('fossil_requirement_badge_title')) + '">🦴</span>';
+    var fossilTitle = t('fossil_requirement_badge_title');
+    var fossilCls = 'badge-fossil-tag';
+    if (typeof currentUser !== 'undefined' && currentUser && typeof getFossilCollectionProgress === 'function') {
+      var fProg = getFossilCollectionProgress(f.fossil_collection);
+      fossilTitle += ' (' + fProg.owned + '/' + fProg.total + ')';
+      if (fProg.complete) fossilCls += ' is-complete';
+    }
+    fossilBadgeHtml = '<span class="' + fossilCls + '" title="' +
+      escapeHtml(fossilTitle) + '">🦴</span>';
   }
 
   var inBasket = typeof basketFishIds !== 'undefined' && basketFishIds.has(f.id);

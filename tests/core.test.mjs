@@ -226,4 +226,73 @@ test('URL route parser handles #club vs #club-fishes, fish, shop, and decoration
   assert.deepEqual(JSON.parse(JSON.stringify(testRoute('#shop-bait-7').shopItem)), { kind: 'bait', id: 7 });
   assert.deepEqual(JSON.parse(JSON.stringify(testRoute('#decoration-15').shopItem)), { kind: 'decoration', id: 15 });
   assert.equal(testRoute('', '?tab=moray').tab, 'moray');
+  assert.equal(testRoute('#guide_fossils').tab, 'guide_fossils');
+  assert.equal(testRoute('', '?tab=fossils').tab, 'guide_fossils');
+  assert.equal(testRoute('', '?tab=fosilie').tab, 'guide_fossils');
+});
+
+test('Decorations and fossils tracker computes remaining costs and enforces signed-in guard', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/guide.js');
+
+  // Sanitization
+  assert.deepEqual(Array.from(ctx.sanitizeOwnedDecorationIds([1, '2', 999999, 1, 'bad'])), [1, 2]);
+  assert.deepEqual(Array.from(ctx.sanitizeOwnedFossilPieces(['39:a', '39:A', '39:Z', 'bad', '35:E'])), ['39:A', '35:E']);
+
+  // Remaining FB/FC cost calculation
+  const sampleItems = [
+    { id: 1, fb: 100, fc: -1 },
+    { id: 2, fb: 250, fc: 5 },
+    { id: 3, fb: 0, fc: 10 },
+  ];
+  const costNone = ctx.computeDecorationRemainingCosts(sampleItems, new Set());
+  assert.equal(costNone.totalCount, 3);
+  assert.equal(costNone.ownedCount, 0);
+  assert.equal(costNone.missingCount, 3);
+  assert.equal(costNone.remainingFb, 350);
+  assert.equal(costNone.remainingFc, 15);
+
+  const costSome = ctx.computeDecorationRemainingCosts(sampleItems, new Set([2]));
+  assert.equal(costSome.ownedCount, 1);
+  assert.equal(costSome.missingCount, 2);
+  assert.equal(costSome.remainingFb, 100);
+  assert.equal(costSome.remainingFc, 10);
+
+  // Collection progress
+  const col79Full = ctx.computeDecorationCollectionProgress(79, new Set());
+  assert.ok(col79Full.totalCount > 0);
+  assert.equal(col79Full.complete, false);
+  const col79OwnedIds = ctx.GUIDE_DECORATIONS_DATA
+    .filter((d) => ctx.getItemCollectionIds(d).includes(79))
+    .map((d) => d.id);
+  const col79Done = ctx.computeDecorationCollectionProgress(79, new Set(col79OwnedIds));
+  assert.equal(col79Done.complete, true);
+  assert.equal(col79Done.remainingFb, 0);
+
+  // Fossil collection progress
+  const fProgPartial = ctx.getFossilCollectionProgress(39, new Set(['39:A', '39:C']));
+  assert.equal(fProgPartial.owned, 2);
+  assert.equal(fProgPartial.total, 5);
+  assert.equal(fProgPartial.complete, false);
+  assert.equal(fProgPartial.letters.A, true);
+  assert.equal(fProgPartial.letters.B, false);
+
+  const fProgComplete = ctx.getFossilCollectionProgress(39, new Set(['39:A', '39:B', '39:C', '39:D', '39:E']));
+  assert.equal(fProgComplete.owned, 5);
+  assert.equal(fProgComplete.complete, true);
+
+  // Signed-in only guard: guests cannot toggle decorations or fossils
+  ctx.currentUser = null;
+  ctx.ownedDecorationIds = new Set();
+  ctx.ownedFossilPieces = new Set();
+  ctx.toggleOwnedDecoration(1);
+  ctx.toggleOwnedFossilPiece(39, 'A');
+  assert.equal(ctx.ownedDecorationIds.size, 0);
+  assert.equal(ctx.ownedFossilPieces.size, 0);
 });

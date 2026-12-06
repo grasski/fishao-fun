@@ -342,7 +342,10 @@ service cloud.firestore {
 
         allow create, update: if ((isSignedIn() && request.auth.uid == userId) || isAdmin())
           && docId == 'settings'
-          && request.resource.data.keys().hasOnly(['reminders', 'friendUids', 'basketFishIds', 'lastLogin', 'updatedAt', 'treeLevel', 'lineLevel'])
+          && request.resource.data.keys().hasOnly([
+               'reminders', 'friendUids', 'basketFishIds', 'lastLogin', 'updatedAt',
+               'treeLevel', 'lineLevel', 'ownedDecorationIds', 'ownedFossilPieces'
+             ])
           && (!('reminders' in request.resource.data)
               || (request.resource.data.reminders is list && request.resource.data.reminders.size() <= 100))
           && (!('friendUids' in request.resource.data)
@@ -352,7 +355,11 @@ service cloud.firestore {
           && (!('treeLevel' in request.resource.data)
               || (request.resource.data.treeLevel is int && request.resource.data.treeLevel >= 1 && request.resource.data.treeLevel <= 20))
           && (!('lineLevel' in request.resource.data)
-              || (request.resource.data.lineLevel is int && request.resource.data.lineLevel >= 1 && request.resource.data.lineLevel <= 20));
+              || (request.resource.data.lineLevel is int && request.resource.data.lineLevel >= 1 && request.resource.data.lineLevel <= 20))
+          && (!('ownedDecorationIds' in request.resource.data)
+              || (request.resource.data.ownedDecorationIds is list && request.resource.data.ownedDecorationIds.size() <= 400))
+          && (!('ownedFossilPieces' in request.resource.data)
+              || (request.resource.data.ownedFossilPieces is list && request.resource.data.ownedFossilPieces.size() <= 300));
 
         allow delete: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       }

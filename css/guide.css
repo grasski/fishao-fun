@@ -1303,3 +1303,235 @@
     flex: 1 1 100%;
   }
 }
+
+/* ===================================================================
+   DECORATIONS & FOSSILS TRACKER (Signed-in collection tracking)
+   =================================================================== */
+
+.sub-nav-tab.amber.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.09));
+  color: #fcd34d;
+  border-color: #f59e0b;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+}
+
+.guide-table-card table tbody tr.dec-row-owned td {
+  background: rgba(16, 185, 129, 0.07);
+}
+
+.guide-table-card table tbody tr.dec-row-owned td:first-child {
+  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.7);
+}
+
+.dec-cost-fb {
+  color: #34d399;
+  font-weight: 800;
+}
+
+.dec-cost-fc {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.dec-tracker-stats {
+  margin-bottom: 12px;
+}
+
+.dec-collection-summary-card {
+  background: rgba(12, 18, 30, 0.82);
+  border: 1px solid rgba(168, 85, 247, 0.32);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dec-collection-summary-card.is-complete {
+  border-color: rgba(16, 185, 129, 0.48);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(12, 18, 30, 0.85));
+}
+
+.dec-collection-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dec-collection-summary-left,
+.dec-collection-summary-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dec-collection-summary-rewards {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dec-summary-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.34);
+}
+
+.dec-collection-summary-cost {
+  font-size: 13px;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dec-col-remaining-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.dec-col-missing-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dec-col-complete-badge {
+  color: #34d399;
+  font-weight: 800;
+}
+
+.dec-col-bulk-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.dec-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dec-progress-track {
+  flex: 1 1 auto;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.dec-progress-track.compact {
+  height: 5px;
+  margin-top: 4px;
+}
+
+.dec-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transition: width 0.2s ease;
+}
+
+.dec-progress-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+/* Fossils Tracker Table */
+.fossil-fish-name {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.fossil-row:hover .fossil-fish-name {
+  color: #38bdf8;
+}
+
+.fossil-caught-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.fossil-tracker-pieces {
+  gap: 6px;
+  justify-content: center;
+}
+
+.fossil-tracker-pieces .fossil-piece-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+.fossil-progress-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.fossil-all-btn {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.fossil-all-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #f8fafc;
+}
+
+.fossil-all-btn.is-complete {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+@media (max-width: 900px) {
+  .dec-tracker-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .dec-tracker-stats {
+    grid-template-columns: 1fr;
+  }
+  .fossil-tracker-pieces .fossil-piece-btn {
+    width: 28px;
+    height: 28px;
+  }
+}

@@ -85,6 +85,12 @@ function saveProfileToCache(uid, profile, privData) {
     var existingBasket = (privData && Array.isArray(privData.basketFishIds))
       ? privData.basketFishIds
       : (typeof basketFishIds !== "undefined" ? Array.from(basketFishIds) : []);
+    var existingOwnedDecs = (privData && Array.isArray(privData.ownedDecorationIds))
+      ? privData.ownedDecorationIds
+      : (typeof ownedDecorationIds !== "undefined" ? Array.from(ownedDecorationIds) : []);
+    var existingOwnedFossils = (privData && Array.isArray(privData.ownedFossilPieces))
+      ? privData.ownedFossilPieces
+      : (typeof ownedFossilPieces !== "undefined" ? Array.from(ownedFossilPieces) : []);
     var cachePayload = {
       uid: uid,
       displayName: profile.displayName || "",
@@ -98,7 +104,9 @@ function saveProfileToCache(uid, profile, privData) {
       shinyFishIds: Array.isArray(profile.shinyFishIds) ? profile.shinyFishIds : [],
       backyardFishIds: Array.isArray(profile.backyardFishIds) ? profile.backyardFishIds : [],
       friendUids: existingFriends,
-      basketFishIds: existingBasket
+      basketFishIds: existingBasket,
+      ownedDecorationIds: existingOwnedDecs,
+      ownedFossilPieces: existingOwnedFossils
     };
     if (cachedTreeLevel !== null) cachePayload.treeLevel = cachedTreeLevel;
     if (cachedLineLevel !== null) cachePayload.lineLevel = cachedLineLevel;
@@ -130,6 +138,9 @@ function hydrateProfileFromCache(uid) {
     }
     if (typeof syncBasketFromProfile === "function" && Array.isArray(cached.basketFishIds)) {
       syncBasketFromProfile(cached);
+    }
+    if (typeof syncOwnedCollectionsFromProfile === "function") {
+      syncOwnedCollectionsFromProfile(cached);
     }
     return true;
   } catch (e) {
@@ -586,6 +597,18 @@ async function _runInitFirebaseSync() {
         if (typeof basketFishIds !== 'undefined' && basketFishIds && typeof basketFishIds.clear === 'function') {
           basketFishIds.clear();
         }
+        if (typeof ownedDecorationIds !== 'undefined' && ownedDecorationIds && typeof ownedDecorationIds.clear === 'function') {
+          ownedDecorationIds.clear();
+        }
+        if (typeof ownedFossilPieces !== 'undefined' && ownedFossilPieces && typeof ownedFossilPieces.clear === 'function') {
+          ownedFossilPieces.clear();
+        }
+        if (typeof guideDecOwnedFilter !== 'undefined') {
+          guideDecOwnedFilter = '';
+        }
+        if (typeof guideFossilStatusFilter !== 'undefined') {
+          guideFossilStatusFilter = '';
+        }
         if (typeof filterOnlyBasket !== 'undefined') {
           filterOnlyBasket = false;
         }
@@ -1003,6 +1026,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       if (typeof syncBasketFromProfile === "function") {
         syncBasketFromProfile(privData);
       }
+      if (typeof syncOwnedCollectionsFromProfile === "function") {
+        syncOwnedCollectionsFromProfile(privData);
+      }
 
       if (!isFromCache && !privSnap.exists() && !isBootstrappingNewUser && handledFirstSnapshot && userDocExists && userProfile) {
         try {
@@ -1410,11 +1436,12 @@ function updateAuthUI() {
     }
   }
 
-  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations") && typeof renderGuideView === "function") {
+  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations" || currentView === "guide_fossils") && typeof renderGuideView === "function") {
     renderGuideView(
       currentView === "guide_line" ? "line"
         : (currentView === "guide_shop" ? "shop"
-          : (currentView === "guide_decorations" ? "decorations" : "tree"))
+          : (currentView === "guide_decorations" ? "decorations"
+            : (currentView === "guide_fossils" ? "fossils" : "tree")))
     );
   }
 }
@@ -1995,6 +2022,12 @@ async function deleteAccount() {
     shinyFishIds.clear();
     backyardFishIds.clear();
     friendUids.clear();
+    if (typeof ownedDecorationIds !== 'undefined' && ownedDecorationIds && typeof ownedDecorationIds.clear === 'function') {
+      ownedDecorationIds.clear();
+    }
+    if (typeof ownedFossilPieces !== 'undefined' && ownedFossilPieces && typeof ownedFossilPieces.clear === 'function') {
+      ownedFossilPieces.clear();
+    }
     if (typeof userReminders !== 'undefined') userReminders = [];
     if (typeof updateRemindersBellBadge === 'function') updateRemindersBellBadge();
     userProfile = null;

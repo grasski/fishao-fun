@@ -370,6 +370,10 @@ tbody tr:hover .fish-img {
   vertical-align: middle;
   cursor: help;
 }
+.badge-fossil-tag.is-complete {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.55);
+}
 
 /* RATING BADGES (Clear rarity-based star tiers) */
 .rating-badge {
