@@ -11,8 +11,11 @@
 - **Kompletní databáze**: 80 klubových ryb a všech 615 herních druhů s detailními informacemi (návnady, pruty, lokace, časy, rozměry).
 - **Živý čas lovu**: Automatická detekce lokálního časového pásma uživatele s možností přepnutí na herní UTC čas a indikátorem „BERE TEĎ“.
 - **Pokročilé vyhledávání a filtry**: Rychlé filtrování podle názvu, prostředí, vzácnosti, minimálního levelu a velikostního rozpětí (vhodné pro plnění misí).
-- **Doporučení nejvýhodnější návnady & řazení dle šance**: Automatický výpočet konkurence ostatních ryb v dané lokaci/podoblasti se zohledněním vzácnosti (`1★–5★` a `rarity_factor`), procentuálního podílu při záběru přímo v tabulce, rychlého přepínače **🎯 Nejvyšší šance** a podrobného rozboru konkurentů v detailu ryby.
-- **Osobní sbírka úlovků**: Možnost označovat chycené ryby a sledovat procentuální postup ve sbírce. U každé ryby lze navíc označit zářivou (shiny) variantu, filtrovat chybějící zářivé ryby a sledovat jejich počet.
+- **Doporučení nejvýhodnější návnady & řazení dle šance**: Automatický výpočet konkurence ostatních ryb v dané lokaci/podoblasti (včetně zohlednění odchovaných ryb za domem) se započtením vzácnosti (`1★–5★` a `rarity_factor`), procentuálního podílu při záběru přímo v tabulce, rychlého přepínače **🎯 Nejvyšší šance** a podrobného rozboru konkurentů v detailu ryby.
+- **Nástroje pro aktivní hráče**: **Plánovač lovu („Co teď lovit?“)** doporučující TOP 3 místa a návnady pro nejbližší hodinu (chybějící / zářivé ryby) a **Kalkulačka zisku** počítající očekávaný výdělek v FB na jedno nahození.
+- **Osobní sbírka úlovků, Košík & Turnaj Moray**: Možnost označovat chycené ryby a zářivé (shiny) varianty, skládat si vlastní **Košík / Plán lovu**, sledovat postup v **Turnaji Moray** (18 ryb, oddělený lokální a cloudový stav) a exportovat tabulku do PNG snímku.
+- **Průvodce (Money Tree, Vlasec, Obchod, Dekorace & Fosilie)**: Kalkulačka nákladů a návratnosti Money Tree (20 úrovní), tabulka vlasce, katalog herního obchodu (včetně ceny za nahození u návnad) a sledování vlastněných dekorací do domu a fosilních sbírek se součtem zbývajících nákladů.
+- **Denní úkol Herba**: Automaticky denně synchronizovaný přehled dnešního úkolu Herba (lokace, ryba, návnada, počet, odměna v listech).
 - **Klubový postup**: Nastavení bodů klubu s vizuálním odlišením odemčených ryb a odpočtem bodů do dalších milníků.
 - **Tržní ceny**: Evidence a přehled prodejních cen ryb na trhu včetně historie a statistik (v neděli zavřeno).
 - **Komunita & Ryby Za domem**: Přehled všech hráčů, jejich klubů a úlovků. Možnost nastavit své odchované ryby za domem a zpětné zjištění, kteří hráči mají danou rybu k dispozici.
@@ -40,7 +43,8 @@ fishao/
 │   ├── modals.css      # Modální okna (detail ryby, ceny, hromadný import, profil, toast)
 │   ├── chat.css        # Soukromý 1-on-1 chat, vyhledávání hráčů a moderace
 │   ├── locations-calendar.css # Přehled lokací a sezónní kalendář ryb
-│   ├── guide.css       # Průvodce (Money Tree, vlasec, herní obchod a dekorace)
+│   ├── guide.css       # Průvodce (Money Tree, vlasec, herní obchod, dekorace a fosilie)
+│   ├── tools.css       # Nástroje pro aktivní hráče (Plánovač lovu a Kalkulačka zisku)
 │   └── responsive.css  # Responzivní pravidla pro mobilní a tabletová zobrazení
 ├── js/                 # Modulární aplikační logika
 │   ├── state.js        # Globální stav, Bait Advisor engine, lokalizační a datumové pomocné funkce
@@ -57,9 +61,10 @@ fishao/
 │   ├── chat.js         # Soukromý 1-on-1 chat mezi hráči, žádosti, blokace a moderace
 │   ├── locations.js    # Přehled lokací a odemykání podle úrovně hráče
 │   ├── calendar.js     # Sezónní kalendář ryb
-│   ├── guide.js        # Průvodce (Money Tree, Fishing Line, Herní obchod, Dekorace)
+│   ├── guide.js        # Průvodce (Money Tree, Fishing Line, Obchod, Dekorace & Fosilie tracker)
 │   ├── reminders.js    # Herní upomínky (localStorage + privátní Firestore)
 │   ├── herb.js         # Denní úkol Herba (synchronizováno denně z Firestore)
+│   ├── tools.js        # Nástroje pro aktivní hráče (Plánovač lovu, Kalkulačka zisku, brána přístupu)
 │   └── main.js         # Přepínání pohledů, hodiny, překlady, focus-trap, window.fishaoApp a start
 ├── firebase-config.js  # Konfigurace Firebase projektu
 ├── firestore.rules     # Bezpečnostní pravidla pro Firestore databázi
