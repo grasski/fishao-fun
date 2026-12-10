@@ -2529,7 +2529,9 @@ function renderGuideDecorationsToolbar() {
     '<option value="none"' + (guideDecCollectionFilter === 'none' ? ' selected' : '') + '>' +
       escapeHtml(t('guide_dec_unassigned_option', { count: unassignedCount })) +
     '</option>' +
-    GUIDE_DECORATION_COLLECTIONS.map(function (col) {
+    GUIDE_DECORATION_COLLECTIONS.slice().sort(function (a, b) {
+      return String(getDecorationCollectionName(a.id)).localeCompare(String(getDecorationCollectionName(b.id)), typeof getLang === 'function' ? getLang() : 'cs');
+    }).map(function (col) {
       var cSel = (String(guideDecCollectionFilter) === String(col.id)) ? ' selected' : '';
       var cLabel = getDecorationCollectionName(col.id) + ' (' + (colCounts[String(col.id)] || 0) + ')';
       return '<option value="' + col.id + '"' + cSel + '>' + escapeHtml(cLabel) + '</option>';
