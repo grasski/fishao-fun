@@ -291,7 +291,14 @@ service cloud.firestore {
           && (!('badges' in request.resource.data)
               || (request.resource.data.badges is list && request.resource.data.badges.size() <= 20))
           && (!('toolsAccess' in request.resource.data)
-              || request.resource.data.toolsAccess is bool);
+              || request.resource.data.toolsAccess is bool)
+          && (!('decorationCount' in request.resource.data)
+              || (request.resource.data.decorationCount is int
+                  && request.resource.data.decorationCount >= 0
+                  && request.resource.data.decorationCount <= 400))
+          && (!('decorationCountAt' in request.resource.data)
+              || (request.resource.data.decorationCountAt is string
+                  && request.resource.data.decorationCountAt.size() <= 40));
       }
 
       // Authenticated users can read public player profiles (nickname, avatar, club, caught & backyard fish)
@@ -313,10 +320,10 @@ service cloud.firestore {
       allow update: if (isSignedIn()
         && request.auth.uid == userId
         && request.resource.data.diff(resource.data).addedKeys().hasOnly([
-             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel'
+             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'decorationCount', 'decorationCountAt'
            ])
         && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel'
+             'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'decorationCount', 'decorationCountAt'
            ])
         && request.resource.data.diff(resource.data).removedKeys().hasOnly([
              'avatarUrl', 'preferredLang', 'playerLevel'
@@ -325,13 +332,13 @@ service cloud.firestore {
         || (isAdmin()
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'createdAt'])
             && request.resource.data.diff(resource.data).addedKeys().hasOnly([
-                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess', 'decorationCount', 'decorationCountAt'
                ])
             && request.resource.data.diff(resource.data).changedKeys().hasOnly([
-                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
+                 'displayName', 'clubId', 'clubName', 'caughtFishIds', 'shinyFishIds', 'backyardFishIds', 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess', 'decorationCount', 'decorationCountAt'
                ])
             && request.resource.data.diff(resource.data).removedKeys().hasOnly([
-                 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess'
+                 'avatarUrl', 'preferredLang', 'playerLevel', 'badges', 'toolsAccess', 'decorationCount', 'decorationCountAt'
                ])
             && validPublicUserFields());
 
@@ -425,7 +432,7 @@ service cloud.firestore {
                'displayName', 'avatarUrl', 'preferredLang', 'playerLevel',
                'role', 'badges', 'clubId', 'clubName',
                'caughtCount', 'caughtClubCount', 'shinyCount',
-               'backyardFishIds', 'createdAt'
+               'backyardFishIds', 'createdAt', 'decorationCount', 'decorationCountAt'
              ])
           && entry.displayName is string
           && entry.displayName.size() <= 40
@@ -449,6 +456,10 @@ service cloud.firestore {
           && entry.caughtClubCount >= 0 && entry.caughtClubCount <= 200
           && entry.shinyCount is int
           && entry.shinyCount >= 0 && entry.shinyCount <= 1000
+          && (!('decorationCount' in entry)
+              || (entry.decorationCount is int && entry.decorationCount >= 0 && entry.decorationCount <= 400))
+          && (!('decorationCountAt' in entry)
+              || (entry.decorationCountAt is string && entry.decorationCountAt.size() <= 40))
           && entry.backyardFishIds is list
           && entry.backyardFishIds.size() <= 300
           && entry.createdAt is string

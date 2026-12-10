@@ -621,6 +621,29 @@ function computeFossilOverallStats(pieceSetOpt) {
 }
 
 var _ownedDecSyncTimer = null;
+
+/**
+ * Mirror only the COUNT of owned decorations (not the IDs) to public /users/{uid}.decorationCount
+ * and the community directory entry, powering the Top Collector badge and player detail counter.
+ */
+async function syncPublicDecorationCount(uid, count) {
+  try {
+    if (typeof db === 'undefined' || !db || typeof currentUser === 'undefined' || !currentUser || currentUser.uid !== uid) return;
+    if (typeof userProfile === 'undefined' || !userProfile) return;
+    var n = Math.max(0, Math.min(400, Math.floor(Number(count) || 0)));
+    if (userProfile.decorationCount === n) return;
+    var fsModule = await getFirestoreModule();
+    var nowIso = new Date().toISOString();
+    await fsModule.updateDoc(fsModule.doc(db, 'users', uid), { decorationCount: n, decorationCountAt: nowIso });
+    userProfile.decorationCount = n;
+    userProfile.decorationCountAt = nowIso;
+    if (typeof scheduleSyncOwnPlayersDirectory === 'function') {
+      scheduleSyncOwnPlayersDirectory(uid, userProfile, false);
+    }
+  } catch (err) {
+    console.warn('Could not sync public decorationCount:', err);
+  }
+}
 var _ownedDecBaseArr = null;
 var _ownedDecSyncUid = '';
 var _ownedFossilSyncTimer = null;
@@ -654,7 +677,9 @@ function scheduleOwnedDecorationsSync() {
     var snapshot = Array.from(ownedDecorationIds);
     var rollbackBase = _ownedDecBaseArr;
     _ownedDecBaseArr = null;
-    savePrivateUserSettings({ ownedDecorationIds: snapshot }).catch(function (err) {
+    savePrivateUserSettings({ ownedDecorationIds: snapshot }).then(function () {
+      return syncPublicDecorationCount(uid, snapshot.length);
+    }).catch(function (err) {
       console.error('Failed saving ownedDecorationIds:', err);
       if (Array.isArray(rollbackBase) && currentUser && currentUser.uid === uid) {
         ownedDecorationIds = new Set(rollbackBase);
@@ -724,6 +749,7 @@ function syncOwnedCollectionsFromProfile(privData) {
       nextDecs.forEach(function (id) { if (!ownedDecorationIds.has(id)) decChanged = true; });
     }
     if (decChanged) ownedDecorationIds = nextDecs;
+    if (currentUser) syncPublicDecorationCount(currentUser.uid, nextDecs.size);
   }
 
   if (Array.isArray(privData.ownedFossilPieces) && !_ownedFossilSyncTimer) {

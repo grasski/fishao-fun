@@ -66,6 +66,7 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
   * `caughtFishIds` (list <= 1000)
   * `shinyFishIds` (list <= `caughtFishIds.size()`, always a subset of `caughtFishIds`)
   * `backyardFishIds` (list <= 300; strictly the 83 `location_300` species)
+  * `decorationCount` (int 0..400) + `decorationCountAt` (ISO string): public COUNT only of owned decorations (IDs stay private in `/private/settings`); `decorationCountAt` is when the count last changed and breaks Top Collector ties (earlier wins). Written by `syncPublicDecorationCount()` in `js/guide.js`.
   * `createdAt` (immutable)
 
 ### `/users/{userId}/private/settings` (owner & admin only)
@@ -82,7 +83,7 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
   * `lastLogin`, `updatedAt`
 
 ### `/players_directory/shard_0..3` (signed-in read; 4 reads total instead of full `/users` scan)
-* `{ players: Map<UID, { displayName, avatarUrl, preferredLang, playerLevel, role, badges, clubId, clubName, caughtCount, caughtClubCount, shinyCount, backyardFishIds, createdAt }>, updatedAt }`.
+* `{ players: Map<UID, { displayName, avatarUrl, preferredLang, playerLevel, role, badges, clubId, clubName, caughtCount, caughtClubCount, shinyCount, backyardFishIds, decorationCount, decorationCountAt, createdAt }>, updatedAt }`.
 * Clients self-sync their own entry, cross-checked against `/users/{uid}` in `firestore.rules` (`matchesOwnPrivilegedFields`).
 * **Backyard reverse lookup rule:** `renderModalBackyardOwners` (`js/players.js`) uses a targeted `where("backyardFishIds", "array-contains", fishId)` query with a 15-minute cache (`_backyardOwnersCache`) when the directory is not loaded in memory. Never call `loadAllPlayers(false)` from the fish modal.
 

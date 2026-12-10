@@ -144,6 +144,10 @@ function computeLeaderboardBadgesMap() {
       shinyCount: isMe ? shinyFishIds.size : (typeof p.shinyCount === "number" ? p.shinyCount : 0),
       clubCount: clubC,
       backyardCount: bCount,
+      decorationCount: isMe
+        ? ownedDecorationIds.size
+        : (typeof p.decorationCount === "number" ? p.decorationCount : 0),
+      decorationCountAt: (isMe && userProfile && userProfile.decorationCountAt) || p.decorationCountAt || "",
       createdAt: p.createdAt || "9999"
     });
   }
@@ -173,6 +177,22 @@ function computeLeaderboardBadgesMap() {
     var rb = breeders[bi];
     if (!map[rb.uid]) map[rb.uid] = [];
     map[rb.uid].push({ type: "breeder", rank: bi + 1, count: rb.backyardCount });
+  }
+
+  // Top 3 decoration collectors (strictly > 0)
+  var collectors = rows.filter(function (r) { return r.decorationCount > 0; });
+  collectors.sort(function (a, b) {
+    if (b.decorationCount !== a.decorationCount) return b.decorationCount - a.decorationCount;
+    // Tie: whoever reached this count first stays ahead (missing timestamp ranks last, then createdAt)
+    var aAt = a.decorationCountAt || "9999";
+    var bAt = b.decorationCountAt || "9999";
+    if (aAt !== bAt) return aAt < bAt ? -1 : 1;
+    return a.createdAt < b.createdAt ? -1 : (a.createdAt > b.createdAt ? 1 : 0);
+  });
+  for (var di = 0; di < Math.min(3, collectors.length); di++) {
+    var rd = collectors[di];
+    if (!map[rd.uid]) map[rd.uid] = [];
+    map[rd.uid].push({ type: "collector", rank: di + 1, count: rd.decorationCount });
   }
 
   return map;
@@ -221,6 +241,13 @@ function renderPlayerBadgesHtml(role, badgesList, compact, autoBadges) {
           '🏡 ' + escapeHtml(t('badge_top_breeder_' + brk)) +
           '</span>'
         );
+      } else if (ab.type === "collector") {
+        var crk = ab.rank || 1;
+        parts.push(
+          '<span class="player-badge-pill player-badge-collector-' + crk + compactCls + '" title="' + escapeHtml(t('badge_top_collector_' + crk + '_title', { count: ab.count })) + '">' +
+          '🛋️ ' + escapeHtml(t('badge_top_collector_' + crk)) +
+          '</span>'
+        );
       }
     }
   }
@@ -255,6 +282,8 @@ function savePlayersSessionCache(ts) {
         caughtClubCount: typeof p.caughtClubCount === "number" ? p.caughtClubCount : 0,
         shinyCount: typeof p.shinyCount === "number" ? p.shinyCount : 0,
         backyardFishIds: Array.isArray(p.backyardFishIds) ? p.backyardFishIds : [],
+        decorationCount: typeof p.decorationCount === "number" ? p.decorationCount : 0,
+        decorationCountAt: p.decorationCountAt || "",
         createdAt: p.createdAt || ""
       };
     });
@@ -323,6 +352,8 @@ function buildDirectoryPlayerEntry(rawProfile, clubIdOverride, clubNameOverride)
     caughtClubCount: Math.max(0, Math.min(200, Math.floor(counts.caughtClubCount || 0))),
     shinyCount: Math.max(0, Math.min(1000, Math.floor(shinyLen || 0))),
     backyardFishIds: backyard,
+    decorationCount: Math.max(0, Math.min(400, Math.floor(Number(d.decorationCount) || 0))),
+    decorationCountAt: String(d.decorationCountAt || "").slice(0, 40),
     createdAt: String(d.createdAt || "").slice(0, 40)
   };
 }
@@ -343,6 +374,8 @@ function directoryEntryToPlayerRow(uid, entry) {
     caughtClubCount: typeof d.caughtClubCount === "number" ? d.caughtClubCount : 0,
     shinyCount: typeof d.shinyCount === "number" ? d.shinyCount : 0,
     backyardFishIds: Array.isArray(d.backyardFishIds) ? d.backyardFishIds : [],
+    decorationCount: typeof d.decorationCount === "number" ? d.decorationCount : 0,
+    decorationCountAt: typeof d.decorationCountAt === "string" ? d.decorationCountAt : "",
     createdAt: d.createdAt || ""
   };
 }
@@ -506,6 +539,7 @@ async function loadAllPlayers(force) {
         caughtClubCount: localCounts.caughtClubCount,
         shinyCount: shinyFishIds.size,
         backyardFishIds: Array.from(backyardFishIds),
+        decorationCount: ownedDecorationIds.size,
         createdAt: userProfile.createdAt || new Date().toISOString()
       }];
     } else {
@@ -2034,6 +2068,8 @@ async function openPlayerModal(uid) {
           caughtClubCount: counts.caughtClubCount,
           shinyCount: Array.isArray(d.shinyFishIds) ? d.shinyFishIds.length : 0,
           backyardFishIds: Array.isArray(d.backyardFishIds) ? d.backyardFishIds : [],
+          decorationCount: typeof d.decorationCount === "number" ? d.decorationCount : 0,
+          decorationCountAt: typeof d.decorationCountAt === "string" ? d.decorationCountAt : "",
           createdAt: d.createdAt || ""
         };
         _playerProfileCache.set(uid, { ts: Date.now(), player: player });
@@ -2156,6 +2192,15 @@ async function openPlayerModal(uid) {
   var shinyTotal = allFishes.length || 1;
   if (shinyCountEl) shinyCountEl.innerText = cShiny + " / " + allFishes.length;
   if (shinyFillEl) shinyFillEl.style.width = Math.min(100, (cShiny / shinyTotal) * 100).toFixed(1) + "%";
+
+  var cDec = isMe
+    ? ownedDecorationIds.size
+    : ((player && typeof player.decorationCount === "number") ? player.decorationCount : 0);
+  var decTotal = (typeof GUIDE_DECORATIONS_DATA !== "undefined" && GUIDE_DECORATIONS_DATA.length) || 1;
+  var decCountEl = document.getElementById("playerModalDecorationCount");
+  var decFillEl = document.getElementById("playerModalDecorationFill");
+  if (decCountEl) decCountEl.innerText = cDec + " / " + decTotal;
+  if (decFillEl) decFillEl.style.width = Math.min(100, (cDec / decTotal) * 100).toFixed(1) + "%";
 
   var joinedEl = document.getElementById("playerModalJoined");
   if (joinedEl) {
