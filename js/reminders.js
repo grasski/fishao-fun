@@ -376,24 +376,26 @@ function resetReminderForm() {
   if (formTitle) formTitle.textContent = t('reminders_form_add_title');
 }
 
+var REMINDER_PRESETS = {
+  bob_fc: { titleKey: 'reminders_preset_bob_title', days: 7 },
+  desert_furniture: { titleKey: 'reminders_preset_desert_title', days: 2 },
+  sid_meat: { titleKey: 'reminders_preset_sid_title', days: 7 },
+  madu_cherries: { titleKey: 'reminders_preset_madu_title', days: 7 },
+  martin_veg: { titleKey: 'reminders_preset_martin_title', days: 7 },
+  helena_worms: { titleKey: 'reminders_preset_helena_title', days: 7 }
+};
+
 function applyReminderPreset(presetKey) {
   resetReminderForm();
   var titleEl = document.getElementById('reminderTitleInput');
   var dtEl = document.getElementById('reminderDatetimeInput');
   var intEl = document.getElementById('reminderIntervalInput');
 
-  if (presetKey === 'bob_fc') {
-    if (titleEl) titleEl.value = t('reminders_preset_bob_title');
-    if (intEl) intEl.value = '7';
-    if (dtEl) dtEl.value = toLocalDatetimeInputValue(new Date(Date.now() + 7 * 86400000));
-  } else if (presetKey === 'desert_furniture') {
-    if (titleEl) titleEl.value = t('reminders_preset_desert_title');
-    if (intEl) intEl.value = '2';
-    if (dtEl) dtEl.value = toLocalDatetimeInputValue(new Date(Date.now() + 2 * 86400000));
-  } else if (presetKey === 'sid_meat') {
-    if (titleEl) titleEl.value = t('reminders_preset_sid_title');
-    if (intEl) intEl.value = '10';
-    if (dtEl) dtEl.value = toLocalDatetimeInputValue(new Date(Date.now() + 10 * 86400000));
+  var preset = REMINDER_PRESETS[presetKey];
+  if (preset) {
+    if (titleEl) titleEl.value = t(preset.titleKey);
+    if (intEl) intEl.value = String(preset.days);
+    if (dtEl) dtEl.value = toLocalDatetimeInputValue(new Date(Date.now() + preset.days * 86400000));
   }
 
   if (titleEl) titleEl.focus();
