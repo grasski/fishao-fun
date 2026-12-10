@@ -13,6 +13,8 @@ var HERB_POPUP_DISABLED_KEY = 'fishao_herb_popup_disabled_v1';
 var HERB_POPUP_SEEN_DATE_KEY = 'fishao_herb_popup_seen_date_v1';
 var HERB_MISSING_RETRY_MS = 3 * 60 * 1000;
 var HERB_PERIODIC_CHECK_MS = 5 * 60 * 1000;
+var HERB_STATUS_CHECK_KEY = 'fishao_herb_status_check_v1';
+var HERB_STATUS_REVALIDATE_MS = 30 * 60 * 1000;
 
 var currentHerbDaily = null;
 var _herbSyncInFlight = null;
@@ -60,6 +62,31 @@ function isHerbDataFreshToday(data) {
   if (data.date !== getHerbTodayISO()) return false;
   if (data.leaves && Date.now() >= data.leaves) return false;
   return true;
+}
+
+/**
+ * Cheap revalidation: reads the tiny `/fishao_market/sync_status` doc (throttled,
+ * persisted in localStorage) and re-fetches `herb_daily` only when the mirrored
+ * `herbSyncedAt` is newer than the cached Herb's `syncedAt`.
+ */
+async function revalidateHerbFromStatus(firestoreModule, herbDocRef) {
+  if (!firestoreModule || !herbDocRef || !currentHerbDaily || !currentHerbDaily.syncedAt) return;
+  var db = herbDocRef.firestore;
+  if (!db) return;
+  var nowMs = Date.now();
+  var lastCheck = parseInt(safeStorageGet(HERB_STATUS_CHECK_KEY), 10) || 0;
+  if (lastCheck && nowMs >= lastCheck && (nowMs - lastCheck) < HERB_STATUS_REVALIDATE_MS) return;
+  safeStorageSet(HERB_STATUS_CHECK_KEY, String(nowMs));
+  try {
+    var statusSnap = await firestoreModule.getDoc(firestoreModule.doc(db, 'fishao_market', 'sync_status'));
+    var status = statusSnap && statusSnap.exists() ? statusSnap.data() : null;
+    var remoteSyncedAt = status && typeof status.herbSyncedAt === 'string' ? status.herbSyncedAt : '';
+    if (remoteSyncedAt && remoteSyncedAt > currentHerbDaily.syncedAt) {
+      await syncHerbDailyFromFirestore(firestoreModule, herbDocRef, true);
+    }
+  } catch (err) {
+    console.warn('Herb sync_status revalidation warning:', err);
+  }
 }
 
 function readHerbFromLocalCache() {
@@ -429,6 +456,9 @@ function bindHerbAutoRefresh() {
       syncHerbDailyFromFirestore(_herbFirestoreMod, _herbFirestoreRef, false);
     } else {
       updateHerbCountdown();
+      if (_herbFirestoreMod && _herbFirestoreRef) {
+        revalidateHerbFromStatus(_herbFirestoreMod, _herbFirestoreRef);
+      }
     }
   };
   document.addEventListener('visibilitychange', checkOnResume);
@@ -457,6 +487,7 @@ async function syncHerbDailyFromFirestore(firestoreModule, herbDocRef, force) {
       return;
     }
   } else if (!force) {
+    revalidateHerbFromStatus(firestoreModule, herbDocRef);
     return;
   }
 

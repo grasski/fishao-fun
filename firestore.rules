@@ -62,7 +62,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
              'lastSuccessDate', 'lastSuccessAt', 'summaryMode', 'shardCount',
              'pricesFetched', 'addedCount', 'duplicateCount',
-             'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices'
+             'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices',
+             'herbSyncedAt'
            ])
         && request.resource.data.lastSuccessDate is string
         && request.resource.data.lastSuccessAt is string)
@@ -98,7 +99,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
              'lastSuccessDate', 'lastSuccessAt', 'summaryMode', 'shardCount',
              'pricesFetched', 'addedCount', 'duplicateCount',
-             'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices'
+             'summaryBytes', 'maxShardBytes', 'summaryLimitPct', 'summaryUniquePrices',
+             'herbSyncedAt'
            ])
         && request.resource.data.lastSuccessDate is string
         && request.resource.data.lastSuccessAt is string)

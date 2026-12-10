@@ -2842,7 +2842,7 @@ async function onAdminJsonFileSelected(inputEl) {
             pricesFetched: entriesToImport.length,
             addedCount: txResult.added > 0 ? txResult.added : entriesToImport.length,
             duplicateCount: txResult.added > 0 ? txResult.duplicates : 0
-          });
+          }, { merge: true });
         }
       } catch (syncErr) {
         syncStatusWarn = true;

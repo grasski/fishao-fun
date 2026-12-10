@@ -351,7 +351,7 @@ async function markTodaySynced(db, todayISO, stats) {
     doc.summaryLimitPct = stats.summaryMetrics.limitPct;
     doc.summaryUniquePrices = stats.summaryMetrics.uniquePrices;
   }
-  await db.collection('fishao_market').doc('sync_status').set(doc);
+  await db.collection('fishao_market').doc('sync_status').set(doc, { merge: true });
 }
 
 function toDayEntryList(rawVal) {

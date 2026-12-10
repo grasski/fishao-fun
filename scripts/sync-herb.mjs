@@ -269,6 +269,14 @@ async function main() {
 
   await db.collection('fishao_market').doc('herb_daily').set(doc);
   console.log(`[${todayISO}] Firestore fishao_market/herb_daily updated.`);
+
+  // Mirror syncedAt into the tiny sync_status doc so clients can cheaply revalidate their cache
+  try {
+    await db.collection('fishao_market').doc('sync_status').set({ herbSyncedAt: doc.syncedAt }, { merge: true });
+    console.log(`[${todayISO}] Firestore fishao_market/sync_status.herbSyncedAt updated.`);
+  } catch (err) {
+    console.warn('Failed to mirror herbSyncedAt into sync_status:', err.message);
+  }
   writeStepSummary([
     `## Herb Daily Sync (${todayISO})`,
     '',
