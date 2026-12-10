@@ -8,7 +8,7 @@
  * with Smart Bait recommendations from our own advisor engine.
  */
 
-var HERB_CACHE_KEY = 'fishao_herb_daily_v1';
+var HERB_CACHE_KEY = 'fishao_herb_daily_v2';
 var HERB_POPUP_DISABLED_KEY = 'fishao_herb_popup_disabled_v1';
 var HERB_POPUP_SEEN_DATE_KEY = 'fishao_herb_popup_seen_date_v1';
 var HERB_MISSING_RETRY_MS = 3 * 60 * 1000;
