@@ -721,7 +721,7 @@
       "reminders_preset_sid_title": "Maso řezníka Sida v Aquayma",
       "reminders_preset_madu_btn": "🍒 Madu v Rio Tropical – třešně (7 dní)",
       "reminders_preset_madu_title": "Madu v Rio Tropical – třešně",
-      "reminders_preset_martin_btn": "<img src=\"images/bait_vegetal.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin v Laketown – zeleninová kulička (7 dní)",
+      "reminders_preset_martin_btn": "<img src=\"images/shop_bait_6.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin v Laketown – zeleninová kulička (7 dní)",
       "reminders_preset_martin_title": "Martin v Laketown – zeleninová kulička",
       "reminders_preset_helena_btn": "🪱 Helena v Pinheira Beach – červi (7 dní)",
       "reminders_preset_helena_title": "Helena v Pinheira Beach – červi",

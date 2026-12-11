@@ -715,7 +715,7 @@
       "reminders_preset_sid_title": "Aquayama'da Kasap Sid'in eti",
       "reminders_preset_madu_btn": "🍒 Rio Tropical'da Madu – kiraz (7g)",
       "reminders_preset_madu_title": "Rio Tropical'da Madu – kiraz",
-      "reminders_preset_martin_btn": "<img src=\"images/bait_vegetal.webp\" alt=\"\" class=\"reminders-preset-img\"> Laketown'da Martin – sebze topu (7g)",
+      "reminders_preset_martin_btn": "<img src=\"images/shop_bait_6.webp\" alt=\"\" class=\"reminders-preset-img\"> Laketown'da Martin – sebze topu (7g)",
       "reminders_preset_martin_title": "Laketown'da Martin – sebze topu",
       "reminders_preset_helena_btn": "🪱 Pinheira Beach'te Helena – solucan (7g)",
       "reminders_preset_helena_title": "Pinheira Beach'te Helena – solucan",

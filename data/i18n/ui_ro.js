@@ -721,7 +721,7 @@
       "reminders_preset_sid_title": "Carnea măcelarului Sid în Aquayama",
       "reminders_preset_madu_btn": "🍒 Madu în Rio Tropical – cireșe (7z)",
       "reminders_preset_madu_title": "Madu în Rio Tropical – cireșe",
-      "reminders_preset_martin_btn": "<img src=\"images/bait_vegetal.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin în Laketown – bilă de legume (7z)",
+      "reminders_preset_martin_btn": "<img src=\"images/shop_bait_6.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin în Laketown – bilă de legume (7z)",
       "reminders_preset_martin_title": "Martin în Laketown – bilă de legume",
       "reminders_preset_helena_btn": "🪱 Helena în Pinheira Beach – viermi (7z)",
       "reminders_preset_helena_title": "Helena în Pinheira Beach – viermi",

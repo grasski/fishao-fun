@@ -715,7 +715,7 @@
       "reminders_preset_sid_title": "Butcher Sid's meat in Aquayma",
       "reminders_preset_madu_btn": "🍒 Madu in Rio Tropical – cherries (7d)",
       "reminders_preset_madu_title": "Madu in Rio Tropical – cherries",
-      "reminders_preset_martin_btn": "<img src=\"images/bait_vegetal.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin in Laketown – vegetable ball (7d)",
+      "reminders_preset_martin_btn": "<img src=\"images/shop_bait_6.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin in Laketown – vegetable ball (7d)",
       "reminders_preset_martin_title": "Martin in Laketown – vegetable ball",
       "reminders_preset_helena_btn": "🪱 Helena in Pinheira Beach – worms (7d)",
       "reminders_preset_helena_title": "Helena in Pinheira Beach – worms",

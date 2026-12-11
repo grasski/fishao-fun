@@ -715,7 +715,7 @@
       "reminders_preset_sid_title": "Slager Sids vlees in Aquayama",
       "reminders_preset_madu_btn": "🍒 Madu in Rio Tropical – kersen (7d)",
       "reminders_preset_madu_title": "Madu in Rio Tropical – kersen",
-      "reminders_preset_martin_btn": "<img src=\"images/bait_vegetal.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin in Laketown – groentebal (7d)",
+      "reminders_preset_martin_btn": "<img src=\"images/shop_bait_6.webp\" alt=\"\" class=\"reminders-preset-img\"> Martin in Laketown – groentebal (7d)",
       "reminders_preset_martin_title": "Martin in Laketown – groentebal",
       "reminders_preset_helena_btn": "🪱 Helena in Pinheira Beach – wormen (7d)",
       "reminders_preset_helena_title": "Helena in Pinheira Beach – wormen",
