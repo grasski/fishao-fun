@@ -1694,6 +1694,8 @@ window.fishaoApp = {
   toggleToolsProfitShowAll: typeof toggleToolsProfitShowAll === 'function' ? toggleToolsProfitShowAll : function () {},
   toggleToolsProfitFcBaits: typeof toggleToolsProfitFcBaits === 'function' ? toggleToolsProfitFcBaits : function () {},
   onToolsProfitLocChange: typeof onToolsProfitLocChange === 'function' ? onToolsProfitLocChange : function () {},
+  onToolsProfitBaitChange: typeof onToolsProfitBaitChange === 'function' ? onToolsProfitBaitChange : function () {},
+  onToolsProfitEnergyChange: typeof onToolsProfitEnergyChange === 'function' ? onToolsProfitEnergyChange : function () {},
   toggleToolsProfitInfo: typeof toggleToolsProfitInfo === 'function' ? toggleToolsProfitInfo : function () {},
   setToolsProfitPriceMode: typeof setToolsProfitPriceMode === 'function' ? setToolsProfitPriceMode : function () {},
   selectToolsProfitRow: typeof selectToolsProfitRow === 'function' ? selectToolsProfitRow : function () {},

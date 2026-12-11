@@ -483,6 +483,30 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   assert.ok(profitToday.rows[0].ev > profitMedian.rows[0].ev);
   assert.ok(profitToday.rows[0].net <= profitToday.rows[0].ev);
 
+  // Profit Calculator energy purchase cost & bait filter (#31)
+  const profitWithEnergy = ctx.computeProfitRanking({
+    locSet: new Set(['location_1']),
+    includeFcBaits: false,
+    energyPackId: 5, // 100 energy / 525 FB => 5.25 FB/cast
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  assert.equal(profitWithEnergy.energyFbPerCast, 5.25);
+  assert.ok(Math.abs((profitToday.rows[0].net - profitWithEnergy.rows[0].net) - 5.25) < 1e-6);
+
+  const chosenBait = profitToday.rows[0].option.bait;
+  const profitByBait = ctx.computeProfitRanking({
+    locSet: new Set(['location_1']),
+    baitFilter: chosenBait,
+    includeFcBaits: false,
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  assert.ok(profitByBait.rows.length > 0);
+  assert.ok(profitByBait.rows.every((r) => r.option.bait === chosenBait));
+
   // Release announcement window (valid through Dec 11, 2026 UTC, expires after)
   assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 6, 18, 0, 0)), true);
   assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 12, 0, 0, 1)), false);
