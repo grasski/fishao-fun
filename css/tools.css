@@ -306,9 +306,11 @@
   flex-wrap: wrap;
 }
 
-.tools-loc-select {
+select.filter-control.tools-loc-select {
   min-width: 200px;
   height: 32px;
+  line-height: 30px;
+  padding: 0 28px 0 11px;
 }
 
 .tools-herb-line {
@@ -673,6 +675,21 @@
   }
   .tools-check-item {
     flex-wrap: wrap;
+  }
+  .tools-toolbar {
+    align-items: stretch;
+  }
+  .tools-toolbar-group {
+    width: 100%;
+  }
+  select.filter-control.tools-loc-select {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    line-height: 34px;
+    padding: 0 30px 0 12px;
+    font-size: 13px;
   }
   .tools-plan-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
