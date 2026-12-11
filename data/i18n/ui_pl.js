@@ -1414,7 +1414,26 @@
       "backyard_btn_add_title": "Dodaj rybę do stawu za domem",
       "backyard_btn_remove_title": "Usuń rybę ze stawu za domem",
       "modal_btn_lucky_raft_no": "Odblokuj",
-      "modal_btn_lucky_raft_yes": "Odblokowano ✓"
+      "modal_btn_lucky_raft_yes": "Odblokowano ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Odblokowane skamieniałości",
+      "filter_btn_only_fossil_unlocked_title": "Pokaż tylko ryby z ukończoną kolekcją skamieniałości",
+      "filter_note_only_fossil_unlocked": "🦴 Odblokowane skamieniałości",
+      "basket_quick_add_fossils": "🦴 + Odblokowane skamieniałości",
+      "basket_no_fossils_toast": "Nie masz jeszcze żadnej w pełni odblokowanej ryby kopalnej.",
+      "advisor_mode_fossils": "🦴 Tylko odblokowane",
+      "advisor_mode_fossils_title": "Uwzględnij w Zaginionej Dolinie tylko podstawowe ryby oraz ryby kopalne z pełną kolekcją (5/5)",
+      "advisor_fossil_locked_warn": "Ta ryba kopalna nie jest jeszcze odblokowana (brakuje części A–E). Poniższe szanse dotyczą sytuacji po jej odblokowaniu.",
+      "loc_btn_fossils_progress": "Skamieniałości {unlocked}/{total}",
+      "loc_btn_fossils_open": "Kolekcja skamieniałości",
+      "guide_fossil_open_unlocked_fishdex": "📋 Odblokowane w Fishdexie ({count})",
+      "filter_btn_special_scope": "Moje odblokowane",
+      "filter_btn_special_scope_title": "Wybierz filtr odblokowanych ryb (za domem, w klubie, skamieniałości)",
+      "filter_scope_menu_header": "Filtruj odblokowane ryby",
+      "filter_scope_clear_title": "Wyczyść filtr odblokowanych ryb",
+      "filter_scope_reset": "Wyczyść filtr",
+      "filter_scope_desc_backyard": "Ryby w stawie za domem",
+      "filter_scope_desc_club": "Odblokowane na łowisku klubu",
+      "filter_scope_desc_fossils": "Ukończone kolekcje skamieniałości (5/5)"
 };
 
   if (typeof window !== 'undefined') {

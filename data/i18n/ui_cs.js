@@ -1414,7 +1414,26 @@
       "backyard_btn_add_title": "Přidat rybu za dům (do jezírka)",
       "backyard_btn_remove_title": "Odebrat rybu z jezírka za domem",
       "modal_btn_lucky_raft_no": "Odemknout",
-      "modal_btn_lucky_raft_yes": "Odemčeno ✓"
+      "modal_btn_lucky_raft_yes": "Odemčeno ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Odemčené fosilie",
+      "filter_btn_only_fossil_unlocked_title": "Zobrazit pouze ryby s kompletní sbírkou fosilií",
+      "filter_note_only_fossil_unlocked": "🦴 Odemčené fosilie",
+      "basket_quick_add_fossils": "🦴 + Odemčené fosilie",
+      "basket_no_fossils_toast": "Zatím nemáš žádnou kompletně odemčenou fosilní rybu.",
+      "advisor_mode_fossils": "🦴 Jen odemčené",
+      "advisor_mode_fossils_title": "Zahrnout ve Ztraceném údolí jen základní ryby a fosilní ryby s kompletní sbírkou (5/5)",
+      "advisor_fossil_locked_warn": "Tato fosilní ryba zatím není odemčena (nemáš všech 5 kousků A–E). Šance níže ukazují výpočet, až si ji odemkneš.",
+      "loc_btn_fossils_progress": "Fosilie {unlocked}/{total}",
+      "loc_btn_fossils_open": "Sbírka fosilií",
+      "guide_fossil_open_unlocked_fishdex": "📋 Odemčené ve Fishdexu ({count})",
+      "filter_btn_special_scope": "Moje odemčené",
+      "filter_btn_special_scope_title": "Vybrat filtr vlastních odemčených ryb (za domem, v klubu, fosilie)",
+      "filter_scope_menu_header": "Filtrovat odemčené ryby",
+      "filter_scope_clear_title": "Zrušit filtr odemčených ryb",
+      "filter_scope_reset": "Zrušit filtr",
+      "filter_scope_desc_backyard": "Ryby nasazené za domem",
+      "filter_scope_desc_club": "Odemčené v klubovém revíru",
+      "filter_scope_desc_fossils": "Dokončené sbírky fosilií (5/5)"
 };
 
   if (typeof window !== 'undefined') {

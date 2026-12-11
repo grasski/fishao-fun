@@ -645,6 +645,16 @@
     font-size: 12px;
   }
 
+  .quick-status-toggles .special-scope-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .quick-status-toggles .pill-btn-scope.active {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
   .quick-status-toggles .today-high-price-group {
     width: 100%;
     min-width: 0;

@@ -645,6 +645,29 @@ function setFishCatchState(fishId, state) {
     }
   }
 
+  // Catching a Lost Valley fossil fish implies its 5-piece fossil collection is already complete.
+  if ((state === "caught" || state === "shiny") &&
+      typeof requiresFossilUnlock === "function" && requiresFossilUnlock(fishId) &&
+      typeof isFossilFishUnlocked === "function" && !isFossilFishUnlocked(fishId) &&
+      typeof ownedFossilPieces !== "undefined" && ownedFossilPieces) {
+    var caughtFossilFish = getFishById(fishId);
+    if (caughtFossilFish && caughtFossilFish.fossil_collection) {
+      if (typeof _ownedFossilBaseArr !== "undefined" && _ownedFossilBaseArr === null) {
+        _ownedFossilBaseArr = Array.from(ownedFossilPieces);
+      }
+      FOSSIL_PIECE_LETTERS.forEach(function (ltr) {
+        ownedFossilPieces.add(caughtFossilFish.fossil_collection + ":" + ltr);
+      });
+      if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+      if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+      if (typeof scheduleOwnedFossilsSync === "function") scheduleOwnedFossilsSync();
+      if (typeof selectedModalFishId !== "undefined" && selectedModalFishId === fishId) {
+        if (typeof renderModalFossilPieces === "function") renderModalFossilPieces(fishId);
+        if (typeof renderModalBaitAdvisor === "function") renderModalBaitAdvisor(fishId);
+      }
+    }
+  }
+
   if (userProfile) {
     userProfile.caughtFishIds = Array.from(caughtFishIds);
     userProfile.shinyFishIds = Array.from(shinyFishIds);
@@ -1240,6 +1263,7 @@ function renderTableBody(data) {
       hideLocked: (currentView === 'club' && hideLockedEl && hideLockedEl.checked),
       backyardPool: (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null,
       luckyRaftPool: (typeof getActiveLuckyRaftPool === 'function') ? getActiveLuckyRaftPool() : null,
+      fossilPool: (typeof getActiveFossilPool === 'function') ? getActiveFossilPool() : null,
       nowCtx: nowCtx
     }
   };

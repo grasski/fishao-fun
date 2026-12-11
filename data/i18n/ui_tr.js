@@ -1402,7 +1402,26 @@
       "backyard_btn_add_title": "Balığı arka bahçe göletine ekle",
       "backyard_btn_remove_title": "Balığı arka bahçe göletinden çıkar",
       "modal_btn_lucky_raft_no": "Kilidi aç",
-      "modal_btn_lucky_raft_yes": "Açık ✓"
+      "modal_btn_lucky_raft_yes": "Açık ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Açık fosiller",
+      "filter_btn_only_fossil_unlocked_title": "Yalnızca fosil koleksiyonu tamamlanmış balıkları göster",
+      "filter_note_only_fossil_unlocked": "🦴 Açık fosiller",
+      "basket_quick_add_fossils": "🦴 + Açık fosiller",
+      "basket_no_fossils_toast": "Henüz tamamen açılmış fosil balığın yok.",
+      "advisor_mode_fossils": "🦴 Sadece açıklar",
+      "advisor_mode_fossils_title": "Kayıp Vadi'de yalnızca temel balıkları ve koleksiyonu tamamlanmış (5/5) fosil balıkları dahil et",
+      "advisor_fossil_locked_warn": "Bu fosil balığı henüz açılmamış (A–E parçaları eksik). Aşağıdaki şanslar açıldıktan sonraki durumu gösterir.",
+      "loc_btn_fossils_progress": "Fosiller {unlocked}/{total}",
+      "loc_btn_fossils_open": "Fosil Koleksiyonu",
+      "guide_fossil_open_unlocked_fishdex": "📋 Fishdex'te açıklar ({count})",
+      "filter_btn_special_scope": "Açıklarım",
+      "filter_btn_special_scope_title": "Açık balıkların için filtre seç (arka bahçe, kulüp, fosiller)",
+      "filter_scope_menu_header": "Açık balıkları filtrele",
+      "filter_scope_clear_title": "Açık balık filtresini temizle",
+      "filter_scope_reset": "Filtreyi temizle",
+      "filter_scope_desc_backyard": "Arka bahçe göletindeki balıklar",
+      "filter_scope_desc_club": "Kulüp alanında açılan balıklar",
+      "filter_scope_desc_fossils": "Tamamlanmış fosil setleri (5/5)"
 };
 
   if (typeof window !== 'undefined') {

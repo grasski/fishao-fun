@@ -652,6 +652,9 @@ async function _runInitFirebaseSync() {
         if (typeof filterOnlyClubUnlocked !== 'undefined') {
           filterOnlyClubUnlocked = false;
         }
+        if (typeof filterOnlyFossilUnlocked !== 'undefined') {
+          filterOnlyFossilUnlocked = false;
+        }
         if (typeof activePlayerBackyardFilter !== 'undefined') {
           activePlayerBackyardFilter = null;
         }
@@ -1342,17 +1345,6 @@ function updateAuthUI() {
     }
   }
 
-  var btnOnlyBackyard = document.getElementById("btnOnlyBackyard");
-  if (btnOnlyBackyard) {
-    var wantBackyardBtnDisp = (currentUser && currentView !== "moray" && currentView !== "lucky_raft") ? "" : "none";
-    if (btnOnlyBackyard.style.display !== wantBackyardBtnDisp) {
-      btnOnlyBackyard.style.display = wantBackyardBtnDisp;
-    }
-    if (!currentUser) {
-      filterOnlyBackyard = false;
-      btnOnlyBackyard.classList.remove("active");
-    }
-  }
   if (typeof updateBasketUI === "function") {
     updateBasketUI();
   }
@@ -1383,7 +1375,8 @@ function updateAuthUI() {
     if (collBannerAuth) collBannerAuth.style.display = "none";
     if (collBannerGuest) collBannerGuest.style.display = "none";
     if (btnOnlyCaught) btnOnlyCaught.style.display = "none";
-    if (btnOnlyBackyard) btnOnlyBackyard.style.display = "none";
+    var specialScopeOffline = document.getElementById("specialScopeWrap");
+    if (specialScopeOffline) specialScopeOffline.style.display = "none";
     var btnPlayerLevelOffline = document.getElementById("btnPlayerLevel");
     if (btnPlayerLevelOffline) btnPlayerLevelOffline.style.display = "none";
     return;

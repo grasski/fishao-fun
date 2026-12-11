@@ -178,6 +178,7 @@ function captureActiveFilterMeta() {
     hideLocked: !!(currentView === 'club' && hideLockedEl && hideLockedEl.checked),
     onlyBasket: typeof filterOnlyBasket !== 'undefined' ? !!filterOnlyBasket : false,
     onlyClubUnlocked: (typeof filterOnlyClubUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyClubUnlocked : false,
+    onlyFossilUnlocked: (typeof filterOnlyFossilUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyFossilUnlocked : false,
     playerBackyardName: (typeof activePlayerBackyardFilter !== 'undefined' && activePlayerBackyardFilter && activePlayerBackyardFilter.displayName)
       ? activePlayerBackyardFilter.displayName
       : ''
@@ -195,6 +196,9 @@ function buildLocalizedFilterSummary(meta, view, lang) {
   }
   if (meta.onlyClubUnlocked && view === 'all') {
     parts.push('🏆 ' + tsTranslate(lang, 'filter_btn_only_club_unlocked'));
+  }
+  if (meta.onlyFossilUnlocked && view === 'all') {
+    parts.push(tsTranslate(lang, 'filter_note_only_fossil_unlocked'));
   }
   if (meta.q) {
     parts.push('"' + meta.q + '"');

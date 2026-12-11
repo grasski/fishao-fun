@@ -442,7 +442,9 @@ var guideDecSortBy = 'id_asc'; // 'id_asc' | 'name_asc' | 'price_asc' | 'price_d
 var guideFossilSearchQuery = '';
 var guideFossilStatusFilter = ''; // '' | 'incomplete' | 'in_progress' | 'complete'
 var guideFossilSortBy = 'name_asc'; // 'name_asc' | 'progress_desc' | 'progress_asc' | 'rating_desc'
-var FOSSIL_PIECE_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+var FOSSIL_PIECE_LETTERS = (typeof FOSSIL_PIECE_LETTERS !== 'undefined' && Array.isArray(FOSSIL_PIECE_LETTERS))
+  ? FOSSIL_PIECE_LETTERS
+  : ['A', 'B', 'C', 'D', 'E'];
 var guideTreeFromLevel = 1;
 var guideTreeToLevel = 20;
 var guideLineFromLevel = 1;
@@ -704,6 +706,51 @@ function scheduleOwnedDecorationsSync() {
   }, 250);
 }
 
+function refreshAfterFossilChange() {
+  if (typeof clearBaitRecCache === 'function') clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === 'function') invalidateToolsOptionsCache();
+  if (typeof currentView !== 'undefined') {
+    if (currentView === 'guide_fossils') {
+      renderGuideFossilsBanner();
+      renderGuideFossilsToolbar();
+      renderGuideFossilsTable();
+    } else if (currentView === 'locations' && typeof renderLocationsView === 'function') {
+      renderLocationsView();
+    } else if ((currentView === 'tools_planner' || currentView === 'tools_profit') && typeof renderToolsView === 'function') {
+      renderToolsView();
+    }
+  }
+  if (typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
+    if (typeof renderModalFossilPieces === 'function') renderModalFossilPieces(selectedModalFishId);
+    if (typeof renderModalBaitAdvisor === 'function') {
+      var modalFish = (typeof getFishById === 'function') ? getFishById(selectedModalFishId) : null;
+      var modalRec = renderModalBaitAdvisor(selectedModalFishId);
+      if (modalFish && typeof renderModalHeaderBaits === 'function') renderModalHeaderBaits(modalFish, modalRec);
+    }
+  }
+  if (typeof updateSpecialScopeUI === 'function') updateSpecialScopeUI();
+  if (typeof isTableViewActive === 'function' && isTableViewActive() && typeof applyFilters === 'function') {
+    applyFilters();
+  }
+}
+
+function openUnlockedFossilsInFishdex() {
+  if (typeof currentUser === 'undefined' || !currentUser) {
+    if (typeof showToast === 'function') showToast(t('auth_notice_collection'), 'info');
+    return;
+  }
+  if (typeof switchView === 'function') {
+    switchView('all', false, true);
+  }
+  if (typeof setSpecialScopeFilter === 'function') {
+    setSpecialScopeFilter('fossils');
+  } else {
+    if (typeof filterOnlyFossilUnlocked !== 'undefined') filterOnlyFossilUnlocked = true;
+    if (typeof updateBasketUI === 'function') updateBasketUI();
+    if (typeof applyFilters === 'function') applyFilters();
+  }
+}
+
 function scheduleOwnedFossilsSync() {
   if (typeof currentUser === 'undefined' || !currentUser || typeof db === 'undefined' || !db || typeof savePrivateUserSettings !== 'function') {
     return;
@@ -727,14 +774,7 @@ function scheduleOwnedFossilsSync() {
       if (Array.isArray(rollbackBase) && currentUser && currentUser.uid === uid) {
         ownedFossilPieces = new Set(rollbackBase);
         updateOwnedCollectionsCache();
-        if (typeof currentView !== 'undefined' && currentView === 'guide_fossils') {
-          renderGuideFossilsBanner();
-          renderGuideFossilsToolbar();
-          renderGuideFossilsTable();
-        }
-        if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
-          renderModalFossilPieces(selectedModalFishId);
-        }
+        refreshAfterFossilChange();
       }
       if (typeof showToast === 'function') {
         showToast(t('guide_tracker_save_error'), 'error');
@@ -775,14 +815,7 @@ function syncOwnedCollectionsFromProfile(privData) {
     renderGuideDecorationsTable();
   }
   if (fossilChanged) {
-    if (typeof currentView !== 'undefined' && currentView === 'guide_fossils') {
-      renderGuideFossilsBanner();
-      renderGuideFossilsToolbar();
-      renderGuideFossilsTable();
-    }
-    if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
-      renderModalFossilPieces(selectedModalFishId);
-    }
+    refreshAfterFossilChange();
   }
 }
 
@@ -851,18 +884,7 @@ function toggleOwnedFossilPiece(collectionId, letter) {
     ownedFossilPieces.add(key);
   }
   scheduleOwnedFossilsSync();
-
-  if (typeof currentView !== 'undefined' && currentView === 'guide_fossils') {
-    renderGuideFossilsBanner();
-    renderGuideFossilsToolbar();
-    renderGuideFossilsTable();
-  }
-  if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
-    renderModalFossilPieces(selectedModalFishId);
-  }
-  if (typeof isTableViewActive === 'function' && isTableViewActive() && typeof applyFilters === 'function') {
-    applyFilters();
-  }
+  refreshAfterFossilChange();
 }
 
 function toggleOwnedFossilCollection(collectionId, markAll) {
@@ -883,18 +905,7 @@ function toggleOwnedFossilCollection(collectionId, markAll) {
     else ownedFossilPieces.delete(key);
   });
   scheduleOwnedFossilsSync();
-
-  if (typeof currentView !== 'undefined' && currentView === 'guide_fossils') {
-    renderGuideFossilsBanner();
-    renderGuideFossilsToolbar();
-    renderGuideFossilsTable();
-  }
-  if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
-    renderModalFossilPieces(selectedModalFishId);
-  }
-  if (typeof isTableViewActive === 'function' && isTableViewActive() && typeof applyFilters === 'function') {
-    applyFilters();
-  }
+  refreshAfterFossilChange();
 }
 
 function sanitizeGuideLevel(val) {
@@ -2915,10 +2926,15 @@ function renderGuideFossilsToolbar() {
       { key: 'in_progress', label: t('guide_fossil_filter_in_progress', { count: inProgCount }) },
       { key: 'complete', label: t('guide_fossil_filter_complete', { count: completeCount }) }
     ];
+    var openFishdexBtn = completeCount > 0
+      ? '<button type="button" class="pill-btn primary" onclick="window.fishaoApp.openUnlockedFossilsInFishdex()">' +
+          escapeHtml(t('guide_fossil_open_unlocked_fishdex', { count: completeCount })) +
+        '</button>'
+      : '';
     pillsHtml = '<div class="shop-cat-pills">' + statusDefs.map(function (st) {
       var cls = 'pill-btn' + (guideFossilStatusFilter === st.key ? ' active' : '');
       return '<button type="button" class="' + cls + '" onclick="window.fishaoApp.setGuideFossilStatusFilter(\'' + st.key + '\')">' + escapeHtml(st.label) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + openFishdexBtn + '</div>';
   }
 
   var sortModes = [

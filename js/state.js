@@ -252,6 +252,56 @@ function getActiveLuckyRaftPool(unlockedSetOpt) {
   return null;
 }
 
+// Lost Valley (location_108) Fossil Collection Unlock helpers
+var LOST_VALLEY_LOCATION_KEY = "location_108";
+var FOSSIL_PIECE_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function requiresFossilUnlock(fishOrId) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  return Boolean(f && f.fossil_collection);
+}
+
+function isFossilCollectionComplete(colId, pieceSetOpt) {
+  var cid = parseInt(colId, 10);
+  if (!isFinite(cid) || cid <= 0) return false;
+  var setRef = pieceSetOpt || (typeof ownedFossilPieces !== 'undefined' ? ownedFossilPieces : null);
+  if (!setRef || typeof setRef.has !== 'function') return false;
+  for (var i = 0; i < FOSSIL_PIECE_LETTERS.length; i++) {
+    if (!setRef.has(cid + ':' + FOSSIL_PIECE_LETTERS[i])) return false;
+  }
+  return true;
+}
+
+function isFossilFishUnlocked(fishOrId, pieceSetOpt) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  if (!f) return false;
+  if (!requiresFossilUnlock(f)) return true;
+  return isFossilCollectionComplete(f.fossil_collection, pieceSetOpt);
+}
+
+/**
+ * Returns the active Lost Valley catchable pool (Set of fish IDs) for `location_108`
+ * competitor filtering when signed in (or when `pieceSetOpt` is explicitly passed):
+ * includes all non-fossil Lost Valley fish plus fossil fish whose 5-piece collection is complete.
+ * Returns `null` for signed-out guests.
+ */
+function getActiveFossilPool(pieceSetOpt) {
+  var explicit = (pieceSetOpt instanceof Set);
+  if (!explicit && (typeof currentUser === 'undefined' || !currentUser)) {
+    return null;
+  }
+  var setRef = explicit ? pieceSetOpt : (typeof ownedFossilPieces !== 'undefined' ? ownedFossilPieces : null);
+  var pool = new Set();
+  for (var i = 0; i < allFishes.length; i++) {
+    var f = allFishes[i];
+    if (!f || !Array.isArray(f.locations) || f.locations.indexOf(LOST_VALLEY_LOCATION_KEY) === -1) continue;
+    if (!f.fossil_collection || isFossilCollectionComplete(f.fossil_collection, setRef)) {
+      pool.add(f.id);
+    }
+  }
+  return pool;
+}
+
 function clearBaitRecCache() {
   if (typeof _baitRecCache !== 'undefined' && _baitRecCache && typeof _baitRecCache.clear === 'function') {
     _baitRecCache.clear();
@@ -296,6 +346,7 @@ var filterTodayHighPrice = false;
 var filterOnlyCaught = false;
 var filterOnlyBackyard = false;
 var filterOnlyClubUnlocked = false;
+var filterOnlyFossilUnlocked = false;
 var filterOnlyBasket = false;
 var filterPlayerLevelActive = false;
 
@@ -2023,6 +2074,9 @@ function computeFishBaitRecommendations(fish, options) {
   var luckyRaftPool = ('luckyRaftPool' in opts)
     ? (opts.luckyRaftPool instanceof Set ? opts.luckyRaftPool : null)
     : getActiveLuckyRaftPool();
+  var fossilPool = ('fossilPool' in opts)
+    ? (opts.fossilPool instanceof Set ? opts.fossilPool : null)
+    : getActiveFossilPool();
   var nowCtx = opts.nowCtx || (timeMode === 'now' ? createTimeNowContext() : null);
   var lang = getLang();
 
@@ -2047,6 +2101,9 @@ function computeFishBaitRecommendations(fish, options) {
   }
   if (luckyRaftPool && locKeys.indexOf('location_12') !== -1) {
     cacheKey += '|lr:' + Array.from(luckyRaftPool).sort(function (a, b) { return a - b; }).join(',');
+  }
+  if (fossilPool && locKeys.indexOf('location_108') !== -1) {
+    cacheKey += '|fos:' + Array.from(fossilPool).sort(function (a, b) { return a - b; }).join(',');
   }
 
   var cachedRec = _baitRecCache.get(cacheKey);
@@ -2091,6 +2148,9 @@ function computeFishBaitRecommendations(fish, options) {
         }
         if (luckyRaftPool && locKey === 'location_12') {
           if (!luckyRaftPool.has(other.id)) continue;
+        }
+        if (fossilPool && locKey === 'location_108') {
+          if (!fossilPool.has(other.id)) continue;
         }
         if (timeMode === 'now') {
           if (!isFishActiveNow(other.raw_times, other.raw_dates, nowCtx)) continue;
@@ -2264,6 +2324,9 @@ function renderFishBaitsCell(fish, filterCtx) {
   var luckyRaftPool = (filterCtx && 'luckyRaftPool' in filterCtx)
     ? filterCtx.luckyRaftPool
     : getActiveLuckyRaftPool();
+  var fossilPool = (filterCtx && 'fossilPool' in filterCtx)
+    ? filterCtx.fossilPool
+    : getActiveFossilPool();
 
   var rec = computeFishBaitRecommendations(fish, {
     timeMode: timeMode,
@@ -2271,7 +2334,8 @@ function renderFishBaitsCell(fish, filterCtx) {
     filterArea: areaFilter,
     onlyUnlockedClub: hideLocked,
     backyardPool: backyardPool,
-    luckyRaftPool: luckyRaftPool
+    luckyRaftPool: luckyRaftPool,
+    fossilPool: fossilPool
   });
 
   if (!rec.spots.length) {

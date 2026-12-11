@@ -191,14 +191,8 @@ function updateBasketUI() {
     secTable.classList.toggle('basket-pick-mode', !!basketPickMode);
   }
 
-  var clubUnlockedBtn = document.getElementById('btnOnlyClubUnlocked');
-  if (clubUnlockedBtn) {
-    var showClubUnlocked = !!(currentUser && currentClubId && currentView === 'all');
-    clubUnlockedBtn.style.display = showClubUnlocked ? '' : 'none';
-    if (!showClubUnlocked && filterOnlyClubUnlocked) {
-      filterOnlyClubUnlocked = false;
-    }
-    clubUnlockedBtn.classList.toggle('active', filterOnlyClubUnlocked);
+  if (typeof updateSpecialScopeUI === 'function') {
+    updateSpecialScopeUI();
   }
 
   renderFishSelectionBar();
@@ -412,9 +406,50 @@ function toggleOnlyClubUnlocked(forceState) {
     return;
   }
   var next = (typeof forceState === 'boolean') ? forceState : !filterOnlyClubUnlocked;
-  filterOnlyClubUnlocked = next;
-  updateBasketUI();
-  applyFilters();
+  if (typeof setSpecialScopeFilter === 'function') {
+    setSpecialScopeFilter(next ? 'club' : '');
+  } else {
+    filterOnlyClubUnlocked = next;
+    updateBasketUI();
+    applyFilters();
+  }
+}
+
+function toggleOnlyFossilUnlocked(forceState) {
+  if (currentView !== 'all') return;
+  if (!currentUser) {
+    showAuthNotice(t('auth_notice_collection'));
+    return;
+  }
+  var next = (typeof forceState === 'boolean') ? forceState : !filterOnlyFossilUnlocked;
+  if (typeof setSpecialScopeFilter === 'function') {
+    setSpecialScopeFilter(next ? 'fossils' : '');
+  } else {
+    filterOnlyFossilUnlocked = next;
+    updateBasketUI();
+    applyFilters();
+  }
+}
+
+function getUnlockedFossilFishIds() {
+  if (!currentUser || !Array.isArray(allFishes)) return [];
+  var ids = [];
+  for (var i = 0; i < allFishes.length; i++) {
+    var f = allFishes[i];
+    if (f && f.fossil_collection && typeof isFossilFishUnlocked === 'function' && isFossilFishUnlocked(f)) {
+      ids.push(f.id);
+    }
+  }
+  return ids;
+}
+
+function addUnlockedFossilsToBasket() {
+  var ids = getUnlockedFossilFishIds();
+  if (!ids.length) {
+    showToast(t('basket_no_fossils_toast'), 'info');
+    return;
+  }
+  addFishesToBasket(ids, t('filter_btn_only_fossil_unlocked'));
 }
 
 function getUnlockedClubFishIds() {
@@ -937,6 +972,13 @@ function renderBasketModalContent() {
       srcBtns.push(
         '<button type="button" class="pill-btn" onclick="window.fishaoApp.addUnlockedClubToBasket()">' +
           escapeHtml(t('basket_quick_add_club')) +
+        '</button>'
+      );
+    }
+    if (currentUser && getUnlockedFossilFishIds().length > 0) {
+      srcBtns.push(
+        '<button type="button" class="pill-btn" onclick="window.fishaoApp.addUnlockedFossilsToBasket()">' +
+          escapeHtml(t('basket_quick_add_fossils')) +
         '</button>'
       );
     }

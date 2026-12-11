@@ -360,12 +360,13 @@ function closeMobileNav() {
 }
 
 function applyMorayViewChrome(isMoray) {
-  ["timeFilterGroup", "btnNow", "todayHighPriceGroup", "btnPlayerLevel", "btnOnlyCaught", "btnOnlyBackyard", "btnOnlyClubUnlocked"].forEach(function (id) {
+  ["timeFilterGroup", "btnNow", "todayHighPriceGroup", "btnPlayerLevel", "btnOnlyCaught", "specialScopeWrap"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     if (isMoray) { el.dataset.morayHidden = "1"; el.style.display = "none"; }
     else if (el.dataset.morayHidden) { delete el.dataset.morayHidden; el.style.display = ""; }
   });
+  if (isMoray && typeof closeSpecialScopeMenu === "function") closeSpecialScopeMenu();
   var resetBtn = document.getElementById("btnResetMorayCaught");
   if (resetBtn) resetBtn.style.display = isMoray ? "" : "none";
   var locGroup = document.getElementById("locationFilterGroup");
@@ -1790,6 +1791,11 @@ window.fishaoApp = {
   toggleOnlyCaught: toggleOnlyCaught,
   toggleOnlyBackyard: toggleOnlyBackyard,
   toggleOnlyClubUnlocked: typeof toggleOnlyClubUnlocked === 'function' ? toggleOnlyClubUnlocked : function () {},
+  toggleOnlyFossilUnlocked: typeof toggleOnlyFossilUnlocked === 'function' ? toggleOnlyFossilUnlocked : function () {},
+  toggleSpecialScopeMenu: typeof toggleSpecialScopeMenu === 'function' ? toggleSpecialScopeMenu : function () {},
+  setSpecialScopeFilter: typeof setSpecialScopeFilter === 'function' ? setSpecialScopeFilter : function () {},
+  toggleSpecialScopeOption: typeof toggleSpecialScopeOption === 'function' ? toggleSpecialScopeOption : function () {},
+  closeSpecialScopeMenu: typeof closeSpecialScopeMenu === 'function' ? closeSpecialScopeMenu : function () {},
   toggleOnlyBasket: typeof toggleOnlyBasket === 'function' ? toggleOnlyBasket : function () {},
   onBasketFabClick: typeof onBasketFabClick === 'function' ? onBasketFabClick : function () {},
   openBasketModal: typeof openBasketModal === 'function' ? openBasketModal : function () {},
@@ -1807,6 +1813,7 @@ window.fishaoApp = {
   clearFishBasket: typeof clearFishBasket === 'function' ? clearFishBasket : function () {},
   addOwnBackyardToBasket: typeof addOwnBackyardToBasket === 'function' ? addOwnBackyardToBasket : function () {},
   addUnlockedClubToBasket: typeof addUnlockedClubToBasket === 'function' ? addUnlockedClubToBasket : function () {},
+  addUnlockedFossilsToBasket: typeof addUnlockedFossilsToBasket === 'function' ? addUnlockedFossilsToBasket : function () {},
   addFilteredFishesToBasket: typeof addFilteredFishesToBasket === 'function' ? addFilteredFishesToBasket : function () {},
   openPlayerBackyardInFishdex: typeof openPlayerBackyardInFishdex === 'function' ? openPlayerBackyardInFishdex : function () {},
   addPlayerBackyardToBasket: typeof addPlayerBackyardToBasket === 'function' ? addPlayerBackyardToBasket : function () {},
@@ -1978,6 +1985,7 @@ window.fishaoApp = {
   resetGuideFossilFilters: typeof resetGuideFossilFilters === 'function' ? resetGuideFossilFilters : function () {},
   toggleOwnedFossilPiece: typeof toggleOwnedFossilPiece === 'function' ? toggleOwnedFossilPiece : function () {},
   toggleOwnedFossilCollection: typeof toggleOwnedFossilCollection === 'function' ? toggleOwnedFossilCollection : function () {},
+  openUnlockedFossilsInFishdex: typeof openUnlockedFossilsInFishdex === 'function' ? openUnlockedFossilsInFishdex : function () {},
   openGuideSnapshotModal: typeof openGuideSnapshotModal === 'function' ? openGuideSnapshotModal : function () {},
   selectGuideSnapshotLang: typeof selectGuideSnapshotLang === 'function' ? selectGuideSnapshotLang : function () {},
   closeGuideSnapshotModal: typeof closeGuideSnapshotModal === 'function' ? closeGuideSnapshotModal : function () {},
@@ -1999,6 +2007,7 @@ window.fishaoApp = {
   setModalBaitAdvisorTimeMode: setModalBaitAdvisorTimeMode,
   toggleModalBaitAdvisorBackyard: toggleModalBaitAdvisorBackyard,
   toggleModalBaitAdvisorLuckyRaft: typeof toggleModalBaitAdvisorLuckyRaft === 'function' ? toggleModalBaitAdvisorLuckyRaft : function () {},
+  toggleModalBaitAdvisorFossils: typeof toggleModalBaitAdvisorFossils === 'function' ? toggleModalBaitAdvisorFossils : function () {},
   toggleOtherBaitsVisibility: toggleOtherBaitsVisibility,
   toggleModalBaitAdvisorInfo: toggleModalBaitAdvisorInfo,
   toggleModalBaitCompetitors: toggleModalBaitCompetitors,

@@ -421,6 +421,7 @@ function formatRarityPercent(factor) {
 var modalBaitAdvisorTimeMode = 'now'; // 'now' | 'overlap'
 var modalBaitAdvisorOnlyMyBackyard = true;
 var modalBaitAdvisorOnlyMyLuckyRaft = true;
+var modalBaitAdvisorOnlyMyFossils = true;
 var modalBaitExpandedKeys = {};
 var modalBaitInfoOpen = false;
 
@@ -488,6 +489,15 @@ function toggleModalBaitAdvisorBackyard() {
 
 function toggleModalBaitAdvisorLuckyRaft() {
   modalBaitAdvisorOnlyMyLuckyRaft = !modalBaitAdvisorOnlyMyLuckyRaft;
+  if (selectedModalFishId) {
+    var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+    var rec = renderModalBaitAdvisor(selectedModalFishId);
+    if (fishObj) renderModalHeaderBaits(fishObj, rec);
+  }
+}
+
+function toggleModalBaitAdvisorFossils() {
+  modalBaitAdvisorOnlyMyFossils = !modalBaitAdvisorOnlyMyFossils;
   if (selectedModalFishId) {
     var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
     var rec = renderModalBaitAdvisor(selectedModalFishId);
@@ -590,10 +600,19 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     ? availableLuckyRaftPool
     : null;
 
+  var isLostValleyLocFish = Array.isArray(fish.locations) && fish.locations.indexOf('location_108') !== -1;
+  var availableFossilPool = (isLostValleyLocFish && typeof getActiveFossilPool === 'function')
+    ? getActiveFossilPool()
+    : null;
+  var activeFossilPool = (availableFossilPool && modalBaitAdvisorOnlyMyFossils)
+    ? availableFossilPool
+    : null;
+
   var rec = precomputedRec || computeFishBaitRecommendations(fish, {
     timeMode: modalBaitAdvisorTimeMode,
     backyardPool: activeBackyardPool,
-    luckyRaftPool: activeLuckyRaftPool
+    luckyRaftPool: activeLuckyRaftPool,
+    fossilPool: activeFossilPool
   });
   if (!rec || !rec.spots || rec.spots.length === 0) {
     box.style.display = "none";
@@ -633,6 +652,13 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       escapeHtml(t('advisor_mode_lucky_raft')) +
     '</button>';
   }
+  if (availableFossilPool) {
+    modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (modalBaitAdvisorOnlyMyFossils ? ' active' : '') + '"' +
+      ' title="' + escapeHtml(t('advisor_mode_fossils_title')) + '"' +
+      ' onclick="window.fishaoApp.toggleModalBaitAdvisorFossils()">' +
+      escapeHtml(t('advisor_mode_fossils')) +
+    '</button>';
+  }
   modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (isNowActive ? ' active' : '') + '"' +
     ' title="' + escapeHtml(t('advisor_mode_now_title')) + '"' +
     ' onclick="window.fishaoApp.setModalBaitAdvisorTimeMode(\'now\')">' +
@@ -648,6 +674,12 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       typeof requiresLuckyRaftUnlock === 'function' && requiresLuckyRaftUnlock(fish) &&
       typeof isLuckyRaftFishUnlocked === 'function' && !isLuckyRaftFishUnlocked(fish)) {
     luckyRaftLockWarnHtml = '<div class="bait-advisor-lock-warn">🔒 ' + escapeHtml(t('advisor_lucky_raft_locked_warn')) + '</div>';
+  }
+  var fossilLockWarnHtml = '';
+  if (typeof currentUser !== 'undefined' && currentUser &&
+      typeof requiresFossilUnlock === 'function' && requiresFossilUnlock(fish) &&
+      typeof isFossilFishUnlocked === 'function' && !isFossilFishUnlocked(fish)) {
+    fossilLockWarnHtml = '<div class="bait-advisor-lock-warn">🔒 ' + escapeHtml(t('advisor_fossil_locked_warn')) + '</div>';
   }
 
   var topTipHtml = '';
@@ -804,6 +836,7 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     '</div>' +
     infoBoxHtml +
     luckyRaftLockWarnHtml +
+    fossilLockWarnHtml +
     nowWarnHtml +
     topTipHtml +
     '<div class="bait-advisor-spots-grid">' + spotsHtml + '</div>';

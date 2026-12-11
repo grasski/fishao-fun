@@ -1324,14 +1324,23 @@
               style="display: none;"
               data-i18n="filter_btn_only_caught" data-i18n-title="filter_btn_only_caught_title"
               title="Zobrazit pouze ryby, které už máš chycené">✅ Pouze chycené</button>
-            <button type="button" class="pill-btn" id="btnOnlyBackyard" onclick="window.fishaoApp.toggleOnlyBackyard()"
-              style="display: none;"
-              data-i18n="filter_btn_only_backyard" data-i18n-title="filter_btn_only_backyard_title"
-              title="Zobrazit pouze ryby, které máš nasazené za domem">🏡 Mám za domem</button>
-            <button type="button" class="pill-btn" id="btnOnlyClubUnlocked" onclick="window.fishaoApp.toggleOnlyClubUnlocked()"
-              style="display: none;"
-              data-i18n="filter_btn_only_club_unlocked" data-i18n-title="filter_btn_only_club_unlocked_title"
-              title="Zobrazit pouze klubové ryby odemčené ve tvém klubu">🏆 V klubu</button>
+            <div class="special-scope-wrap" id="specialScopeWrap" style="display: none;">
+              <button type="button" class="pill-btn pill-btn-scope" id="btnSpecialScope"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="specialScopeMenu"
+                onclick="window.fishaoApp.toggleSpecialScopeMenu(event)"
+                data-i18n-title="filter_btn_special_scope_title"
+                title="Vybrat filtr vlastních odemčených ryb (za domem, v klubu, fosilie)">
+                <span class="scope-btn-icon" id="btnSpecialScopeIcon" aria-hidden="true">🔓</span>
+                <span class="scope-btn-text" id="btnSpecialScopeText" data-i18n="filter_btn_special_scope">Moje odemčené</span>
+                <span class="scope-btn-clear" id="btnSpecialScopeClear" role="button" tabindex="0"
+                  style="display: none;"
+                  onclick="event.stopPropagation(); window.fishaoApp.setSpecialScopeFilter('')"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();window.fishaoApp.setSpecialScopeFilter('');}"
+                  data-i18n-title="filter_scope_clear_title" data-i18n-aria-label="filter_scope_clear_title"
+                  title="Zrušit filtr odemčených ryb" aria-label="Zrušit filtr odemčených ryb">×</span>
+              </button>
+              <div class="special-scope-menu" id="specialScopeMenu" role="menu" aria-labelledby="btnSpecialScope"></div>
+            </div>
           </div>
         </div>
       </div>

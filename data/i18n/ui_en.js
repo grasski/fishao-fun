@@ -1402,7 +1402,26 @@
       "backyard_btn_add_title": "Add fish to your backyard pond",
       "backyard_btn_remove_title": "Remove fish from your backyard pond",
       "modal_btn_lucky_raft_no": "Unlock",
-      "modal_btn_lucky_raft_yes": "Unlocked ✓"
+      "modal_btn_lucky_raft_yes": "Unlocked ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Unlocked fossils",
+      "filter_btn_only_fossil_unlocked_title": "Show only fish whose fossil collection is complete",
+      "filter_note_only_fossil_unlocked": "🦴 Unlocked fossils",
+      "basket_quick_add_fossils": "🦴 + Unlocked fossils",
+      "basket_no_fossils_toast": "You don't have any completely unlocked fossil fish yet.",
+      "advisor_mode_fossils": "🦴 Unlocked only",
+      "advisor_mode_fossils_title": "Only include base Lost Valley fish and fossil fish with a completed collection (5/5)",
+      "advisor_fossil_locked_warn": "This fossil fish is not unlocked yet (missing A–E pieces). Chances below show what to expect once unlocked.",
+      "loc_btn_fossils_progress": "Fossils {unlocked}/{total}",
+      "loc_btn_fossils_open": "Fossil Collection",
+      "guide_fossil_open_unlocked_fishdex": "📋 Unlocked in Fishdex ({count})",
+      "filter_btn_special_scope": "My unlocked",
+      "filter_btn_special_scope_title": "Choose a filter for your unlocked fish (backyard, club, fossils)",
+      "filter_scope_menu_header": "Filter unlocked fish",
+      "filter_scope_clear_title": "Clear unlocked fish filter",
+      "filter_scope_reset": "Clear filter",
+      "filter_scope_desc_backyard": "Fish bred in your backyard pond",
+      "filter_scope_desc_club": "Unlocked in your club pond",
+      "filter_scope_desc_fossils": "Completed fossil sets (5/5)"
 };
 
   if (typeof window !== 'undefined') {

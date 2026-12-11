@@ -390,6 +390,8 @@ function computeLocationsData() {
     var seasonalCount = 0;
     var luckyRaftUnlockedCount = 0;
     var luckyRaftUnlockableTotal = 0;
+    var fossilUnlockedCount = 0;
+    var fossilUnlockableTotal = 0;
 
     locFishes.forEach(function (f) {
       var isCaught = (typeof caughtFishIds !== 'undefined' && caughtFishIds.has(f.id));
@@ -405,10 +407,20 @@ function computeLocationsData() {
         }
       }
 
+      var isLockedFossil = false;
+      if (locKey === 'location_108' && typeof requiresFossilUnlock === 'function' && requiresFossilUnlock(f)) {
+        fossilUnlockableTotal++;
+        if (isLoggedInForLoc && typeof isFossilFishUnlocked === 'function' && isFossilFishUnlocked(f)) {
+          fossilUnlockedCount++;
+        } else if (isLoggedInForLoc) {
+          isLockedFossil = true;
+        }
+      }
+
       var isNow = (typeof isFishActiveNow === 'function')
         ? isFishActiveNow(f.raw_times, f.raw_dates)
         : false;
-      if (isNow && !isLockedLuckyRaft) {
+      if (isNow && !isLockedLuckyRaft && !isLockedFossil) {
         bitingFishes.push(f);
         if (!isCaught) missingBitingFishes.push(f);
       }
@@ -469,6 +481,8 @@ function computeLocationsData() {
       seasonalCount: seasonalCount,
       luckyRaftUnlockedCount: luckyRaftUnlockedCount,
       luckyRaftUnlockableTotal: luckyRaftUnlockableTotal,
+      fossilUnlockedCount: fossilUnlockedCount,
+      fossilUnlockableTotal: fossilUnlockableTotal,
       areas: areas
     };
   });
@@ -785,6 +799,14 @@ function renderLocationsView() {
         : t('loc_btn_lucky_raft_open');
       actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.switchView(\'lucky_raft\')">🎡 ' +
         escapeHtml(lrBtnLabel) + '</button>';
+    }
+
+    if (loc.locKey === 'location_108' && loc.fossilUnlockableTotal > 0) {
+      var fosBtnLabel = isLoggedIn
+        ? t('loc_btn_fossils_progress', { unlocked: loc.fossilUnlockedCount, total: loc.fossilUnlockableTotal })
+        : t('loc_btn_fossils_open');
+      actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.switchView(\'guide_fossils\')">🦴 ' +
+        escapeHtml(fosBtnLabel) + '</button>';
     }
 
     var isLocLocked = Boolean(loc.lockState && loc.lockState.isLocked);

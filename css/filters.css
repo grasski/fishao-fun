@@ -468,6 +468,244 @@ select.filter-control option {
   color: #fff;
 }
 
+/* Unified unlocked-fish scope selector (Backyard / Club / Fossils) */
+.special-scope-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.pill-btn-scope {
+  position: relative;
+  gap: 5px;
+  padding: 0 11px;
+  height: 30px;
+  border-color: rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(21, 30, 48, 0.96));
+  color: #cbd5e1;
+}
+.pill-btn-scope.active {
+  padding-right: 28px;
+}
+.pill-btn-scope:hover,
+.special-scope-wrap.open .pill-btn-scope {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(30, 41, 59, 0.98));
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #fff;
+}
+.pill-btn-scope .scope-btn-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.pill-btn-scope .scope-btn-clear:hover {
+  background: rgba(255, 255, 255, 0.36);
+  transform: translateY(-50%) scale(1.08);
+}
+.pill-btn-scope.active.scope-backyard {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  border-color: #34d399 !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+.pill-btn-scope.active.scope-club {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+  border-color: #fbbf24 !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.32);
+}
+.pill-btn-scope.active.scope-fossils {
+  background: linear-gradient(135deg, #c2410c 0%, #9a3412 100%) !important;
+  border-color: #fb923c !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
+}
+
+.special-scope-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  min-width: 268px;
+  max-width: min(310px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: 0 16px 38px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backdrop-filter: blur(10px);
+  z-index: var(--z-dropdown, 200);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top left;
+  transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.16s ease;
+}
+.special-scope-menu.align-right {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+.special-scope-wrap.open .special-scope-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.special-scope-menu-header {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 8px 3px;
+}
+.special-scope-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.42);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.special-scope-option:hover {
+  background: rgba(51, 65, 85, 0.65);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #fff;
+}
+.special-scope-option.active {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #fff;
+}
+.special-scope-option.opt-backyard.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+.special-scope-option.opt-club.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+.special-scope-option.opt-fossils.active {
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(251, 146, 60, 0.5);
+}
+.special-scope-opt-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.special-scope-option.opt-backyard .special-scope-opt-icon {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.28);
+}
+.special-scope-option.opt-club .special-scope-opt-icon {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.28);
+}
+.special-scope-option.opt-fossils .special-scope-opt-icon {
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(251, 146, 60, 0.28);
+}
+.special-scope-opt-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+.special-scope-opt-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: inherit;
+  line-height: 1.25;
+}
+.special-scope-opt-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.special-scope-opt-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.special-scope-opt-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+.special-scope-option.active .special-scope-opt-count {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.special-scope-opt-check {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+.special-scope-option.opt-backyard .special-scope-opt-check { color: #34d399; }
+.special-scope-option.opt-club .special-scope-opt-check { color: #fbbf24; }
+.special-scope-option.opt-fossils .special-scope-opt-check { color: #fb923c; }
+.special-scope-reset {
+  margin-top: 2px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.26);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.special-scope-reset:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
 /* Clean pill buttons */
 .pill-btn {
   background: #151e30;
@@ -554,8 +792,7 @@ select.filter-control option {
 #filterCard.market-mode #btnNow,
 #filterCard.market-mode #btnBestChance,
 #filterCard.market-mode #btnPlayerLevel,
-#filterCard.market-mode #btnOnlyBackyard,
-#filterCard.market-mode #btnOnlyClubUnlocked {
+#filterCard.market-mode #specialScopeWrap {
   display: none !important;
 }
 
@@ -609,8 +846,7 @@ select.filter-control option {
 #filterCard.lucky-raft-mode #todayHighPriceGroup,
 #filterCard.lucky-raft-mode #btnPlayerLevel,
 #filterCard.lucky-raft-mode #btnOnlyCaught,
-#filterCard.lucky-raft-mode #btnOnlyBackyard,
-#filterCard.lucky-raft-mode #btnOnlyClubUnlocked {
+#filterCard.lucky-raft-mode #specialScopeWrap {
   display: none !important;
 }
 

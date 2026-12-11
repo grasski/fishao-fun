@@ -1402,7 +1402,26 @@
       "backyard_btn_add_title": "Vis toevoegen aan je achtertuinvijver",
       "backyard_btn_remove_title": "Vis verwijderen uit je achtertuinvijver",
       "modal_btn_lucky_raft_no": "Ontgrendelen",
-      "modal_btn_lucky_raft_yes": "Ontgrendeld ✓"
+      "modal_btn_lucky_raft_yes": "Ontgrendeld ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Ontgrendelde fossielen",
+      "filter_btn_only_fossil_unlocked_title": "Toon alleen vissen waarvan de fossielcollectie compleet is",
+      "filter_note_only_fossil_unlocked": "🦴 Ontgrendelde fossielen",
+      "basket_quick_add_fossils": "🦴 + Ontgrendelde fossielen",
+      "basket_no_fossils_toast": "Je hebt nog geen volledig ontgrendelde fossielvissen.",
+      "advisor_mode_fossils": "🦴 Alleen ontgrendeld",
+      "advisor_mode_fossils_title": "Alleen basisvissen in Lost Valley en fossielvissen met een complete collectie (5/5) meenemen",
+      "advisor_fossil_locked_warn": "Deze fossielvis is nog niet ontgrendeld (delen A–E ontbreken). De kansen hieronder tonen de waarde zodra je hem ontgrendelt.",
+      "loc_btn_fossils_progress": "Fossielen {unlocked}/{total}",
+      "loc_btn_fossils_open": "Fossielcollectie",
+      "guide_fossil_open_unlocked_fishdex": "📋 Ontgrendeld in Fishdex ({count})",
+      "filter_btn_special_scope": "Mijn ontgrendeld",
+      "filter_btn_special_scope_title": "Kies een filter voor je ontgrendelde vissen (achtertuin, club, fossielen)",
+      "filter_scope_menu_header": "Ontgrendelde vissen filteren",
+      "filter_scope_clear_title": "Filter voor ontgrendelde vissen wissen",
+      "filter_scope_reset": "Filter wissen",
+      "filter_scope_desc_backyard": "Vissen in je achtertuinvijver",
+      "filter_scope_desc_club": "Ontgrendeld in je clubvijver",
+      "filter_scope_desc_fossils": "Complete fossielsets (5/5)"
 };
 
   if (typeof window !== 'undefined') {

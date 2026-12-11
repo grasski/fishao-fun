@@ -628,3 +628,162 @@ test('Lucky Raft unlock rules, #75 exception, Bait Advisor & Active-Player Tools
   assert.equal(locDataTwo.luckyRaftUnlockedCount, 2);
   assert.equal(locDataTwo.bitingFishes.length, 3, '#75 + #800 + #806 should count as biting on Lucky Raft');
 });
+
+test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Basket consistently', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/locations.js');
+  load('js/calendar.js');
+  load('js/guide.js');
+  load('js/basket.js');
+  load('js/tools.js');
+
+  const completePieces = (colId) => ['A', 'B', 'C', 'D', 'E'].map((l) => `${colId}:${l}`);
+
+  // Non-fossil Lost Valley fish (#300) never requires fossil unlock
+  assert.equal(ctx.requiresFossilUnlock(300), false);
+  assert.equal(ctx.isFossilFishUnlocked(300, new Set()), true);
+
+  // Fossil fish #309 (collection 39) requires all 5 pieces A-E
+  assert.equal(ctx.requiresFossilUnlock(309), true);
+  assert.equal(ctx.isFossilFishUnlocked(309, new Set(['39:A', '39:B', '39:C', '39:D'])), false);
+  assert.equal(ctx.isFossilFishUnlocked(309, new Set(completePieces(39))), true);
+
+  // Guest gets null pool (full competition); signed-in user gets 9 base fish + completed fossils
+  ctx.currentUser = null;
+  ctx.ownedFossilPieces = new Set();
+  assert.equal(ctx.getActiveFossilPool(), null);
+
+  ctx.currentUser = { uid: 'test-user' };
+  const basePool = ctx.getActiveFossilPool();
+  assert.ok(basePool instanceof Set);
+  assert.equal(basePool.size, 9, 'Expected 9 non-fossil Lost Valley fish when 0 fossils are completed');
+  assert.equal(basePool.has(300), true);
+  assert.equal(basePool.has(309), false);
+
+  // Unlock #309 (col 39) and #310 (col 35)
+  ctx.ownedFossilPieces = new Set([...completePieces(39), ...completePieces(35)]);
+  const twoPool = ctx.getActiveFossilPool();
+  assert.equal(twoPool.size, 11);
+  assert.equal(twoPool.has(309), true);
+  assert.equal(twoPool.has(310), true);
+  assert.equal(twoPool.has(311), false);
+
+  // Basket helper returns only completed fossil fish IDs
+  const unlockedIds = Array.from(ctx.getUnlockedFossilFishIds()).sort((a, b) => a - b);
+  assert.deepEqual(unlockedIds, [309, 310]);
+
+  // Bait Advisor on location_108 respects unlocked fossil pool
+  const f309 = ctx.getFishById(309);
+  ctx.ownedFossilPieces = new Set(completePieces(39));
+  ctx.clearBaitRecCache();
+  const recOne = ctx.computeFishBaitRecommendations(f309, { filterLoc: 'location_108', timeMode: 'overlap' });
+  const preOne = recOne.spots[0].baits.find((b) => b.bait === 'prehistoric');
+  assert.equal(preOne.competitorCount, 0, 'With only #309 unlocked, #309 has 0 prehistoric competitors in Pond 2');
+
+  ctx.ownedFossilPieces = new Set([...completePieces(39), ...completePieces(35), ...completePieces(36)]);
+  ctx.clearBaitRecCache();
+  const recThree = ctx.computeFishBaitRecommendations(f309, { filterLoc: 'location_108', timeMode: 'overlap' });
+  const preThree = recThree.spots[0].baits.find((b) => b.bait === 'prehistoric');
+  assert.equal(preThree.competitorCount, 2, 'With #309, #310, #311 unlocked, #309 has 2 prehistoric competitors');
+
+  // Active-Player Tools (Session Planner & Profit Calculator) exclude locked fossil fish, keep 9 base fish
+  ctx.caughtFishIds = new Set();
+  ctx.shinyFishIds = new Set();
+  ctx.ownedFossilPieces = new Set();
+  ctx.invalidateToolsOptionsCache();
+  const planLocked = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_108']),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.equal(planLocked.wantedActiveCount, 9, 'Only 9 base Lost Valley fish should be active with 0 fossils completed');
+
+  ctx.ownedFossilPieces = new Set([...completePieces(39), ...completePieces(35)]);
+  ctx.invalidateToolsOptionsCache();
+  const planUnlocked = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_108']),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.equal(planUnlocked.wantedActiveCount, 11, '9 base + 2 unlocked fossil fish should be active in Session Planner');
+
+  // Profit Calculator on location_108 only counts base + unlocked fossil fish
+  const todayISO = new Date().toISOString().slice(0, 10);
+  ctx.priceHistory = {
+    '300': [{ date: todayISO, price: 100, count: 1 }],
+    '309': [{ date: todayISO, price: 250, count: 1 }],
+    '310': [{ date: todayISO, price: 9999, count: 1 }] // locked when only col 39 unlocked
+  };
+  ctx._priceDataVersion = (ctx._priceDataVersion || 0) + 1;
+  ctx.ownedFossilPieces = new Set();
+  ctx.invalidateToolsOptionsCache();
+  const profitNone = ctx.computeProfitRanking({
+    locSet: new Set(['location_108']),
+    includeFcBaits: true,
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  assert.equal(profitNone.rows.some((r) => r.option.bait === 'prehistoric'), false, 'Prehistoric bait must not appear with 0 fossils unlocked');
+
+  ctx.ownedFossilPieces = new Set(completePieces(39));
+  ctx.invalidateToolsOptionsCache();
+  const profitOne = ctx.computeProfitRanking({
+    locSet: new Set(['location_108']),
+    includeFcBaits: true,
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  assert.equal(profitOne.rows.some((r) => r.option.bait === 'prehistoric'), true, 'Prehistoric bait should appear once #309 fossil is unlocked');
+
+  // Locations Overview on location_108 tracks fossil progress and excludes locked fossils from biting count
+  ctx.ownedFossilPieces = new Set();
+  const locLocked = ctx.computeLocationsData().find((l) => l.locKey === 'location_108');
+  assert.equal(locLocked.total, 54);
+  assert.equal(locLocked.fossilUnlockableTotal, 45);
+  assert.equal(locLocked.fossilUnlockedCount, 0);
+  assert.equal(locLocked.bitingFishes.length, 9, 'Only 9 base fish should count as biting on Lost Valley with 0 fossils unlocked');
+
+  ctx.ownedFossilPieces = new Set([...completePieces(39), ...completePieces(35)]);
+  const locTwo = ctx.computeLocationsData().find((l) => l.locKey === 'location_108');
+  assert.equal(locTwo.fossilUnlockedCount, 2);
+  assert.equal(locTwo.bitingFishes.length, 11, '9 base + 2 unlocked fossil fish should count as biting on Lost Valley');
+
+  // Unified special scope selector enforces mutual exclusivity (backyard / club / fossils)
+  load('js/filters.js');
+  ctx.currentView = 'all';
+  ctx.currentUser = { uid: 'test-user' };
+  ctx.currentClubId = 'club-1';
+  ctx.applyFilters = () => {};
+
+  ctx.setSpecialScopeFilter('backyard', { skipRender: true });
+  assert.equal(ctx.getActiveSpecialScope(), 'backyard');
+  assert.equal(ctx.filterOnlyBackyard, true);
+  assert.equal(ctx.filterOnlyClubUnlocked, false);
+  assert.equal(ctx.filterOnlyFossilUnlocked, false);
+
+  ctx.setSpecialScopeFilter('club', { skipRender: true });
+  assert.equal(ctx.getActiveSpecialScope(), 'club');
+  assert.equal(ctx.filterOnlyBackyard, false);
+  assert.equal(ctx.filterOnlyClubUnlocked, true);
+  assert.equal(ctx.filterOnlyFossilUnlocked, false);
+
+  ctx.setSpecialScopeFilter('fossils', { skipRender: true });
+  assert.equal(ctx.getActiveSpecialScope(), 'fossils');
+  assert.equal(ctx.filterOnlyBackyard, false);
+  assert.equal(ctx.filterOnlyClubUnlocked, false);
+  assert.equal(ctx.filterOnlyFossilUnlocked, true);
+
+  // Clicking the active option again clears it back to all fish
+  ctx.toggleSpecialScopeOption('fossils');
+  assert.equal(ctx.getActiveSpecialScope(), '');
+  assert.equal(ctx.filterOnlyFossilUnlocked, false);
+});

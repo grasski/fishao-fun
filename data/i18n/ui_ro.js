@@ -1414,7 +1414,26 @@
       "backyard_btn_add_title": "Adaugă peștele în iazul din spatele casei",
       "backyard_btn_remove_title": "Elimină peștele din iazul din spatele casei",
       "modal_btn_lucky_raft_no": "Deblochează",
-      "modal_btn_lucky_raft_yes": "Deblocat ✓"
+      "modal_btn_lucky_raft_yes": "Deblocat ✓",
+      "filter_btn_only_fossil_unlocked": "🦴 Fosile deblocate",
+      "filter_btn_only_fossil_unlocked_title": "Afișează doar peștii cu colecția de fosile completă",
+      "filter_note_only_fossil_unlocked": "🦴 Fosile deblocate",
+      "basket_quick_add_fossils": "🦴 + Fosile deblocate",
+      "basket_no_fossils_toast": "Nu ai încă niciun pește fosil complet deblocat.",
+      "advisor_mode_fossils": "🦴 Doar deblocați",
+      "advisor_mode_fossils_title": "Include în Valea Pierdută doar peștii de bază și peștii fosili cu colecția completă (5/5)",
+      "advisor_fossil_locked_warn": "Acest pește fosil nu este încă deblocat (lipsesc piese A–E). Șansele de mai jos arată estimarea după deblocare.",
+      "loc_btn_fossils_progress": "Fosile {unlocked}/{total}",
+      "loc_btn_fossils_open": "Colecția de fosile",
+      "guide_fossil_open_unlocked_fishdex": "📋 Deblocați în Fishdex ({count})",
+      "filter_btn_special_scope": "Deblocații mei",
+      "filter_btn_special_scope_title": "Alege un filtru pentru peștii deblocați (spatele casei, club, fosile)",
+      "filter_scope_menu_header": "Filtrează peștii deblocați",
+      "filter_scope_clear_title": "Șterge filtrul pentru pești deblocați",
+      "filter_scope_reset": "Șterge filtrul",
+      "filter_scope_desc_backyard": "Pești din iazul din spatele casei",
+      "filter_scope_desc_club": "Deblocați în zona clubului",
+      "filter_scope_desc_fossils": "Colecții de fosile complete (5/5)"
 };
 
   if (typeof window !== 'undefined') {
