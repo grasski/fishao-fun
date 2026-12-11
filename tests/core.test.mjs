@@ -224,6 +224,7 @@ test('URL route parser handles #club vs #club-fishes, fish, shop, and decoration
   assert.equal(testRoute('#club-fishes').tab, 'club');
   assert.equal(testRoute('#fish-42').fishId, 42);
   assert.deepEqual(JSON.parse(JSON.stringify(testRoute('#shop-bait-7').shopItem)), { kind: 'bait', id: 7 });
+  assert.deepEqual(JSON.parse(JSON.stringify(testRoute('#shop-energy-5').shopItem)), { kind: 'energy', id: 5 });
   assert.deepEqual(JSON.parse(JSON.stringify(testRoute('#decoration-15').shopItem)), { kind: 'decoration', id: 15 });
   assert.equal(testRoute('', '?tab=moray').tab, 'moray');
   assert.equal(testRoute('#guide_fossils').tab, 'guide_fossils');
@@ -326,6 +327,23 @@ test('Guide shop bait per-cast price calculation and formatting', () => {
   const fbNoUsesHtml = ctx.formatShopPriceFbHtml(150);
   assert.ok(fbNoUsesHtml.includes('150 FB'));
   assert.ok(!fbNoUsesHtml.includes('guide-sub-meta'));
+
+  // Energy shop packs (#34)
+  assert.deepEqual(
+    Array.from(ctx.GUIDE_SHOP_DATA.energy, (e) => [e.energy, e.fb]),
+    [[5, 35], [15, 100], [30, 185], [60, 340], [100, 525]]
+  );
+  const energyFbHtml = ctx.formatShopPriceFbHtml(525, 100, 'guide_shop_fb_per_energy');
+  assert.ok(energyFbHtml.includes('525 FB'));
+  assert.ok(energyFbHtml.includes('5,25 FB / 1 energie') || energyFbHtml.includes('5.25 FB / 1 energie'));
+  assert.equal(ctx.findShopEntryByKindAndId('energy', 5).item.fb, 525);
+  assert.equal(ctx.getEnergyPackDiscount(ctx.GUIDE_SHOP_DATA.energy[0]).vsPrevPct, null);
+  assert.ok(Math.abs(ctx.getEnergyPackDiscount(ctx.GUIDE_SHOP_DATA.energy[1]).vsPrevPct - 4.7619) < 0.01);
+  assert.ok(Math.abs(ctx.getEnergyPackDiscount(ctx.GUIDE_SHOP_DATA.energy[4]).vsPrevPct - 7.3529) < 0.01);
+  assert.ok(Math.abs(ctx.getEnergyPackDiscount(ctx.GUIDE_SHOP_DATA.energy[4]).vsFirstPct - 25) < 0.01);
+  const energyDiscHtml = ctx.formatShopEnergyDiscountHtml(ctx.GUIDE_SHOP_DATA.energy[4]);
+  assert.ok(energyDiscHtml.includes('-7,4 %') || energyDiscHtml.includes('-7.4 %'));
+  assert.ok(energyDiscHtml.includes('celkem -25 %'));
 });
 
 test('Active player tools access gate, session planner (#25) and profit calculator (#26)', () => {

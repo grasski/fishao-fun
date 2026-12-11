@@ -540,6 +540,21 @@
   cursor: pointer;
 }
 
+.guide-table-card.is-energy-table {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.guide-table-card.is-energy-table tbody tr {
+  cursor: default;
+}
+
+.guide-table-card.is-energy-table table th,
+.guide-table-card.is-energy-table table td {
+  padding: 8px 12px;
+}
+
 .shop-img-box {
   width: 56px;
   height: 56px;
@@ -557,6 +572,36 @@
 .shop-img-box.is-rod {
   width: 72px;
   height: 72px;
+}
+
+.shop-img-box.is-energy {
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.16) 72%, rgba(12, 18, 30, 0.85));
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.shop-energy-svg {
+  width: 38px;
+  height: 38px;
+  color: #38bdf8;
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 12px rgba(14, 165, 233, 0.65));
+  display: block;
+}
+
+.shop-detail-hero .shop-energy-svg {
+  width: 48px;
+  height: 48px;
+}
+
+.shop-cat-energy-svg {
+  width: 15px;
+  height: 15px;
+  color: #38bdf8;
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85));
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
 .shop-img {

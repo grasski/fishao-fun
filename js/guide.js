@@ -144,6 +144,13 @@ var GUIDE_SHOP_DATA = {
     { id: 16, typeId: 18, param: { duration_min: 15, chance_multiply: 4 }, fc: 5, fb: -1, reqLvl: 0 },
     { id: 17, typeId: 23, param: { duration_min: 10, power_multiply: 1.25 }, fc: 7, fb: -1, reqLvl: 0 },
     { id: 18, typeId: 23, param: { duration_min: 15, power_multiply: 1.5 }, fc: 12, fb: -1, reqLvl: 0 }
+  ],
+  energy: [
+    { id: 1, energy: 5, fc: -1, fb: 35 },
+    { id: 2, energy: 15, fc: -1, fb: 100 },
+    { id: 3, energy: 30, fc: -1, fb: 185 },
+    { id: 4, energy: 60, fc: -1, fb: 340 },
+    { id: 5, energy: 100, fc: -1, fb: 525 }
   ]
 };
 
@@ -420,7 +427,7 @@ if (typeof window !== 'undefined') {
 }
 
 var currentGuideSubTab = 'tree'; // 'tree' | 'line' | 'shop' | 'decorations' | 'fossils'
-var guideShopCategory = 'baits'; // 'baits' | 'rods' | 'bobbers' | 'resources'
+var guideShopCategory = 'baits'; // 'baits' | 'rods' | 'bobbers' | 'resources' | 'energy'
 var guideShopSearchQuery = '';
 var guideShopFbOnly = false;
 var guideShopBaitCategoryFilter = '';
@@ -1505,12 +1512,21 @@ function getShopItemTextSafe(key, fallback) {
   return fallback !== undefined ? fallback : key;
 }
 
+function renderEnergyBoltSvg(cls) {
+  return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="#38bdf8" stroke="#bae6fd" stroke-width="0.6" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M13.2 2L4.5 13.4h6.1L9.6 22l9.9-12.2h-6.3L13.2 2z" fill="#38bdf8"/>' +
+  '</svg>';
+}
+
 function renderShopItemImage(kind, id, altText) {
   if (kind === 'decoration') {
     var decSrc = 'https://play.fishao.net/data/image/private_house/graphics_128x128_' + id + '.png';
     return '<div class="shop-img-box is-decoration">' +
       '<img src="' + escapeHtml(decSrc) + '" alt="' + escapeHtml(altText) + '" class="shop-img" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';">' +
     '</div>';
+  }
+  if (kind === 'energy') {
+    return '<div class="shop-img-box is-energy" aria-hidden="true">' + renderEnergyBoltSvg('shop-energy-svg') + '</div>';
   }
   var localSrc = '/images/shop_' + kind + '_' + id + '.webp';
   var remoteMap = {
@@ -1550,13 +1566,13 @@ function formatShopPriceFcHtml(fcVal, usesVal) {
   return badge;
 }
 
-function formatShopPriceFbHtml(fbVal, usesVal) {
+function formatShopPriceFbHtml(fbVal, usesVal, perUnitKey) {
   var fb = Number(fbVal);
   if (!isFinite(fb) || fb <= 0) return '<span class="guide-muted-dash">—</span>';
   var badge = '<span class="shop-fb-badge">' + formatGuideInt(fb) + ' FB</span>';
   var perCast = getShopPricePerCast(fb, usesVal);
   if (perCast !== null) {
-    badge += '<div class="guide-sub-meta">' + escapeHtml(t('guide_shop_fb_per_use', { fb: formatGuideDecimal(perCast, 2) })) + '</div>';
+    badge += '<div class="guide-sub-meta">' + escapeHtml(t(perUnitKey || 'guide_shop_fb_per_use', { fb: formatGuideDecimal(perCast, 2) })) + '</div>';
   }
   return badge;
 }
@@ -1642,6 +1658,42 @@ function formatResourceEffectText(item) {
   return '—';
 }
 
+function getEnergyPackDiscount(item) {
+  var list = GUIDE_SHOP_DATA.energy || [];
+  var idx = -1;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === item.id) { idx = i; break; }
+  }
+  if (idx <= 0 || !item || !(item.energy > 0) || !(item.fb > 0)) {
+    return { vsPrevPct: null, vsFirstPct: null };
+  }
+  var curPerUnit = item.fb / item.energy;
+  var prev = list[idx - 1];
+  var first = list[0];
+  var vsPrevPct = (1 - curPerUnit / (prev.fb / prev.energy)) * 100;
+  var vsFirstPct = (idx > 1) ? (1 - curPerUnit / (first.fb / first.energy)) * 100 : null;
+  return { vsPrevPct: vsPrevPct, vsFirstPct: vsFirstPct };
+}
+
+function formatShopEnergyDiscountHtml(item) {
+  var disc = getEnergyPackDiscount(item);
+  if (disc.vsPrevPct === null || !isFinite(disc.vsPrevPct) || disc.vsPrevPct <= 0) {
+    return '<span class="guide-muted-dash">—</span>';
+  }
+  var html = '<span class="shop-free-badge">-' + formatGuideDecimal(disc.vsPrevPct, 1) + ' %</span>';
+  if (disc.vsFirstPct !== null && isFinite(disc.vsFirstPct) && disc.vsFirstPct > 0) {
+    html += '<div class="guide-sub-meta">' + escapeHtml(t('guide_shop_energy_discount_total', { pct: formatGuideDecimal(disc.vsFirstPct, 1) })) + '</div>';
+  }
+  return html;
+}
+
+function getShopEntryDisplayName(kind, item) {
+  if (kind === 'energy' && item) {
+    return t('guide_shop_energy_item_name', { amount: formatGuideInt(item.energy) });
+  }
+  return getShopItemTextSafe(kind + '_' + item.id, '#' + item.id);
+}
+
 function getShopEntriesForCategory(cat) {
   var entries = [];
   if (cat === 'baits') {
@@ -1652,6 +1704,8 @@ function getShopEntriesForCategory(cat) {
     GUIDE_SHOP_DATA.bobbers.forEach(function (it) { entries.push({ kind: 'float', cat: 'bobbers', item: it }); });
   } else if (cat === 'resources') {
     GUIDE_SHOP_DATA.resources.forEach(function (it) { entries.push({ kind: 'resource', cat: 'resources', item: it }); });
+  } else if (cat === 'energy') {
+    GUIDE_SHOP_DATA.energy.forEach(function (it) { entries.push({ kind: 'energy', cat: 'energy', item: it }); });
   }
   return entries;
 }
@@ -1659,10 +1713,13 @@ function getShopEntriesForCategory(cat) {
 function matchesShopSearch(entry, qNorm) {
   var item = entry.item;
   var kind = entry.kind;
-  var name = getShopItemTextSafe(kind + '_' + item.id, '#' + item.id);
-  var desc = getShopItemTextSafe(kind + '_desc_' + item.id, '');
+  var name = getShopEntryDisplayName(kind, item);
+  var desc = (kind === 'energy') ? '' : getShopItemTextSafe(kind + '_desc_' + item.id, '');
   if (normStr(name).indexOf(qNorm) !== -1) return true;
   if (desc && normStr(desc).indexOf(qNorm) !== -1) return true;
+  if (kind === 'energy') {
+    if (String(item.energy).indexOf(qNorm) !== -1 || String(item.fb).indexOf(qNorm) !== -1) return true;
+  }
   if (kind === 'bait' && item.category) {
     var bCatName = (window.FISHAO_I18N && window.FISHAO_I18N.getBaitName) ? window.FISHAO_I18N.getBaitName(item.category) : item.category;
     if (normStr(bCatName).indexOf(qNorm) !== -1 || normStr(item.category).indexOf(qNorm) !== -1) return true;
@@ -1686,7 +1743,7 @@ function getFilteredShopEntries() {
 }
 
 function setGuideShopCategory(cat) {
-  var allowed = ['baits', 'rods', 'bobbers', 'resources'];
+  var allowed = ['baits', 'rods', 'bobbers', 'resources', 'energy'];
   guideShopCategory = allowed.indexOf(cat) !== -1 ? cat : 'baits';
   renderGuideView('shop');
 }
@@ -1731,12 +1788,16 @@ function renderGuideShopToolbar() {
     { key: 'baits', label: t('guide_shop_cat_baits', { count: GUIDE_SHOP_DATA.baits.length }) },
     { key: 'rods', label: t('guide_shop_cat_rods', { count: GUIDE_SHOP_DATA.rods.length }) },
     { key: 'bobbers', label: t('guide_shop_cat_bobbers', { count: GUIDE_SHOP_DATA.bobbers.length }) },
-    { key: 'resources', label: t('guide_shop_cat_resources', { count: GUIDE_SHOP_DATA.resources.length }) }
+    { key: 'resources', label: t('guide_shop_cat_resources', { count: GUIDE_SHOP_DATA.resources.length }) },
+    { key: 'energy', label: t('guide_shop_cat_energy', { count: GUIDE_SHOP_DATA.energy.length }) }
   ];
 
   var pillsHtml = cats.map(function (c) {
     var cls = 'pill-btn' + (guideShopCategory === c.key ? ' active' : '');
-    return '<button type="button" class="' + cls + '" onclick="window.fishaoApp.setGuideShopCategory(\'' + c.key + '\')">' + escapeHtml(c.label) + '</button>';
+    var labelHtml = (c.key === 'energy')
+      ? (renderEnergyBoltSvg('shop-cat-energy-svg') + ' ' + escapeHtml(String(c.label || '').replace(/^⚡\s*/, '')))
+      : escapeHtml(c.label);
+    return '<button type="button" class="' + cls + '" onclick="window.fishaoApp.setGuideShopCategory(\'' + c.key + '\')">' + labelHtml + '</button>';
   }).join('');
 
   var baitExtrasHtml = '';
@@ -1795,7 +1856,10 @@ function renderGuideShopTable() {
   var tableCard = document.querySelector('.guide-table-card');
   if (!thead || !tbody) return;
 
-  if (tableCard) tableCard.classList.add('is-shop');
+  if (tableCard) {
+    tableCard.classList.add('is-shop');
+    tableCard.classList.toggle('is-energy-table', guideShopCategory === 'energy');
+  }
 
   var totalInCat = getShopEntriesForCategory(guideShopCategory).length;
   var filtered = getFilteredShopEntries();
@@ -1837,6 +1901,14 @@ function renderGuideShopTable() {
       '<th>' + escapeHtml(t('guide_shop_col_price_fc')) + '</th>' +
       '<th>' + escapeHtml(t('guide_shop_col_price_fb')) + '</th>' +
     '</tr>';
+  } else if (cat === 'energy') {
+    colCount = 4;
+    thead.innerHTML = '<tr>' +
+      '<th style="width:74px;">' + escapeHtml(t('guide_shop_col_img')) + '</th>' +
+      '<th>' + escapeHtml(t('guide_shop_col_name')) + '</th>' +
+      '<th>' + escapeHtml(t('guide_shop_col_price_fb')) + '</th>' +
+      '<th>' + escapeHtml(t('guide_shop_col_discount_prev')) + '</th>' +
+    '</tr>';
   } else {
     colCount = 7;
     thead.innerHTML = '<tr>' +
@@ -1861,8 +1933,8 @@ function renderGuideShopTable() {
   tbody.innerHTML = filtered.map(function (entry) {
     var item = entry.item;
     var kind = entry.kind;
-    var name = getShopItemTextSafe(kind + '_' + item.id, '#' + item.id);
-    var desc = getShopItemTextSafe(kind + '_desc_' + item.id, '');
+    var name = getShopEntryDisplayName(kind, item);
+    var desc = (kind === 'energy') ? '' : getShopItemTextSafe(kind + '_desc_' + item.id, '');
     var imgHtml = renderShopItemImage(kind, item.id, name);
 
     if (cat === 'baits') {
@@ -1906,6 +1978,15 @@ function renderGuideShopTable() {
           (desc ? '<div class="shop-item-desc">' + escapeHtml(desc) + '</div>' : '') + '</td>' +
         '<td>' + formatShopPriceFcHtml(item.fc) + '</td>' +
         '<td>' + formatShopPriceFbHtml(item.fb) + '</td>' +
+      '</tr>';
+    }
+
+    if (cat === 'energy') {
+      return '<tr>' +
+        '<td>' + imgHtml + '</td>' +
+        '<td><div class="shop-item-name-row"><span class="shop-item-title">' + escapeHtml(name) + '</span></div></td>' +
+        '<td>' + formatShopPriceFbHtml(item.fb, item.energy, 'guide_shop_fb_per_energy') + '</td>' +
+        '<td>' + formatShopEnergyDiscountHtml(item) + '</td>' +
       '</tr>';
     }
 
@@ -2649,7 +2730,10 @@ function renderGuideDecorationsTable() {
   var tableCard = document.querySelector('.guide-table-card');
   if (!thead || !tbody) return;
 
-  if (tableCard) tableCard.classList.add('is-shop');
+  if (tableCard) {
+    tableCard.classList.add('is-shop');
+    tableCard.classList.remove('is-energy-table');
+  }
 
   var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
   var filtered = getFilteredDecorations();
@@ -2878,7 +2962,10 @@ function renderGuideFossilsTable() {
   var tableCard = document.querySelector('.guide-table-card');
   if (!thead || !tbody) return;
 
-  if (tableCard) tableCard.classList.add('is-shop');
+  if (tableCard) {
+    tableCard.classList.add('is-shop');
+    tableCard.classList.remove('is-energy-table');
+  }
 
   var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
   var allList = getFossilFishesList();
@@ -2976,7 +3063,7 @@ function findShopEntryByKindAndId(kind, id) {
     }
     return null;
   }
-  var catMap = { bait: 'baits', rod: 'rods', float: 'bobbers', resource: 'resources' };
+  var catMap = { bait: 'baits', rod: 'rods', float: 'bobbers', resource: 'resources', energy: 'energy' };
   var cat = catMap[kind];
   if (!cat || !GUIDE_SHOP_DATA[cat]) return null;
   var arr = GUIDE_SHOP_DATA[cat];
@@ -3025,8 +3112,8 @@ function openGuideShopItemModal(kind, id, skipSync) {
 
   var item = entry.item;
   var cat = entry.cat;
-  var name = getShopItemTextSafe(kind + '_' + item.id, '#' + item.id);
-  var desc = (cat === 'decorations') ? '' : getShopItemTextSafe(kind + '_desc_' + item.id, '');
+  var name = getShopEntryDisplayName(kind, item);
+  var desc = (cat === 'decorations' || cat === 'energy') ? '' : getShopItemTextSafe(kind + '_desc_' + item.id, '');
   var imgHtml = renderShopItemImage(kind, item.id, name);
 
   var badgesHtml = '';
@@ -3043,6 +3130,7 @@ function openGuideShopItemModal(kind, id, skipSync) {
   if (cat === 'rods') catBadgeText = t('guide_shop_cat_label_rods');
   else if (cat === 'bobbers') catBadgeText = t('guide_shop_cat_label_bobbers');
   else if (cat === 'resources') catBadgeText = t('guide_shop_cat_label_resources');
+  else if (cat === 'energy') catBadgeText = t('guide_shop_cat_label_energy');
 
   var detailsCards = [];
   if (cat === 'decorations') {
@@ -3091,6 +3179,10 @@ function openGuideShopItemModal(kind, id, skipSync) {
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_req_lvl'), formatShopReqLvlHtml(item.reqLvl)));
   } else if (cat === 'bobbers') {
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_cat'), '<span class="shop-cat-badge">' + escapeHtml(catBadgeText) + '</span>', true));
+  } else if (cat === 'energy') {
+    detailsCards.push(renderShopDetailCard(t('guide_shop_col_cat'), '<span class="shop-cat-badge">' + escapeHtml(catBadgeText) + '</span>'));
+    detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fb'), formatShopPriceFbHtml(item.fb, item.energy, 'guide_shop_fb_per_energy')));
+    detailsCards.push(renderShopDetailCard(t('guide_shop_col_discount_prev'), formatShopEnergyDiscountHtml(item), true));
   } else {
     var durMin = item.param && item.param.duration_min ? (item.param.duration_min + ' ' + t('guide_unit_min_short')) : '—';
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_cat'), '<span class="shop-cat-badge">' + escapeHtml(catBadgeText) + '</span>'));
@@ -3099,7 +3191,7 @@ function openGuideShopItemModal(kind, id, skipSync) {
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_req_lvl'), formatShopReqLvlHtml(item.reqLvl)));
   }
 
-  if (cat !== 'decorations') {
+  if (cat !== 'decorations' && cat !== 'energy') {
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fc'), formatShopPriceFcHtml(item.fc, item.uses)));
     detailsCards.push(renderShopDetailCard(t('guide_shop_col_price_fb'), formatShopPriceFbHtml(item.fb, item.uses)));
   }
@@ -3803,7 +3895,10 @@ function renderGuideView(subType) {
   }
   if (snapBtn) snapBtn.style.display = '';
   var tableCard = document.querySelector('.guide-table-card');
-  if (tableCard) tableCard.classList.remove('is-shop');
+  if (tableCard) {
+    tableCard.classList.remove('is-shop');
+    tableCard.classList.remove('is-energy-table');
+  }
   var bannerEl = document.getElementById('bannerGuide');
   if (bannerEl) bannerEl.classList.remove('cyan');
 

@@ -125,7 +125,7 @@ function getHashOrQueryRoute() {
 
     // 1b. Check for guide shop / decoration detail modal route: #shop-<kind>-<id> or #decoration-<id>
     if (!fishId && hash) {
-      var shopMatch = /^shop-(bait|rod|float|resource)-(\d+)$/.exec(hash);
+      var shopMatch = /^shop-(bait|rod|float|resource|energy)-(\d+)$/.exec(hash);
       var decMatch = !shopMatch ? /^decoration-(\d+)$/.exec(hash) : null;
       if (shopMatch) {
         shopItem = { kind: shopMatch[1], id: parseInt(shopMatch[2], 10) };
