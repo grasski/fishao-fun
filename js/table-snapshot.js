@@ -703,7 +703,7 @@ async function renderFishTableSnapshotCanvas(st) {
   ctx.fillRect(0, 0, W, H);
 
   // Top accent stripe
-  var accentColor = view === 'market' ? '#10b981' : (isClub ? '#f59e0b' : '#38bdf8');
+  var accentColor = view === 'market' ? '#10b981' : (isClub ? '#f59e0b' : (view === 'lucky_raft' ? '#14b8a6' : '#38bdf8'));
   ctx.fillStyle = accentColor;
   ctx.fillRect(0, 0, W, 4);
 
@@ -711,6 +711,8 @@ async function renderFishTableSnapshotCanvas(st) {
   var titleStr;
   if (view === 'moray') {
     titleStr = '🏆 FISHAO ' + tr('nav_moray');
+  } else if (view === 'lucky_raft') {
+    titleStr = '🛶 FISHAO ' + tr('nav_lucky_raft');
   } else {
     var titleKey = view === 'market' ? 'table_snapshot_title_market' : (isClub ? 'table_snapshot_title_club' : 'table_snapshot_title_all');
     titleStr = tr(titleKey);
@@ -951,7 +953,8 @@ async function renderFishTableSnapshotCanvas(st) {
     // Col: Fish Name + small tags
     var cName = colByKey.name;
     var nameMaxW = cName.w - 18;
-    var hasExtraTags = (!isClub && f.is_club) || (Array.isArray(f.fruit_recipe) && f.fruit_recipe.length) || !!f.fossil_collection;
+    var isLrUnlockable = (typeof requiresLuckyRaftUnlock === 'function') ? requiresLuckyRaftUnlock(f) : false;
+    var hasExtraTags = (!isClub && f.is_club) || (Array.isArray(f.fruit_recipe) && f.fruit_recipe.length) || !!f.fossil_collection || (view !== 'lucky_raft' && isLrUnlockable);
     ctx.font = (isHl ? '800 14.5px ' : '700 14px ') + fontFamily;
     ctx.fillStyle = isHl ? '#fef3c7' : '#ffffff';
     ctx.textBaseline = 'middle';
@@ -965,7 +968,10 @@ async function renderFishTableSnapshotCanvas(st) {
         tagX += tsDrawPill(ctx, tagX, midY + 4, '🍹', 'rgba(251, 146, 60, 0.15)', 'rgba(251, 146, 60, 0.42)', '#fed7aa', 5, 17, '700 10px ' + fontFamily, 4) + 4;
       }
       if (f.fossil_collection) {
-        tsDrawPill(ctx, tagX, midY + 4, '🦴', 'rgba(168, 162, 158, 0.15)', 'rgba(168, 162, 158, 0.42)', '#e7e5e4', 5, 17, '700 10px ' + fontFamily, 4);
+        tagX += tsDrawPill(ctx, tagX, midY + 4, '🦴', 'rgba(168, 162, 158, 0.15)', 'rgba(168, 162, 158, 0.42)', '#e7e5e4', 5, 17, '700 10px ' + fontFamily, 4) + 4;
+      }
+      if (view !== 'lucky_raft' && isLrUnlockable) {
+        tsDrawPill(ctx, tagX, midY + 4, '🎡', 'rgba(20, 184, 166, 0.15)', 'rgba(45, 212, 191, 0.42)', '#5eead4', 5, 17, '700 10px ' + fontFamily, 4);
       }
     } else {
       ctx.fillText(tsFitText(ctx, r.fishName, nameMaxW), cName.x + 10, midY);
@@ -1608,7 +1614,7 @@ function openTableSnapshotModal(optHighlightFishId) {
 
   _tableSnapshotRenderSeq++;
   _tableSnapshotState = {
-    view: currentView === 'market' ? 'market' : (currentView === 'club' ? 'club' : (currentView === 'moray' ? 'moray' : 'all')),
+    view: currentView === 'market' ? 'market' : (currentView === 'club' ? 'club' : (currentView === 'moray' ? 'moray' : (currentView === 'lucky_raft' ? 'lucky_raft' : 'all'))),
     lang: getLang(),
     list: list,
     startIdx: startIdx,
@@ -1835,7 +1841,7 @@ function downloadTableSnapshotPng() {
   var st = _tableSnapshotState;
   if (!st.dataUrl || typeof document === 'undefined') return;
   var langSuffix = st.lang ? ('-' + st.lang) : '';
-  var base = 'fishao-' + (st.view === 'market' ? 'market' : (st.view === 'club' ? 'club' : (st.view === 'moray' ? 'moray' : 'fishdex')));
+  var base = 'fishao-' + (st.view === 'market' ? 'market' : (st.view === 'club' ? 'club' : (st.view === 'moray' ? 'moray' : (st.view === 'lucky_raft' ? 'lucky-raft' : 'fishdex'))));
   if (st.highlightedIds.length === 1) {
     var f = getFishById(st.highlightedIds[0]);
     if (f) {

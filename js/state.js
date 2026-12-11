@@ -169,7 +169,93 @@ var selectedModalFishId = null;
 var _tableViewDirty = false;
 
 function isTableViewActive() {
-  return currentView === "all" || currentView === "market" || currentView === "club" || currentView === "moray";
+  return currentView === "all" || currentView === "market" || currentView === "club" || currentView === "moray" || currentView === "lucky_raft";
+}
+
+// Lucky Raft tracker (location_12): Wheel-of-Fortune unlocks stored in private settings.
+// All Lucky Raft fish require unlocking on the wheel first EXCEPT #75 (Barracuda), which is also in Boat tournament.
+var LUCKY_RAFT_LOCATION_KEY = "location_12";
+var LUCKY_RAFT_FREE_FISH_IDS = new Set([75]);
+var luckyRaftFishIds = new Set();
+var luckyRaftFilterMode = "all"; // 'all' | 'unlocked' | 'locked' | 'missing' | 'missing_shiny'
+var _luckyRaftUnlockableIdSet = null;
+
+function getLuckyRaftFishes() {
+  if (!Array.isArray(allFishes)) return [];
+  return allFishes.filter(function (f) {
+    return f && Array.isArray(f.locations) && f.locations.indexOf(LUCKY_RAFT_LOCATION_KEY) !== -1;
+  });
+}
+
+function getValidLuckyRaftUnlockableIdSet() {
+  if (_luckyRaftUnlockableIdSet) return _luckyRaftUnlockableIdSet;
+  var set = new Set();
+  getLuckyRaftFishes().forEach(function (f) {
+    if (!LUCKY_RAFT_FREE_FISH_IDS.has(f.id)) set.add(f.id);
+  });
+  _luckyRaftUnlockableIdSet = set;
+  return set;
+}
+
+function isLuckyRaftFish(fishOrId) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  return Boolean(f && Array.isArray(f.locations) && f.locations.indexOf(LUCKY_RAFT_LOCATION_KEY) !== -1);
+}
+
+function requiresLuckyRaftUnlock(fishOrId) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  if (!f || !Array.isArray(f.locations) || f.locations.indexOf(LUCKY_RAFT_LOCATION_KEY) === -1) return false;
+  return !LUCKY_RAFT_FREE_FISH_IDS.has(Number(f.id));
+}
+
+function sanitizeLuckyRaftFishIds(arr) {
+  var out = [];
+  if (!Array.isArray(arr)) return out;
+  var valid = getValidLuckyRaftUnlockableIdSet();
+  var seen = new Set();
+  for (var i = 0; i < arr.length; i++) {
+    var n = parseInt(arr[i], 10);
+    if (isFinite(n) && valid.has(n) && !seen.has(n)) {
+      seen.add(n);
+      out.push(n);
+    }
+  }
+  return out;
+}
+
+function isLuckyRaftFishUnlocked(fishOrId, unlockedSetOpt) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  if (!f) return false;
+  if (!requiresLuckyRaftUnlock(f)) return true;
+  var setRef = unlockedSetOpt || luckyRaftFishIds;
+  return Boolean(setRef && setRef.has(Number(f.id)));
+}
+
+/**
+ * Returns the active Lucky Raft catchable pool (Set of fish IDs) for `location_12`
+ * competitor filtering when signed in (or when `unlockedSetOpt` is explicitly passed),
+ * always including `LUCKY_RAFT_FREE_FISH_IDS` (#75). Returns `null` for signed-out guests.
+ */
+function getActiveLuckyRaftPool(unlockedSetOpt) {
+  if (unlockedSetOpt instanceof Set) {
+    var explicitPool = new Set(LUCKY_RAFT_FREE_FISH_IDS);
+    unlockedSetOpt.forEach(function (id) { explicitPool.add(Number(id)); });
+    return explicitPool;
+  }
+  if (typeof currentUser !== 'undefined' && currentUser) {
+    var pool = new Set(LUCKY_RAFT_FREE_FISH_IDS);
+    if (luckyRaftFishIds && typeof luckyRaftFishIds.forEach === 'function') {
+      luckyRaftFishIds.forEach(function (id) { pool.add(Number(id)); });
+    }
+    return pool;
+  }
+  return null;
+}
+
+function clearBaitRecCache() {
+  if (typeof _baitRecCache !== 'undefined' && _baitRecCache && typeof _baitRecCache.clear === 'function') {
+    _baitRecCache.clear();
+  }
 }
 
 // Turnaj Moray tracker (location_204): local tournament catches
@@ -1934,6 +2020,9 @@ function computeFishBaitRecommendations(fish, options) {
   var backyardPool = ('backyardPool' in opts)
     ? ((opts.backyardPool && opts.backyardPool.size > 0) ? opts.backyardPool : null)
     : getActiveBackyardPool();
+  var luckyRaftPool = ('luckyRaftPool' in opts)
+    ? (opts.luckyRaftPool instanceof Set ? opts.luckyRaftPool : null)
+    : getActiveLuckyRaftPool();
   var nowCtx = opts.nowCtx || (timeMode === 'now' ? createTimeNowContext() : null);
   var lang = getLang();
 
@@ -1955,6 +2044,9 @@ function computeFishBaitRecommendations(fish, options) {
   }
   if (backyardPool && locKeys.indexOf('location_300') !== -1) {
     cacheKey += '|by:' + Array.from(backyardPool).sort(function (a, b) { return a - b; }).join(',');
+  }
+  if (luckyRaftPool && locKeys.indexOf('location_12') !== -1) {
+    cacheKey += '|lr:' + Array.from(luckyRaftPool).sort(function (a, b) { return a - b; }).join(',');
   }
 
   var cachedRec = _baitRecCache.get(cacheKey);
@@ -1996,6 +2088,9 @@ function computeFishBaitRecommendations(fish, options) {
         }
         if (backyardPool && locKey === 'location_300') {
           if (!backyardPool.has(other.id)) continue;
+        }
+        if (luckyRaftPool && locKey === 'location_12') {
+          if (!luckyRaftPool.has(other.id)) continue;
         }
         if (timeMode === 'now') {
           if (!isFishActiveNow(other.raw_times, other.raw_dates, nowCtx)) continue;
@@ -2153,7 +2248,11 @@ function renderFishBaitsCell(fish, filterCtx) {
     var singleLoc = (typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1)
       ? locationFilterValues[0]
       : '';
-    locFilter = (currentView === 'club') ? 'location_112' : singleLoc;
+    locFilter = (currentView === 'club')
+      ? 'location_112'
+      : (currentView === 'moray'
+        ? MORAY_LOCATION_KEY
+        : (currentView === 'lucky_raft' ? LUCKY_RAFT_LOCATION_KEY : singleLoc));
     areaFilter = (areaEl && areaEl.value) || '';
     timeMode = filterNowActive ? 'now' : 'overlap';
     hideLocked = (currentView === 'club' && hideLockedEl && hideLockedEl.checked);
@@ -2162,13 +2261,17 @@ function renderFishBaitsCell(fish, filterCtx) {
   var backyardPool = (filterCtx && 'backyardPool' in filterCtx)
     ? filterCtx.backyardPool
     : getActiveBackyardPool();
+  var luckyRaftPool = (filterCtx && 'luckyRaftPool' in filterCtx)
+    ? filterCtx.luckyRaftPool
+    : getActiveLuckyRaftPool();
 
   var rec = computeFishBaitRecommendations(fish, {
     timeMode: timeMode,
     filterLoc: locFilter,
     filterArea: areaFilter,
     onlyUnlockedClub: hideLocked,
-    backyardPool: backyardPool
+    backyardPool: backyardPool,
+    luckyRaftPool: luckyRaftPool
   });
 
   if (!rec.spots.length) {

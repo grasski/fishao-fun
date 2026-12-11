@@ -94,6 +94,9 @@ function saveProfileToCache(uid, profile, privData) {
     var existingOwnedFossils = (privData && Array.isArray(privData.ownedFossilPieces))
       ? privData.ownedFossilPieces
       : (typeof ownedFossilPieces !== "undefined" ? Array.from(ownedFossilPieces) : []);
+    var existingLuckyRaft = (privData && Array.isArray(privData.luckyRaftFishIds))
+      ? privData.luckyRaftFishIds
+      : (typeof luckyRaftFishIds !== "undefined" ? Array.from(luckyRaftFishIds) : []);
     var existingActiveDays = (privData && Array.isArray(privData.activeDays))
       ? privData.activeDays
       : (typeof toolsActiveDays !== "undefined" && Array.isArray(toolsActiveDays) ? toolsActiveDays : []);
@@ -117,6 +120,7 @@ function saveProfileToCache(uid, profile, privData) {
       basketFishIds: existingBasket,
       ownedDecorationIds: existingOwnedDecs,
       ownedFossilPieces: existingOwnedFossils,
+      luckyRaftFishIds: existingLuckyRaft,
       activeDays: existingActiveDays,
       toolsUnlockedAt: existingToolsUnlockedAt
     };
@@ -153,6 +157,9 @@ function hydrateProfileFromCache(uid) {
     }
     if (typeof syncOwnedCollectionsFromProfile === "function") {
       syncOwnedCollectionsFromProfile(cached);
+    }
+    if (typeof syncLuckyRaftFromProfile === "function") {
+      syncLuckyRaftFromProfile(cached);
     }
     if (typeof syncToolsAccessFromProfile === "function") {
       syncToolsAccessFromProfile(cached, true);
@@ -618,6 +625,21 @@ async function _runInitFirebaseSync() {
         if (typeof ownedFossilPieces !== 'undefined' && ownedFossilPieces && typeof ownedFossilPieces.clear === 'function') {
           ownedFossilPieces.clear();
         }
+        if (typeof cancelPendingLuckyRaftSync === 'function') {
+          cancelPendingLuckyRaftSync();
+        }
+        if (typeof luckyRaftFishIds !== 'undefined' && luckyRaftFishIds && typeof luckyRaftFishIds.clear === 'function') {
+          luckyRaftFishIds.clear();
+        }
+        if (typeof luckyRaftFilterMode !== 'undefined') {
+          luckyRaftFilterMode = 'all';
+        }
+        if (typeof clearBaitRecCache === 'function') {
+          clearBaitRecCache();
+        }
+        if (typeof invalidateToolsOptionsCache === 'function') {
+          invalidateToolsOptionsCache();
+        }
         if (typeof guideDecOwnedFilter !== 'undefined') {
           guideDecOwnedFilter = '';
         }
@@ -1045,6 +1067,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       if (typeof syncOwnedCollectionsFromProfile === "function") {
         syncOwnedCollectionsFromProfile(privData);
       }
+      if (typeof syncLuckyRaftFromProfile === "function") {
+        syncLuckyRaftFromProfile(privData);
+      }
       if (typeof syncToolsAccessFromProfile === "function") {
         syncToolsAccessFromProfile(privData, isFromCache);
       }
@@ -1293,9 +1318,21 @@ function updateAuthUI() {
     if (collBannerGuest.style.display !== wantGuestDisp) collBannerGuest.style.display = wantGuestDisp;
   }
 
+  var lrBannerAuth = document.getElementById("luckyRaftBannerAuth");
+  var lrBannerGuest = document.getElementById("luckyRaftBannerGuest");
+  if (lrBannerAuth && lrBannerGuest) {
+    var wantLrAuth = currentUser ? "flex" : "none";
+    var wantLrGuest = currentUser ? "none" : "flex";
+    if (lrBannerAuth.style.display !== wantLrAuth) lrBannerAuth.style.display = wantLrAuth;
+    if (lrBannerGuest.style.display !== wantLrGuest) lrBannerGuest.style.display = wantLrGuest;
+  }
+  if (typeof updateLuckyRaftStats === "function") {
+    updateLuckyRaftStats();
+  }
+
   var btnOnlyCaught = document.getElementById("btnOnlyCaught");
   if (btnOnlyCaught) {
-    var wantCaughtBtnDisp = (currentUser && currentView !== "moray") ? "" : "none";
+    var wantCaughtBtnDisp = (currentUser && currentView !== "moray" && currentView !== "lucky_raft") ? "" : "none";
     if (btnOnlyCaught.style.display !== wantCaughtBtnDisp) {
       btnOnlyCaught.style.display = wantCaughtBtnDisp;
     }
@@ -1307,7 +1344,7 @@ function updateAuthUI() {
 
   var btnOnlyBackyard = document.getElementById("btnOnlyBackyard");
   if (btnOnlyBackyard) {
-    var wantBackyardBtnDisp = (currentUser && currentView !== "moray") ? "" : "none";
+    var wantBackyardBtnDisp = (currentUser && currentView !== "moray" && currentView !== "lucky_raft") ? "" : "none";
     if (btnOnlyBackyard.style.display !== wantBackyardBtnDisp) {
       btnOnlyBackyard.style.display = wantBackyardBtnDisp;
     }
@@ -2051,6 +2088,12 @@ async function deleteAccount() {
     }
     if (typeof ownedFossilPieces !== 'undefined' && ownedFossilPieces && typeof ownedFossilPieces.clear === 'function') {
       ownedFossilPieces.clear();
+    }
+    if (typeof cancelPendingLuckyRaftSync === 'function') {
+      cancelPendingLuckyRaftSync();
+    }
+    if (typeof luckyRaftFishIds !== 'undefined' && luckyRaftFishIds && typeof luckyRaftFishIds.clear === 'function') {
+      luckyRaftFishIds.clear();
     }
     if (typeof userReminders !== 'undefined') userReminders = [];
     if (typeof updateRemindersBellBadge === 'function') updateRemindersBellBadge();

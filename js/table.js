@@ -267,6 +267,50 @@ function renderMorayCaughtCell(fishId) {
     (on ? '✓' : '') + '</button></div>';
 }
 
+function renderLuckyRaftBadge(fish) {
+  if (!fish || typeof requiresLuckyRaftUnlock !== 'function' || !requiresLuckyRaftUnlock(fish)) return '';
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var unlocked = isLoggedIn && isLuckyRaftFishUnlocked(fish);
+  var cls = 'badge-lucky-raft-tag' + (unlocked ? ' is-unlocked' : '');
+  var title = isLoggedIn
+    ? t(unlocked ? 'lucky_raft_badge_unlocked_title' : 'lucky_raft_badge_locked_title')
+    : t('lucky_raft_badge_guest_title');
+  var glyph = isLoggedIn ? (unlocked ? '🎡' : '🔒') : '🎡';
+  return '<span class="' + cls + '" title="' + escapeHtml(title) + '">' + glyph + '</span>';
+}
+
+var SVG_ICON_LOCK_CLOSED = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var SVG_ICON_LOCK_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>';
+var SVG_ICON_HOME = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+
+function renderLuckyRaftActionCell(fishId) {
+  var needsUnlock = (typeof requiresLuckyRaftUnlock === 'function') ? requiresLuckyRaftUnlock(fishId) : true;
+  if (!needsUnlock) {
+    var freeTitle = t('lucky_raft_free_fish_title');
+    return '<div class="lucky-raft-cell">' + renderCaughtBtn(fishId) +
+      '<span class="lucky-raft-free-badge" title="' + escapeHtml(freeTitle) + '" aria-label="' + escapeHtml(freeTitle) + '">' + SVG_ICON_LOCK_OPEN + '</span></div>';
+  }
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var unlocked = isLoggedIn && isLuckyRaftFishUnlocked(fishId);
+  var title = !isLoggedIn
+    ? t('auth_notice_collection')
+    : t(unlocked ? 'lucky_raft_btn_lock_title' : 'lucky_raft_btn_unlock_title');
+  return '<div class="lucky-raft-cell">' + renderCaughtBtn(fishId) +
+    '<button type="button" class="lucky-raft-unlock-btn' + (unlocked ? ' unlocked' : '') + '" data-lucky-raft-id="' + fishId + '" title="' + escapeHtml(title) + '" aria-label="' + escapeHtml(title) + '" aria-pressed="' + (unlocked ? 'true' : 'false') + '">' +
+    (unlocked ? SVG_ICON_LOCK_OPEN : SVG_ICON_LOCK_CLOSED) + '</button></div>';
+}
+
+function renderBackyardActionCell(fishId) {
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var isBred = isLoggedIn && typeof backyardFishIds !== 'undefined' && backyardFishIds.has(Number(fishId));
+  var title = !isLoggedIn
+    ? t('auth_notice_default')
+    : t(isBred ? 'backyard_btn_remove_title' : 'backyard_btn_add_title');
+  return '<div class="lucky-raft-cell">' + renderCaughtBtn(fishId) +
+    '<button type="button" class="backyard-table-btn' + (isBred ? ' active' : '') + '" data-backyard-id="' + fishId + '" title="' + escapeHtml(title) + '" aria-label="' + escapeHtml(title) + '" aria-pressed="' + (isBred ? 'true' : 'false') + '">' +
+    SVG_ICON_HOME + '</button></div>';
+}
+
 function updateModalCaughtBtn(fid) {
   var btn = document.getElementById("modalBtnCaught");
   if (!btn) return;
@@ -335,6 +379,29 @@ function updateCaughtRowInPlace(fishId) {
         mBtn.setAttribute('aria-label', mTitle);
         tr.classList.toggle('row-moray-caught', mOn);
       }
+      var lrBtn = tr.querySelector('.lucky-raft-unlock-btn[data-lucky-raft-id="' + fishId + '"]');
+      if (lrBtn) {
+        var lrOn = Boolean(currentUser && isLuckyRaftFishUnlocked(fishId));
+        var lrTitle = !currentUser ? t('auth_notice_collection') : t(lrOn ? 'lucky_raft_btn_lock_title' : 'lucky_raft_btn_unlock_title');
+        lrBtn.classList.toggle('unlocked', lrOn);
+        lrBtn.innerHTML = lrOn ? SVG_ICON_LOCK_OPEN : SVG_ICON_LOCK_CLOSED;
+        lrBtn.title = lrTitle;
+        lrBtn.setAttribute('aria-label', lrTitle);
+        lrBtn.setAttribute('aria-pressed', lrOn ? 'true' : 'false');
+        if (currentView === 'lucky_raft') {
+          tr.classList.toggle('row-locked', Boolean(currentUser && !lrOn));
+          tr.classList.toggle('row-lucky-raft-unlocked', lrOn);
+        }
+      }
+      var byBtn = tr.querySelector('.backyard-table-btn[data-backyard-id="' + fishId + '"]');
+      if (byBtn) {
+        var byOn = Boolean(currentUser && typeof backyardFishIds !== 'undefined' && backyardFishIds.has(Number(fishId)));
+        var byTitle = !currentUser ? t('auth_notice_default') : t(byOn ? 'backyard_btn_remove_title' : 'backyard_btn_add_title');
+        byBtn.classList.toggle('active', byOn);
+        byBtn.title = byTitle;
+        byBtn.setAttribute('aria-label', byTitle);
+        byBtn.setAttribute('aria-pressed', byOn ? 'true' : 'false');
+      }
     }
   }
   var calGrid = document.getElementById("calendarGrid");
@@ -401,6 +468,14 @@ function refreshViewAfterCaughtChange(changedFishId) {
     if (currentView === 'moray') {
       updateMorayStats();
       if (morayFilterMissingCollection || morayFilterMissingShiny || filterOnlyCaught || hasUncaughtFilter) {
+        updateCaughtStats({ skipSubViewRender: true });
+        applyFilters();
+        return;
+      }
+    }
+    if (currentView === 'lucky_raft') {
+      if (typeof updateLuckyRaftStats === 'function') updateLuckyRaftStats();
+      if (luckyRaftFilterMode !== 'all' || filterOnlyCaught || hasUncaughtFilter) {
         updateCaughtStats({ skipSubViewRender: true });
         applyFilters();
         return;
@@ -554,6 +629,20 @@ function setFishCatchState(fishId, state) {
   if (currentView === "moray" && (state === "caught" || state === "shiny") && !morayCaughtIds.has(fishId)) {
     morayCaughtIds.add(fishId);
     saveMorayCaught();
+  }
+
+  // Catching a Lucky Raft fish implies it was already unlocked on the Wheel of Fortune.
+  if ((state === "caught" || state === "shiny") &&
+      typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(fishId) &&
+      typeof luckyRaftFishIds !== "undefined" && !luckyRaftFishIds.has(fishId)) {
+    luckyRaftFishIds.add(fishId);
+    if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+    if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+    if (typeof scheduleLuckyRaftSync === "function") scheduleLuckyRaftSync();
+    if (typeof updateLuckyRaftStats === "function") updateLuckyRaftStats();
+    if (typeof selectedModalFishId !== "undefined" && selectedModalFishId === fishId && typeof updateModalLuckyRaftBtn === "function") {
+      updateModalLuckyRaftBtn(fishId);
+    }
   }
 
   if (userProfile) {
@@ -819,6 +908,10 @@ function renderFishRowHtml(f, idx, ctx) {
       escapeHtml(fossilTitle) + '">🦴</span>';
   }
 
+  var showInlineLuckyRaftUnlock = (currentView === "all" && typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(f));
+  var showInlineBackyardToggle = (currentView === "all" && typeof isBackyardBreedable === "function" && isBackyardBreedable(f.id));
+  var luckyRaftBadgeHtml = (currentView !== "lucky_raft" && !showInlineLuckyRaftUnlock) ? renderLuckyRaftBadge(f) : "";
+
   var inBasket = typeof basketFishIds !== 'undefined' && basketFishIds.has(f.id);
   var basketTagHtml = inBasket
     ? '<span class="badge-basket-tag" title="' + escapeHtml(t('modal_btn_basket_yes')) + '">🪣</span>'
@@ -863,6 +956,10 @@ function renderFishRowHtml(f, idx, ctx) {
   else if (catchState === "caught") stdRowCls.push("row-caught");
   if (inBasket) stdRowCls.push("row-in-basket");
   if (currentView === "moray" && morayCaughtIds.has(f.id)) stdRowCls.push("row-moray-caught");
+  if (currentView === "lucky_raft" && typeof currentUser !== "undefined" && currentUser && typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(f)) {
+    if (isLuckyRaftFishUnlocked(f)) stdRowCls.push("row-lucky-raft-unlocked");
+    else stdRowCls.push("row-locked");
+  }
   var rowCls = stdRowCls.join(' ');
   var locLabels = rc.locLabels;
   var areaLabels = rc.areaLabels;
@@ -874,14 +971,21 @@ function renderFishRowHtml(f, idx, ctx) {
       escapeHtml(areaName) + '</span>';
   }).join('');
 
+  var actionCellHtml = currentView === "moray"
+    ? renderMorayCaughtCell(f.id)
+    : ((currentView === "lucky_raft" || showInlineLuckyRaftUnlock)
+      ? renderLuckyRaftActionCell(f.id)
+      : (showInlineBackyardToggle ? renderBackyardActionCell(f.id) : renderCaughtBtn(f.id)));
+
   return '<tr class="' + rowCls + '" tabindex="0" data-fish-id="' + f.id + '" title="' + ctx.rowClickTitle + '">' +
     '<td style="color: var(--text-muted); font-weight: 600;">' + (idx + 1) + '</td>' +
-    '<td style="text-align: center;">' + (currentView === "moray" ? renderMorayCaughtCell(f.id) : renderCaughtBtn(f.id)) + '</td>' +
+    '<td style="text-align: center;">' + actionCellHtml + '</td>' +
     '<td><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
     '<td><div class="fish-name-cell-line">' + safeFishName +
     (f.is_club ? '<span class="badge-club-tag">' + ctx.clubTagText + '</span>' : '') +
     fruitBadgeHtml +
     fossilBadgeHtml +
+    luckyRaftBadgeHtml +
     basketTagHtml +
     '</div>' + altMatchHtml + '</td>' +
     '<td>' + renderRatingBadge(f.rating) + '</td>' +
@@ -922,6 +1026,22 @@ function bindTableDelegation(tbody) {
       toggleMorayCaughtFish(Number(morayBtn.dataset.morayCatchId));
       return;
     }
+    var lrBtn = ev.target && ev.target.closest ? ev.target.closest('.lucky-raft-unlock-btn[data-lucky-raft-id]') : null;
+    if (lrBtn) {
+      ev.stopPropagation();
+      if (typeof toggleLuckyRaftFish === 'function') {
+        toggleLuckyRaftFish(Number(lrBtn.dataset.luckyRaftId));
+      }
+      return;
+    }
+    var byBtn = ev.target && ev.target.closest ? ev.target.closest('.backyard-table-btn[data-backyard-id]') : null;
+    if (byBtn) {
+      ev.stopPropagation();
+      if (typeof toggleBackyardFish === 'function') {
+        toggleBackyardFish(Number(byBtn.dataset.backyardId));
+      }
+      return;
+    }
     var catchBtn = ev.target && ev.target.closest ? ev.target.closest('.caught-btn[data-catch-id]') : null;
     if (catchBtn) {
       ev.stopPropagation();
@@ -941,7 +1061,7 @@ function bindTableDelegation(tbody) {
 
   tbody.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
-    if (ev.target && ev.target.closest && ev.target.closest('.caught-btn, .moray-caught-btn')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.caught-btn, .moray-caught-btn, .lucky-raft-unlock-btn, .backyard-table-btn')) return;
     var tr = ev.target && ev.target.closest ? ev.target.closest('tr[data-fish-id]') : null;
     if (tr && ev.target === tr) {
       ev.preventDefault();
@@ -1055,7 +1175,9 @@ function renderTableBody(data) {
     ? clubFishes.length
     : (currentView === "moray"
       ? allFishes.filter(function (f) { return (f.locations || []).indexOf(MORAY_LOCATION_KEY) !== -1; }).length
-      : allFishes.length);
+      : (currentView === "lucky_raft"
+        ? (typeof getLuckyRaftFishes === "function" ? getLuckyRaftFishes().length : 21)
+        : allFishes.length));
   var token = ++_tableRenderToken;
   _tableScrollState.token = token;
   _tableScrollState.data = data || [];
@@ -1106,11 +1228,18 @@ function renderTableBody(data) {
       priceMode: (typeof getPriceDisplayMode === "function") ? getPriceDisplayMode() : "known"
     },
     baitFilterCtx: {
-      locFilter: (currentView === 'club') ? 'location_112' : ((typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1) ? locationFilterValues[0] : ''),
+      locFilter: (currentView === 'club')
+        ? 'location_112'
+        : (currentView === 'moray'
+          ? MORAY_LOCATION_KEY
+          : (currentView === 'lucky_raft'
+            ? LUCKY_RAFT_LOCATION_KEY
+            : ((typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1) ? locationFilterValues[0] : ''))),
       areaFilter: (areaEl && areaEl.value) || '',
       timeMode: filterNowActive ? 'now' : 'overlap',
       hideLocked: (currentView === 'club' && hideLockedEl && hideLockedEl.checked),
       backyardPool: (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null,
+      luckyRaftPool: (typeof getActiveLuckyRaftPool === 'function') ? getActiveLuckyRaftPool() : null,
       nowCtx: nowCtx
     }
   };

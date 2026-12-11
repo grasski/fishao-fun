@@ -1564,6 +1564,9 @@ async function toggleBackyardFish(fishId) {
   } else {
     backyardFishIds.add(fishId);
   }
+  if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+  if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
 
   if (userProfile) {
     userProfile.backyardFishIds = Array.from(backyardFishIds);
@@ -1595,6 +1598,9 @@ async function toggleBackyardFish(fishId) {
       } else {
         backyardFishIds.delete(fishId);
       }
+      if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+      if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+      if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
       if (userProfile) {
         userProfile.backyardFishIds = Array.from(backyardFishIds);
         if (typeof saveProfileToCache === "function") {

@@ -860,7 +860,7 @@ function toggleOwnedFossilPiece(collectionId, letter) {
   if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
     renderModalFossilPieces(selectedModalFishId);
   }
-  if (typeof currentView !== 'undefined' && (currentView === 'all' || currentView === 'market' || currentView === 'club' || currentView === 'moray') && typeof applyFilters === 'function') {
+  if (typeof isTableViewActive === 'function' && isTableViewActive() && typeof applyFilters === 'function') {
     applyFilters();
   }
 }
@@ -892,7 +892,7 @@ function toggleOwnedFossilCollection(collectionId, markAll) {
   if (typeof renderModalFossilPieces === 'function' && typeof selectedModalFishId !== 'undefined' && selectedModalFishId) {
     renderModalFossilPieces(selectedModalFishId);
   }
-  if (typeof currentView !== 'undefined' && (currentView === 'all' || currentView === 'market' || currentView === 'club' || currentView === 'moray') && typeof applyFilters === 'function') {
+  if (typeof isTableViewActive === 'function' && isTableViewActive() && typeof applyFilters === 'function') {
     applyFilters();
   }
 }

@@ -511,3 +511,120 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 6, 18, 0, 0)), true);
   assert.equal(ctx.shouldShowReleaseAnnouncement(Date.UTC(2026, 11, 12, 0, 0, 1)), false);
 });
+
+test('Lucky Raft unlock rules, #75 exception, Bait Advisor & Active-Player Tools integration', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/locations.js');
+  load('js/calendar.js');
+  load('js/guide.js');
+  load('js/tools.js');
+
+  const raftFishes = ctx.getLuckyRaftFishes();
+  assert.equal(raftFishes.length, 21, 'Expected 21 Lucky Raft (location_12) fish');
+  assert.equal(ctx.getValidLuckyRaftUnlockableIdSet().size, 20, 'Expected 20 wheel-unlockable Lucky Raft fish (excluding #75)');
+
+  // Fish #75 (Barracuda) is on Lucky Raft & Boat tournament and never requires wheel unlock
+  assert.equal(ctx.isLuckyRaftFish(75), true);
+  assert.equal(ctx.requiresLuckyRaftUnlock(75), false);
+  assert.equal(ctx.isLuckyRaftFishUnlocked(75, new Set()), true);
+
+  // Fish #800 (Yellowfin Tuna) requires wheel unlock
+  assert.equal(ctx.isLuckyRaftFish(800), true);
+  assert.equal(ctx.requiresLuckyRaftUnlock(800), true);
+  assert.equal(ctx.isLuckyRaftFishUnlocked(800, new Set()), false);
+  assert.equal(ctx.isLuckyRaftFishUnlocked(800, new Set([800])), true);
+
+  // Sanitization strips #75, invalid IDs, and duplicates
+  assert.deepEqual(Array.from(ctx.sanitizeLuckyRaftFishIds([75, 800, '800', 806, 999999, 1, 'bad'])), [800, 806]);
+
+  // Guest gets null pool (full competition); signed-in user gets {#75} union luckyRaftFishIds
+  ctx.currentUser = null;
+  ctx.luckyRaftFishIds = new Set();
+  assert.equal(ctx.getActiveLuckyRaftPool(), null);
+
+  ctx.currentUser = { uid: 'test-user' };
+  const emptyPool = ctx.getActiveLuckyRaftPool();
+  assert.ok(emptyPool instanceof Set);
+  assert.equal(emptyPool.size, 1);
+  assert.equal(emptyPool.has(75), true);
+
+  // Bait Advisor on location_12 respects unlocked Lucky Raft pool (+ always #75)
+  const f75 = ctx.getFishById(75);
+  const f800 = ctx.getFishById(800);
+  const rec75None = ctx.computeFishBaitRecommendations(f75, { filterLoc: 'location_12', timeMode: 'overlap' });
+  const barracudaNone = rec75None.spots[0].baits.find((b) => b.bait === 'barracuda');
+  assert.equal(barracudaNone.competitorCount, 0, 'With 0 wheel unlocks, #75 has 0 barracuda competitors on Lucky Raft');
+
+  ctx.luckyRaftFishIds = new Set([806, 815, 800]);
+  const rec75Some = ctx.computeFishBaitRecommendations(f75, { filterLoc: 'location_12', timeMode: 'overlap' });
+  const barracudaSome = rec75Some.spots[0].baits.find((b) => b.bait === 'barracuda');
+  assert.equal(barracudaSome.competitorCount, 2, 'With #806 & #815 unlocked, #75 has 2 barracuda competitors on Lucky Raft');
+
+  const rec800 = ctx.computeFishBaitRecommendations(f800, { filterLoc: 'location_12', timeMode: 'overlap' });
+  assert.equal(rec800.spots[0].baits[0].competitorCount, 0, 'Only #800 unlocked for tuna => 0 tuna competitors');
+
+  // Active-Player Tools (Session Planner & Profit Calculator) exclude locked Lucky Raft fish, always allow #75
+  ctx.caughtFishIds = new Set();
+  ctx.shinyFishIds = new Set();
+  ctx.luckyRaftFishIds = new Set();
+  ctx.invalidateToolsOptionsCache();
+  const planLocked = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_12']),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.equal(planLocked.wantedActiveCount, 1, 'Only #75 should be catchable on Lucky Raft with 0 wheel unlocks');
+  assert.equal(planLocked.picks[0].wanted[0].fish.id, 75);
+
+  ctx.luckyRaftFishIds = new Set([800, 806]);
+  ctx.invalidateToolsOptionsCache();
+  const planUnlocked = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_12']),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.equal(planUnlocked.wantedActiveCount, 3, '#75 + #800 + #806 should be active in Session Planner');
+
+  // Profit Calculator on location_12 only counts unlocked fish (+ #75)
+  const todayISO = new Date().toISOString().slice(0, 10);
+  ctx.priceHistory = {
+    '75': [{ date: todayISO, price: 100, count: 1 }],
+    '800': [{ date: todayISO, price: 200, count: 1 }],
+    '803': [{ date: todayISO, price: 9999, count: 1 }] // locked marlin
+  };
+  ctx._priceDataVersion = (ctx._priceDataVersion || 0) + 1;
+  ctx.luckyRaftFishIds = new Set([800]);
+  ctx.invalidateToolsOptionsCache();
+  const profitLr = ctx.computeProfitRanking({
+    locSet: new Set(['location_12']),
+    includeFcBaits: true,
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  const baitsInProfit = new Set(profitLr.rows.map((r) => r.option.bait));
+  assert.equal(baitsInProfit.has('tuna'), true, 'Unlocked tuna fish #800 should appear in Profit Calculator');
+  assert.equal(baitsInProfit.has('marlin'), false, 'Locked marlin fish #803 must not appear in Profit Calculator');
+  assert.equal(baitsInProfit.has('barracuda'), true, 'Free #75 barracuda should appear in Profit Calculator');
+
+  // Locations Overview biting count on location_12 excludes locked Lucky Raft fish when signed in
+  ctx.luckyRaftFishIds = new Set();
+  const locDataLocked = ctx.computeLocationsData().find((l) => l.locKey === 'location_12');
+  assert.equal(locDataLocked.total, 21);
+  assert.equal(locDataLocked.luckyRaftUnlockableTotal, 20);
+  assert.equal(locDataLocked.luckyRaftUnlockedCount, 0);
+  assert.equal(locDataLocked.bitingFishes.length, 1, 'Only #75 should count as biting on Lucky Raft with 0 unlocks');
+  assert.equal(locDataLocked.bitingFishes[0].id, 75);
+
+  ctx.luckyRaftFishIds = new Set([800, 806]);
+  const locDataTwo = ctx.computeLocationsData().find((l) => l.locKey === 'location_12');
+  assert.equal(locDataTwo.luckyRaftUnlockedCount, 2);
+  assert.equal(locDataTwo.bitingFishes.length, 3, '#75 + #800 + #806 should count as biting on Lucky Raft');
+});

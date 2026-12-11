@@ -492,21 +492,27 @@ function getToolsOwnBackyardPool() {
 }
 
 /**
- * Filters a static spot pool to fish catchable right now (time + season), club unlocks and own backyard pond.
+ * Filters a static spot pool to fish catchable right now (time + season), club unlocks, Lucky Raft unlocks and own backyard pond.
  */
 function getActiveSpotPool(pool, locKey, nowCtx) {
   var backyardPool = (locKey === 'location_300') ? getToolsOwnBackyardPool() : null;
   var checkClub = (locKey === 'location_112' && typeof getUnlockStatus === 'function');
+  var checkLuckyRaft = (locKey === 'location_12' && typeof isLuckyRaftFishUnlocked === 'function');
   return (pool || []).filter(function (f) {
     if (!f) return false;
     if (!isFishActiveNow(f.raw_times, f.raw_dates, nowCtx)) return false;
     if (backyardPool && !backyardPool.has(f.id)) return false;
     if (checkClub && !getUnlockStatus(f, (typeof currentClubPoints !== 'undefined') ? currentClubPoints : 0).isUnlocked) return false;
+    if (checkLuckyRaft && !isLuckyRaftFishUnlocked(f)) return false;
     return true;
   });
 }
 
 var _toolsOptionsCache = { key: '', data: null };
+
+function invalidateToolsOptionsCache() {
+  _toolsOptionsCache = { key: '', data: null };
+}
 
 /**
  * Enumerates every (location, area, bait) option available now for the given location set.
@@ -515,12 +521,16 @@ function enumerateToolsSpotOptions(locSet, nowCtx) {
   var ctx = nowCtx || createTimeNowContext();
   var locKeys = Array.from(locSet || []).sort();
   var by = getToolsOwnBackyardPool();
+  var lrSig = (typeof luckyRaftFishIds !== 'undefined' && luckyRaftFishIds && typeof luckyRaftFishIds.forEach === 'function')
+    ? Array.from(luckyRaftFishIds).sort(function (a, b) { return a - b; }).join(',')
+    : '';
   var cacheKey = [
     Math.floor(Date.now() / 60000),
     ctx.utcMonth, ctx.utcDay, ctx.utcMinutes,
     locKeys.join(','),
     (typeof currentClubPoints !== 'undefined') ? currentClubPoints : 0,
-    by ? by.size : 0
+    by ? by.size : 0,
+    lrSig
   ].join('|');
   if (!nowCtx && _toolsOptionsCache.key === cacheKey && _toolsOptionsCache.data) {
     return _toolsOptionsCache.data;

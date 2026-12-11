@@ -420,6 +420,7 @@ function formatRarityPercent(factor) {
 
 var modalBaitAdvisorTimeMode = 'now'; // 'now' | 'overlap'
 var modalBaitAdvisorOnlyMyBackyard = true;
+var modalBaitAdvisorOnlyMyLuckyRaft = true;
 var modalBaitExpandedKeys = {};
 var modalBaitInfoOpen = false;
 
@@ -478,6 +479,15 @@ function setModalBaitAdvisorTimeMode(mode) {
 
 function toggleModalBaitAdvisorBackyard() {
   modalBaitAdvisorOnlyMyBackyard = !modalBaitAdvisorOnlyMyBackyard;
+  if (selectedModalFishId) {
+    var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+    var rec = renderModalBaitAdvisor(selectedModalFishId);
+    if (fishObj) renderModalHeaderBaits(fishObj, rec);
+  }
+}
+
+function toggleModalBaitAdvisorLuckyRaft() {
+  modalBaitAdvisorOnlyMyLuckyRaft = !modalBaitAdvisorOnlyMyLuckyRaft;
   if (selectedModalFishId) {
     var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
     var rec = renderModalBaitAdvisor(selectedModalFishId);
@@ -572,9 +582,18 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     ? availableBackyardPool
     : null;
 
+  var isLuckyRaftLocFish = Array.isArray(fish.locations) && fish.locations.indexOf('location_12') !== -1;
+  var availableLuckyRaftPool = (isLuckyRaftLocFish && typeof getActiveLuckyRaftPool === 'function')
+    ? getActiveLuckyRaftPool()
+    : null;
+  var activeLuckyRaftPool = (availableLuckyRaftPool && modalBaitAdvisorOnlyMyLuckyRaft)
+    ? availableLuckyRaftPool
+    : null;
+
   var rec = precomputedRec || computeFishBaitRecommendations(fish, {
     timeMode: modalBaitAdvisorTimeMode,
-    backyardPool: activeBackyardPool
+    backyardPool: activeBackyardPool,
+    luckyRaftPool: activeLuckyRaftPool
   });
   if (!rec || !rec.spots || rec.spots.length === 0) {
     box.style.display = "none";
@@ -607,6 +626,13 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       escapeHtml(byLabel) +
     '</button>';
   }
+  if (availableLuckyRaftPool) {
+    modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (modalBaitAdvisorOnlyMyLuckyRaft ? ' active' : '') + '"' +
+      ' title="' + escapeHtml(t('advisor_mode_lucky_raft_title')) + '"' +
+      ' onclick="window.fishaoApp.toggleModalBaitAdvisorLuckyRaft()">' +
+      escapeHtml(t('advisor_mode_lucky_raft')) +
+    '</button>';
+  }
   modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (isNowActive ? ' active' : '') + '"' +
     ' title="' + escapeHtml(t('advisor_mode_now_title')) + '"' +
     ' onclick="window.fishaoApp.setModalBaitAdvisorTimeMode(\'now\')">' +
@@ -616,6 +642,12 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
   var nowWarnHtml = '';
   if (modalBaitAdvisorTimeMode === 'now' && typeof isFishActiveNow === 'function' && !isFishActiveNow(fish.raw_times, fish.raw_dates)) {
     nowWarnHtml = '<div class="bait-advisor-now-warn">' + escapeHtml(t('advisor_inactive_now_warn')) + '</div>';
+  }
+  var luckyRaftLockWarnHtml = '';
+  if (typeof currentUser !== 'undefined' && currentUser &&
+      typeof requiresLuckyRaftUnlock === 'function' && requiresLuckyRaftUnlock(fish) &&
+      typeof isLuckyRaftFishUnlocked === 'function' && !isLuckyRaftFishUnlocked(fish)) {
+    luckyRaftLockWarnHtml = '<div class="bait-advisor-lock-warn">🔒 ' + escapeHtml(t('advisor_lucky_raft_locked_warn')) + '</div>';
   }
 
   var topTipHtml = '';
@@ -771,6 +803,7 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       '<div class="bait-advisor-mode-pills">' + modeBtnsHtml + '</div>' +
     '</div>' +
     infoBoxHtml +
+    luckyRaftLockWarnHtml +
     nowWarnHtml +
     topTipHtml +
     '<div class="bait-advisor-spots-grid">' + spotsHtml + '</div>';
@@ -807,6 +840,36 @@ function renderModalFossilPieces(fid) {
         (prog.complete ? '✓ ' : '') + prog.owned + '/' + prog.total + '</span>'
     : '';
   fossilPiecesEl.innerHTML = '<span class="fossil-pieces">' + lettersHtml + progressHtml + '</span>';
+}
+
+function updateModalLuckyRaftBtn(fid) {
+  var btn = document.getElementById("modalBtnLuckyRaft");
+  if (!btn) return;
+  if (typeof requiresLuckyRaftUnlock !== 'function' || !requiresLuckyRaftUnlock(fid)) {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "inline-flex";
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var unlocked = isLoggedIn && typeof isLuckyRaftFishUnlocked === 'function' && isLuckyRaftFishUnlocked(fid);
+  var iconHtml = unlocked
+    ? (typeof SVG_ICON_LOCK_OPEN !== 'undefined' ? SVG_ICON_LOCK_OPEN : '🔓')
+    : (typeof SVG_ICON_LOCK_CLOSED !== 'undefined' ? SVG_ICON_LOCK_CLOSED : '🔒');
+  var label = unlocked ? t('modal_btn_lucky_raft_yes') : t('modal_btn_lucky_raft_no');
+  var title = !isLoggedIn
+    ? t('auth_notice_collection')
+    : t(unlocked ? 'lucky_raft_btn_lock_title' : 'lucky_raft_btn_unlock_title');
+  btn.className = "btn-lucky-raft-pill" + (unlocked ? " active" : "");
+  btn.innerHTML = iconHtml + '<span>' + escapeHtml(label) + '</span>';
+  btn.title = title;
+  btn.setAttribute('aria-pressed', unlocked ? 'true' : 'false');
+}
+
+function toggleLuckyRaftFromModal() {
+  if (!selectedModalFishId) return;
+  if (typeof toggleLuckyRaftFish === 'function') {
+    toggleLuckyRaftFish(selectedModalFishId);
+  }
 }
 
 function openPriceModal(fid, skipSync) {
@@ -886,6 +949,7 @@ function openPriceModal(fid, skipSync) {
   if (typeof updateModalBackyardBtn === 'function') {
     updateModalBackyardBtn(fid);
   }
+  updateModalLuckyRaftBtn(fid);
   if (typeof updateModalBasketBtn === 'function') {
     updateModalBasketBtn(fid);
   }

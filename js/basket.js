@@ -664,7 +664,11 @@ function updateAddFilteredToBasketButton() {
   var list = (typeof _tableScrollState !== 'undefined' && Array.isArray(_tableScrollState.data))
     ? _tableScrollState.data
     : [];
-  var total = currentView === 'club' ? clubFishes.length : allFishes.length;
+  var total = currentView === 'club'
+    ? clubFishes.length
+    : (currentView === 'lucky_raft' && typeof getLuckyRaftFishes === 'function'
+      ? getLuckyRaftFishes().length
+      : allFishes.length);
   var isFiltered = list.length > 0 && list.length < total && list.length <= BASKET_MAX_ITEMS;
 
   if (!isFiltered || filterOnlyBasket || currentView === 'moray') {
@@ -1109,6 +1113,7 @@ function renderBasketModalContent() {
             '<div class="bm-main-top">' +
               '<span class="bm-fish-name">' + escapeHtml(fName) + '</span>' +
               (f.is_club ? '<span class="badge-club-tag">' + clubTagText + '</span>' : '') +
+              (typeof renderLuckyRaftBadge === 'function' ? renderLuckyRaftBadge(f) : '') +
               renderRatingBadge(f.rating) +
               (isNow ? '<span class="time-now-active">' + activeNowLbl + '</span>' : '') +
             '</div>' +

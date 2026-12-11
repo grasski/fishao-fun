@@ -383,19 +383,32 @@ function computeLocationsData() {
       ? window.FISHAO_I18N.getLocationName(locKey)
       : locKey;
 
+    var isLoggedInForLoc = Boolean(typeof currentUser !== 'undefined' && currentUser);
     var caughtCount = 0;
     var bitingFishes = [];
     var missingBitingFishes = [];
     var seasonalCount = 0;
+    var luckyRaftUnlockedCount = 0;
+    var luckyRaftUnlockableTotal = 0;
 
     locFishes.forEach(function (f) {
       var isCaught = (typeof caughtFishIds !== 'undefined' && caughtFishIds.has(f.id));
       if (isCaught) caughtCount++;
 
+      var isLockedLuckyRaft = false;
+      if (locKey === 'location_12' && typeof requiresLuckyRaftUnlock === 'function' && requiresLuckyRaftUnlock(f)) {
+        luckyRaftUnlockableTotal++;
+        if (isLoggedInForLoc && typeof isLuckyRaftFishUnlocked === 'function' && isLuckyRaftFishUnlocked(f)) {
+          luckyRaftUnlockedCount++;
+        } else if (isLoggedInForLoc) {
+          isLockedLuckyRaft = true;
+        }
+      }
+
       var isNow = (typeof isFishActiveNow === 'function')
         ? isFishActiveNow(f.raw_times, f.raw_dates)
         : false;
-      if (isNow) {
+      if (isNow && !isLockedLuckyRaft) {
         bitingFishes.push(f);
         if (!isCaught) missingBitingFishes.push(f);
       }
@@ -454,6 +467,8 @@ function computeLocationsData() {
       bitingFishes: bitingFishes,
       missingBitingFishes: missingBitingFishes,
       seasonalCount: seasonalCount,
+      luckyRaftUnlockedCount: luckyRaftUnlockedCount,
+      luckyRaftUnlockableTotal: luckyRaftUnlockableTotal,
       areas: areas
     };
   });
@@ -762,6 +777,14 @@ function renderLocationsView() {
     if (loc.seasonalCount > 0) {
       actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.openLocationInCalendar(\'' + safeLocKey + '\')">' +
         escapeHtml(t('loc_btn_seasonal', { count: loc.seasonalCount })) + '</button>';
+    }
+
+    if (loc.locKey === 'location_12' && loc.luckyRaftUnlockableTotal > 0) {
+      var lrBtnLabel = isLoggedIn
+        ? t('loc_btn_lucky_raft_progress', { unlocked: loc.luckyRaftUnlockedCount, total: loc.luckyRaftUnlockableTotal })
+        : t('loc_btn_lucky_raft_open');
+      actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.switchView(\'lucky_raft\')">🎡 ' +
+        escapeHtml(lrBtnLabel) + '</button>';
     }
 
     var isLocLocked = Boolean(loc.lockState && loc.lockState.isLocked);

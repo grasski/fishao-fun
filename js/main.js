@@ -149,6 +149,8 @@ function getHashOrQueryRoute() {
         tab = 'players';
       } else if (rawTab === 'moray' || rawTab === 'turnaj' || rawTab === 'turniej' || rawTab === 'toernooi' || rawTab === 'turneu' || rawTab === 'turnuva') {
         tab = 'moray';
+      } else if (rawTab === 'lucky_raft' || rawTab === 'lucky-raft' || rawTab === 'luckyraft' || rawTab === 'raft') {
+        tab = 'lucky_raft';
       } else if (rawTab === 'locations' || rawTab === 'lokace' || rawTab === 'mapa' || rawTab === 'lokalizacje') {
         tab = 'locations';
       } else if (rawTab === 'calendar' || rawTab === 'kalendar' || rawTab === 'sezona' || rawTab === 'seasonal' || rawTab === 'sezon' || rawTab === 'kalendarz') {
@@ -433,6 +435,237 @@ function resetMorayCaught() {
   if (typeof showToast === "function") showToast(t("moray_reset_toast"));
 }
 
+// -------------------------------------------------------------
+// Lucky Raft (location_12) Wheel-of-Fortune Unlock Tracker
+// -------------------------------------------------------------
+var _luckyRaftSyncTimer = null;
+var _luckyRaftSyncDirty = false;
+var _luckyRaftBaseArr = null;
+var _luckyRaftSyncUid = "";
+
+function cancelPendingLuckyRaftSync() {
+  if (_luckyRaftSyncTimer) {
+    clearTimeout(_luckyRaftSyncTimer);
+    _luckyRaftSyncTimer = null;
+  }
+  _luckyRaftSyncDirty = false;
+  _luckyRaftBaseArr = null;
+  _luckyRaftSyncUid = "";
+}
+
+function flushPendingLuckyRaftSync() {
+  if (_luckyRaftSyncTimer) {
+    clearTimeout(_luckyRaftSyncTimer);
+    _luckyRaftSyncTimer = null;
+  }
+  if (!_luckyRaftSyncDirty || !currentUser || !db || typeof savePrivateUserSettings !== "function") return;
+  _luckyRaftSyncDirty = false;
+  var uid = currentUser.uid;
+  var snapshot = sanitizeLuckyRaftFishIds(Array.from(luckyRaftFishIds));
+  var rollbackBase = (_luckyRaftSyncUid === uid && Array.isArray(_luckyRaftBaseArr)) ? _luckyRaftBaseArr : null;
+  _luckyRaftBaseArr = null;
+  savePrivateUserSettings({ luckyRaftFishIds: snapshot }).catch(function (err) {
+    console.error("Failed saving luckyRaftFishIds:", err);
+    if (Array.isArray(rollbackBase) && currentUser && currentUser.uid === uid) {
+      luckyRaftFishIds = new Set(sanitizeLuckyRaftFishIds(rollbackBase));
+      if (userProfile && typeof saveProfileToCache === "function") {
+        saveProfileToCache(uid, userProfile, { luckyRaftFishIds: Array.from(luckyRaftFishIds) });
+      }
+      refreshAfterLuckyRaftChange();
+    }
+    if (typeof showToast === "function") {
+      showToast(t("guide_tracker_save_error"), "error");
+    }
+  });
+}
+
+function scheduleLuckyRaftSync() {
+  if (typeof currentUser === "undefined" || !currentUser) return;
+  var uid = currentUser.uid;
+  if (_luckyRaftSyncUid && _luckyRaftSyncUid !== uid) {
+    _luckyRaftBaseArr = null;
+  }
+  _luckyRaftSyncUid = uid;
+  var snapshot = sanitizeLuckyRaftFishIds(Array.from(luckyRaftFishIds));
+  if (userProfile && typeof saveProfileToCache === "function") {
+    saveProfileToCache(uid, userProfile, { luckyRaftFishIds: snapshot });
+  }
+  if (typeof db === "undefined" || !db || typeof savePrivateUserSettings !== "function") return;
+  _luckyRaftSyncDirty = true;
+  if (_luckyRaftSyncTimer) clearTimeout(_luckyRaftSyncTimer);
+  _luckyRaftSyncTimer = setTimeout(function () {
+    _luckyRaftSyncTimer = null;
+    flushPendingLuckyRaftSync();
+  }, 250);
+}
+
+if (typeof document !== "undefined" && typeof window !== "undefined") {
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && _luckyRaftSyncDirty) {
+      flushPendingLuckyRaftSync();
+    }
+  });
+  window.addEventListener("pagehide", function () {
+    if (_luckyRaftSyncDirty) flushPendingLuckyRaftSync();
+  });
+}
+
+function syncLuckyRaftFromProfile(privData) {
+  if (!privData || typeof privData !== "object") return;
+  if (!Array.isArray(privData.luckyRaftFishIds) || _luckyRaftSyncTimer || _luckyRaftSyncDirty) return;
+  var nextSet = new Set(sanitizeLuckyRaftFishIds(privData.luckyRaftFishIds));
+  var changed = nextSet.size !== luckyRaftFishIds.size;
+  if (!changed) {
+    nextSet.forEach(function (id) {
+      if (!luckyRaftFishIds.has(id)) changed = true;
+    });
+  }
+  if (!changed) {
+    updateLuckyRaftStats();
+    return;
+  }
+  luckyRaftFishIds = nextSet;
+  refreshAfterLuckyRaftChange();
+}
+
+function applyLuckyRaftViewChrome(isLuckyRaft) {
+  var filterCard = document.getElementById("filterCard");
+  if (filterCard) {
+    filterCard.classList.toggle("lucky-raft-mode", !!isLuckyRaft);
+  }
+  var missionSizeRow = document.getElementById("missionSizeRow");
+  if (isLuckyRaft && missionSizeRow) {
+    missionSizeRow.style.display = "flex";
+  }
+}
+
+function updateLuckyRaftStats() {
+  var unlockable = getLuckyRaftFishes().filter(function (f) { return requiresLuckyRaftUnlock(f); });
+  var total = unlockable.length || 20;
+  var unlocked = 0;
+  var caughtButLocked = 0;
+  unlockable.forEach(function (f) {
+    if (luckyRaftFishIds.has(f.id)) unlocked++;
+    else if (typeof caughtFishIds !== "undefined" && caughtFishIds && caughtFishIds.has(f.id)) caughtButLocked++;
+  });
+  var c = document.getElementById("luckyRaftUnlockedCount");
+  if (c) c.innerText = unlocked;
+  var pct = total ? (unlocked / total) * 100 : 0;
+  var pt = document.getElementById("luckyRaftPctText");
+  if (pt) pt.innerText = pct.toFixed(0) + "%";
+  var fill = document.getElementById("luckyRaftProgressFill");
+  if (fill) fill.style.width = pct.toFixed(1) + "%";
+
+  var syncBtn = document.getElementById("btnSyncCaughtLuckyRaft");
+  if (syncBtn) {
+    if (currentUser && caughtButLocked > 0) {
+      syncBtn.style.display = "";
+      syncBtn.textContent = t("lucky_raft_sync_caught_btn", { count: caughtButLocked });
+      syncBtn.title = t("lucky_raft_sync_caught_title");
+    } else {
+      syncBtn.style.display = "none";
+    }
+  }
+
+  var map = {
+    all: "luckyRaftFilterAll",
+    unlocked: "luckyRaftFilterUnlocked",
+    locked: "luckyRaftFilterLocked",
+    missing: "luckyRaftFilterMissing",
+    missing_shiny: "luckyRaftFilterMissingShiny"
+  };
+  Object.keys(map).forEach(function (k) {
+    var el = document.getElementById(map[k]);
+    if (el) el.classList.toggle("active", k === luckyRaftFilterMode);
+  });
+}
+
+function setLuckyRaftFilter(mode) {
+  var allowed = ["all", "unlocked", "locked", "missing", "missing_shiny"];
+  luckyRaftFilterMode = allowed.indexOf(mode) !== -1 ? mode : "all";
+  updateLuckyRaftStats();
+  applyFilters();
+}
+
+function refreshAfterLuckyRaftChange(changedFishId) {
+  if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+  updateLuckyRaftStats();
+
+  if (typeof selectedModalFishId !== "undefined" && selectedModalFishId) {
+    if (typeof updateModalLuckyRaftBtn === "function") {
+      updateModalLuckyRaftBtn(selectedModalFishId);
+    }
+    var modalFish = getFishById(selectedModalFishId);
+    if (modalFish && isLuckyRaftFish(modalFish) && typeof renderModalBaitAdvisor === "function") {
+      var rec = renderModalBaitAdvisor(selectedModalFishId);
+      if (typeof renderModalHeaderBaits === "function") {
+        renderModalHeaderBaits(modalFish, rec);
+      }
+    }
+  }
+  if (typeof refreshOpenBasketModal === "function") {
+    refreshOpenBasketModal();
+  }
+
+  if (typeof isTableViewActive === "function" && isTableViewActive()) {
+    if (typeof applyFilters === "function") applyFilters();
+  } else if (currentView === "locations" && typeof renderLocationsView === "function") {
+    renderLocationsView();
+  } else if (currentView === "calendar" && typeof renderCalendarView === "function") {
+    renderCalendarView();
+  } else if ((currentView === "tools_planner" || currentView === "tools_profit") && typeof renderToolsView === "function") {
+    renderToolsView(currentView === "tools_profit" ? "profit" : "planner");
+  }
+}
+
+function toggleLuckyRaftFish(fishId) {
+  var fid = Number(fishId);
+  if (!currentUser) {
+    if (typeof showAuthNotice === "function") showAuthNotice(t("auth_notice_collection"));
+    else if (typeof showToast === "function") showToast(t("auth_notice_collection"), "info");
+    return false;
+  }
+  if (!requiresLuckyRaftUnlock(fid)) return false;
+
+  if (_luckyRaftBaseArr === null) {
+    _luckyRaftBaseArr = Array.from(luckyRaftFishIds);
+  }
+  if (luckyRaftFishIds.has(fid)) {
+    luckyRaftFishIds.delete(fid);
+  } else {
+    luckyRaftFishIds.add(fid);
+  }
+  scheduleLuckyRaftSync();
+  refreshAfterLuckyRaftChange(fid);
+  return true;
+}
+
+function unlockCaughtLuckyRaftFishes() {
+  if (!currentUser) {
+    if (typeof showAuthNotice === "function") showAuthNotice(t("auth_notice_collection"));
+    return;
+  }
+  var unlockable = getLuckyRaftFishes().filter(function (f) { return requiresLuckyRaftUnlock(f); });
+  var added = 0;
+  if (_luckyRaftBaseArr === null) {
+    _luckyRaftBaseArr = Array.from(luckyRaftFishIds);
+  }
+  unlockable.forEach(function (f) {
+    if (caughtFishIds.has(f.id) && !luckyRaftFishIds.has(f.id)) {
+      luckyRaftFishIds.add(f.id);
+      added++;
+    }
+  });
+  if (added > 0) {
+    scheduleLuckyRaftSync();
+    refreshAfterLuckyRaftChange();
+    if (typeof showToast === "function") {
+      showToast(t("lucky_raft_sync_caught_toast", { count: added }), "success");
+    }
+  }
+}
+
 function switchView(view, skipSync, skipRender) {
   var prevView = currentView;
   var isInClub = !!(currentUser && currentClubId);
@@ -450,7 +683,7 @@ function switchView(view, skipSync, skipRender) {
     if (typeof currentToolsSubTab === "string" && currentToolsSubTab === "profit") view = "tools_profit";
     else view = "tools_planner";
   }
-  var isTableTarget = (view === "all" || view === "market" || view === "club" || view === "moray");
+  var isTableTarget = (view === "all" || view === "market" || view === "club" || view === "moray" || view === "lucky_raft");
   if (!isTableTarget && typeof basketPickMode !== "undefined" && basketPickMode && typeof setBasketPickMode === "function") {
     setBasketPickMode(false);
   }
@@ -464,7 +697,7 @@ function switchView(view, skipSync, skipRender) {
     logAnalyticsEvent("screen_view", { screen_name: view });
   }
 
-  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "tools_planner");
+  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "lucky_raft" || view === "tools_planner");
   var isMarketGroupView = (view === "market" || view === "tools_profit");
   var isClubView = (view === "club_manage" || view === "club");
   var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations" || view === "guide_fossils");
@@ -488,6 +721,7 @@ function switchView(view, skipSync, skipRender) {
     "locations": "tabLocations",
     "calendar": "tabCalendar",
     "moray": "tabMoray",
+    "lucky_raft": "tabLuckyRaft",
     "market": "subTabMarket",
     "club_manage": "subTabClubManage",
     "club": "tabClub",
@@ -499,7 +733,7 @@ function switchView(view, skipSync, skipRender) {
     "tools_planner": "subTabToolsPlanner",
     "tools_profit": "subTabToolsProfit"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "tabLuckyRaft", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
@@ -517,6 +751,7 @@ function switchView(view, skipSync, skipRender) {
   var bCollection = document.getElementById("bannerCollection");
   var bMarket = document.getElementById("bannerMarket");
   var bMoray = document.getElementById("bannerMoray");
+  var bLuckyRaft = document.getElementById("bannerLuckyRaft");
   var bPlayers = document.getElementById("bannerPlayers");
   var secManage = document.getElementById("sectionClubManage");
   var secTable = document.getElementById("sectionFishTable");
@@ -535,14 +770,17 @@ function switchView(view, skipSync, skipRender) {
   if (bCollection) bCollection.style.display = (view === "all") ? "flex" : "none";
   if (bMarket) bMarket.style.display = (view === "market") ? "flex" : "none";
   if (bMoray) bMoray.style.display = (view === "moray") ? "flex" : "none";
+  if (bLuckyRaft) bLuckyRaft.style.display = (view === "lucky_raft") ? "flex" : "none";
   if (bPlayers) bPlayers.style.display = (view === "players" && currentUser) ? "flex" : "none";
   if (secGuide) secGuide.style.display = isGuideView ? "block" : "none";
   if (secTools) secTools.style.display = isToolsTabView ? "block" : "none";
 
   var subNoticePlayers = document.getElementById("subNoticePlayers");
   var subNoticeClubs = document.getElementById("subNoticeClubs");
+  var subNoticeLuckyRaft = document.getElementById("subNoticeLuckyRaft");
   if (subNoticePlayers) subNoticePlayers.style.display = (view === "players") ? "flex" : "none";
   if (subNoticeClubs) subNoticeClubs.style.display = isClubView ? "flex" : "none";
+  if (subNoticeLuckyRaft) subNoticeLuckyRaft.style.display = (view === "lucky_raft") ? "flex" : "none";
 
   updateMarketTabStatus();
   if (typeof updateCalendarTabPill === 'function') updateCalendarTabPill();
@@ -663,6 +901,7 @@ function switchView(view, skipSync, skipRender) {
   if (filterCard) {
     filterCard.style.display = "flex";
     filterCard.classList.toggle("market-mode", view === "market");
+    filterCard.classList.toggle("lucky-raft-mode", view === "lucky_raft");
   }
 
   var locationFilterGroup = document.getElementById("locationFilterGroup");
@@ -683,9 +922,18 @@ function switchView(view, skipSync, skipRender) {
   morayFilterMissingLocal = false;
   morayFilterMissingCollection = false;
   morayFilterMissingShiny = false;
+  luckyRaftFilterMode = "all";
   resetFilters(skipRender);
-  applyMorayViewChrome(view === "moray");
-  if (view === "moray") updateMorayStats();
+  if (view !== "moray") applyMorayViewChrome(false);
+  if (view !== "lucky_raft") applyLuckyRaftViewChrome(false);
+  if (view === "moray") {
+    applyMorayViewChrome(true);
+    updateMorayStats();
+  }
+  if (view === "lucky_raft") {
+    applyLuckyRaftViewChrome(true);
+    updateLuckyRaftStats();
+  }
   updateCaughtStats();
   if (typeof updateBasketUI === 'function') updateBasketUI();
   if (typeof updatePlayerLevelFilterBtn === 'function') updatePlayerLevelFilterBtn();
@@ -1030,6 +1278,7 @@ function updateStaticTranslations() {
   });
 
   updateMarketTabStatus();
+  if (typeof updateLuckyRaftStats === "function") updateLuckyRaftStats();
   syncMobileNavTrigger();
 }
 
@@ -1517,6 +1766,10 @@ window.fishaoApp = {
   setMorayFilter: setMorayFilter,
   resetMorayCaught: resetMorayCaught,
   toggleMorayCaughtFish: toggleMorayCaughtFish,
+  setLuckyRaftFilter: setLuckyRaftFilter,
+  toggleLuckyRaftFish: toggleLuckyRaftFish,
+  toggleLuckyRaftFromModal: typeof toggleLuckyRaftFromModal === 'function' ? toggleLuckyRaftFromModal : function () {},
+  unlockCaughtLuckyRaftFishes: unlockCaughtLuckyRaftFishes,
   toggleMobileNav: toggleMobileNav,
   closeMobileNav: closeMobileNav,
   setTimezone: setTimezone,
@@ -1745,6 +1998,7 @@ window.fishaoApp = {
   copyTableSnapshotToClipboard: typeof copyTableSnapshotToClipboard === 'function' ? copyTableSnapshotToClipboard : function () {},
   setModalBaitAdvisorTimeMode: setModalBaitAdvisorTimeMode,
   toggleModalBaitAdvisorBackyard: toggleModalBaitAdvisorBackyard,
+  toggleModalBaitAdvisorLuckyRaft: typeof toggleModalBaitAdvisorLuckyRaft === 'function' ? toggleModalBaitAdvisorLuckyRaft : function () {},
   toggleOtherBaitsVisibility: toggleOtherBaitsVisibility,
   toggleModalBaitAdvisorInfo: toggleModalBaitAdvisorInfo,
   toggleModalBaitCompetitors: toggleModalBaitCompetitors,

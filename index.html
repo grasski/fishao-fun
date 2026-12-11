@@ -387,6 +387,10 @@
         <span class="tab-icon">🏆</span>
         <span class="tab-title" data-i18n="nav_moray">Turnaj Moray</span>
       </button>
+      <button type="button" class="sub-nav-tab teal" id="tabLuckyRaft" onclick="window.fishaoApp.switchView('lucky_raft')">
+        <span class="tab-icon">🛶</span>
+        <span class="tab-title" data-i18n="nav_lucky_raft">Lucky Raft</span>
+      </button>
       <button type="button" class="sub-nav-tab amber" id="tabFishdexFossils" onclick="window.fishaoApp.switchView('guide_fossils')">
         <span class="tab-icon">🦴</span>
         <span class="tab-title" data-i18n="subnav_guide_fossils">Fosilie</span>
@@ -463,6 +467,11 @@
       <span data-i18n="club_community_notice"><strong class="highlight-purple">Komunitní kluby:</strong> Kluby a jejich milníky jsou komunitní funkcí této encyklopedie a nejsou nijak propojeny se servery hry FISHAO. Zobrazují se zde výhradně kluby a členové, kteří se zaregistrují na tomto webu.</span>
     </div>
 
+    <div class="nav-sub-notice" id="subNoticeLuckyRaft" style="display: none;">
+      <span class="notice-bullet">🎡</span>
+      <span data-i18n="lucky_raft_notice"><strong class="highlight-teal">Kolo štěstí:</strong> Všechny ryby na Lucky Raftu je nutné nejprve odemknout na Kole štěstí (výjimkou je Soltýn barakuda). Odemčené ryby se automaticky zohledňují v šancích na úlovek, plánovači lovu i kalkulačce zisku.</span>
+    </div>
+
     <!-- Compact Sub-Toolbar: Club View (Gold Theme) -->
     <div class="view-action-bar gold" id="bannerClub" style="display: none;">
       <div class="action-bar-left">
@@ -513,6 +522,42 @@
             <button type="button" class="pill-btn" id="morayFilterMissingCollection" onclick="window.fishaoApp.setMorayFilter('missing_collection')" data-i18n="moray_filter_missing_collection">Chybí ve sbírce</button>
             <button type="button" class="pill-btn" id="morayFilterMissingShiny" onclick="window.fishaoApp.setMorayFilter('missing_shiny')" data-i18n="moray_filter_missing_shiny">✨ Chybějící zářivé</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Sub-Toolbar: Lucky Raft -->
+    <div class="view-action-bar teal" id="bannerLuckyRaft" style="display: none;">
+      <div id="luckyRaftBannerAuth" class="action-bar-inner" style="display: none;">
+        <div class="action-bar-left">
+          <span class="action-bar-title" data-i18n="lucky_raft_banner_title">🛶 Lucky Raft</span>
+          <div class="collection-stats-group">
+            <span class="stat-chip"><span data-i18n="lucky_raft_unlocked_label">🎡 Odemčeno:</span> <strong id="luckyRaftUnlockedCount" style="color: #2dd4bf;">0</strong> / 20</span>
+            <span class="stat-chip pct" id="luckyRaftPctText">0%</span>
+          </div>
+          <div class="caught-progress-track">
+            <div class="caught-progress-fill" id="luckyRaftProgressFill" style="width: 0%;"></div>
+          </div>
+          <button type="button" class="btn-subtle-link" id="btnSyncCaughtLuckyRaft" style="display: none;"
+            onclick="window.fishaoApp.unlockCaughtLuckyRaftFishes()"></button>
+        </div>
+        <div class="action-bar-right">
+          <div class="btn-group-pills">
+            <button type="button" class="pill-btn active" id="luckyRaftFilterAll" onclick="window.fishaoApp.setLuckyRaftFilter('all')" data-i18n="lucky_raft_filter_all">Všechny</button>
+            <button type="button" class="pill-btn" id="luckyRaftFilterUnlocked" onclick="window.fishaoApp.setLuckyRaftFilter('unlocked')" data-i18n="lucky_raft_filter_unlocked">🔓 Odemčené</button>
+            <button type="button" class="pill-btn" id="luckyRaftFilterLocked" onclick="window.fishaoApp.setLuckyRaftFilter('locked')" data-i18n="lucky_raft_filter_locked">🔒 Zamčené</button>
+            <button type="button" class="pill-btn" id="luckyRaftFilterMissing" onclick="window.fishaoApp.setLuckyRaftFilter('missing')" data-i18n="moray_filter_missing_collection">Chybí ve sbírce</button>
+            <button type="button" class="pill-btn" id="luckyRaftFilterMissingShiny" onclick="window.fishaoApp.setLuckyRaftFilter('missing_shiny')" data-i18n="moray_filter_missing_shiny">✨ Chybějící zářivé</button>
+          </div>
+        </div>
+      </div>
+      <div id="luckyRaftBannerGuest" class="action-bar-inner" style="display: none;">
+        <div class="action-bar-left">
+          <span class="action-bar-title" data-i18n="lucky_raft_banner_title">🛶 Lucky Raft</span>
+          <span class="action-bar-hint" data-i18n="lucky_raft_guest_hint">Přihlas se pro ukládání odemčených ryb z Kola štěstí (20 odemykatelných ryb).</span>
+        </div>
+        <div class="action-bar-right">
+          <button type="button" class="sign-in-btn sm" onclick="window.fishaoApp.signIn()" data-i18n="guide_tracker_signin_btn">Přihlásit se</button>
         </div>
       </div>
     </div>
@@ -1405,6 +1450,10 @@
                 <button type="button" id="modalBtnBackyard" class="btn-backyard-pill"
                   onclick="window.fishaoApp.toggleBackyardFromModal()">
                   🏡 Za domem
+                </button>
+                <button type="button" id="modalBtnLuckyRaft" class="btn-lucky-raft-pill"
+                  onclick="window.fishaoApp.toggleLuckyRaftFromModal()" style="display: none;">
+                  Odemknout
                 </button>
                 <button type="button" id="modalBtnBasket" class="btn-basket-pill"
                   onclick="window.fishaoApp.toggleBasketFromModal()">

@@ -600,3 +600,62 @@ select.filter-control option {
   }
 }
 
+/* Lucky Raft tab: keep search, rating, time, sort, "Biting now", and reset on one row */
+#filterCard.lucky-raft-mode #locationFilterGroup,
+#filterCard.lucky-raft-mode #areaFilterGroup,
+#filterCard.lucky-raft-mode #baitFilterGroup,
+#filterCard.lucky-raft-mode .size-filter-cluster,
+#filterCard.lucky-raft-mode #btnBestChance,
+#filterCard.lucky-raft-mode #todayHighPriceGroup,
+#filterCard.lucky-raft-mode #btnPlayerLevel,
+#filterCard.lucky-raft-mode #btnOnlyCaught,
+#filterCard.lucky-raft-mode #btnOnlyBackyard,
+#filterCard.lucky-raft-mode #btnOnlyClubUnlocked {
+  display: none !important;
+}
+
+#filterCard.lucky-raft-mode {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+#filterCard.lucky-raft-mode .filter-row-main,
+#filterCard.lucky-raft-mode #missionSizeRow,
+#filterCard.lucky-raft-mode .quick-status-toggles {
+  display: contents !important;
+}
+#filterCard.lucky-raft-mode .search-group {
+  order: 1;
+  flex: 2 1 220px;
+}
+#filterCard.lucky-raft-mode #ratingFilterGroup {
+  order: 2;
+  flex: 0 1 125px;
+}
+#filterCard.lucky-raft-mode #timeFilterGroup {
+  order: 3;
+  flex: 1 1 150px;
+}
+#filterCard.lucky-raft-mode #sortByGroup {
+  order: 4;
+  flex: 1 1 180px;
+}
+#filterCard.lucky-raft-mode #btnNow {
+  order: 5;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  align-self: flex-end;
+}
+#filterCard.lucky-raft-mode .filter-group-reset {
+  order: 6;
+}
+#filterCard.lucky-raft-mode .search-input,
+#filterCard.lucky-raft-mode #timeFilter,
+#filterCard.lucky-raft-mode #sortBy {
+  height: 38px;
+  box-sizing: border-box;
+}
+

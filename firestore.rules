@@ -398,7 +398,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly([
                'reminders', 'friendUids', 'basketFishIds', 'lastLogin', 'updatedAt',
                'treeLevel', 'lineLevel', 'ownedDecorationIds', 'ownedFossilPieces',
-               'activeDays', 'toolsUnlockedAt'
+               'luckyRaftFishIds', 'activeDays', 'toolsUnlockedAt'
              ])
           && validActiveDays()
           && validToolsUnlockedAt()
@@ -415,7 +415,9 @@ service cloud.firestore {
           && (!('ownedDecorationIds' in request.resource.data)
               || (request.resource.data.ownedDecorationIds is list && request.resource.data.ownedDecorationIds.size() <= 400))
           && (!('ownedFossilPieces' in request.resource.data)
-              || (request.resource.data.ownedFossilPieces is list && request.resource.data.ownedFossilPieces.size() <= 300));
+              || (request.resource.data.ownedFossilPieces is list && request.resource.data.ownedFossilPieces.size() <= 300))
+          && (!('luckyRaftFishIds' in request.resource.data)
+              || (request.resource.data.luckyRaftFishIds is list && request.resource.data.luckyRaftFishIds.size() <= 50));
 
         allow delete: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
       }

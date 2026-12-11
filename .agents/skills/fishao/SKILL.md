@@ -44,6 +44,7 @@ The application switches views via `window.fishaoApp.switchView(viewName)` in `j
 | `"locations"` | `#tabAll` | `#tabLocations` | `#bannerLocations` (Cyan – Locations Overview with player-level unlock badges) |
 | `"calendar"` | `#tabAll` | `#tabCalendar` | `#bannerCalendar` (Orange – Seasonal Fish Calendar timeline, 47 seasonal fish) |
 | `"moray"` | `#tabAll` | `#tabMoray` | `#bannerMoray` (Gold – Turnaj Moray tracker, `location_204`, 18 fish; local + cloud toggles) |
+| `"lucky_raft"` | `#tabAll` | `#tabLuckyRaft` | `#bannerLuckyRaft` (Teal – Lucky Raft Wheel-of-Fortune unlocks, `location_12`, 20 unlockable fish + `#75` always unlocked) |
 | `"tools_planner"` | `#tabAll` | `#subTabToolsPlanner` | Session Planner ("Co teď lovit?" – TOP 3 spots/baits for next hour; active-player gated) |
 | `"market"` | `#tabMarket` | `#subTabMarket` | `#bannerMarket` (Yellow – market stats, reset timers, Sunday notice, optional bulk import) |
 | `"tools_profit"` | `#tabMarket` | `#subTabToolsProfit` | Fishing Profit Calculator (expected FB value per cast; active-player gated) |

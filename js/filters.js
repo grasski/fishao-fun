@@ -145,7 +145,7 @@ function onSortByChange() {
 }
 
 function toggleBestChanceSort() {
-  if (currentView === "market") return;
+  if (currentView === "market" || currentView === "lucky_raft") return;
   var sortEl = document.getElementById("sortBy");
   if (!sortEl) return;
   if (sortEl.value === "chance_desc") {
@@ -213,6 +213,12 @@ function applyFilters() {
     dataset = allFishes.filter(function (f) { return (f.locations || []).indexOf(MORAY_LOCATION_KEY) !== -1; });
     location = MORAY_LOCATION_KEY;
     selectedLocations = [];
+  } else if (currentView === "lucky_raft") {
+    dataset = (typeof getLuckyRaftFishes === "function")
+      ? getLuckyRaftFishes()
+      : allFishes.filter(function (f) { return (f.locations || []).indexOf(LUCKY_RAFT_LOCATION_KEY) !== -1; });
+    location = LUCKY_RAFT_LOCATION_KEY;
+    selectedLocations = [];
   }
   var todayISO = filterTodayHighPrice ? getTodayISO() : "";
   var todayHighPct = filterTodayHighPrice ? getTodayHighPricePct() : 90;
@@ -250,6 +256,9 @@ function applyFilters() {
       var matchesAnyLoc = selectedLocations.some(function (loc) {
         if (loc === "location_300" && isScopedBackyardMode) {
           return Boolean(f.locations && f.locations.includes("location_300") && backyardFishIds.has(f.id));
+        }
+        if (loc === "location_12" && filterPlayerLevelActive && typeof currentUser !== "undefined" && currentUser && typeof isLuckyRaftFishUnlocked === "function") {
+          return Boolean(f.locations && f.locations.includes("location_12") && isLuckyRaftFishUnlocked(f));
         }
         return (f.locations && f.locations.includes(loc)) ||
                (f.places && f.places.includes(loc));
@@ -293,6 +302,12 @@ function applyFilters() {
       if (morayFilterMissingCollection && caughtFishIds.has(f.id)) return false;
       if (morayFilterMissingShiny && shinyFishIds.has(f.id)) return false;
     }
+    if (currentView === "lucky_raft" && typeof currentUser !== "undefined" && currentUser) {
+      if (luckyRaftFilterMode === "unlocked" && !isLuckyRaftFishUnlocked(f)) return false;
+      if (luckyRaftFilterMode === "locked" && (!requiresLuckyRaftUnlock(f) || isLuckyRaftFishUnlocked(f))) return false;
+      if (luckyRaftFilterMode === "missing" && caughtFishIds.has(f.id)) return false;
+      if (luckyRaftFilterMode === "missing_shiny" && shinyFishIds.has(f.id)) return false;
+    }
     if (filterUncaught && caughtFishIds.has(f.id)) return false;
     if (filterOnlyCaught && !caughtFishIds.has(f.id)) return false;
     if (collectionFilterMode === "missing_shiny" && shinyFishIds.has(f.id)) return false;
@@ -322,6 +337,7 @@ function applyFilters() {
       : null;
     var locForSort = (currentView === "club") ? "location_112" : (location || "");
     var backyardPoolForSort = (typeof getActiveBackyardPool === "function") ? getActiveBackyardPool() : null;
+    var luckyRaftPoolForSort = (typeof getActiveLuckyRaftPool === "function") ? getActiveLuckyRaftPool() : null;
     var getChanceData = function (f) {
       if (chanceMap.has(f.id)) return chanceMap.get(f.id);
       var rec = (typeof computeFishBaitRecommendations === "function")
@@ -331,6 +347,7 @@ function applyFilters() {
             filterArea: area || "",
             onlyUnlockedClub: (currentView === "club" && hideLocked),
             backyardPool: backyardPoolForSort,
+            luckyRaftPool: luckyRaftPoolForSort,
             nowCtx: sortNowCtx
           })
         : null;
@@ -806,6 +823,7 @@ function updateAreaFilterOptions() {
     ? locationFilterValues[0]
     : "";
   if (currentView === "moray") location = MORAY_LOCATION_KEY;
+  if (currentView === "lucky_raft") location = LUCKY_RAFT_LOCATION_KEY;
   var areas = isClubView
     ? getClubAreas()
     : (location ? getFishAreasForLocation(location) : []);
@@ -901,6 +919,21 @@ function updateSortByOptions() {
       '<option value="price_asc">' + t('opt_sort_price_asc') + '</option>';
     var allowed = ["name_asc", "name_desc", "price_desc", "price_asc"];
     select.value = allowed.indexOf(curVal) !== -1 ? curVal : "name_asc";
+    return;
+  }
+
+  if (currentView === "lucky_raft") {
+    select.innerHTML =
+      '<option value="name_asc">' + t('opt_sort_name_asc') + '</option>' +
+      '<option value="name_desc">' + t('opt_sort_name_desc') + '</option>' +
+      '<option value="max_desc">' + t('opt_sort_max_desc') + '</option>' +
+      '<option value="max_asc">' + t('opt_sort_max_asc') + '</option>' +
+      '<option value="avg_desc">' + t('opt_sort_avg_desc') + '</option>' +
+      '<option value="avg_asc">' + t('opt_sort_avg_asc') + '</option>' +
+      '<option value="price_desc">' + t('opt_sort_price_desc') + '</option>' +
+      '<option value="price_asc">' + t('opt_sort_price_asc') + '</option>';
+    var lrAllowed = ["name_asc", "name_desc", "max_desc", "max_asc", "avg_desc", "avg_asc", "price_desc", "price_asc"];
+    select.value = lrAllowed.indexOf(curVal) !== -1 ? curVal : "name_asc";
     return;
   }
 
