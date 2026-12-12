@@ -2561,7 +2561,7 @@
             <div class="ben-meta-line" id="benModalMeta" style="display: none;"></div>
             <div class="ben-reset-row">
               <span aria-hidden="true">🔄</span>
-              <span data-i18n="ben_reset_utc_label">Obnovení o půlnoci UTC za:</span>
+              <span id="benModalResetLabel">Obnovení v 00:00 UTC za:</span>
               <strong id="benModalResetCountdown" class="ben-reset-countdown">--:--:--</strong>
             </div>
           </div>
@@ -2579,7 +2579,7 @@
               <span data-i18n="ben_btn_no">Ne, nedává</span>
             </button>
           </div>
-          <p class="ben-action-hint" data-i18n="ben_once_per_day_hint">Hráči mohou dnešní stav zadat pouze jednou za den (do půlnoci UTC).</p>
+          <p class="ben-action-hint" id="benOncePerDayHint">Hráči mohou dnešní stav zadat pouze jednou za den.</p>
         </div>
 
         <div class="ben-action-panel ben-guest-box" id="benGuestBox" style="display: none;">
@@ -2597,7 +2597,7 @@
 
         <div class="ben-action-panel ben-locked-box" id="benLockedBox" style="display: none;">
           <span class="ben-locked-icon" aria-hidden="true">🔒</span>
-          <span class="ben-locked-text" data-i18n="ben_locked_info">Dnešní stav už byl nahlášen. Další zadání bude možné po půlnoci UTC.</span>
+          <span class="ben-locked-text" id="benLockedText">Dnešní stav už byl nahlášen.</span>
         </div>
 
         <div class="ben-action-panel ben-admin-box" id="benAdminBox" style="display: none;">
@@ -2656,7 +2656,7 @@
   <script defer src="js/guide.js?v=1.8"></script>
   <script defer src="js/reminders.js?v=1.3"></script>
   <script defer src="js/herb.js?v=1.4"></script>
-  <script defer src="js/ben.js?v=1.1"></script>
+  <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.9"></script>
   <script defer src="js/main.js?v=5.31"></script>
 

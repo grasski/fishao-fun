@@ -1005,10 +1005,22 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   assert.equal(ctx.isBenDataFreshToday(clean, today), true);
   assert.equal(ctx.isBenDataFreshToday(clean, '2020-01-01'), false);
 
-  // Midnight UTC countdown math
-  const msLeft = ctx.getBenTimeUntilUtcMidnightMs(new Date('2026-12-12T23:58:30Z'));
+  // Midnight UTC countdown math & timezone-aware formatting
+  const refNow = new Date('2026-12-12T23:58:30Z');
+  const msLeft = ctx.getBenTimeUntilUtcMidnightMs(refNow);
   assert.equal(msLeft, 90 * 1000);
   assert.equal(ctx.formatBenCountdown(msLeft), '00:01:30');
+
+  ctx.userTimezone = 'utc';
+  assert.equal(ctx.formatBenResetTime(refNow), '00:00 UTC');
+  assert.equal(ctx.formatBenReportTime('2026-12-12T10:15:00.000Z'), '10:15 UTC');
+
+  ctx.userTimezone = 'local';
+  const expectedLocalReset = new Date(Date.UTC(2026, 11, 13, 0, 0, 0, 0));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  assert.equal(ctx.formatBenResetTime(refNow), `${pad2(expectedLocalReset.getHours())}:${pad2(expectedLocalReset.getMinutes())}`);
+  const expectedLocalReport = new Date('2026-12-12T10:15:00.000Z');
+  assert.equal(ctx.formatBenReportTime('2026-12-12T10:15:00.000Z'), `${pad2(expectedLocalReport.getHours())}:${pad2(expectedLocalReport.getMinutes())}`);
 
   // Cache persistence & stale-date eviction
   ctx.applyBenData(clean);

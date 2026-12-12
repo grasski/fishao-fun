@@ -55,15 +55,24 @@ function isBenDataFreshToday(data, todayISO) {
   return data.date === refDate;
 }
 
-function getBenTimeUntilUtcMidnightMs(nowDate) {
+function getBenTimezoneMode(tzMode) {
+  if (tzMode === 'utc' || tzMode === 'local') return tzMode;
+  return (typeof userTimezone !== 'undefined' && userTimezone === 'utc') ? 'utc' : 'local';
+}
+
+function getBenNextUtcMidnightDate(nowDate) {
   var now = nowDate instanceof Date ? nowDate : new Date();
-  var nextMidnight = Date.UTC(
+  return new Date(Date.UTC(
     now.getUTCFullYear(),
     now.getUTCMonth(),
     now.getUTCDate() + 1,
     0, 0, 0, 0
-  );
-  return Math.max(0, nextMidnight - now.getTime());
+  ));
+}
+
+function getBenTimeUntilUtcMidnightMs(nowDate) {
+  var now = nowDate instanceof Date ? nowDate : new Date();
+  return Math.max(0, getBenNextUtcMidnightDate(now).getTime() - now.getTime());
 }
 
 function formatBenCountdown(ms) {
@@ -75,13 +84,20 @@ function formatBenCountdown(ms) {
   return pad(h) + ':' + pad(m) + ':' + pad(s);
 }
 
-function formatBenReportTime(isoStr) {
+function formatBenResetTime(nowDate, tzMode) {
+  var mode = getBenTimezoneMode(tzMode);
+  if (mode === 'utc') return '00:00 UTC';
+  var target = getBenNextUtcMidnightDate(nowDate);
+  var pad = function (n) { return n < 10 ? ('0' + n) : String(n); };
+  return pad(target.getHours()) + ':' + pad(target.getMinutes());
+}
+
+function formatBenReportTime(isoStr, tzMode) {
   if (!isoStr) return '';
   var d = new Date(isoStr);
   if (isNaN(d.getTime())) return '';
   var pad = function (n) { return n < 10 ? ('0' + n) : String(n); };
-  var useUtc = (typeof useUtcTime !== 'undefined') && !!useUtcTime;
-  if (useUtc) {
+  if (getBenTimezoneMode(tzMode) === 'utc') {
     return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' UTC';
   }
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -176,6 +192,9 @@ function renderBenModal() {
   var dateEl = document.getElementById('benModalDateBadge');
   var statusEl = document.getElementById('benModalStatusPill');
   var metaEl = document.getElementById('benModalMeta');
+  var resetLabelEl = document.getElementById('benModalResetLabel');
+  var onceHintEl = document.getElementById('benOncePerDayHint');
+  var lockedTextEl = document.getElementById('benLockedText');
 
   var reportBox = document.getElementById('benReportBox');
   var guestBox = document.getElementById('benGuestBox');
@@ -188,7 +207,11 @@ function renderBenModal() {
   var adminNoBtn = document.getElementById('benAdminNoBtn');
   var adminClearBtn = document.getElementById('benAdminClearBtn');
 
-  if (dateEl) dateEl.textContent = todayISO + ' UTC';
+  var resetTimeStr = formatBenResetTime();
+  if (dateEl) dateEl.textContent = todayISO + (getBenTimezoneMode() === 'utc' ? ' UTC' : '');
+  if (resetLabelEl) resetLabelEl.textContent = t('ben_reset_at_label', { time: resetTimeStr });
+  if (onceHintEl) onceHintEl.textContent = t('ben_once_per_day_hint', { time: resetTimeStr });
+  if (lockedTextEl) lockedTextEl.textContent = t('ben_locked_info', { time: resetTimeStr });
 
   if (heroEl) {
     heroEl.classList.remove('is-yes', 'is-no', 'is-unknown');
