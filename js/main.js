@@ -45,12 +45,19 @@ function setTimezone(tz) {
   if (typeof renderHerbHeaderWidget === 'function') {
     renderHerbHeaderWidget();
   }
+  if (typeof renderBenHeaderWidget === 'function') {
+    renderBenHeaderWidget();
+  }
   if (typeof updateSibiriTimerUI === 'function') {
     updateSibiriTimerUI();
   }
   var herbModal = document.getElementById("herbModalOverlay");
   if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {
     renderHerbModal();
+  }
+  var benModalTz = document.getElementById("benModalOverlay");
+  if (benModalTz && benModalTz.classList.contains("active") && typeof renderBenModal === 'function') {
+    renderBenModal();
   }
 }
 
@@ -184,6 +191,9 @@ function updateClock() {
   }
   if (typeof updateHerbCountdown === 'function') {
     updateHerbCountdown();
+  }
+  if (typeof updateBenCountdown === 'function') {
+    updateBenCountdown();
   }
   updateSibiriTimerUI(now);
 }
@@ -1504,12 +1514,19 @@ function setLanguage(lang, opts) {
   if (typeof renderHerbHeaderWidget === 'function') {
     renderHerbHeaderWidget();
   }
+  if (typeof renderBenHeaderWidget === 'function') {
+    renderBenHeaderWidget();
+  }
   if (typeof updateSibiriTimerUI === 'function') {
     updateSibiriTimerUI();
   }
   var herbModal = document.getElementById("herbModalOverlay");
   if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {
     renderHerbModal();
+  }
+  var benModalLang = document.getElementById("benModalOverlay");
+  if (benModalLang && benModalLang.classList.contains("active") && typeof renderBenModal === 'function') {
+    renderBenModal();
   }
   var chatModal = document.getElementById("chatModalOverlay");
   if (chatModal && chatModal.classList.contains("active")) {
@@ -1555,6 +1572,7 @@ function closeAllModals() {
   if (typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
   if (typeof closeBasketModal === 'function') closeBasketModal();
   if (typeof closeHerbModal === 'function') closeHerbModal();
+  if (typeof closeBenModal === 'function') closeBenModal();
   resolveConfirmModal(false);
 }
 
@@ -1575,6 +1593,7 @@ function closeModalById(id) {
   else if (id === 'tableSnapshotModalOverlay' && typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
   else if (id === 'basketModalOverlay' && typeof closeBasketModal === 'function') closeBasketModal();
   else if (id === 'herbModalOverlay' && typeof closeHerbModal === 'function') closeHerbModal();
+  else if (id === 'benModalOverlay' && typeof closeBenModal === 'function') closeBenModal();
   else if (id === 'confirmModalOverlay') resolveConfirmModal(false);
 }
 
@@ -2132,6 +2151,10 @@ window.fishaoApp = {
   openHerbLocationInFishdex: typeof openHerbLocationInFishdex === 'function' ? openHerbLocationInFishdex : function () {},
   openHerbFishDetail: typeof openHerbFishDetail === 'function' ? openHerbFishDetail : function () {},
   onHerbPopupOptOutChange: typeof onHerbPopupOptOutChange === 'function' ? onHerbPopupOptOutChange : function () {},
+  openBenModal: typeof openBenModal === 'function' ? openBenModal : function () {},
+  closeBenModal: typeof closeBenModal === 'function' ? closeBenModal : function () {},
+  submitBenStatus: typeof submitBenStatus === 'function' ? submitBenStatus : function () {},
+  clearBenStatusAdmin: typeof clearBenStatusAdmin === 'function' ? clearBenStatusAdmin : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,
@@ -2287,6 +2310,9 @@ if (typeof window !== 'undefined') {
   }
   if (typeof initHerbFromCache === 'function') {
     initHerbFromCache();
+  }
+  if (typeof initBenFromCache === 'function') {
+    initBenFromCache();
   }
   if (typeof checkChatIntroOnStartup === 'function') {
     checkChatIntroOnStartup();

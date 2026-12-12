@@ -970,3 +970,105 @@ test('Sibiri hourly thaw timer, catchability, time display, and Tools integratio
   const avail = ctx.getFishNextHourAvailability(opah, Date.parse('2026-04-10T10:00:00Z'), 'location_6');
   assert.ok(Math.abs(avail - (2 / 6)) < 1e-9, `Expected 2/6 next-hour availability for Sibiri fish, got ${avail}`);
 });
+
+test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player lock, and admin override', async () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('js/state.js');
+  load('js/ben.js');
+
+  const today = ctx.getBenTodayISO();
+
+  // Sanitization rejects invalid payloads and strips newlines/oversized strings
+  assert.equal(ctx.sanitizeBenData(null), null);
+  assert.equal(ctx.sanitizeBenData({ date: 'bad', givesCoin: true }), null);
+  assert.equal(ctx.sanitizeBenData({ date: today, givesCoin: 'yes' }), null);
+
+  const clean = ctx.sanitizeBenData({
+    date: today,
+    givesCoin: true,
+    reportedByUid: 'uid-1',
+    reportedByName: '  Rybar\nOne  ',
+    updatedAt: '2026-12-12T10:15:00.000Z',
+  });
+  assert.deepEqual({ ...clean }, {
+    date: today,
+    givesCoin: true,
+    reportedByUid: 'uid-1',
+    reportedByName: 'Rybar One',
+    updatedAt: '2026-12-12T10:15:00.000Z',
+  });
+
+  assert.equal(ctx.isBenDataFreshToday(clean, today), true);
+  assert.equal(ctx.isBenDataFreshToday(clean, '2020-01-01'), false);
+
+  // Midnight UTC countdown math
+  const msLeft = ctx.getBenTimeUntilUtcMidnightMs(new Date('2026-12-12T23:58:30Z'));
+  assert.equal(msLeft, 90 * 1000);
+  assert.equal(ctx.formatBenCountdown(msLeft), '00:01:30');
+
+  // Cache persistence & stale-date eviction
+  ctx.applyBenData(clean);
+  assert.equal(ctx.currentBenDaily.givesCoin, true);
+  assert.equal(ctx.readBenFromLocalCache().reportedByName, 'Rybar One');
+
+  ctx.applyBenData({ date: '2020-01-01', givesCoin: false, reportedByUid: 'old', reportedByName: 'Old', updatedAt: '' });
+  assert.equal(ctx.currentBenDaily, null);
+  assert.equal(ctx.readBenFromLocalCache(), null);
+
+  // Mock Firestore transaction to test once-per-day player lock & admin override
+  let storedDoc = null;
+  let toastLog = [];
+  ctx.showToast = (msg, type) => toastLog.push({ msg, type });
+  ctx.showConfirmModal = async () => true;
+  ctx.db = {};
+  ctx.FISHAO_FS_TX = {
+    readModifyWrite: async (_db, _ref, modifier) => {
+      const outcome = await modifier(storedDoc ? { ...storedDoc } : null);
+      if (outcome && outcome.write) storedDoc = { ...outcome.data };
+      return outcome ? outcome.result : null;
+    },
+  };
+  const fakeFsMod = {
+    getDoc: async () => ({ exists: () => !!storedDoc, data: () => storedDoc }),
+    deleteDoc: async () => { storedDoc = null; },
+  };
+  const fakeRef = { id: 'ben_daily' };
+  await ctx.syncBenDailyFromFirestore(fakeFsMod, fakeRef, true);
+
+  // 1) First signed-in regular player sets Ben = true
+  ctx.currentUser = { uid: 'player-1', displayName: 'Alice' };
+  ctx.customDisplayName = 'Alice';
+  ctx.isAdmin = false;
+  await ctx.submitBenStatus(true);
+  assert.equal(storedDoc.givesCoin, true);
+  assert.equal(storedDoc.date, today);
+  assert.equal(storedDoc.reportedByUid, 'player-1');
+
+  // 2) Second regular player cannot overwrite on the same UTC day (even if local cache were stale)
+  ctx.currentBenDaily = null;
+  ctx.currentUser = { uid: 'player-2', displayName: 'Bob' };
+  ctx.customDisplayName = 'Bob';
+  ctx.isAdmin = false;
+  await ctx.submitBenStatus(false);
+  assert.equal(storedDoc.givesCoin, true, 'Regular player must not overwrite existing report for today');
+  assert.equal(storedDoc.reportedByUid, 'player-1');
+  assert.equal(ctx.currentBenDaily.givesCoin, true);
+
+  // 3) Admin CAN overwrite today's status
+  ctx.currentUser = { uid: 'admin-1', displayName: 'AdminUser' };
+  ctx.customDisplayName = 'AdminUser';
+  ctx.isAdmin = true;
+  await ctx.submitBenStatus(false);
+  assert.equal(storedDoc.givesCoin, false, 'Admin must be able to overwrite today status');
+  assert.equal(storedDoc.reportedByUid, 'admin-1');
+  assert.equal(ctx.currentBenDaily.givesCoin, false);
+
+  // 4) Admin CAN clear today's status back to unknown
+  await ctx.clearBenStatusAdmin();
+  assert.equal(storedDoc, null);
+  assert.equal(ctx.currentBenDaily, null);
+});

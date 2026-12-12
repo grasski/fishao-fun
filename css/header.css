@@ -50,13 +50,14 @@
   font-weight: 800;
 }
 
-/* CENTER SLOT: DAILY HERB PILL */
+/* CENTER SLOT: DAILY HERB & BEN FC PILLS */
 .header-center {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
 }
 
 .herb-header-pill {
@@ -150,10 +151,133 @@
   max-width: 170px;
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1460px) {
   .herb-header-quest {
     display: none;
   }
+}
+
+/* DAILY BEN FC COIN PILL */
+.ben-header-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  max-width: 100%;
+  padding: 0 11px 0 7px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.13) 0%, rgba(15, 23, 42, 0.45) 100%);
+  color: var(--text-main);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+
+.ben-header-pill:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(15, 23, 42, 0.55) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 15px rgba(56, 189, 248, 0.18);
+}
+
+.ben-header-pill:focus-visible {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.ben-header-pill.is-yes {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(245, 158, 11, 0.08) 100%);
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.14);
+}
+
+.ben-header-pill.is-yes:hover {
+  border-color: rgba(52, 211, 153, 0.8);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26) 0%, rgba(245, 158, 11, 0.14) 100%);
+  box-shadow: 0 5px 16px rgba(16, 185, 129, 0.24);
+}
+
+.ben-header-pill.is-no {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(15, 23, 42, 0.45) 100%);
+  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.1);
+}
+
+.ben-header-pill.is-no:hover {
+  border-color: rgba(248, 113, 113, 0.78);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.24) 0%, rgba(15, 23, 42, 0.55) 100%);
+  box-shadow: 0 5px 16px rgba(239, 68, 68, 0.2);
+}
+
+.ben-header-img {
+  height: 32px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.ben-header-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+  gap: 1px;
+}
+
+.ben-header-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.ben-header-label {
+  color: #94a3b8;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.ben-header-pill.is-yes .ben-header-label {
+  color: #34d399;
+}
+
+.ben-header-pill.is-no .ben-header-label {
+  color: #fca5a5;
+}
+
+.ben-header-main {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ben-header-status {
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ben-header-pill.is-yes .ben-header-status {
+  color: #ecfdf5;
+}
+
+.ben-header-pill.is-no .ben-header-status {
+  color: #fee2e2;
 }
 
 /* SIBIRI HOURLY THAW TIMER PILL */

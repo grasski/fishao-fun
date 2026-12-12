@@ -252,6 +252,10 @@ async function _runInitFirebaseSync() {
     if (typeof syncHerbDailyFromFirestore === "function") {
       syncHerbDailyFromFirestore(firestoreModule, herbDailyDocRef);
     }
+    var benDailyDocRef = firestoreModule.doc(db, "fishao_market", "ben_daily");
+    if (typeof syncBenDailyFromFirestore === "function") {
+      syncBenDailyFromFirestore(firestoreModule, benDailyDocRef);
+    }
 
     checkCookieConsentBanner();
     if (safeStorageGet("fishao_cookie_consent") === "granted") {
@@ -1282,6 +1286,10 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
 function updateAuthUI() {
   if (typeof onToolsProfileChanged === "function") {
     onToolsProfileChanged();
+  }
+  var benModalEl = document.getElementById("benModalOverlay");
+  if (benModalEl && benModalEl.classList.contains("active") && typeof renderBenModal === "function") {
+    renderBenModal();
   }
   var tabClub = document.getElementById("tabClub");
   var subNavClub = document.getElementById("subNavClub");

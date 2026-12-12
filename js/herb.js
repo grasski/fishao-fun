@@ -273,7 +273,11 @@ function renderHerbHeaderWidget() {
 
   if (!isHerbDataFreshToday(currentHerbDaily)) {
     btn.style.display = 'none';
-    if (wrap) wrap.style.display = 'none';
+    if (typeof syncHeaderCenterVisibility === 'function') {
+      syncHeaderCenterVisibility();
+    } else if (wrap) {
+      wrap.style.display = 'none';
+    }
     return;
   }
 
@@ -297,7 +301,11 @@ function renderHerbHeaderWidget() {
   btn.title = tooltip;
   btn.setAttribute('aria-label', tooltip);
   btn.style.display = 'inline-flex';
-  if (wrap) wrap.style.display = '';
+  if (typeof syncHeaderCenterVisibility === 'function') {
+    syncHeaderCenterVisibility();
+  } else if (wrap) {
+    wrap.style.display = '';
+  }
 }
 
 function renderHerbModal() {

@@ -74,7 +74,8 @@
     margin-left: auto;
   }
 
-  .herb-header-pill {
+  .herb-header-pill,
+  .ben-header-pill {
     height: 38px;
   }
 
@@ -1236,21 +1237,69 @@
     font-size: 15px;
   }
 
-  /* Row 2 (451px–670px): Herb on its own clean row when visible, Clock + Sibiri paired directly below */
+  /* Row 2 (451px–670px): Herb + Ben paired cleanly on Row 2, Clock + Sibiri directly below */
   .header-center {
     order: 5;
     flex: 1 0 100%;
     min-width: 0;
     margin-left: 0;
     justify-content: stretch;
+    gap: 6px;
   }
 
   .herb-header-pill {
-    width: 100%;
+    flex: 1.35 1 0;
+    width: auto;
     height: 36px;
     padding: 0 9px 0 6px;
     gap: 7px;
     border-radius: 10px;
+  }
+
+  .ben-header-pill {
+    flex: 1 0 auto;
+    height: 36px;
+    padding: 0 9px 0 6px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  .ben-header-pill::after {
+    content: "›";
+    margin-left: auto;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(148, 163, 184, 0.72);
+    flex-shrink: 0;
+  }
+
+  .ben-header-pill.is-yes::after {
+    color: rgba(52, 211, 153, 0.78);
+  }
+
+  .ben-header-pill.is-no::after {
+    color: rgba(248, 113, 113, 0.78);
+  }
+
+  .ben-header-img {
+    height: 26px;
+  }
+
+  .ben-header-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0;
+  }
+
+  .ben-header-meta {
+    font-size: 9px;
+    line-height: 1.05;
+  }
+
+  .ben-header-status {
+    font-size: 12px;
+    line-height: 1.15;
   }
 
   .herb-header-pill::after {
@@ -1387,6 +1436,40 @@
 @media (max-width: 450px) {
   .header-center {
     flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .herb-header-pill,
+  .ben-header-pill {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .ben-header-info {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ben-header-meta {
+    flex-shrink: 0;
+    font-size: 9.5px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.16);
+  }
+
+  .ben-header-pill.is-yes .ben-header-meta {
+    background: rgba(16, 185, 129, 0.18);
+  }
+
+  .ben-header-pill.is-no .ben-header-meta {
+    background: rgba(239, 68, 68, 0.18);
+  }
+
+  .ben-header-status {
+    font-size: 12.5px;
   }
 
   .herb-header-info {
@@ -1498,6 +1581,27 @@
 
   .herb-modal-footer-bar .pill-btn {
     justify-content: center;
+  }
+
+  .ben-hero-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .ben-hero-details {
+    width: 100%;
+    align-items: center;
+  }
+
+  .ben-detail-header,
+  .ben-reset-row {
+    justify-content: center;
+  }
+
+  .ben-choice-row {
+    grid-template-columns: 1fr;
   }
 
   #bannerCollection .btn-group-pills .pill-btn {

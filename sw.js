@@ -1,7 +1,7 @@
 const CACHE_IMAGES = 'fishao-images-v1';
 const CACHE_STATIC = 'fishao-static-v4';
 const IS_LOCAL_DEV = (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1');
-const MUTABLE_IMAGE_RE = /\/images\/(og-preview\.png|herb\.svg)$/i;
+const MUTABLE_IMAGE_RE = /\/images\/(og-preview\.png|herb\.svg|ben\.webp)$/i;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -43,7 +43,24 @@ service cloud.firestore {
             || (val.size() <= 32 && !val.matches('(?is).*(:|//|javascript|vbscript|data).*')));
     }
 
-    // Sharded market summaries (0..3) & market config
+    // Sharded market summaries (0..3), market config, daily Herb & daily Ben FC coin
+    function validBenDailyPayload() {
+      return request.resource.data.keys().hasOnly([
+           'date', 'givesCoin', 'reportedByUid', 'reportedByName', 'updatedAt'
+         ])
+        && request.resource.data.date is string
+        && request.resource.data.date == utcDateISO(request.time)
+        && request.resource.data.givesCoin is bool
+        && request.resource.data.reportedByUid is string
+        && request.resource.data.reportedByUid == request.auth.uid
+        && request.resource.data.reportedByName is string
+        && request.resource.data.reportedByName.size() >= 1
+        && request.resource.data.reportedByName.size() <= 40
+        && !request.resource.data.reportedByName.matches('(?s).*[\\r\\n].*')
+        && request.resource.data.updatedAt is string
+        && request.resource.data.updatedAt.size() <= 40;
+    }
+
     match /fishao_market/{docId} {
       allow read: if true;
 
@@ -78,7 +95,10 @@ service cloud.firestore {
         && request.resource.data.bait is int
         && request.resource.data.amount is int
         && request.resource.data.leaves is int
-        && request.resource.data.syncedAt is string);
+        && request.resource.data.syncedAt is string)
+        || (isSignedIn()
+        && docId == 'ben_daily'
+        && validBenDailyPayload());
 
       allow update: if (isSignedIn()
         && isMarketSummaryDoc(docId)
@@ -115,7 +135,13 @@ service cloud.firestore {
         && request.resource.data.bait is int
         && request.resource.data.amount is int
         && request.resource.data.leaves is int
-        && request.resource.data.syncedAt is string);
+        && request.resource.data.syncedAt is string)
+        || (isSignedIn()
+        && docId == 'ben_daily'
+        && validBenDailyPayload()
+        && (isAdmin()
+          || !(resource.data.date is string)
+          || resource.data.date != utcDateISO(request.time)));
 
       allow delete: if isAdmin();
     }
