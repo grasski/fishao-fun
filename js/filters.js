@@ -117,8 +117,10 @@ function getActiveSpecialScope() {
 function closeSpecialScopeMenu() {
   var wrap = document.getElementById("specialScopeWrap");
   var btn = document.getElementById("btnSpecialScope");
+  var menu = document.getElementById("specialScopeMenu");
   if (wrap) wrap.classList.remove("open");
   if (btn) btn.setAttribute("aria-expanded", "false");
+  if (menu) menu.style.left = "";
 }
 
 function openSpecialScopeMenu() {
@@ -129,13 +131,21 @@ function openSpecialScopeMenu() {
   updateSpecialScopeUI();
   if (typeof closeAllMultiSelects === "function") closeAllMultiSelects();
   if (typeof closeBaitCustomMenu === "function") closeBaitCustomMenu();
+  menu.classList.remove("align-right");
+  menu.style.left = "";
   wrap.classList.add("open");
   btn.setAttribute("aria-expanded", "true");
   try {
     var rect = wrap.getBoundingClientRect();
-    var menuW = Math.max(menu.offsetWidth || 268, 268);
-    var shouldAlignRight = (rect.left + menuW > window.innerWidth - 12) && (rect.right - menuW >= 8);
-    menu.classList.toggle("align-right", shouldAlignRight);
+    var menuW = menu.offsetWidth || 268;
+    var overflowsRight = (rect.left + menuW > window.innerWidth - 12);
+    var fitsAlignRight = (rect.right - menuW >= 8);
+    if (overflowsRight && fitsAlignRight) {
+      menu.classList.add("align-right");
+    } else if (overflowsRight) {
+      var clampedLeft = Math.max(8 - rect.left, window.innerWidth - 12 - menuW - rect.left);
+      menu.style.left = Math.round(clampedLeft) + "px";
+    }
   } catch (e) { }
 }
 

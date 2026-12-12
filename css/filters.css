@@ -537,7 +537,7 @@ select.filter-control option {
   position: absolute;
   top: calc(100% + 7px);
   left: 0;
-  min-width: 268px;
+  min-width: min(268px, calc(100vw - 24px));
   max-width: min(310px, calc(100vw - 24px));
   padding: 6px;
   border-radius: 14px;
@@ -546,15 +546,10 @@ select.filter-control option {
   box-shadow: 0 16px 38px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   backdrop-filter: blur(10px);
   z-index: var(--z-dropdown, 200);
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 4px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-6px) scale(0.97);
   transform-origin: top left;
-  transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.16s ease;
 }
 .special-scope-menu.align-right {
   left: auto;
@@ -562,10 +557,18 @@ select.filter-control option {
   transform-origin: top right;
 }
 .special-scope-wrap.open .special-scope-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+  display: flex;
+  animation: specialScopeMenuIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes specialScopeMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .special-scope-menu-header {
   font-size: 10.5px;
