@@ -59,12 +59,11 @@ Raw ES6 files load directly in local dev (`index.html`) without a bundler and ar
 * **UI:** Table displays sorted bait chips (`.bait-best`), `+N` competitors, and `~X%` chance badges; `#sortBy` supports `chance_desc`/`chance_asc` plus quick toggle `#btnBestChance`. Fish detail modal renders per-spot rankings (`renderModalBaitAdvisor`) with `now`/`overlap` time toggle and spot jump (`filterTableByBaitSpot`).
 
 ### Active-Player Tools (`js/tools.js`, `css/tools.css`)
-* **Access Gate (`evaluateToolsAccess`):** Unlocked for admins (`role === 'admin'`), users with manual admin grant (`/users/{uid}.toolsAccess === true`), users with persisted `toolsUnlockedAt`, or automatically when a signed-in player meets all 5 criteria:
+* **Access Gate (`evaluateToolsAccess`):** Unlocked for admins (`role === 'admin'`), users with manual admin grant (`/users/{uid}.toolsAccess === true`), users with persisted `toolsUnlockedAt`, or automatically when a signed-in player meets all 4 criteria:
   1. Custom nickname (not default `* #0000`)
   2. Player level set (`1..999`)
   3. Preferred language/country set (`preferredLang`)
   4. Collection progress: `>= 40` caught fish **OR** `>= 2` backyard fish
-  5. Activity: `>= 5` distinct UTC active days within the last 14 days (`activeDays`)
 * Once auto-criteria are met, `toolsUnlockedAt` is persisted permanently to `/users/{uid}/private/settings` (verified server-side by `meetsToolsAutoCriteria()` in `firestore.rules`).
 * **Session Planner (`view === "tools_planner"`):** Evaluates active spots/baits for the next hour in `missing` / `shiny` / `both` modes and recommends the TOP 3 spots.
 * **Fishing Profit Calculator (`view === "tools_profit"`):** Ranks spot + bait combinations by expected FB value per cast using today's or 14-day median market prices (with optional FC locations / FC baits toggles).

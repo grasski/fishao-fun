@@ -97,9 +97,6 @@ function saveProfileToCache(uid, profile, privData) {
     var existingLuckyRaft = (privData && Array.isArray(privData.luckyRaftFishIds))
       ? privData.luckyRaftFishIds
       : (typeof luckyRaftFishIds !== "undefined" ? Array.from(luckyRaftFishIds) : []);
-    var existingActiveDays = (privData && Array.isArray(privData.activeDays))
-      ? privData.activeDays
-      : (typeof toolsActiveDays !== "undefined" && Array.isArray(toolsActiveDays) ? toolsActiveDays : []);
     var existingToolsUnlockedAt = (privData && typeof privData.toolsUnlockedAt === "string")
       ? privData.toolsUnlockedAt
       : (typeof toolsUnlockedAt === "string" ? toolsUnlockedAt : "");
@@ -121,7 +118,6 @@ function saveProfileToCache(uid, profile, privData) {
       ownedDecorationIds: existingOwnedDecs,
       ownedFossilPieces: existingOwnedFossils,
       luckyRaftFishIds: existingLuckyRaft,
-      activeDays: existingActiveDays,
       toolsUnlockedAt: existingToolsUnlockedAt
     };
     if (cachedTreeLevel !== null) cachePayload.treeLevel = cachedTreeLevel;
@@ -1042,6 +1038,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     userPrivateUnsubscribe = fsModule.onSnapshot(privDocRef, async function (privSnap) {
       var privData = privSnap.exists() ? (privSnap.data() || {}) : {};
       var isFromCache = !!(privSnap.metadata && privSnap.metadata.fromCache);
+      var hasPendingWrites = !!(privSnap.metadata && privSnap.metadata.hasPendingWrites);
       var privChanged = false;
 
       if (Array.isArray(privData.friendUids)) {
@@ -1062,7 +1059,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         }
       }
       if (typeof syncGuideLevelsFromProfile === "function") {
-        syncGuideLevelsFromProfile(privData);
+        syncGuideLevelsFromProfile(privData, isFromCache || hasPendingWrites);
       }
       if (typeof syncBasketFromProfile === "function") {
         syncBasketFromProfile(privData);
@@ -1074,7 +1071,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         syncLuckyRaftFromProfile(privData);
       }
       if (typeof syncToolsAccessFromProfile === "function") {
-        syncToolsAccessFromProfile(privData, isFromCache);
+        syncToolsAccessFromProfile(privData, isFromCache, hasPendingWrites);
       }
 
       if (!isFromCache && !privSnap.exists() && !isBootstrappingNewUser && handledFirstSnapshot && userDocExists && userProfile) {
@@ -1090,7 +1087,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         }
       }
 
-      if (userProfile) {
+      if (userProfile && !hasPendingWrites) {
         saveProfileToCache(user.uid, userProfile, privData);
       }
       if (privChanged && typeof currentView !== "undefined" && currentView === "players" && typeof renderPlayersList === "function") {
@@ -1170,11 +1167,9 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
 
           if (txOutcome.created) {
             try {
-              var initIsoDay = new Date().toISOString().slice(0, 10);
               await fsModule.setDoc(privDocRef, {
                 friendUids: Array.from(friendUids || []),
                 reminders: (typeof userReminders !== 'undefined' && Array.isArray(userReminders)) ? userReminders : [],
-                activeDays: [initIsoDay],
                 lastLogin: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
               }, { merge: true });

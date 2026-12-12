@@ -225,18 +225,24 @@ function main() {
 
   console.log('');
   console.log(`Všichni uživatelé (${rows.length}):`);
+  const hasAnyActiveDays = rows.some((r) => r.recentDays > 0);
   console.table(
-    rows.map((r) => ({
-      Nick: r.nick,
-      Klub: r.club || '—',
-      Ryby: r.caught,
-      'Akt. dní': `${r.recentDays}/${MIN_ACTIVE_DAYS}`,
-      Tools: r.toolsStatus,
-      'Poslední login': formatDateShort(r.lastLoginMs),
-      Kdy: formatAgo(r.lastLoginMs, refMs),
-      Registrace: r.createdMs ? formatDateShort(r.createdMs).slice(0, 10) : '—',
-      'Registrován': formatDuration(r.createdMs, refMs)
-    }))
+    rows.map((r) => {
+      const row = {
+        Nick: r.nick,
+        Klub: r.club || '—',
+        Ryby: r.caught
+      };
+      if (hasAnyActiveDays) {
+        row['Akt. dní'] = `${r.recentDays}/${MIN_ACTIVE_DAYS}`;
+      }
+      row.Tools = r.toolsStatus;
+      row['Poslední login'] = formatDateShort(r.lastLoginMs);
+      row.Kdy = formatAgo(r.lastLoginMs, refMs);
+      row.Registrace = r.createdMs ? formatDateShort(r.createdMs).slice(0, 10) : '—';
+      row['Registrován'] = formatDuration(r.createdMs, refMs);
+      return row;
+    })
   );
 }
 

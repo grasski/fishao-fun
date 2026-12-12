@@ -79,7 +79,7 @@ In memory (`js/state.js` / `js/market.js`), `summaryMapToPriceHistory(priceSumma
   * `ownedDecorationIds` (list <= 400)
   * `ownedFossilPieces` (list <= 300)
   * `luckyRaftFishIds` (list <= 50; the 20 wheel-unlockable `location_12` fish IDs, excluding `#75`)
-  * `activeDays` (list <= 31 distinct UTC `YYYY-MM-DD` strings; clients may only append today's UTC date)
+  * `activeDays` (legacy field kept in allowlist for backward compatibility with existing docs; new clients no longer write it)
   * `toolsUnlockedAt` (ISO string <= 40; writable only when `meetsToolsAutoCriteria()` passes or by admin)
   * `lastLogin`, `updatedAt`
 

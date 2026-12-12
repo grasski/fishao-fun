@@ -359,21 +359,23 @@ service cloud.firestore {
             : request.resource.data.diff(resource.data).affectedKeys().hasAny([key]);
         }
 
-        // activeDays: distinct UTC YYYY-MM-DD strings; clients may only append today's UTC date
+        // activeDays: legacy field kept in allowlist for backward compatibility with existing docs
+        // and cached clients; new clients no longer write activeDays.
         function validActiveDays() {
-          return !('activeDays' in request.resource.data)
-            || (request.resource.data.activeDays is list
+          return !privKeyAffected('activeDays')
+            || ('activeDays' in request.resource.data
+                && request.resource.data.activeDays is list
                 && request.resource.data.activeDays.size() <= 31
                 && request.resource.data.activeDays.toSet().size() == request.resource.data.activeDays.size()
-                && request.resource.data.activeDays.removeAll(oldPrivValue('activeDays', [])).hasOnly([utcDateISO(request.time)]));
+                && (isAdmin()
+                    || request.resource.data.activeDays.removeAll(oldPrivValue('activeDays', [])).hasOnly([utcDateISO(request.time)])));
         }
 
         // Tools auto-unlock criteria (mirrors js/tools.js): 40 caught OR 2 backyard fish,
-        // player level, custom nickname, preferred language/country, and 5 recorded active days.
+        // player level, custom nickname, and preferred language/country.
         function meetsToolsAutoCriteria() {
           let u = get(/databases/$(database)/documents/users/$(userId)).data;
-          return request.resource.data.get('activeDays', []).size() >= 5
-            && (u.get('caughtFishIds', []).size() >= 40 || u.get('backyardFishIds', []).size() >= 2)
+          return (u.get('caughtFishIds', []).size() >= 40 || u.get('backyardFishIds', []).size() >= 2)
             && u.get('playerLevel', 0) is int
             && u.get('playerLevel', 0) >= 1
             && u.get('preferredLang', '') is string

@@ -4,19 +4,15 @@
  * Tools reserved for signed-in players who really use the site:
  *   - Access gate: admin, manual admin grant (`/users/{uid}.toolsAccess`), or
  *     automatic unlock (40 caught OR 2 backyard fish + level + custom nickname +
- *     language/country + 5 distinct active days within the last 14 days).
+ *     language/country).
  *     Once auto-unlocked, `toolsUnlockedAt` is persisted in private settings.
- *   - Daily activity tracking: `/users/{uid}/private/settings.activeDays`
- *     (distinct UTC day numbers, written at most once per day).
  *   - Session Planner "Co teď lovit?" (#25): TOP 3 spots & baits for the next hour.
  *   - Fishing Profit Calculator (#26): expected FB value per cast per spot & bait.
  */
 
 var TOOLS_ACCESS_RULES = {
   minCaught: 40,
-  minBackyard: 2,
-  minActiveDays: 5,
-  windowDays: 14
+  minBackyard: 2
 };
 var TOOLS_DAY_MS = 86400000;
 var TOOLS_PRICE_WINDOW_DAYS = 14;
@@ -25,10 +21,8 @@ var TOOLS_PROFIT_TOP = 15;
 var TOOLS_FC_LOCATIONS = ['location_11', 'location_101'];
 
 var toolsStateUid = '';
-var toolsActiveDays = [];
 var toolsUnlockedAt = '';
 var toolsPrivateLoaded = false;
-var _toolsActivityWriteKey = '';
 var _toolsUnlockWriteInFlight = false;
 var _toolsLastAccess = null;
 
@@ -79,48 +73,8 @@ function getToolsEnergyCostPerCast(packId) {
 // Access evaluation
 // -------------------------------------------------------------
 
-function getUtcDayNumber(ms) {
-  return Math.floor((typeof ms === 'number' ? ms : Date.now()) / TOOLS_DAY_MS);
-}
-
-function utcDayNumberToIso(dayNum) {
-  return new Date(dayNum * TOOLS_DAY_MS).toISOString().slice(0, 10);
-}
-
-function isoToUtcDayNumber(iso) {
-  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  var ms = Date.parse(iso + 'T00:00:00Z');
-  return isFinite(ms) ? Math.floor(ms / TOOLS_DAY_MS) : null;
-}
-
 function getToolsTodayISO(ms) {
   return new Date(typeof ms === 'number' ? ms : Date.now()).toISOString().slice(0, 10);
-}
-
-function sanitizeActiveDays(list) {
-  if (!Array.isArray(list)) return [];
-  var seen = Object.create(null);
-  var out = [];
-  list.forEach(function (v) {
-    var iso = '';
-    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
-      iso = v.trim();
-    } else if (typeof v === 'number' && isFinite(v) && v >= 0 && Math.floor(v) === v) {
-      iso = utcDayNumberToIso(v);
-    }
-    if (!iso || seen[iso]) return;
-    seen[iso] = true;
-    out.push(iso);
-  });
-  return out.sort();
-}
-
-function countRecentActiveDays(days, todayNum, windowDays) {
-  var win = windowDays || TOOLS_ACCESS_RULES.windowDays;
-  return sanitizeActiveDays(days).filter(function (iso) {
-    var d = isoToUtcDayNumber(iso);
-    return d !== null && d <= todayNum && (todayNum - d) < win;
-  }).length;
 }
 
 function isDefaultNickname(name) {
@@ -132,7 +86,7 @@ function isDefaultNickname(name) {
 /**
  * Pure access evaluation (unit-tested). `ctx` fields:
  * signedIn, role, toolsAccess, unlockedAt, caughtCount, backyardCount,
- * playerLevel, displayName, preferredLang, activeDays, todayNum.
+ * playerLevel, displayName, preferredLang.
  */
 function evaluateToolsAccess(ctx) {
   var c = ctx || {};
@@ -145,10 +99,6 @@ function evaluateToolsAccess(ctx) {
   var caught = Math.max(0, parseInt(c.caughtCount, 10) || 0);
   var backyard = Math.max(0, parseInt(c.backyardCount, 10) || 0);
   var lvl = Number(c.playerLevel);
-  var todayNum = (typeof c.todayNum === 'number') ? c.todayNum : getUtcDayNumber();
-  var todayIso = utcDayNumberToIso(todayNum);
-  var activeHave = countRecentActiveDays(c.activeDays, todayNum, rules.windowDays);
-  var todayCounted = sanitizeActiveDays(c.activeDays).indexOf(todayIso) !== -1;
 
   var checks = {
     signedIn: signedIn,
@@ -161,18 +111,10 @@ function evaluateToolsAccess(ctx) {
       needCaught: rules.minCaught,
       needBackyard: rules.minBackyard,
       ok: signedIn && (caught >= rules.minCaught || backyard >= rules.minBackyard)
-    },
-    activeDays: {
-      have: Math.min(activeHave, rules.minActiveDays),
-      raw: activeHave,
-      need: rules.minActiveDays,
-      windowDays: rules.windowDays,
-      todayCounted: todayCounted,
-      ok: signedIn && activeHave >= rules.minActiveDays
     }
   };
 
-  var autoEligible = Boolean(checks.nickname && checks.level && checks.lang && checks.fish.ok && checks.activeDays.ok);
+  var autoEligible = Boolean(checks.nickname && checks.level && checks.lang && checks.fish.ok);
   var reason = '';
   if (!signedIn) reason = 'guest';
   else if (isAdminUser) reason = 'admin';
@@ -181,7 +123,7 @@ function evaluateToolsAccess(ctx) {
   else if (autoEligible) reason = 'auto';
   else reason = 'locked';
 
-  var metCount = [checks.nickname, checks.level, checks.lang, checks.fish.ok, checks.activeDays.ok]
+  var metCount = [checks.nickname, checks.level, checks.lang, checks.fish.ok]
     .filter(Boolean).length;
 
   return {
@@ -194,7 +136,7 @@ function evaluateToolsAccess(ctx) {
     reason: reason,
     checks: checks,
     metCount: metCount,
-    totalCount: 5
+    totalCount: 4
   };
 }
 
@@ -202,7 +144,6 @@ function ensureToolsStateOwner() {
   var uid = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.uid : '';
   if (uid !== toolsStateUid) {
     toolsStateUid = uid;
-    toolsActiveDays = [];
     toolsUnlockedAt = '';
     toolsPrivateLoaded = false;
     _toolsUnlockWriteInFlight = false;
@@ -228,9 +169,7 @@ function getToolsAccessState() {
     backyardCount: backyardCount,
     playerLevel: (typeof normalizePlayerLevel === 'function') ? normalizePlayerLevel(prof.playerLevel) : prof.playerLevel,
     displayName: prof.displayName || '',
-    preferredLang: prof.preferredLang || '',
-    activeDays: toolsActiveDays,
-    todayNum: getUtcDayNumber()
+    preferredLang: prof.preferredLang || ''
   });
 }
 
@@ -241,41 +180,19 @@ function hasToolsAccess() {
 /**
  * Called from js/auth.js private settings snapshot.
  */
-function syncToolsAccessFromProfile(privData, isFromCache) {
+function syncToolsAccessFromProfile(privData, isFromCache, hasPendingWrites) {
   ensureToolsStateOwner();
   var data = privData || {};
-  toolsActiveDays = sanitizeActiveDays(data.activeDays);
-  toolsUnlockedAt = (typeof data.toolsUnlockedAt === 'string') ? data.toolsUnlockedAt : '';
-  toolsPrivateLoaded = true;
-  if (!isFromCache) {
-    recordToolsDailyActivity();
+  var isConfirmedServer = !isFromCache && !hasPendingWrites;
+  if (typeof data.toolsUnlockedAt === 'string' && data.toolsUnlockedAt) {
+    toolsUnlockedAt = data.toolsUnlockedAt;
+  } else if (isConfirmedServer) {
+    toolsUnlockedAt = '';
+  }
+  if (isConfirmedServer) {
+    toolsPrivateLoaded = true;
   }
   onToolsProfileChanged();
-}
-
-function recordToolsDailyActivity() {
-  var uid = ensureToolsStateOwner();
-  if (!uid || typeof savePrivateUserSettings !== 'function') return;
-  var todayNum = getUtcDayNumber();
-  var todayIso = utcDayNumberToIso(todayNum);
-  if (toolsActiveDays.indexOf(todayIso) !== -1) return;
-  var writeKey = uid + ':' + todayIso;
-  if (_toolsActivityWriteKey === writeKey) return;
-  _toolsActivityWriteKey = writeKey;
-
-  var next = toolsActiveDays.filter(function (iso) {
-    var d = isoToUtcDayNumber(iso);
-    return d !== null && d < todayNum && (todayNum - d) < TOOLS_ACCESS_RULES.windowDays;
-  }).concat([todayIso]);
-
-  savePrivateUserSettings({ activeDays: next }).then(function () {
-    if (toolsStateUid !== uid) return;
-    toolsActiveDays = sanitizeActiveDays(next);
-    onToolsProfileChanged();
-  }).catch(function (err) {
-    if (_toolsActivityWriteKey === writeKey) _toolsActivityWriteKey = '';
-    console.warn('Tools activity day write skipped:', err);
-  });
 }
 
 function maybePersistToolsUnlock() {
@@ -292,6 +209,9 @@ function maybePersistToolsUnlock() {
     if (typeof showToast === 'function') showToast(t('tools_unlocked_toast'), 'info');
     onToolsProfileChanged();
   }).catch(function (err) {
+    if (toolsStateUid === uid && (!err || err.code !== 'permission-denied')) {
+      _toolsUnlockWriteInFlight = false;
+    }
     console.warn('Tools unlock persist skipped:', err);
   });
 }
@@ -863,15 +783,13 @@ function renderToolsBanner(subTab, state) {
         chips += '<span class="stat-chip tools-source-chip">📅 ' + escapeHtml(t('tools_profit_banner_today')) + '</span>';
       }
     }
-    var badgeKey = state.isAdmin ? 'tools_access_admin' : (state.manualGrant ? 'tools_access_granted' : 'tools_access_unlocked');
-    chips += '<span class="stat-chip tools-access-chip">' + escapeHtml(t(badgeKey)) + '</span>';
   } else {
     chips = '<span class="stat-chip tools-locked-chip">🔒 ' + escapeHtml(t('tools_access_locked_chip', { met: state.metCount, total: state.totalCount })) + '</span>';
   }
   return '<div class="view-action-bar green tools-banner">' +
     '<div class="action-bar-left">' +
       '<span class="action-bar-title tools-banner-title">' + escapeHtml(t(titleKey)) + '</span>' +
-      '<div class="collection-stats-group">' + chips + '</div>' +
+      (chips ? '<div class="collection-stats-group">' + chips + '</div>' : '') +
     '</div>' +
   '</div>';
 }
@@ -919,17 +837,6 @@ function renderToolsLockCard(state) {
       '</div>' +
     '</div>';
   items += renderToolsCheckItem(c.fish.ok, t('tools_check_fish'), fishDetail, '');
-
-  var daysDetail =
-    '<div class="tools-check-metric">' +
-      '<span>' + escapeHtml(t('tools_check_days_progress', { have: c.activeDays.have, need: c.activeDays.need, days: c.activeDays.windowDays })) + '</span>' +
-      renderToolsProgressBar(c.activeDays.have, c.activeDays.need) +
-    '</div>' +
-    '<div class="tools-check-hint">' + escapeHtml(t('tools_check_days_hint', { need: c.activeDays.need, days: c.activeDays.windowDays })) +
-      (c.activeDays.todayCounted ? ' <strong class="tools-today-ok">' + escapeHtml(t('tools_check_days_today')) + '</strong>' : '') +
-    '</div>' +
-    '<div class="tools-check-update-note">ℹ️ ' + escapeHtml(t('tools_check_days_update_note')) + '</div>';
-  items += renderToolsCheckItem(c.activeDays.ok, t('tools_check_days'), daysDetail, '');
 
   var signInHtml = '';
   if (!state.signedIn) {

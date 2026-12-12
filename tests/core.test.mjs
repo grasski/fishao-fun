@@ -360,34 +360,32 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   load('js/guide.js');
   load('js/tools.js');
 
-  const today = 20700;
   // Guest -> locked
-  const guest = ctx.evaluateToolsAccess({ signedIn: false, todayNum: today });
+  const guest = ctx.evaluateToolsAccess({ signedIn: false });
   assert.equal(guest.hasAccess, false);
   assert.equal(guest.reason, 'guest');
+  assert.equal(guest.totalCount, 4);
 
   // Admin -> always unlocked
-  const admin = ctx.evaluateToolsAccess({ signedIn: true, role: 'admin', todayNum: today });
+  const admin = ctx.evaluateToolsAccess({ signedIn: true, role: 'admin' });
   assert.equal(admin.hasAccess, true);
   assert.equal(admin.reason, 'admin');
 
   // Manual grant -> unlocked regardless of thresholds
-  const granted = ctx.evaluateToolsAccess({ signedIn: true, role: 'member', toolsAccess: true, todayNum: today });
+  const granted = ctx.evaluateToolsAccess({ signedIn: true, role: 'member', toolsAccess: true });
   assert.equal(granted.hasAccess, true);
   assert.equal(granted.reason, 'granted');
 
-  // Persisted unlock -> stays unlocked even if active days age out
+  // Persisted unlock -> stays unlocked regardless of profile changes
   const persisted = ctx.evaluateToolsAccess({
     signedIn: true,
     role: 'member',
-    unlockedAt: '2026-12-01T10:00:00Z',
-    activeDays: [],
-    todayNum: today
+    unlockedAt: '2026-12-01T10:00:00Z'
   });
   assert.equal(persisted.hasAccess, true);
   assert.equal(persisted.reason, 'unlocked');
 
-  // Auto-unlock requires all 5 checks; 5 distinct days within 14-day window (old day ignored)
+  // Auto-unlock requires all 4 checks (custom nick, level, language, caught/backyard)
   const partial = ctx.evaluateToolsAccess({
     signedIn: true,
     role: 'member',
@@ -395,17 +393,15 @@ test('Active player tools access gate, session planner (#25) and profit calculat
     playerLevel: 25,
     preferredLang: 'cs',
     caughtCount: 40,
-    backyardCount: 0,
-    activeDays: [today - 20, today - 10, today - 7, today - 3, today], // only 4 within 14 days
-    todayNum: today
+    backyardCount: 0
   });
   assert.equal(partial.hasAccess, false);
   assert.equal(partial.checks.nickname, false);
   assert.equal(partial.checks.fish.ok, true);
-  assert.equal(partial.checks.activeDays.raw, 4);
-  assert.equal(partial.checks.activeDays.ok, false);
+  assert.equal(partial.metCount, 3);
+  assert.equal(partial.totalCount, 4);
 
-  // Meets all criteria via backyard (>=2) + 5 distinct ISO UTC days in 14d window
+  // Meets all 4 criteria via backyard (>=2) without requiring activeDays
   const unlockedByBackyard = ctx.evaluateToolsAccess({
     signedIn: true,
     role: 'member',
@@ -413,20 +409,22 @@ test('Active player tools access gate, session planner (#25) and profit calculat
     playerLevel: 12,
     preferredLang: 'cs',
     caughtCount: 5,
-    backyardCount: 2,
-    activeDays: [
-      ctx.utcDayNumberToIso(today - 13),
-      ctx.utcDayNumberToIso(today - 9),
-      ctx.utcDayNumberToIso(today - 5),
-      ctx.utcDayNumberToIso(today - 2),
-      ctx.utcDayNumberToIso(today)
-    ],
-    todayNum: today
+    backyardCount: 2
   });
   assert.equal(unlockedByBackyard.hasAccess, true);
   assert.equal(unlockedByBackyard.reason, 'auto');
-  assert.equal(unlockedByBackyard.metCount, 5);
-  assert.equal(unlockedByBackyard.checks.activeDays.todayCounted, true);
+  assert.equal(unlockedByBackyard.metCount, 4);
+  assert.equal(unlockedByBackyard.totalCount, 4);
+
+  // Partial pending-write snapshot does not wipe hydrated toolsUnlockedAt
+  ctx.currentUser = { uid: 'u-tools-1' };
+  ctx.userProfile = { role: 'member' };
+  ctx.syncToolsAccessFromProfile({ toolsUnlockedAt: '2026-12-08T10:00:00Z' }, true, false);
+  assert.equal(ctx.getToolsAccessState().persistedUnlock, true);
+  ctx.syncToolsAccessFromProfile({ lastLogin: '2026-12-12T10:00:00Z' }, false, true);
+  assert.equal(ctx.getToolsAccessState().persistedUnlock, true);
+  ctx.currentUser = null;
+  ctx.userProfile = null;
 
   // Cheapest bait cost per cast
   const luresCost = ctx.getCheapestBaitCostPerCast('lures');
