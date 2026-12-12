@@ -991,16 +991,16 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
     date: today,
     givesCoin: true,
     reportedByUid: 'uid-1',
-    reportedByName: '  Rybar\nOne  ',
+    reportedByName: 'Should Be Stripped',
     updatedAt: '2026-12-12T10:15:00.000Z',
   });
   assert.deepEqual({ ...clean }, {
     date: today,
     givesCoin: true,
     reportedByUid: 'uid-1',
-    reportedByName: 'Rybar One',
     updatedAt: '2026-12-12T10:15:00.000Z',
   });
+  assert.equal('reportedByName' in clean, false);
 
   assert.equal(ctx.isBenDataFreshToday(clean, today), true);
   assert.equal(ctx.isBenDataFreshToday(clean, '2020-01-01'), false);
@@ -1013,9 +1013,9 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   // Cache persistence & stale-date eviction
   ctx.applyBenData(clean);
   assert.equal(ctx.currentBenDaily.givesCoin, true);
-  assert.equal(ctx.readBenFromLocalCache().reportedByName, 'Rybar One');
+  assert.equal(ctx.readBenFromLocalCache().reportedByUid, 'uid-1');
 
-  ctx.applyBenData({ date: '2020-01-01', givesCoin: false, reportedByUid: 'old', reportedByName: 'Old', updatedAt: '' });
+  ctx.applyBenData({ date: '2020-01-01', givesCoin: false, reportedByUid: 'old', updatedAt: '' });
   assert.equal(ctx.currentBenDaily, null);
   assert.equal(ctx.readBenFromLocalCache(), null);
 
@@ -1039,19 +1039,18 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   const fakeRef = { id: 'ben_daily' };
   await ctx.syncBenDailyFromFirestore(fakeFsMod, fakeRef, true);
 
-  // 1) First signed-in regular player sets Ben = true
-  ctx.currentUser = { uid: 'player-1', displayName: 'Alice' };
-  ctx.customDisplayName = 'Alice';
+  // 1) First signed-in regular player sets Ben = true (must never store Google displayName!)
+  ctx.currentUser = { uid: 'player-1', displayName: 'Real Google Name' };
   ctx.isAdmin = false;
   await ctx.submitBenStatus(true);
   assert.equal(storedDoc.givesCoin, true);
   assert.equal(storedDoc.date, today);
   assert.equal(storedDoc.reportedByUid, 'player-1');
+  assert.equal('reportedByName' in storedDoc, false, 'Must never write personal name to ben_daily');
 
   // 2) Second regular player cannot overwrite on the same UTC day (even if local cache were stale)
   ctx.currentBenDaily = null;
-  ctx.currentUser = { uid: 'player-2', displayName: 'Bob' };
-  ctx.customDisplayName = 'Bob';
+  ctx.currentUser = { uid: 'player-2', displayName: 'Bob Google' };
   ctx.isAdmin = false;
   await ctx.submitBenStatus(false);
   assert.equal(storedDoc.givesCoin, true, 'Regular player must not overwrite existing report for today');
@@ -1059,12 +1058,12 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   assert.equal(ctx.currentBenDaily.givesCoin, true);
 
   // 3) Admin CAN overwrite today's status
-  ctx.currentUser = { uid: 'admin-1', displayName: 'AdminUser' };
-  ctx.customDisplayName = 'AdminUser';
+  ctx.currentUser = { uid: 'admin-1', displayName: 'Admin Google' };
   ctx.isAdmin = true;
   await ctx.submitBenStatus(false);
   assert.equal(storedDoc.givesCoin, false, 'Admin must be able to overwrite today status');
   assert.equal(storedDoc.reportedByUid, 'admin-1');
+  assert.equal('reportedByName' in storedDoc, false);
   assert.equal(ctx.currentBenDaily.givesCoin, false);
 
   // 4) Admin CAN clear today's status back to unknown

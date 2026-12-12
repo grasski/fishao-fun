@@ -43,20 +43,16 @@ service cloud.firestore {
             || (val.size() <= 32 && !val.matches('(?is).*(:|//|javascript|vbscript|data).*')));
     }
 
-    // Sharded market summaries (0..3), market config, daily Herb & daily Ben FC coin
+    // Sharded market summaries (0..3), market config, daily Herb & daily Ben Fishcoin
     function validBenDailyPayload() {
       return request.resource.data.keys().hasOnly([
-           'date', 'givesCoin', 'reportedByUid', 'reportedByName', 'updatedAt'
+           'date', 'givesCoin', 'reportedByUid', 'updatedAt'
          ])
         && request.resource.data.date is string
         && request.resource.data.date == utcDateISO(request.time)
         && request.resource.data.givesCoin is bool
         && request.resource.data.reportedByUid is string
         && request.resource.data.reportedByUid == request.auth.uid
-        && request.resource.data.reportedByName is string
-        && request.resource.data.reportedByName.size() >= 1
-        && request.resource.data.reportedByName.size() <= 40
-        && !request.resource.data.reportedByName.matches('(?s).*[\\r\\n].*')
         && request.resource.data.updatedAt is string
         && request.resource.data.updatedAt.size() <= 40;
     }

@@ -13,7 +13,7 @@
  *   (no permanent onSnapshot listener) to protect Firestore read quota.
  */
 
-var BEN_CACHE_KEY = 'fishao_ben_daily_v1';
+var BEN_CACHE_KEY = 'fishao_ben_daily_v2';
 var BEN_MISSING_RETRY_MS = 3 * 60 * 1000;
 var BEN_KNOWN_REVALIDATE_MS = 15 * 60 * 1000;
 var BEN_MODAL_REFRESH_MS = 20 * 1000;
@@ -39,16 +39,12 @@ function sanitizeBenData(raw) {
   if (typeof raw.givesCoin !== 'boolean') return null;
 
   var uid = typeof raw.reportedByUid === 'string' ? raw.reportedByUid.trim().slice(0, 128) : '';
-  var name = typeof raw.reportedByName === 'string'
-    ? raw.reportedByName.replace(/[\r\n]+/g, ' ').trim().slice(0, 40)
-    : '';
   var updatedAt = typeof raw.updatedAt === 'string' ? raw.updatedAt.trim().slice(0, 40) : '';
 
   return {
     date: date,
     givesCoin: raw.givesCoin,
     reportedByUid: uid,
-    reportedByName: name,
     updatedAt: updatedAt
   };
 }
@@ -89,19 +85,6 @@ function formatBenReportTime(isoStr) {
     return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' UTC';
   }
   return pad(d.getHours()) + ':' + pad(d.getMinutes());
-}
-
-function getBenReporterDisplayName() {
-  var raw = '';
-  if (typeof customDisplayName === 'string' && customDisplayName.trim()) {
-    raw = customDisplayName.trim();
-  } else if (typeof currentUser !== 'undefined' && currentUser && typeof currentUser.displayName === 'string' && currentUser.displayName.trim()) {
-    raw = currentUser.displayName.trim();
-  } else if (typeof t === 'function') {
-    raw = t('ben_unknown_reporter');
-  }
-  var clean = String(raw || 'Player').replace(/[\r\n]+/g, ' ').trim().slice(0, 40);
-  return clean || 'Player';
 }
 
 function readBenFromLocalCache() {
@@ -157,15 +140,11 @@ function renderBenHeaderWidget() {
   if (fresh && currentBenDaily.givesCoin) {
     btn.classList.add('is-yes');
     statusText = '🪙 ' + t('ben_status_yes_short');
-    tooltip = t('ben_header_tooltip_yes', {
-      name: currentBenDaily.reportedByName || t('ben_unknown_reporter')
-    });
+    tooltip = t('ben_header_tooltip_yes');
   } else if (fresh && !currentBenDaily.givesCoin) {
     btn.classList.add('is-no');
     statusText = '❌ ' + t('ben_status_no_short');
-    tooltip = t('ben_header_tooltip_no', {
-      name: currentBenDaily.reportedByName || t('ben_unknown_reporter')
-    });
+    tooltip = t('ben_header_tooltip_no');
   } else {
     btn.classList.add('is-unknown');
     statusText = '❓ ' + t('ben_status_unknown_short');
@@ -233,12 +212,9 @@ function renderBenModal() {
   }
 
   if (metaEl) {
-    if (fresh) {
-      var who = currentBenDaily.reportedByName || t('ben_unknown_reporter');
-      var when = formatBenReportTime(currentBenDaily.updatedAt);
-      metaEl.textContent = when
-        ? t('ben_reported_by_time', { name: who, time: when })
-        : t('ben_reported_by', { name: who });
+    var when = fresh ? formatBenReportTime(currentBenDaily.updatedAt) : '';
+    if (fresh && when) {
+      metaEl.textContent = t('ben_reported_at_time', { time: when });
       metaEl.style.display = '';
     } else {
       metaEl.textContent = '';
@@ -446,7 +422,6 @@ async function submitBenStatus(givesCoin) {
 
   try {
     var todayISO = getBenTodayISO();
-    var reporterName = getBenReporterDisplayName();
     var reporterUid = currentUser.uid;
 
     var txResult = await window.FISHAO_FS_TX.readModifyWrite(db, _benFirestoreRef, function (currentData) {
@@ -458,7 +433,6 @@ async function submitBenStatus(givesCoin) {
         date: todayISO,
         givesCoin: boolVal,
         reportedByUid: reporterUid,
-        reportedByName: reporterName,
         updatedAt: new Date().toISOString()
       };
       return { write: true, data: payload, result: { written: true, data: payload } };
