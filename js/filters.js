@@ -550,6 +550,9 @@ function applyFilters() {
   var standaloneClub = Boolean(filterOnlyClubUnlocked && currentView === "all" && !isScopedClubMode);
   var standaloneFossils = Boolean(filterOnlyFossilUnlocked && currentView === "all" && !isScopedFossilMode);
   var hasStandaloneScope = standaloneBackyard || standaloneClub || standaloneFossils;
+  var timeLocFilter = (currentView === "club")
+    ? "location_112"
+    : (selectedLocations.length ? selectedLocations : location);
 
   var filtered = dataset.filter(function (f) {
     if (currentView === "club") {
@@ -600,7 +603,7 @@ function applyFilters() {
     if (!isNaN(minSize) && f.max_l < minSize) return false;
     if (!isNaN(maxSize) && f.min_l > maxSize) return false;
 
-    if (timeVal && !matchesFishTimeFilter(f, timeVal, filterNowCtx, selectedLocs)) return false;
+    if (timeVal && !matchesFishTimeFilter(f, timeVal, filterNowCtx, timeLocFilter)) return false;
 
     if (filterTodayHighPrice) {
       var entries = (typeof getNormalizedFishPrices === "function")

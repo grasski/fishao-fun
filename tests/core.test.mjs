@@ -1348,3 +1348,146 @@ test('Firestore echo diffing, in-place backyard/raft updates, and keyed table ro
   ctx.refreshAfterLuckyRaftChange(raftFish.id);
   assert.equal(applyCount, 2);
 });
+
+test('applyFilters time filter ("Právě bere") and modal "Show in table" (openSpotBaitInFishdex)', () => {
+  const makeEl = (initial = {}) => {
+    const classes = new Set();
+    return Object.assign({
+      value: '',
+      checked: false,
+      disabled: false,
+      innerHTML: '',
+      innerText: '',
+      textContent: '',
+      style: {},
+      dataset: {},
+      options: [],
+      selectedIndex: 0,
+      classList: {
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        contains(c) { return classes.has(c); },
+        toggle(c, force) {
+          const want = force === undefined ? !classes.has(c) : Boolean(force);
+          if (want) classes.add(c); else classes.delete(c);
+          return want;
+        },
+      },
+      setAttribute() {},
+      removeAttribute() {},
+      closest() { return null; },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      scrollIntoView() {},
+    }, initial);
+  };
+
+  const els = {
+    search: makeEl(),
+    baitFilter: makeEl(),
+    areaFilter: makeEl(),
+    timeFilter: makeEl(),
+    sortBy: makeEl({ value: 'name_asc' }),
+    btnNow: makeEl(),
+    btnBestChance: makeEl(),
+    minSizeInput: makeEl(),
+    maxSizeInput: makeEl(),
+    activeFilterDesc: makeEl(),
+    priceModalOverlay: makeEl(),
+    sectionFishTable: makeEl(),
+  };
+
+  const { ctx, load } = createAppSandbox({
+    document: {
+      documentElement: { lang: 'cs', classList: { add() {}, remove() {} } },
+      body: { classList: { add() {}, remove() {}, contains: () => false }, style: {} },
+      title: 'FISHAO Tracker',
+      getElementById: (id) => els[id] || null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    },
+  });
+
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/filters.js');
+  load('js/locations.js');
+
+  let rendered = null;
+  ctx.renderTableBody = (rows) => { rendered = rows; };
+  ctx.renderTableHead = () => {};
+  ctx.updateClubStats = () => {};
+  ctx.updateCaughtStats = () => {};
+  ctx.syncBaitSelectIcon = () => {};
+  ctx.switchView = (view, _skipSync, skipRender) => {
+    ctx.currentView = view;
+    ctx.resetFilters(skipRender);
+  };
+
+  // Pin createTimeNowContext to 10:30 UTC (Sibiri frozen) for deterministic verification
+  const frozenNow = new Date('2026-04-10T10:30:00Z');
+  const origCreateNow = ctx.createTimeNowContext;
+  ctx.createTimeNowContext = (d) => origCreateNow(d || frozenNow);
+
+  // 1) Clicking "Právě bere" (toggleNowActive) filters cleanly without throwing
+  ctx.currentView = 'all';
+  ctx.locationFilterValues = [];
+  ctx.toggleNowActive();
+  assert.equal(ctx.filterNowActive, true);
+  assert.equal(els.timeFilter.value, 'now');
+  assert.equal(els.btnNow.classList.contains('active'), true);
+  assert.ok(Array.isArray(rendered) && rendered.length > 0, 'Expected active fish rendered under Právě bere');
+  assert.equal(rendered.some((f) => f.id === 118), false, 'Sibiri-only Opah (#118) must be excluded while Sibiri is frozen');
+  assert.equal(rendered.some((f) => f.id === 255), true, 'Multi-location Basking Shark (#255) stays catchable globally while Sibiri is frozen');
+
+  // 2) Scoping "Právě bere" to Sibiri alone excludes all Sibiri fish while frozen; multi-loc includes #255 via location_8
+  ctx.locationFilterValues = ['location_6'];
+  ctx.applyFilters();
+  assert.equal(rendered.length, 0, 'All Sibiri fish must be excluded when filtering location_6 while frozen');
+
+  ctx.locationFilterValues = ['location_6', 'location_8'];
+  ctx.applyFilters();
+  assert.equal(rendered.some((f) => f.id === 118), false);
+  assert.equal(rendered.some((f) => f.id === 255), true);
+
+  // 3) Other time filters (night, seasonal) also run cleanly
+  ctx.locationFilterValues = [];
+  els.timeFilter.value = 'night';
+  ctx.applyFilters();
+  assert.ok(rendered.length > 0 && rendered.every((f) => !!f.is_night));
+
+  // 4) Modal "Zobrazit v tabulce" (openSpotBaitInFishdex) with default timeMode === 'now'
+  els.priceModalOverlay.classList.add('active');
+  ctx.modalBaitAdvisorTimeMode = 'now';
+  ctx.openSpotBaitInFishdex('location_3', 'EFPT_PANHEIRA_BEACH_JETTY', 'fish');
+  assert.equal(els.priceModalOverlay.classList.contains('active'), false, 'Modal must close');
+  assert.equal(ctx.currentView, 'all');
+  assert.deepEqual(Array.from(ctx.locationFilterValues), ['location_3']);
+  assert.equal(els.areaFilter.value, 'EFPT_PANHEIRA_BEACH_JETTY');
+  assert.equal(els.baitFilter.value, 'fish');
+  assert.equal(els.timeFilter.value, 'now');
+  assert.equal(ctx.filterNowActive, true);
+  assert.ok(Array.isArray(rendered) && rendered.length > 0, 'Filtered table rows must render for Jetty + fish bait + now');
+  assert.ok(
+    rendered.every((f) => f.locations.includes('location_3') && (f.places || []).includes('EFPT_PANHEIRA_BEACH_JETTY') && f.baits.includes('fish')),
+    'Every rendered row must match location, area, and bait'
+  );
+
+  // 5) Modal "Zobrazit v tabulce" with timeMode === 'overlap' and shore spot (maps to AREA_FILTER_ANY)
+  els.priceModalOverlay.classList.add('active');
+  ctx.modalBaitAdvisorTimeMode = 'overlap';
+  ctx.openSpotBaitInFishdex('location_3', '', 'dough');
+  assert.equal(els.priceModalOverlay.classList.contains('active'), false);
+  assert.equal(els.areaFilter.value, ctx.AREA_FILTER_ANY);
+  assert.equal(els.baitFilter.value, 'dough');
+  assert.equal(els.timeFilter.value, '');
+  assert.equal(ctx.filterNowActive, false);
+  assert.ok(Array.isArray(rendered) && rendered.length > 0);
+});
