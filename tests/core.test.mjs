@@ -757,7 +757,7 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   assert.equal(locTwo.fossilUnlockedCount, 2);
   assert.equal(locTwo.bitingFishes.length, 11, '9 base + 2 unlocked fossil fish should count as biting on Lost Valley');
 
-  // Unified special scope selector enforces mutual exclusivity (backyard / club / fossils)
+  // Unified special scope selector supports both single-scope shortcuts and multi-select toggles
   load('js/filters.js');
   ctx.currentView = 'all';
   ctx.currentUser = { uid: 'test-user' };
@@ -766,24 +766,120 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
 
   ctx.setSpecialScopeFilter('backyard', { skipRender: true });
   assert.equal(ctx.getActiveSpecialScope(), 'backyard');
+  assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['backyard']);
   assert.equal(ctx.filterOnlyBackyard, true);
   assert.equal(ctx.filterOnlyClubUnlocked, false);
   assert.equal(ctx.filterOnlyFossilUnlocked, false);
 
+  // Explicit single-scope call replaces the active scope (e.g., "Open in Fishdex" shortcut)
   ctx.setSpecialScopeFilter('club', { skipRender: true });
   assert.equal(ctx.getActiveSpecialScope(), 'club');
   assert.equal(ctx.filterOnlyBackyard, false);
   assert.equal(ctx.filterOnlyClubUnlocked, true);
   assert.equal(ctx.filterOnlyFossilUnlocked, false);
 
-  ctx.setSpecialScopeFilter('fossils', { skipRender: true });
+  // Toggling another option combines them (multi-select)
+  ctx.toggleSpecialScopeOption('fossils');
+  assert.equal(ctx.getActiveSpecialScope(), 'multi');
+  assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['club', 'fossils']);
+  assert.equal(ctx.filterOnlyClubUnlocked, true);
+  assert.equal(ctx.filterOnlyFossilUnlocked, true);
+
+  // Toggling one active option off preserves the other
+  ctx.toggleSpecialScopeOption('club');
   assert.equal(ctx.getActiveSpecialScope(), 'fossils');
-  assert.equal(ctx.filterOnlyBackyard, false);
   assert.equal(ctx.filterOnlyClubUnlocked, false);
   assert.equal(ctx.filterOnlyFossilUnlocked, true);
 
-  // Clicking the active option again clears it back to all fish
+  // Clicking the last active option again clears it back to all fish
   ctx.toggleSpecialScopeOption('fossils');
   assert.equal(ctx.getActiveSpecialScope(), '');
+  assert.equal(ctx.filterOnlyFossilUnlocked, false);
+
+  // "My locations" (applyPlayerLevelFilter) auto-enables Backyard + Club + Fossils together
+  // when all 3 locations are unlocked, and clears all 3 when turned off
+  const fiftyBackyard = ctx.allFishes
+    .filter((f) => Array.isArray(f.locations) && f.locations.includes('location_300'))
+    .slice(0, 50)
+    .map((f) => f.id);
+  ctx.backyardFishIds = new Set(fiftyBackyard);
+  ctx.userProfile = { playerLevel: 100, clubId: 'club-1', backyardFishIds: fiftyBackyard };
+  ctx.getCurrentPlayerLevel = () => 100;
+  ctx.updateAreaFilterOptions = () => {};
+
+  ctx.applyPlayerLevelFilter(true);
+  assert.equal(ctx.filterPlayerLevelActive, true);
+  assert.equal(ctx.locationFilterValues.includes('location_300'), true);
+  assert.equal(ctx.locationFilterValues.includes('location_112'), true);
+  assert.equal(ctx.locationFilterValues.includes('location_108'), true);
+  assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['backyard', 'club', 'fossils']);
+  assert.equal(ctx.filterOnlyBackyard, true);
+  assert.equal(ctx.filterOnlyClubUnlocked, true);
+  assert.equal(ctx.filterOnlyFossilUnlocked, true);
+
+  // Verify real applyFilters() output with all 3 scopes active under "My locations"
+  const { ctx: fctx, load: fload } = createAppSandbox();
+  fload('data/i18n/ui_cs.js');
+  fload('data/i18n/taxonomies.js');
+  fload('data/i18n/fish_names.js');
+  fload('data/i18n.js');
+  fload('data/fishes.js');
+  fload('js/state.js');
+  fload('js/market.js');
+  fload('js/locations.js');
+  fload('js/filters.js');
+
+  const fakeEls = {
+    search: { value: '' },
+    baitFilter: { value: '' },
+    areaFilter: { value: '' },
+    timeFilter: { value: '' },
+    sortBy: { value: 'name_asc' }
+  };
+  fctx.document.getElementById = (id) => fakeEls[id] || null;
+  fctx.currentView = 'all';
+  fctx.currentUser = { uid: 'test-user' };
+  fctx.currentClubId = 'club-1';
+  fctx.currentClubPoints = 100;
+  fctx.updateClubStats = () => {};
+  fctx.syncBaitSelectIcon = () => {};
+  fctx.updateAreaFilterOptions = () => {};
+  fctx.getCurrentPlayerLevel = () => 100;
+  fctx.ownedFossilPieces = new Set(completePieces(39)); // unlocks #309 only
+  fctx.backyardFishIds = new Set(fiftyBackyard);
+  fctx.userProfile = { playerLevel: 100, clubId: 'club-1', backyardFishIds: fiftyBackyard };
+  const unlockedClubId = fctx.allFishes.find((f) => f.is_club).id;
+  const lockedClubId = fctx.allFishes.find((f) => f.is_club && f.id !== unlockedClubId).id;
+  fctx.getUnlockStatus = (fish) => ({ isUnlocked: fish.id === unlockedClubId });
+  let rendered = [];
+  fctx.renderTableBody = (rows) => { rendered = rows; };
+
+  fctx.applyPlayerLevelFilter(true);
+  const renderedIds = new Set(rendered.map((f) => f.id));
+  const excludedBackyardId = fctx.allFishes.find((f) => (f.locations || []).includes('location_300') && !fctx.backyardFishIds.has(f.id)).id;
+  assert.equal(renderedIds.has(16), true, 'Regular unlocked location fish should be included');
+  assert.equal(renderedIds.has(fiftyBackyard[0]), true, 'Bred backyard fish should be included');
+  assert.equal(renderedIds.has(excludedBackyardId), false, 'Non-bred backyard fish should be excluded');
+  assert.equal(renderedIds.has(unlockedClubId), true, 'Unlocked club fish should be included');
+  assert.equal(renderedIds.has(lockedClubId), false, 'Locked club fish should be excluded');
+  assert.equal(renderedIds.has(300), true, 'Non-fossil Lost Valley fish should be included');
+  assert.equal(renderedIds.has(309), true, 'Unlocked fossil fish should be included');
+  assert.equal(renderedIds.has(310), false, 'Locked fossil fish should be excluded');
+
+  // Standalone multi-select (no location filter) unions active scopes instead of intersecting to 0
+  fctx.applyPlayerLevelFilter(false);
+  fctx.setSpecialScopeFilter(['backyard', 'club', 'fossils']);
+  const unionIds = new Set(rendered.map((f) => f.id));
+  assert.equal(unionIds.has(16), false, 'Regular fish excluded when only unlocked scopes are active');
+  assert.equal(unionIds.has(fiftyBackyard[0]), true, 'Backyard fish included in standalone union');
+  assert.equal(unionIds.has(unlockedClubId), true, 'Unlocked club fish included in standalone union');
+  assert.equal(unionIds.has(309), true, 'Unlocked fossil fish included in standalone union');
+  assert.equal(unionIds.has(300), false, 'Non-fossil Lost Valley fish excluded in standalone fossils scope');
+
+  ctx.applyPlayerLevelFilter(false);
+  assert.equal(ctx.filterPlayerLevelActive, false);
+  assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), []);
+  assert.equal(ctx.filterOnlyBackyard, false);
+  assert.equal(ctx.filterOnlyClubUnlocked, false);
   assert.equal(ctx.filterOnlyFossilUnlocked, false);
 });

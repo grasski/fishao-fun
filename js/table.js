@@ -1260,7 +1260,7 @@ function renderTableBody(data) {
             : ((typeof locationFilterValues !== 'undefined' && locationFilterValues.length === 1) ? locationFilterValues[0] : ''))),
       areaFilter: (areaEl && areaEl.value) || '',
       timeMode: filterNowActive ? 'now' : 'overlap',
-      hideLocked: (currentView === 'club' && hideLockedEl && hideLockedEl.checked),
+      hideLocked: (currentView === 'club' && hideLockedEl && hideLockedEl.checked) || (currentView === 'all' && typeof filterOnlyClubUnlocked !== 'undefined' && filterOnlyClubUnlocked),
       backyardPool: (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null,
       luckyRaftPool: (typeof getActiveLuckyRaftPool === 'function') ? getActiveLuckyRaftPool() : null,
       fossilPool: (typeof getActiveFossilPool === 'function') ? getActiveFossilPool() : null,

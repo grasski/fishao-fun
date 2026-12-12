@@ -6,7 +6,13 @@
  */
 
 var _filterDebounceTimer = null;
-var _backyardAutoEnabledByLevel = false;
+var _autoScopesByLevel = { backyard: false, club: false, fossils: false };
+
+function resetAutoScopesByLevel() {
+  _autoScopesByLevel.backyard = false;
+  _autoScopesByLevel.club = false;
+  _autoScopesByLevel.fossils = false;
+}
 
 function scheduleApplyFilters(delayMs) {
   if (_filterDebounceTimer) {
@@ -107,11 +113,18 @@ function stripScopeLeadingEmoji(str, emoji) {
   return s;
 }
 
+function getActiveSpecialScopes() {
+  var list = [];
+  if (filterOnlyBackyard) list.push("backyard");
+  if (filterOnlyClubUnlocked) list.push("club");
+  if (filterOnlyFossilUnlocked) list.push("fossils");
+  return list;
+}
+
 function getActiveSpecialScope() {
-  if (filterOnlyBackyard) return "backyard";
-  if (filterOnlyClubUnlocked) return "club";
-  if (filterOnlyFossilUnlocked) return "fossils";
-  return "";
+  var list = getActiveSpecialScopes();
+  if (list.length === 1) return list[0];
+  return list.length > 1 ? "multi" : "";
 }
 
 function closeSpecialScopeMenu() {
@@ -162,31 +175,44 @@ function toggleSpecialScopeMenu(ev) {
 
 function setSpecialScopeFilter(scope, opts) {
   var options = opts || {};
-  var normalized = (scope === "backyard" || scope === "club" || scope === "fossils") ? scope : "";
-  if (normalized && (typeof currentUser === "undefined" || !currentUser)) {
+  var rawList = Array.isArray(scope) ? scope : (scope ? [scope] : []);
+  var validKeys = { backyard: true, club: true, fossils: true };
+  var wanted = [];
+  for (var i = 0; i < rawList.length; i++) {
+    var k = rawList[i];
+    if (validKeys[k] && wanted.indexOf(k) === -1) wanted.push(k);
+  }
+
+  if (wanted.length && (typeof currentUser === "undefined" || !currentUser)) {
     closeSpecialScopeMenu();
     if (typeof showAuthNotice === "function") {
-      showAuthNotice(t(normalized === "club" ? "auth_notice_club" : "coll_gate_title"));
+      var onlyClub = wanted.length === 1 && wanted[0] === "club";
+      showAuthNotice(t(onlyClub ? "auth_notice_club" : "coll_gate_title"));
     }
     return false;
   }
-  if (normalized === "club" && (typeof currentClubId === "undefined" || !currentClubId)) {
-    closeSpecialScopeMenu();
-    if (typeof showAuthNotice === "function") showAuthNotice(t("auth_notice_club"));
-    return false;
+  if (wanted.indexOf("club") !== -1 && (typeof currentClubId === "undefined" || !currentClubId)) {
+    wanted = wanted.filter(function (k) { return k !== "club"; });
+    if (!wanted.length) {
+      closeSpecialScopeMenu();
+      if (typeof showAuthNotice === "function") showAuthNotice(t("auth_notice_club"));
+      return false;
+    }
   }
-  if (normalized && currentView !== "all" && normalized !== "backyard") {
-    normalized = "";
+  if (currentView !== "all") {
+    wanted = wanted.filter(function (k) { return k === "backyard"; });
   }
 
   if (!options.fromPlayerLevel) {
-    _backyardAutoEnabledByLevel = false;
+    resetAutoScopesByLevel();
   }
-  filterOnlyBackyard = (normalized === "backyard");
-  filterOnlyClubUnlocked = (normalized === "club");
-  filterOnlyFossilUnlocked = (normalized === "fossils");
+  filterOnlyBackyard = wanted.indexOf("backyard") !== -1;
+  filterOnlyClubUnlocked = wanted.indexOf("club") !== -1;
+  filterOnlyFossilUnlocked = wanted.indexOf("fossils") !== -1;
 
-  closeSpecialScopeMenu();
+  if (!options.keepOpen) {
+    closeSpecialScopeMenu();
+  }
   updateSpecialScopeUI();
   if (!options.skipRender && typeof applyFilters === "function") {
     applyFilters();
@@ -194,9 +220,49 @@ function setSpecialScopeFilter(scope, opts) {
   return true;
 }
 
-function toggleSpecialScopeOption(scope) {
-  var active = getActiveSpecialScope();
-  setSpecialScopeFilter(active === scope ? "" : scope);
+function toggleSpecialScopeOption(scope, evOrOpts) {
+  var isEvent = evOrOpts && typeof evOrOpts.stopPropagation === "function";
+  if (isEvent) evOrOpts.stopPropagation();
+  var options = (!isEvent && evOrOpts && typeof evOrOpts === "object") ? evOrOpts : {};
+
+  if (scope !== "backyard" && scope !== "club" && scope !== "fossils") return false;
+
+  var isCurrentlyOn = (scope === "backyard" && filterOnlyBackyard) ||
+    (scope === "club" && filterOnlyClubUnlocked) ||
+    (scope === "fossils" && filterOnlyFossilUnlocked);
+  var nextOn = !isCurrentlyOn;
+
+  if (nextOn) {
+    if (typeof currentUser === "undefined" || !currentUser) {
+      closeSpecialScopeMenu();
+      if (typeof showAuthNotice === "function") {
+        showAuthNotice(t(scope === "club" ? "auth_notice_club" : "coll_gate_title"));
+      }
+      return false;
+    }
+    if (scope === "club" && (typeof currentClubId === "undefined" || !currentClubId)) {
+      closeSpecialScopeMenu();
+      if (typeof showAuthNotice === "function") showAuthNotice(t("auth_notice_club"));
+      return false;
+    }
+    if (currentView !== "all" && scope !== "backyard") {
+      return false;
+    }
+  }
+
+  _autoScopesByLevel[scope] = false;
+  if (scope === "backyard") filterOnlyBackyard = nextOn;
+  else if (scope === "club") filterOnlyClubUnlocked = nextOn;
+  else if (scope === "fossils") filterOnlyFossilUnlocked = nextOn;
+
+  if (options.closeMenu) {
+    closeSpecialScopeMenu();
+  }
+  updateSpecialScopeUI();
+  if (!options.skipRender && typeof applyFilters === "function") {
+    applyFilters();
+  }
+  return true;
 }
 
 function updateSpecialScopeUI() {
@@ -212,20 +278,22 @@ function updateSpecialScopeUI() {
   var hasClub = isLoggedIn && Boolean(typeof currentClubId !== "undefined" && currentClubId);
 
   if (!showWrap) {
-    if (filterOnlyBackyard) { filterOnlyBackyard = false; _backyardAutoEnabledByLevel = false; }
+    if (filterOnlyBackyard) filterOnlyBackyard = false;
     if (filterOnlyClubUnlocked) filterOnlyClubUnlocked = false;
     if (filterOnlyFossilUnlocked) filterOnlyFossilUnlocked = false;
+    resetAutoScopesByLevel();
     closeSpecialScopeMenu();
   } else if (!hasClub && filterOnlyClubUnlocked) {
     filterOnlyClubUnlocked = false;
+    _autoScopesByLevel.club = false;
   }
 
   if (!wrap || !btn) return;
   wrap.style.display = showWrap ? "" : "none";
   if (!showWrap) return;
 
-  var activeScope = getActiveSpecialScope();
-  btn.classList.remove("active", "scope-backyard", "scope-club", "scope-fossils");
+  var activeScopes = getActiveSpecialScopes();
+  btn.classList.remove("active", "scope-backyard", "scope-club", "scope-fossils", "scope-multi");
 
   var scopeMeta = {
     backyard: { icon: "🏡", label: stripScopeLeadingEmoji(t("filter_btn_only_backyard"), "🏡"), cls: "scope-backyard" },
@@ -233,16 +301,28 @@ function updateSpecialScopeUI() {
     fossils: { icon: "🦴", label: stripScopeLeadingEmoji(t("filter_btn_only_fossil_unlocked"), "🦴"), cls: "scope-fossils" }
   };
 
-  if (activeScope && scopeMeta[activeScope]) {
-    var m = scopeMeta[activeScope];
+  if (activeScopes.length === 1 && scopeMeta[activeScopes[0]]) {
+    var m = scopeMeta[activeScopes[0]];
     btn.classList.add("active", m.cls);
     if (iconEl) iconEl.textContent = m.icon;
     if (textEl) textEl.textContent = m.label;
     if (clearEl) clearEl.style.display = "";
+    btn.title = t("filter_btn_special_scope") + ": " + m.label;
+  } else if (activeScopes.length > 1) {
+    btn.classList.add("active", "scope-multi");
+    if (iconEl) {
+      iconEl.textContent = activeScopes.map(function (k) { return scopeMeta[k].icon; }).join("");
+    }
+    if (textEl) {
+      textEl.textContent = t("filter_btn_special_scope") + " (" + activeScopes.length + ")";
+    }
+    if (clearEl) clearEl.style.display = "";
+    btn.title = t("filter_btn_special_scope") + ": " + activeScopes.map(function (k) { return scopeMeta[k].label; }).join(", ");
   } else {
     if (iconEl) iconEl.textContent = "🔓";
     if (textEl) textEl.textContent = t("filter_btn_special_scope");
     if (clearEl) clearEl.style.display = "none";
+    btn.title = t("filter_btn_special_scope_title");
   }
 
   if (!menuEl) return;
@@ -290,10 +370,10 @@ function updateSpecialScopeUI() {
 
   var html = '<div class="special-scope-menu-header">' + escapeHtml(t("filter_scope_menu_header")) + '</div>';
   html += options.map(function (opt) {
-    var isActive = (activeScope === opt.key);
-    return '<button type="button" role="menuitemradio" aria-checked="' + (isActive ? "true" : "false") + '" ' +
+    var isActive = activeScopes.indexOf(opt.key) !== -1;
+    return '<button type="button" role="menuitemcheckbox" aria-checked="' + (isActive ? "true" : "false") + '" ' +
       'class="special-scope-option ' + opt.cls + (isActive ? " active" : "") + '" ' +
-      'onclick="window.fishaoApp.toggleSpecialScopeOption(\'' + opt.key + '\')">' +
+      'onclick="window.fishaoApp.toggleSpecialScopeOption(\'' + opt.key + '\', event)">' +
       '<span class="special-scope-opt-icon" aria-hidden="true">' + opt.icon + '</span>' +
       '<span class="special-scope-opt-body">' +
         '<span class="special-scope-opt-title">' + escapeHtml(opt.title) + '</span>' +
@@ -306,7 +386,7 @@ function updateSpecialScopeUI() {
     '</button>';
   }).join('');
 
-  if (activeScope) {
+  if (activeScopes.length) {
     html += '<button type="button" role="menuitem" class="special-scope-reset" onclick="window.fishaoApp.setSpecialScopeFilter(\'\')">' +
       '✕ ' + escapeHtml(t("filter_scope_reset")) +
     '</button>';
@@ -332,7 +412,7 @@ if (typeof document !== "undefined") {
 }
 
 function toggleOnlyBackyard() {
-  setSpecialScopeFilter(filterOnlyBackyard ? "" : "backyard");
+  toggleSpecialScopeOption("backyard", { closeMenu: true });
 }
 
 function syncMissingShinyUI() {
@@ -454,6 +534,22 @@ function applyFilters() {
     currentView !== "club" &&
     selectedLocations.indexOf("location_300") !== -1
   );
+  var isScopedClubMode = Boolean(
+    filterOnlyClubUnlocked &&
+    selectedLocations.length &&
+    currentView !== "club" &&
+    selectedLocations.indexOf("location_112") !== -1
+  );
+  var isScopedFossilMode = Boolean(
+    filterOnlyFossilUnlocked &&
+    selectedLocations.length &&
+    currentView !== "club" &&
+    selectedLocations.indexOf("location_108") !== -1
+  );
+  var standaloneBackyard = Boolean(filterOnlyBackyard && !isScopedBackyardMode);
+  var standaloneClub = Boolean(filterOnlyClubUnlocked && currentView === "all" && !isScopedClubMode);
+  var standaloneFossils = Boolean(filterOnlyFossilUnlocked && currentView === "all" && !isScopedFossilMode);
+  var hasStandaloneScope = standaloneBackyard || standaloneClub || standaloneFossils;
 
   var filtered = dataset.filter(function (f) {
     if (currentView === "club") {
@@ -479,10 +575,16 @@ function applyFilters() {
         if (loc === "location_300" && isScopedBackyardMode) {
           return Boolean(f.locations && f.locations.includes("location_300") && backyardFishIds.has(f.id));
         }
+        if (loc === "location_112" && isScopedClubMode) {
+          return Boolean(
+            f.locations && f.locations.includes("location_112") &&
+            (typeof getUnlockStatus !== "function" || getUnlockStatus(f, currentClubPoints).isUnlocked)
+          );
+        }
         if (loc === "location_12" && filterPlayerLevelActive && typeof currentUser !== "undefined" && currentUser && typeof isLuckyRaftFishUnlocked === "function") {
           return Boolean(f.locations && f.locations.includes("location_12") && isLuckyRaftFishUnlocked(f));
         }
-        if (loc === "location_108" && filterPlayerLevelActive && typeof currentUser !== "undefined" && currentUser && typeof isFossilFishUnlocked === "function") {
+        if (loc === "location_108" && isScopedFossilMode && typeof isFossilFishUnlocked === "function") {
           return Boolean(f.locations && f.locations.includes("location_108") && isFossilFishUnlocked(f));
         }
         return (f.locations && f.locations.includes(loc)) ||
@@ -536,14 +638,16 @@ function applyFilters() {
     if (filterUncaught && caughtFishIds.has(f.id)) return false;
     if (filterOnlyCaught && !caughtFishIds.has(f.id)) return false;
     if (collectionFilterMode === "missing_shiny" && shinyFishIds.has(f.id)) return false;
-    if (filterOnlyBackyard && !isScopedBackyardMode && !backyardFishIds.has(f.id)) return false;
-    if (filterOnlyClubUnlocked && currentView === "all") {
-      if (!f.is_club) return false;
-      if (typeof getUnlockStatus === "function" && !getUnlockStatus(f, currentClubPoints).isUnlocked) return false;
-    }
-    if (filterOnlyFossilUnlocked && currentView === "all") {
-      if (!f.fossil_collection) return false;
-      if (typeof isFossilFishUnlocked === "function" && !isFossilFishUnlocked(f)) return false;
+    if (hasStandaloneScope) {
+      var matchesStandalone = false;
+      if (standaloneBackyard && backyardFishIds.has(f.id)) matchesStandalone = true;
+      if (!matchesStandalone && standaloneClub && f.is_club && (typeof getUnlockStatus !== "function" || getUnlockStatus(f, currentClubPoints).isUnlocked)) {
+        matchesStandalone = true;
+      }
+      if (!matchesStandalone && standaloneFossils && f.fossil_collection && (typeof isFossilFishUnlocked !== "function" || isFossilFishUnlocked(f))) {
+        matchesStandalone = true;
+      }
+      if (!matchesStandalone) return false;
     }
     if (filterOnlyBasket && !basketFishIds.has(f.id)) return false;
     if (activePlayerBackyardFilter && activePlayerBackyardFilter.fishIds && !activePlayerBackyardFilter.fishIds.has(f.id)) return false;
@@ -575,7 +679,7 @@ function applyFilters() {
             timeMode: timeModeForSort,
             filterLoc: locForSort,
             filterArea: area || "",
-            onlyUnlockedClub: (currentView === "club" && hideLocked),
+            onlyUnlockedClub: (currentView === "club" && hideLocked) || (currentView === "all" && filterOnlyClubUnlocked),
             backyardPool: backyardPoolForSort,
             luckyRaftPool: luckyRaftPoolForSort,
             fossilPool: fossilPoolForSort,
@@ -702,13 +806,13 @@ function applyFilters() {
   if (filterOnlyCaught) {
     filterNotes.push(t('filter_note_only_caught'));
   }
-  if (filterOnlyBackyard && !isScopedBackyardMode) {
+  if (standaloneBackyard) {
     filterNotes.push(t('filter_note_only_backyard'));
   }
-  if (filterOnlyClubUnlocked && currentView === "all") {
+  if (standaloneClub) {
     filterNotes.push(t('filter_note_only_club_unlocked'));
   }
-  if (filterOnlyFossilUnlocked && currentView === "all") {
+  if (standaloneFossils) {
     filterNotes.push(t('filter_note_only_fossil_unlocked'));
   }
   if (filterOnlyBasket) {
@@ -725,6 +829,12 @@ function applyFilters() {
       var label = window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName(loc) : loc;
       if (loc === "location_300" && isScopedBackyardMode) {
         return label + " (" + t('filter_note_only_backyard') + ")";
+      }
+      if (loc === "location_112" && isScopedClubMode) {
+        return label + " (" + stripScopeLeadingEmoji(t('filter_note_only_club_unlocked'), "🏆") + ")";
+      }
+      if (loc === "location_108" && isScopedFossilMode) {
+        return label + " (" + stripScopeLeadingEmoji(t('filter_note_only_fossil_unlocked'), "🦴") + ")";
       }
       return label;
     }).join(', ');
@@ -839,7 +949,7 @@ function resetFilters(skipRender) {
   if (btnOnlyCaught) btnOnlyCaught.classList.remove("active");
 
   filterOnlyBackyard = false;
-  _backyardAutoEnabledByLevel = false;
+  resetAutoScopesByLevel();
   filterOnlyClubUnlocked = false;
   filterOnlyFossilUnlocked = false;
   closeSpecialScopeMenu();
@@ -925,7 +1035,7 @@ function initLocationOptions() {
 
 function onLocationFilterChange(keepPlayerLevelActive) {
   if (!keepPlayerLevelActive) {
-    _backyardAutoEnabledByLevel = false;
+    resetAutoScopesByLevel();
     if (filterPlayerLevelActive) {
       filterPlayerLevelActive = false;
       updatePlayerLevelFilterBtn();
@@ -947,7 +1057,7 @@ function updatePlayerLevelFilterBtn() {
     if (filterPlayerLevelActive) {
       filterPlayerLevelActive = false;
     }
-    _backyardAutoEnabledByLevel = false;
+    resetAutoScopesByLevel();
     btn.classList.remove("active");
     btn.classList.remove("needs-level");
     return;
@@ -999,10 +1109,36 @@ function applyPlayerLevelFilter(enable) {
     }
     var hasBackyardInLocs = locs.indexOf("location_300") !== -1;
     var hasMyBackyardFish = typeof backyardFishIds !== "undefined" && backyardFishIds && backyardFishIds.size > 0;
-    if (hasBackyardInLocs && hasMyBackyardFish && !filterOnlyBackyard) {
-      _backyardAutoEnabledByLevel = true;
-      setSpecialScopeFilter("backyard", { fromPlayerLevel: true, skipRender: true });
+    var hasClubInLocs = locs.indexOf("location_112") !== -1;
+    var hasClub = Boolean(typeof currentClubId !== "undefined" && currentClubId);
+    var hasLostValleyInLocs = locs.indexOf("location_108") !== -1;
+
+    resetAutoScopesByLevel();
+    if (hasBackyardInLocs && hasMyBackyardFish) {
+      if (!filterOnlyBackyard) {
+        _autoScopesByLevel.backyard = true;
+        filterOnlyBackyard = true;
+      }
+    } else if (!hasBackyardInLocs && filterOnlyBackyard) {
+      filterOnlyBackyard = false;
     }
+    if (hasClubInLocs && hasClub) {
+      if (!filterOnlyClubUnlocked) {
+        _autoScopesByLevel.club = true;
+        filterOnlyClubUnlocked = true;
+      }
+    } else if (!hasClubInLocs && filterOnlyClubUnlocked) {
+      filterOnlyClubUnlocked = false;
+    }
+    if (hasLostValleyInLocs) {
+      if (!filterOnlyFossilUnlocked) {
+        _autoScopesByLevel.fossils = true;
+        filterOnlyFossilUnlocked = true;
+      }
+    } else if (!hasLostValleyInLocs && filterOnlyFossilUnlocked) {
+      filterOnlyFossilUnlocked = false;
+    }
+    updateSpecialScopeUI();
     updatePlayerLevelFilterBtn();
     onLocationFilterChange(true);
   } else {
@@ -1011,10 +1147,11 @@ function applyPlayerLevelFilter(enable) {
     if (typeof MULTI_SELECT !== "undefined" && MULTI_SELECT.location) {
       MULTI_SELECT.location.setValues([]);
     }
-    if (_backyardAutoEnabledByLevel) {
-      _backyardAutoEnabledByLevel = false;
-      setSpecialScopeFilter("", { fromPlayerLevel: true, skipRender: true });
-    }
+    if (_autoScopesByLevel.backyard) filterOnlyBackyard = false;
+    if (_autoScopesByLevel.club) filterOnlyClubUnlocked = false;
+    if (_autoScopesByLevel.fossils) filterOnlyFossilUnlocked = false;
+    resetAutoScopesByLevel();
+    updateSpecialScopeUI();
     updatePlayerLevelFilterBtn();
     onLocationFilterChange(true);
   }

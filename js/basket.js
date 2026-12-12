@@ -406,8 +406,8 @@ function toggleOnlyClubUnlocked(forceState) {
     return;
   }
   var next = (typeof forceState === 'boolean') ? forceState : !filterOnlyClubUnlocked;
-  if (typeof setSpecialScopeFilter === 'function') {
-    setSpecialScopeFilter(next ? 'club' : '');
+  if (typeof toggleSpecialScopeOption === 'function') {
+    if (next !== filterOnlyClubUnlocked) toggleSpecialScopeOption('club', { closeMenu: true });
   } else {
     filterOnlyClubUnlocked = next;
     updateBasketUI();
@@ -422,8 +422,8 @@ function toggleOnlyFossilUnlocked(forceState) {
     return;
   }
   var next = (typeof forceState === 'boolean') ? forceState : !filterOnlyFossilUnlocked;
-  if (typeof setSpecialScopeFilter === 'function') {
-    setSpecialScopeFilter(next ? 'fossils' : '');
+  if (typeof toggleSpecialScopeOption === 'function') {
+    if (next !== filterOnlyFossilUnlocked) toggleSpecialScopeOption('fossils', { closeMenu: true });
   } else {
     filterOnlyFossilUnlocked = next;
     updateBasketUI();

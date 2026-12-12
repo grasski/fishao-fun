@@ -532,6 +532,21 @@ select.filter-control option {
   color: #fff !important;
   box-shadow: 0 0 10px rgba(249, 115, 22, 0.3);
 }
+.pill-btn-scope.active.scope-multi {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border-color: #38bdf8 !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+}
+.pill-btn-scope.scope-multi .scope-btn-icon {
+  letter-spacing: -1px;
+  font-size: 12px;
+}
+.pill-btn-scope .scope-btn-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .special-scope-menu {
   position: absolute;
