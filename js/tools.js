@@ -851,17 +851,6 @@ function renderToolsLockCard(state) {
     '</button>';
   }
 
-  var adminNotifyHtml = '';
-  if (state.signedIn) {
-    adminNotifyHtml =
-      '<div class="tools-lock-admin-box">' +
-        '<span>' + escapeHtml(t('tools_lock_admin_hint')) + '</span>' +
-        '<button type="button" class="pill-btn" onclick="window.fishaoApp.contactAdminForToolsAccess(this)">' +
-          '💬 ' + escapeHtml(t('tools_lock_notify_admin')) +
-        '</button>' +
-      '</div>';
-  }
-
   return '<div class="tools-lock-card">' +
     '<div class="tools-lock-head">' +
       '<div class="tools-lock-icon" aria-hidden="true">🔒</div>' +
@@ -877,7 +866,6 @@ function renderToolsLockCard(state) {
     signInHtml +
     '<h4 class="tools-lock-subtitle">' + escapeHtml(t('tools_lock_conditions', { met: state.metCount, total: state.totalCount })) + '</h4>' +
     '<ul class="tools-check-list">' + items + '</ul>' +
-    adminNotifyHtml +
     '<p class="tools-lock-footer">' + escapeHtml(t('tools_lock_footer')) + '</p>' +
   '</div>';
 }
@@ -1301,34 +1289,6 @@ function selectToolsProfitRow(rowKey) {
   var next = rowKey || '';
   toolsProfitSelectedKey = (toolsProfitSelectedKey === next) ? '' : next;
   refreshToolsViewIfVisible();
-}
-
-async function contactAdminForToolsAccess(btn) {
-  if (typeof currentUser === 'undefined' || !currentUser) return;
-  if (btn) btn.disabled = true;
-  try {
-    var findAdmin = function () {
-      if (typeof allPlayersList === 'undefined' || !Array.isArray(allPlayersList)) return null;
-      return allPlayersList.find(function (p) {
-        return p && p.role === 'admin' && p.uid && p.uid !== currentUser.uid;
-      }) || null;
-    };
-    var admin = findAdmin();
-    if (!admin && typeof loadAllPlayers === 'function') {
-      await loadAllPlayers(false);
-      admin = findAdmin();
-    }
-    if (admin && typeof openChatWithPlayer === 'function') {
-      openChatWithPlayer(admin.uid);
-    } else if (typeof showToast === 'function') {
-      showToast(t('tools_lock_admin_not_found'), 'info');
-    }
-  } catch (err) {
-    console.warn('Contact admin failed:', err);
-    if (typeof showToast === 'function') showToast(t('tools_lock_admin_not_found'), 'info');
-  } finally {
-    if (btn) btn.disabled = false;
-  }
 }
 
 // Refresh time-dependent results every minute while a tools view is visible.

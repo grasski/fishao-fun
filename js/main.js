@@ -2063,7 +2063,6 @@ window.fishaoApp = {
   toggleToolsProfitInfo: typeof toggleToolsProfitInfo === 'function' ? toggleToolsProfitInfo : function () {},
   setToolsProfitPriceMode: typeof setToolsProfitPriceMode === 'function' ? setToolsProfitPriceMode : function () {},
   selectToolsProfitRow: typeof selectToolsProfitRow === 'function' ? selectToolsProfitRow : function () {},
-  contactAdminForToolsAccess: typeof contactAdminForToolsAccess === 'function' ? contactAdminForToolsAccess : function () {},
   closeReleaseAnnouncementModal: typeof closeReleaseAnnouncementModal === 'function' ? closeReleaseAnnouncementModal : function () {},
   setGuideShopCategory: typeof setGuideShopCategory === 'function' ? setGuideShopCategory : function () {},
   onGuideShopSearchInput: typeof onGuideShopSearchInput === 'function' ? onGuideShopSearchInput : function () {},
