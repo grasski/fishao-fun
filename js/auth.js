@@ -979,6 +979,17 @@ async function signOut() {
   }
 }
 
+function haveSameFishIdSet(currentSet, incomingArr) {
+  if (!(currentSet instanceof Set)) return false;
+  var nextSet = new Set(Array.isArray(incomingArr) ? incomingArr : []);
+  if (currentSet.size !== nextSet.size) return false;
+  var allMatch = true;
+  nextSet.forEach(function (id) {
+    if (!currentSet.has(id)) allMatch = false;
+  });
+  return allMatch;
+}
+
 async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
   if (!db) return;
   try {
@@ -1000,7 +1011,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     var handledServerRemindersSync = false;
     var isBootstrappingNewUser = false;
     var userDocExists = false;
-    var lastAppliedProfileSig = "";
+    var lastAppliedProfileMetaSig = "";
     var activeBoundClubId = cachedClubId || "";
     var profileLoadErrorNotified = false;
     var notifyProfileLoadFailed = function (err) {
@@ -1013,7 +1024,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
     };
 
-    var buildProfileSig = function (prof, friendsArr) {
+    var buildProfileMetaSig = function (prof, friendsArr) {
       if (!prof) return "";
       try {
         return JSON.stringify({
@@ -1025,9 +1036,6 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
           toolsAccess: prof.toolsAccess === true,
           badges: Array.isArray(prof.badges) ? prof.badges : [],
           clubId: prof.clubId || "",
-          caughtFishIds: prof.caughtFishIds || [],
-          shinyFishIds: prof.shinyFishIds || [],
-          backyardFishIds: prof.backyardFishIds || [],
           friendUids: Array.isArray(friendsArr) ? friendsArr : []
         });
       } catch (e) {
@@ -1036,7 +1044,7 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
     };
 
     if (hadCachedProfile && userProfile) {
-      lastAppliedProfileSig = buildProfileSig(userProfile, userProfile.friendUids || []);
+      lastAppliedProfileMetaSig = buildProfileMetaSig(userProfile, userProfile.friendUids || []);
     }
 
     userPrivateUnsubscribe = fsModule.onSnapshot(privDocRef, async function (privSnap) {
@@ -1191,12 +1199,38 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
       }
 
       isAdmin = (userProfile.role === "admin");
-      if (userProfile.caughtFishIds && Array.isArray(userProfile.caughtFishIds)) {
-        caughtFishIds = new Set(userProfile.caughtFishIds);
+      var caughtSyncPending = (typeof hasPendingCaughtSync === "function" && hasPendingCaughtSync());
+      var backyardSyncPending = (typeof hasPendingBackyardSync === "function" && hasPendingBackyardSync());
+      var caughtChanged = false;
+      var shinyChanged = false;
+      var backyardChanged = false;
+
+      if (caughtSyncPending) {
+        userProfile.caughtFishIds = Array.from(caughtFishIds);
+        userProfile.shinyFishIds = Array.from(shinyFishIds);
+      } else {
+        if (userProfile.caughtFishIds && Array.isArray(userProfile.caughtFishIds)) {
+          if (!haveSameFishIdSet(caughtFishIds, userProfile.caughtFishIds)) {
+            caughtFishIds = new Set(userProfile.caughtFishIds);
+            caughtChanged = true;
+          }
+        }
+        var incomingShinyArr = Array.isArray(userProfile.shinyFishIds) ? userProfile.shinyFishIds : [];
+        if (!haveSameFishIdSet(shinyFishIds, incomingShinyArr)) {
+          shinyFishIds = new Set(incomingShinyArr);
+          shinyChanged = true;
+        }
       }
-      shinyFishIds = new Set(Array.isArray(userProfile.shinyFishIds) ? userProfile.shinyFishIds : []);
-      if (userProfile.backyardFishIds && Array.isArray(userProfile.backyardFishIds)) {
-        backyardFishIds = new Set(userProfile.backyardFishIds);
+
+      if (backyardSyncPending) {
+        userProfile.backyardFishIds = Array.from(backyardFishIds);
+      } else if (userProfile.backyardFishIds && Array.isArray(userProfile.backyardFishIds)) {
+        if (!haveSameFishIdSet(backyardFishIds, userProfile.backyardFishIds)) {
+          backyardFishIds = new Set(userProfile.backyardFishIds);
+          backyardChanged = true;
+          if (typeof clearBaitRecCache === "function") clearBaitRecCache();
+          if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
+        }
       }
 
       saveProfileToCache(user.uid, userProfile);
@@ -1233,10 +1267,12 @@ async function loadUserProfile(user, hadCachedProfile, cachedClubId) {
         unbindClubListener();
       }
 
-      var nextSig = buildProfileSig(userProfile, Array.from(friendUids || []));
+      var nextMetaSig = buildProfileMetaSig(userProfile, Array.from(friendUids || []));
+      var metaChanged = (!nextMetaSig || nextMetaSig !== lastAppliedProfileMetaSig);
+      var collectionsChanged = caughtChanged || shinyChanged || backyardChanged;
 
-      if (!nextSig || nextSig !== lastAppliedProfileSig) {
-        lastAppliedProfileSig = nextSig;
+      if (metaChanged || collectionsChanged) {
+        lastAppliedProfileMetaSig = nextMetaSig;
         scheduleViewRefresh({ auth: true, stats: true, filters: true });
       }
       if (window._pendingClubViewRoute) {

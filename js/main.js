@@ -721,7 +721,25 @@ function refreshAfterLuckyRaftChange(changedFishId) {
   }
 
   if (typeof isTableViewActive === "function" && isTableViewActive()) {
-    if (typeof applyFilters === "function") applyFilters();
+    var sortEl = document.getElementById("sortBy");
+    var sortVal = sortEl ? sortEl.value : "";
+    var needsFilterRebuild = Boolean(
+      changedFishId === undefined ||
+      sortVal === "chance_desc" ||
+      sortVal === "chance_asc" ||
+      (currentView === "lucky_raft" && (luckyRaftFilterMode === "unlocked" || luckyRaftFilterMode === "locked")) ||
+      (currentView === "all" && typeof filterPlayerLevelActive !== "undefined" && filterPlayerLevelActive &&
+        typeof locationFilterValues !== "undefined" && Array.isArray(locationFilterValues) &&
+        locationFilterValues.indexOf(LUCKY_RAFT_LOCATION_KEY) !== -1)
+    );
+    if (needsFilterRebuild) {
+      if (typeof applyFilters === "function") applyFilters();
+    } else {
+      if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(changedFishId);
+      if (typeof refreshRenderedBaitCellsForLocation === "function") {
+        refreshRenderedBaitCellsForLocation(LUCKY_RAFT_LOCATION_KEY);
+      }
+    }
   } else if (currentView === "locations" && typeof renderLocationsView === "function") {
     renderLocationsView();
   } else if (currentView === "calendar" && typeof renderCalendarView === "function") {

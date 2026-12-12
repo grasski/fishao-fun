@@ -1544,6 +1544,38 @@ function renderPlayersList() {
   renderPlayersPagination(paginationEl, playerCurrentPage, totalPages);
 }
 
+var _backyardSyncPendingCount = 0;
+
+function hasPendingBackyardSync() {
+  return _backyardSyncPendingCount > 0;
+}
+
+function refreshTableAfterBackyardChange(fishId) {
+  if (typeof isTableViewActive !== "function" || !isTableViewActive()) return;
+  var sortEl = document.getElementById("sortBy");
+  var sortVal = sortEl ? sortEl.value : "";
+  var isViewingOwnBackyard = Boolean(
+    typeof activePlayerBackyardFilter !== "undefined" &&
+    activePlayerBackyardFilter &&
+    currentUser &&
+    activePlayerBackyardFilter.uid === currentUser.uid
+  );
+  var needsFilterRebuild = Boolean(
+    (typeof filterOnlyBackyard !== "undefined" && filterOnlyBackyard) ||
+    isViewingOwnBackyard ||
+    sortVal === "chance_desc" ||
+    sortVal === "chance_asc"
+  );
+  if (needsFilterRebuild) {
+    if (typeof applyFilters === "function") applyFilters();
+  } else {
+    if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
+    if (typeof refreshRenderedBaitCellsForLocation === "function") {
+      refreshRenderedBaitCellsForLocation("location_300");
+    }
+  }
+}
+
 /**
  * Toggle a fish in current user's backyard
  */
@@ -1568,14 +1600,15 @@ async function toggleBackyardFish(fishId) {
   }
   if (typeof clearBaitRecCache === "function") clearBaitRecCache();
   if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
-  if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
-
   if (userProfile) {
     userProfile.backyardFishIds = Array.from(backyardFishIds);
     if (typeof saveProfileToCache === "function") {
       saveProfileToCache(currentUser.uid, userProfile);
     }
   }
+  if (typeof onToolsProfileChanged === "function") onToolsProfileChanged();
+  if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
+  refreshTableAfterBackyardChange(fishId);
 
   // Update in allPlayersList, compact cache, and per-fish backyard owners cache
   var meInList = allPlayersList.find(function (p) { return p.uid === currentUser.uid; });
@@ -1587,6 +1620,7 @@ async function toggleBackyardFish(fishId) {
 
   // Sync to Firestore with rollback on error
   if (currentUser && db) {
+    _backyardSyncPendingCount++;
     try {
       var fsModule = await getFirestoreModule();
       var userRef = fsModule.doc(db, "users", currentUser.uid);
@@ -1602,13 +1636,15 @@ async function toggleBackyardFish(fishId) {
       }
       if (typeof clearBaitRecCache === "function") clearBaitRecCache();
       if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
-      if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
       if (userProfile) {
         userProfile.backyardFishIds = Array.from(backyardFishIds);
         if (typeof saveProfileToCache === "function") {
           saveProfileToCache(currentUser.uid, userProfile);
         }
       }
+      if (typeof onToolsProfileChanged === "function") onToolsProfileChanged();
+      if (typeof updateCaughtRowInPlace === "function") updateCaughtRowInPlace(fishId);
+      refreshTableAfterBackyardChange(fishId);
       if (meInList) {
         meInList.backyardFishIds = Array.from(backyardFishIds);
         savePlayersSessionCache(lastPlayersFetchTime);
@@ -1626,6 +1662,8 @@ async function toggleBackyardFish(fishId) {
       renderBackyardProfilePicker();
       showToast(t('err_save') + err.message, "error");
       return;
+    } finally {
+      _backyardSyncPendingCount = Math.max(0, _backyardSyncPendingCount - 1);
     }
   }
 
@@ -1651,8 +1689,6 @@ async function toggleBackyardFish(fishId) {
   populatePlayerFishFilterDropdown();
   if (currentView === "players") {
     renderPlayersList();
-  } else if (typeof isTableViewActive === "function" && isTableViewActive() && typeof applyFilters === "function") {
-    applyFilters();
   }
 }
 

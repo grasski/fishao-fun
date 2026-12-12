@@ -462,6 +462,7 @@ function updateCaughtRowInPlace(fishId) {
         byBtn.setAttribute('aria-label', byTitle);
         byBtn.setAttribute('aria-pressed', byOn ? 'true' : 'false');
       }
+      tr._fishRowHtml = '';
     }
   }
   var calGrid = document.getElementById("calendarGrid");
@@ -555,6 +556,10 @@ function refreshViewAfterCaughtChange(changedFishId) {
     return;
   }
   updateCaughtStats();
+}
+
+function hasPendingCaughtSync() {
+  return Boolean(_caughtSyncTimer || _caughtSyncDirty);
 }
 
 function cancelPendingCaughtSync() {
@@ -692,10 +697,12 @@ function setFishCatchState(fishId, state) {
   }
 
   // Catching a Lucky Raft fish implies it was already unlocked on the Wheel of Fortune.
+  var autoUnlockedLuckyRaft = false;
   if ((state === "caught" || state === "shiny") &&
-      typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(fishId) &&
-      typeof luckyRaftFishIds !== "undefined" && !luckyRaftFishIds.has(fishId)) {
+    typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(fishId) &&
+    typeof luckyRaftFishIds !== "undefined" && !luckyRaftFishIds.has(fishId)) {
     luckyRaftFishIds.add(fishId);
+    autoUnlockedLuckyRaft = true;
     if (typeof clearBaitRecCache === "function") clearBaitRecCache();
     if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
     if (typeof scheduleLuckyRaftSync === "function") scheduleLuckyRaftSync();
@@ -706,10 +713,11 @@ function setFishCatchState(fishId, state) {
   }
 
   // Catching a Lost Valley fossil fish implies its 5-piece fossil collection is already complete.
+  var autoUnlockedFossil = false;
   if ((state === "caught" || state === "shiny") &&
-      typeof requiresFossilUnlock === "function" && requiresFossilUnlock(fishId) &&
-      typeof isFossilFishUnlocked === "function" && !isFossilFishUnlocked(fishId) &&
-      typeof ownedFossilPieces !== "undefined" && ownedFossilPieces) {
+    typeof requiresFossilUnlock === "function" && requiresFossilUnlock(fishId) &&
+    typeof isFossilFishUnlocked === "function" && !isFossilFishUnlocked(fishId) &&
+    typeof ownedFossilPieces !== "undefined" && ownedFossilPieces) {
     var caughtFossilFish = getFishById(fishId);
     if (caughtFossilFish && caughtFossilFish.fossil_collection) {
       if (typeof _ownedFossilBaseArr !== "undefined" && _ownedFossilBaseArr === null) {
@@ -718,6 +726,7 @@ function setFishCatchState(fishId, state) {
       FOSSIL_PIECE_LETTERS.forEach(function (ltr) {
         ownedFossilPieces.add(caughtFossilFish.fossil_collection + ":" + ltr);
       });
+      autoUnlockedFossil = true;
       if (typeof clearBaitRecCache === "function") clearBaitRecCache();
       if (typeof invalidateToolsOptionsCache === "function") invalidateToolsOptionsCache();
       if (typeof scheduleOwnedFossilsSync === "function") scheduleOwnedFossilsSync();
@@ -735,8 +744,15 @@ function setFishCatchState(fishId, state) {
       saveProfileToCache(currentUser.uid, userProfile);
     }
   }
+  if (typeof onToolsProfileChanged === "function") onToolsProfileChanged();
   syncOwnPlayerCacheCounts();
   refreshViewAfterCaughtChange(fishId);
+  if (autoUnlockedLuckyRaft && typeof LUCKY_RAFT_LOCATION_KEY !== "undefined") {
+    refreshRenderedBaitCellsForLocation(LUCKY_RAFT_LOCATION_KEY);
+  }
+  if (autoUnlockedFossil) {
+    refreshRenderedBaitCellsForLocation("location_108");
+  }
 
   if (db) {
     _caughtSyncDirty = true;
@@ -1017,14 +1033,14 @@ function renderFishRowHtml(f, idx, ctx) {
     return '<tr class="' + rowClass.join(' ') + '" tabindex="0" data-fish-id="' + f.id + '" title="' + ctx.rowClickTitle + '">' +
       '<td style="color: var(--text-muted); font-weight: 600;">' + f.order + '</td>' +
       '<td style="text-align: center;">' + renderCaughtBtn(f.id) + '</td>' +
-      '<td><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
+      '<td class="fish-img-cell"><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
       '<td class="loc-box">' +
       (areaName ? '<span class="loc-tag">' + escapeHtml(areaName) + '</span>' : '<span class="loc-unspecified">' + ctx.unspecText + '</span>') +
       '</td>' +
       '<td><div class="fish-name-cell-line">' + safeFishName + basketTagHtml + '</div>' + altMatchHtml + '</td>' +
       '<td>' + renderRatingBadge(f.rating) + '</td>' +
       '<td>' + renderPriceCell(f.id, ctx.priceCtx) + '</td>' +
-      '<td>' + (typeof renderFishBaitsCell === 'function' ? renderFishBaitsCell(f, ctx.baitFilterCtx) : f.baits.map(function (b) {
+      '<td class="baits-cell">' + (typeof renderFishBaitsCell === 'function' ? renderFishBaitsCell(f, ctx.baitFilterCtx) : f.baits.map(function (b) {
         return renderBaitTag(b);
       }).join('')) + '</td>' +
       '<td><div class="time-cell"><span class="time-badge ' + (f.is_night ? 'time-night' : '') + '">' +
@@ -1067,7 +1083,7 @@ function renderFishRowHtml(f, idx, ctx) {
   return '<tr class="' + rowCls + '" tabindex="0" data-fish-id="' + f.id + '" title="' + ctx.rowClickTitle + '">' +
     '<td style="color: var(--text-muted); font-weight: 600;">' + (idx + 1) + '</td>' +
     '<td style="text-align: center;">' + actionCellHtml + '</td>' +
-    '<td><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
+    '<td class="fish-img-cell"><div class="fish-img-box"><img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';"></div></td>' +
     '<td><div class="fish-name-cell-line">' + safeFishName +
     (f.is_club ? '<span class="badge-club-tag">' + ctx.clubTagText + '</span>' : '') +
     fruitBadgeHtml +
@@ -1080,7 +1096,7 @@ function renderFishRowHtml(f, idx, ctx) {
     '<td class="loc-box">' +
     (locHtml || '<span class="loc-unspecified">' + ctx.unspecText + '</span>') +
     '</td>' +
-    '<td>' + (typeof renderFishBaitsCell === 'function' ? renderFishBaitsCell(f, ctx.baitFilterCtx) : f.baits.map(function (b) {
+    '<td class="baits-cell">' + (typeof renderFishBaitsCell === 'function' ? renderFishBaitsCell(f, ctx.baitFilterCtx) : f.baits.map(function (b) {
       return renderBaitTag(b);
     }).join('')) + '</td>' +
     '<td><div class="time-cell"><span class="time-badge ' + (f.is_night ? 'time-night' : (timeInfo.isSibiriHourly ? 'time-sibiri' : '')) + '">' +
@@ -1217,6 +1233,103 @@ function isSentinelNearViewport() {
   return rect.top <= (window.innerHeight || 800) + 750;
 }
 
+var _tablePatchTbody = null;
+
+function getTablePatchTbody() {
+  if (!_tablePatchTbody && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    var tbl = document.createElement('table');
+    _tablePatchTbody = document.createElement('tbody');
+    tbl.appendChild(_tablePatchTbody);
+  }
+  return _tablePatchTbody;
+}
+
+function createRowElementFromHtml(html) {
+  var host = getTablePatchTbody();
+  if (!host) return null;
+  host.innerHTML = html;
+  var tr = host.firstElementChild;
+  if (tr) {
+    if (tr.parentNode) tr.parentNode.removeChild(tr);
+    tr._fishRowHtml = html;
+  }
+  return tr;
+}
+
+function patchTableRowInPlace(existingTr, html) {
+  if (!existingTr) return;
+  if (existingTr._fishRowHtml === html) return;
+  var nextTr = createRowElementFromHtml(html);
+  if (!nextTr) return;
+
+  if (existingTr.className !== nextTr.className) {
+    existingTr.className = nextTr.className;
+  }
+  var nextTitle = nextTr.getAttribute('title') || '';
+  if ((existingTr.getAttribute('title') || '') !== nextTitle) {
+    existingTr.setAttribute('title', nextTitle);
+  }
+
+  var oldCells = existingTr.children;
+  var newCells = nextTr.children;
+  if (oldCells && newCells && oldCells.length === newCells.length) {
+    for (var c = 0; c < oldCells.length; c++) {
+      var oldTd = oldCells[c];
+      var newTd = newCells[c];
+      if (oldTd.className !== newTd.className) {
+        oldTd.className = newTd.className;
+      }
+      if (oldTd.classList && oldTd.classList.contains('fish-img-cell')) {
+        var oldImg = oldTd.querySelector ? oldTd.querySelector('img') : null;
+        var newImg = newTd.querySelector ? newTd.querySelector('img') : null;
+        if (oldImg && newImg && oldImg.alt !== newImg.alt) {
+          oldImg.alt = newImg.alt;
+        }
+        continue;
+      }
+      if (oldTd.innerHTML !== newTd.innerHTML) {
+        oldTd.innerHTML = newTd.innerHTML;
+      }
+    }
+  } else {
+    existingTr.innerHTML = nextTr.innerHTML;
+  }
+  existingTr._fishRowHtml = html;
+}
+
+function refreshRenderedBaitCellsForLocation(locKey) {
+  if (!locKey || typeof renderFishBaitsCell !== 'function') return;
+  var tbody = document.getElementById("tableBody");
+  if (!tbody || !tbody.children || !tbody.children.length) return;
+  var ctx = _tableScrollState.ctx;
+  if (!ctx || !ctx.baitFilterCtx) return;
+
+  if (typeof getActiveBackyardPool === 'function') {
+    ctx.baitFilterCtx.backyardPool = getActiveBackyardPool();
+  }
+  if (typeof getActiveLuckyRaftPool === 'function') {
+    ctx.baitFilterCtx.luckyRaftPool = getActiveLuckyRaftPool();
+  }
+  if (typeof getActiveFossilPool === 'function') {
+    ctx.baitFilterCtx.fossilPool = getActiveFossilPool();
+  }
+
+  for (var i = 0; i < tbody.children.length; i++) {
+    var tr = tbody.children[i];
+    var fid = tr && tr.dataset ? Number(tr.dataset.fishId) : NaN;
+    if (!isFinite(fid) || fid <= 0) continue;
+    var f = (typeof getFishById === 'function') ? getFishById(fid) : null;
+    if (!f || !Array.isArray(f.locations) || f.locations.indexOf(locKey) === -1) continue;
+    var td = tr.querySelector ? tr.querySelector('td.baits-cell') : null;
+    if (!td) continue;
+    var nextHtml = renderFishBaitsCell(f, ctx.baitFilterCtx);
+    if (td.innerHTML !== nextHtml) {
+      td.innerHTML = nextHtml;
+      tr._fishRowHtml = '';
+    }
+  }
+}
+
 function appendNextTableBatch() {
   _tableScrollState.rafScheduled = false;
   var st = _tableScrollState;
@@ -1235,7 +1348,20 @@ function appendNextTableBatch() {
   for (var j = st.offset; j < end; j++) {
     chunk.push(renderFishRowHtml(st.data[j], j, st.ctx));
   }
-  tbody.insertAdjacentHTML('beforeend', chunk.join(''));
+  var host = getTablePatchTbody();
+  if (host && typeof document.createDocumentFragment === 'function' && typeof tbody.appendChild === 'function') {
+    host.innerHTML = chunk.join('');
+    var frag = document.createDocumentFragment();
+    var cIdx = 0;
+    while (host.firstElementChild) {
+      var appendedTr = host.firstElementChild;
+      appendedTr._fishRowHtml = chunk[cIdx++] || '';
+      frag.appendChild(appendedTr);
+    }
+    tbody.appendChild(frag);
+  } else {
+    tbody.insertAdjacentHTML('beforeend', chunk.join(''));
+  }
   st.offset = end;
 
   if (st.offset >= st.data.length) {
@@ -1285,6 +1411,7 @@ function renderTableBody(data) {
       ? 'basket_empty_table_state'
       : 'table_empty_state';
     tbody.innerHTML = '<tr><td colspan="' + colCount + '" class="empty-state">' + t(emptyKey) + '</td></tr>';
+    if (tbody.dataset) tbody.dataset.tableViewMode = '';
     sentinel.style.display = 'none';
     document.getElementById("counter").innerText = t('counter_showing', { shown: 0, total: total });
     if (typeof updateAddFilteredToBasketButton === 'function') updateAddFilteredToBasketButton();
@@ -1333,12 +1460,81 @@ function renderTableBody(data) {
   };
 
   var FIRST_BATCH = 20;
-  var firstEnd = Math.min(data.length, FIRST_BATCH);
-  var firstHtml = [];
-  for (var i = 0; i < firstEnd; i++) {
-    firstHtml.push(renderFishRowHtml(data[i], i, ctx));
+  var viewMode = ctx.isClubView ? 'club' : 'std';
+  var existingRows = new Map();
+  var canReconcile = Boolean(
+    tbody.dataset &&
+    tbody.dataset.tableViewMode === viewMode &&
+    tbody.children &&
+    tbody.children.length > 0 &&
+    typeof tbody.insertBefore === 'function' &&
+    typeof tbody.removeChild === 'function' &&
+    typeof document.createElement === 'function'
+  );
+  if (canReconcile) {
+    for (var r = 0; r < tbody.children.length; r++) {
+      var rowEl = tbody.children[r];
+      var rowFid = rowEl && rowEl.dataset ? Number(rowEl.dataset.fishId) : NaN;
+      if (isFinite(rowFid) && rowFid > 0) {
+        existingRows.set(rowFid, rowEl);
+      }
+    }
+    if (existingRows.size === 0) canReconcile = false;
   }
-  tbody.innerHTML = firstHtml.join('');
+
+  var firstEnd = Math.min(data.length, FIRST_BATCH);
+  if (canReconcile) {
+    var scrollY = (typeof window !== 'undefined' && typeof window.scrollY === 'number') ? window.scrollY : 0;
+    var viewportH = (typeof window !== 'undefined' && typeof window.innerHeight === 'number') ? window.innerHeight : 900;
+    var scrollKeep = Math.ceil((scrollY + viewportH + 800) / 60);
+    var desiredKeep = Math.min(existingRows.size, Math.max(FIRST_BATCH, scrollKeep));
+    firstEnd = Math.min(data.length, Math.max(FIRST_BATCH, desiredKeep));
+
+    var desiredIds = new Set();
+    for (var k = 0; k < firstEnd; k++) {
+      desiredIds.add(data[k].id);
+    }
+
+    var node = tbody.firstElementChild;
+    while (node) {
+      var nextNode = node.nextElementSibling;
+      var nFid = node.dataset ? Number(node.dataset.fishId) : NaN;
+      if (!isFinite(nFid) || !desiredIds.has(nFid)) {
+        tbody.removeChild(node);
+      }
+      node = nextNode;
+    }
+
+    var cursor = tbody.firstElementChild;
+    for (var i = 0; i < firstEnd; i++) {
+      var fish = data[i];
+      var rowHtml = renderFishRowHtml(fish, i, ctx);
+      var tr = existingRows.get(fish.id);
+      if (tr) {
+        patchTableRowInPlace(tr, rowHtml);
+      } else {
+        tr = createRowElementFromHtml(rowHtml);
+      }
+      if (!tr) continue;
+      if (tr === cursor) {
+        cursor = cursor.nextElementSibling;
+      } else {
+        tbody.insertBefore(tr, cursor || null);
+      }
+    }
+  } else {
+    var firstHtml = [];
+    for (var i = 0; i < firstEnd; i++) {
+      firstHtml.push(renderFishRowHtml(data[i], i, ctx));
+    }
+    tbody.innerHTML = firstHtml.join('');
+    if (tbody.dataset) tbody.dataset.tableViewMode = viewMode;
+    if (tbody.children) {
+      for (var s = 0; s < tbody.children.length && s < firstHtml.length; s++) {
+        tbody.children[s]._fishRowHtml = firstHtml[s];
+      }
+    }
+  }
   document.getElementById("counter").innerText = t('counter_showing', { shown: data.length, total: total });
 
   _tableScrollState.offset = firstEnd;

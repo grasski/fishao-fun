@@ -22,6 +22,15 @@ async function bindClubListener(clubId) {
     _boundClubId = clubId;
     currentClubId = clubId;
     var clubDocRef = fsModule.doc(db, "clubs", clubId);
+    var lastAppliedClubTableSig = null;
+    var buildClubTableSig = function () {
+      return [
+        currentClubId || "",
+        currentClubPoints || 0,
+        Array.from(currentClubUnlockedFcFishIds || []).sort(function (a, b) { return a - b; }).join(","),
+        Array.from(currentClubUnlockedMonsterIds || []).sort(function (a, b) { return a - b; }).join(",")
+      ].join("|");
+    };
 
     clubUnsubscribe = fsModule.onSnapshot(clubDocRef, function (snap) {
       if (snap.exists()) {
@@ -105,10 +114,14 @@ async function bindClubListener(clubId) {
         renderClubSpecialFishes();
       }
       updateAuthUI();
-      if (typeof isTableViewActive !== 'function' || isTableViewActive()) {
-        applyFilters();
-      } else {
-        _tableViewDirty = true;
+      var nextClubTableSig = buildClubTableSig();
+      if (lastAppliedClubTableSig !== nextClubTableSig) {
+        lastAppliedClubTableSig = nextClubTableSig;
+        if (typeof isTableViewActive !== 'function' || isTableViewActive()) {
+          applyFilters();
+        } else {
+          _tableViewDirty = true;
+        }
       }
     }, function (err) {
       console.warn("Club snapshot error:", err);

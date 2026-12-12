@@ -1083,3 +1083,268 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   assert.equal(storedDoc, null);
   assert.equal(ctx.currentBenDaily, null);
 });
+
+test('Firestore echo diffing, in-place backyard/raft updates, and keyed table row reconciliation', () => {
+  // Minimal DOM mock supporting tbody/tr/td/img reconciliation
+  class MockClassList {
+    constructor(owner) { this.owner = owner; }
+    _parts() { return (this.owner.className || '').trim().split(/\s+/).filter(Boolean); }
+    contains(c) { return this._parts().includes(c); }
+    add(c) {
+      const p = this._parts();
+      if (!p.includes(c)) p.push(c);
+      this.owner.className = p.join(' ');
+    }
+    remove(c) { this.owner.className = this._parts().filter((x) => x !== c).join(' '); }
+    toggle(c, force) {
+      const has = this.contains(c);
+      const want = force === undefined ? !has : Boolean(force);
+      if (want) this.add(c); else this.remove(c);
+      return want;
+    }
+  }
+
+  class MockEl {
+    constructor(tag) {
+      this.tagName = tag.toUpperCase();
+      this.children = [];
+      this.parentNode = null;
+      this.dataset = {};
+      this.style = {};
+      this.attrs = {};
+      this.className = '';
+      this.classList = new MockClassList(this);
+      this._innerHTML = '';
+      this.innerText = '';
+      this.textContent = '';
+      this.alt = '';
+      this.value = '';
+    }
+    get firstElementChild() { return this.children[0] || null; }
+    get nextElementSibling() {
+      if (!this.parentNode) return null;
+      const idx = this.parentNode.children.indexOf(this);
+      return idx >= 0 ? (this.parentNode.children[idx + 1] || null) : null;
+    }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+    addEventListener() {}
+    appendChild(child) {
+      if (child.parentNode) child.parentNode.removeChild(child);
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      const idx = this.children.indexOf(child);
+      if (idx !== -1) {
+        this.children.splice(idx, 1);
+        child.parentNode = null;
+      }
+      return child;
+    }
+    insertBefore(child, ref) {
+      if (child.parentNode) child.parentNode.removeChild(child);
+      child.parentNode = this;
+      if (!ref) {
+        this.children.push(child);
+        return child;
+      }
+      const idx = this.children.indexOf(ref);
+      if (idx === -1) this.children.push(child);
+      else this.children.splice(idx, 0, child);
+      return child;
+    }
+    querySelector(sel) {
+      if (sel === 'img') {
+        for (const c of this.children) {
+          if (c.tagName === 'IMG') return c;
+          const found = c.querySelector(sel);
+          if (found) return found;
+        }
+        return null;
+      }
+      if (sel === 'td.baits-cell') {
+        return this.children.find((c) => c.tagName === 'TD' && c.classList.contains('baits-cell')) || null;
+      }
+      const trMatch = sel.match(/^tr\[data-fish-id="(\d+)"\]$/);
+      if (trMatch) {
+        return this.children.find((c) => c.tagName === 'TR' && String(c.dataset.fishId) === trMatch[1]) || null;
+      }
+      return null;
+    }
+    get innerHTML() { return this._innerHTML; }
+    set innerHTML(html) {
+      this._innerHTML = String(html || '');
+      if (this.tagName === 'TBODY') {
+        this.children = [];
+        const trRe = /<tr([^>]*)>([\s\S]*?)<\/tr>/g;
+        let m;
+        while ((m = trRe.exec(this._innerHTML))) {
+          const tr = new MockEl('tr');
+          const attrStr = m[1];
+          const clsM = attrStr.match(/class="([^"]*)"/);
+          if (clsM) tr.className = clsM[1];
+          const idM = attrStr.match(/data-fish-id="(\d+)"/);
+          if (idM) tr.dataset.fishId = idM[1];
+          const titleM = attrStr.match(/title="([^"]*)"/);
+          if (titleM) tr.setAttribute('title', titleM[1]);
+
+          const tdRe = /<td([^>]*)>([\s\S]*?)<\/td>/g;
+          let tdM;
+          while ((tdM = tdRe.exec(m[2]))) {
+            const td = new MockEl('td');
+            const tdClsM = tdM[1].match(/class="([^"]*)"/);
+            if (tdClsM) td.className = tdClsM[1];
+            td._innerHTML = tdM[2];
+            if (td.classList.contains('fish-img-cell')) {
+              const img = new MockEl('img');
+              const altM = tdM[2].match(/alt="([^"]*)"/);
+              if (altM) img.alt = altM[1];
+              td.appendChild(img);
+            }
+            tr.appendChild(td);
+          }
+          this.appendChild(tr);
+        }
+      }
+    }
+  }
+
+  const tbody = new MockEl('tbody');
+  const counterEl = new MockEl('span');
+  const sentinelEl = new MockEl('div');
+  sentinelEl.isConnected = true;
+  sentinelEl.getBoundingClientRect = () => ({ top: 2000 });
+  const sortByEl = new MockEl('select');
+  sortByEl.value = 'default';
+
+  const elementsById = {
+    tableBody: tbody,
+    counter: counterEl,
+    tableScrollSentinel: sentinelEl,
+    sortBy: sortByEl,
+  };
+
+  const { ctx, load } = createAppSandbox({
+    scrollY: 0,
+    innerHeight: 900,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    requestAnimationFrame: (fn) => { fn(); return 1; },
+    document: {
+      documentElement: { lang: 'cs', classList: { add() {}, remove() {} }, clientWidth: 1200 },
+      body: { classList: { add() {}, remove() {}, contains: () => false }, style: {} },
+      hidden: false,
+      title: 'FISHAO Tracker',
+      getElementById: (id) => elementsById[id] || null,
+      createElement: (tag) => new MockEl(tag),
+      createDocumentFragment: () => new MockEl('fragment'),
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    },
+  });
+
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/clubs.js');
+  load('js/table.js');
+  load('js/auth.js');
+  load('js/players.js');
+  // Extract refreshAfterLuckyRaftChange from js/main.js without booting full DOM app
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
+  const lrRefreshMatch = mainSrc.match(/function refreshAfterLuckyRaftChange\(changedFishId\) \{[\s\S]*?\n\}/);
+  assert.ok(lrRefreshMatch, 'refreshAfterLuckyRaftChange must exist in js/main.js');
+  vm.runInContext(lrRefreshMatch[0], ctx);
+  ctx.updateLuckyRaftStats = () => {};
+  ctx.isTableViewActive = () => (
+    ctx.currentView === 'all' || ctx.currentView === 'market' ||
+    ctx.currentView === 'club' || ctx.currentView === 'moray' ||
+    ctx.currentView === 'lucky_raft'
+  );
+
+  // 1) haveSameFishIdSet order-independent matching
+  assert.equal(ctx.haveSameFishIdSet(new Set([1, 2, 3]), [3, 1, 2]), true);
+  assert.equal(ctx.haveSameFishIdSet(new Set([1, 2]), [1, 2, 3]), false);
+  assert.equal(ctx.haveSameFishIdSet(new Set(), []), true);
+  assert.equal(ctx.haveSameFishIdSet(new Set([1]), null), false);
+
+  // 2) Keyed row reconciliation preserves <tr> and <img> DOM nodes across filter removals & reorders
+  ctx.currentView = 'all';
+  ctx.currentUser = { uid: 'u1' };
+  const sampleFishes = ctx.allFishes.slice(0, 4);
+  ctx.renderTableBody(sampleFishes);
+
+  assert.equal(tbody.dataset.tableViewMode, 'std');
+  assert.equal(tbody.children.length, 4);
+  const tr0Before = tbody.children[0];
+  const tr2Before = tbody.children[2];
+  const tr3Before = tbody.children[3];
+  const img2Before = tr2Before.querySelector('img');
+  assert.ok(img2Before, 'Expected fish <img> node in fish-img-cell');
+
+  // Simulate removing fish #2 (e.g. checked off under "Uncaught" filter)
+  ctx.renderTableBody([sampleFishes[0], sampleFishes[2], sampleFishes[3]]);
+  assert.equal(tbody.children.length, 3);
+  assert.equal(tbody.children[0], tr0Before, 'Unchanged leading row must be reused');
+  assert.equal(tbody.children[1], tr2Before, 'Surviving row after removal must be reused');
+  assert.equal(tbody.children[2], tr3Before, 'Trailing row after removal must be reused');
+  assert.equal(tbody.children[1].querySelector('img'), img2Before, '<img> DOM node must never be recreated');
+  assert.equal(tbody.children[1].children[0].innerHTML, '2', 'Row index cell must update after removal');
+  assert.equal(tbody.children[2].children[0].innerHTML, '3', 'Row index cell must update after removal');
+
+  // Simulate reordering rows (e.g. sort by chance)
+  ctx.renderTableBody([sampleFishes[3], sampleFishes[0], sampleFishes[2]]);
+  assert.equal(tbody.children[0], tr3Before);
+  assert.equal(tbody.children[1], tr0Before);
+  assert.equal(tbody.children[2], tr2Before);
+  assert.equal(tbody.children[2].querySelector('img'), img2Before);
+
+  // Switching to club view (11 cols) resets tableViewMode cleanly
+  ctx.currentView = 'club';
+  ctx.renderTableBody(ctx.clubFishes.slice(0, 2));
+  assert.equal(tbody.dataset.tableViewMode, 'club');
+  assert.equal(tbody.children.length, 2);
+
+  // 3) Backyard & Lucky Raft toggles update in place without calling applyFilters() when no dependent filter/sort is active
+  ctx.currentView = 'all';
+  const backyardFish = ctx.allFishes.find((f) => ctx.isBackyardBreedable(f.id));
+  const raftFish = ctx.allFishes.find((f) => ctx.requiresLuckyRaftUnlock(f.id));
+  assert.ok(backyardFish && raftFish);
+  ctx.renderTableBody([backyardFish, raftFish]);
+
+  let applyCount = 0;
+  let inPlaceIds = [];
+  ctx.applyFilters = () => { applyCount++; };
+  ctx.updateCaughtRowInPlace = (id) => { inPlaceIds.push(id); };
+  ctx.filterOnlyBackyard = false;
+  ctx.activePlayerBackyardFilter = null;
+  ctx.filterPlayerLevelActive = false;
+  ctx.luckyRaftFilterMode = 'all';
+  sortByEl.value = 'default';
+
+  ctx.refreshTableAfterBackyardChange(backyardFish.id);
+  assert.equal(applyCount, 0, 'Backyard toggle without backyard/chance filter must not call applyFilters');
+  assert.deepEqual(inPlaceIds, [backyardFish.id]);
+
+  ctx.refreshAfterLuckyRaftChange(raftFish.id);
+  assert.equal(applyCount, 0, 'Lucky Raft toggle without locked/unlocked/chance filter must not call applyFilters');
+  assert.deepEqual(inPlaceIds, [backyardFish.id, raftFish.id]);
+
+  // With dependent filter or chance sort active, applyFilters() IS called
+  ctx.filterOnlyBackyard = true;
+  ctx.refreshTableAfterBackyardChange(backyardFish.id);
+  assert.equal(applyCount, 1);
+
+  ctx.filterOnlyBackyard = false;
+  sortByEl.value = 'chance_desc';
+  ctx.refreshAfterLuckyRaftChange(raftFish.id);
+  assert.equal(applyCount, 2);
+});
