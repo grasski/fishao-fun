@@ -1421,7 +1421,25 @@
       "filter_scope_reset": "Filter wissen",
       "filter_scope_desc_backyard": "Vissen in je achtertuinvijver",
       "filter_scope_desc_club": "Ontgrendeld in je clubvijver",
-      "filter_scope_desc_fossils": "Complete fossielsets (5/5)"
+      "filter_scope_desc_fossils": "Complete fossielsets (5/5)",
+      "time_sibiri_hourly": "Elk uur {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Ontdooid",
+      "sibiri_header_frozen": "• Bevroren",
+      "sibiri_header_click_hint": "Klik om vissen in Sibiri te bekijken",
+      "sibiri_status_thawed": "Sibiri is ontdooid",
+      "sibiri_status_frozen": "Sibiri is bevroren",
+      "sibiri_freezes_in": "Bevriest over {time}",
+      "sibiri_thaws_in": "Ontdooit over {time}",
+      "sibiri_tooltip_thawed": "Sibiri City is ontdooid ({window}) • Bevriest over {time} • Ontdooit elk uur 20 min (UTC)",
+      "sibiri_tooltip_frozen": "Sibiri City is bevroren • Ontdooit over {time} (volgend venster {window}) • Ontdooit elk uur 20 min (UTC)",
+      "sibiri_badge_thawed_short": "Ontdooid • {time}",
+      "sibiri_badge_frozen_short": "Bevroren • over {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • over {time}",
+      "sibiri_badge_multi_thawed": "In Sibiri {window} • ontdooid {time}",
+      "sibiri_badge_multi_frozen": "In Sibiri {window} • over {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Sibiri City is momenteel bevroren — volgende dooi over {time} (elk uur {window}). Hieronder zie je de huidige concurrentie zodra het ontdooid is."
 };
 
   if (typeof window !== 'undefined') {

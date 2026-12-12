@@ -2,8 +2,8 @@
    10. RESPONSIVE MEDIA QUERIES
    =================================================================== */
 
-/* Compact Desktop (1071px – 1220px): keep header cleanly on ONE single row */
-@media (max-width: 1220px) {
+/* Compact Desktop (1201px – 1340px): keep header cleanly on ONE single row */
+@media (max-width: 1340px) {
   .app-header {
     padding: 9px 14px;
     gap: 10px;
@@ -26,6 +26,23 @@
     gap: 6px;
   }
 
+  .sibiri-header-pill {
+    padding: 0 8px 0 7px;
+    gap: 6px;
+  }
+
+  .sibiri-header-state {
+    display: none;
+  }
+
+  .sibiri-header-icon {
+    font-size: 16px;
+  }
+
+  .sibiri-header-countdown {
+    font-size: 12.5px;
+  }
+
   .clock-face {
     font-size: 13.5px;
   }
@@ -39,8 +56,8 @@
   }
 }
 
-/* Tablet & Small Desktop (<= 1070px): 2 balanced rows, no stretched gaps */
-@media (max-width: 1070px) {
+/* Tablet & Small Desktop (<= 1200px): 2 balanced rows, no stretched gaps or overlaps */
+@media (max-width: 1200px) {
   .app-header {
     flex-wrap: wrap;
     row-gap: 9px;
@@ -61,6 +78,15 @@
     height: 38px;
   }
 
+  .sibiri-header-pill {
+    height: 38px;
+    padding: 0 9px 0 8px;
+  }
+
+  .sibiri-header-state {
+    display: inline;
+  }
+
   .herb-header-quest {
     display: inline;
     max-width: 190px;
@@ -76,8 +102,11 @@
     border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
 
-  .time-widget {
+  .time-cluster {
     margin-right: auto;
+  }
+
+  .time-widget {
     height: 38px;
   }
 
@@ -164,6 +193,46 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* Narrow Tablet (671px–840px): stack Sibiri timer neatly under Clock inside time-cluster */
+@media (max-width: 840px) and (min-width: 671px) {
+  .time-cluster {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .time-widget {
+    height: 34px;
+  }
+
+  .sibiri-header-pill {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 8px;
+    justify-content: space-between;
+  }
+
+  .sibiri-header-info {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+
+  .sibiri-header-icon {
+    font-size: 13px;
+  }
+
+  .sibiri-header-countdown {
+    font-size: 12px;
+  }
+
+  .sibiri-header-window {
+    display: inline;
   }
 }
 
@@ -1167,10 +1236,10 @@
     font-size: 15px;
   }
 
-  /* Row 2 (451px–670px): Herb + Clock side-by-side on ONE compact row */
+  /* Row 2 (451px–670px): Herb on its own clean row when visible, Clock + Sibiri paired directly below */
   .header-center {
     order: 5;
-    flex: 1 1 0;
+    flex: 1 0 100%;
     min-width: 0;
     margin-left: 0;
     justify-content: stretch;
@@ -1226,10 +1295,20 @@
     display: none;
   }
 
-  /* Clock sits right beside Herb on Row 2 (expands cleanly if Herb is hidden) */
-  .time-widget {
+  /* Row 3 (451px–670px): Clock + Sibiri timer side-by-side in one paired row */
+  .time-cluster {
     order: 6;
-    flex: 0 0 auto;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-right: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .time-widget {
+    flex: 1 1 auto;
     width: auto;
     height: 36px;
     margin-right: 0;
@@ -1237,6 +1316,27 @@
     padding: 0 4px 0 9px;
     gap: 6px;
     border-radius: 10px;
+  }
+
+  .sibiri-header-pill {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 9px 0 7px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+
+  .sibiri-header-icon {
+    font-size: 15px;
+  }
+
+  .sibiri-header-meta {
+    font-size: 9px;
+    line-height: 1.05;
+  }
+
+  .sibiri-header-countdown {
+    font-size: 12px;
   }
 
   .time-widget .clock-face {
@@ -1307,10 +1407,34 @@
     font-size: 13px;
   }
 
+  .time-cluster {
+    flex-direction: column;
+    gap: 6px;
+  }
+
   .time-widget {
     flex: 1 0 100%;
     width: 100%;
     padding: 0 4px 0 10px;
+  }
+
+  .sibiri-header-pill {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    justify-content: space-between;
+  }
+
+  .sibiri-header-info {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+
+  .sibiri-header-window {
+    display: inline;
   }
 }
 

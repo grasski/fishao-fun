@@ -666,8 +666,26 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
   '</button>';
 
   var nowWarnHtml = '';
-  if (modalBaitAdvisorTimeMode === 'now' && typeof isFishActiveNow === 'function' && !isFishActiveNow(fish.raw_times, fish.raw_dates)) {
-    nowWarnHtml = '<div class="bait-advisor-now-warn">' + escapeHtml(t('advisor_inactive_now_warn')) + '</div>';
+  if (modalBaitAdvisorTimeMode === 'now') {
+    var fishActive = (typeof isFishCatchableNow === 'function')
+      ? isFishCatchableNow(fish)
+      : (typeof isFishActiveNow === 'function' ? isFishActiveNow(fish.raw_times, fish.raw_dates) : true);
+    if (!fishActive) {
+      var onlyBlockedBySibiri = (typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(fish)) &&
+        (typeof isFishActiveNow === 'function' && isFishActiveNow(fish.raw_times, fish.raw_dates)) &&
+        (typeof isSibiriThawed === 'function' && !isSibiriThawed());
+      if (onlyBlockedBySibiri) {
+        var sibSt = typeof getSibiriTimerState === 'function' ? getSibiriTimerState() : null;
+        var sibWin = typeof getSibiriThawMinuteWindow === 'function' ? getSibiriThawMinuteWindow() : { label: ':00–:20' };
+        nowWarnHtml = '<div class="bait-advisor-now-warn is-sibiri-frozen js-sibiri-advisor-warn">' +
+          escapeHtml(t('advisor_sibiri_frozen_warn', {
+            time: sibSt ? sibSt.countdownText : '--:--',
+            window: sibWin.label
+          })) + '</div>';
+      } else {
+        nowWarnHtml = '<div class="bait-advisor-now-warn">' + escapeHtml(t('advisor_inactive_now_warn')) + '</div>';
+      }
+    }
   }
   var luckyRaftLockWarnHtml = '';
   if (typeof currentUser !== 'undefined' && currentUser &&
@@ -742,8 +760,8 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
         }
         var chips = bItem.competitors.map(function (cf) {
           var cfName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(cf) : cf.name;
-          var cfTime = (cf.raw_times && cf.raw_times.length && typeof formatCatchTime === 'function')
-            ? formatCatchTime(cf.raw_times).primary
+          var cfTime = (typeof formatCatchTime === 'function')
+            ? formatCatchTime(cf.raw_times, cf).primary
             : t('time_all_day');
           var cfStars = (cf.rating || 1) + '★';
           return '<button type="button" class="bait-advisor-comp-chip rate-' + (cf.rating || 1) + '"' +
@@ -965,7 +983,9 @@ function openPriceModal(fid, skipSync) {
     };
   }
 
-  var isNow = isFishActiveNow(f.raw_times, f.raw_dates);
+  var isNow = (typeof isFishCatchableNow === 'function')
+    ? isFishCatchableNow(f)
+    : isFishActiveNow(f.raw_times, f.raw_dates);
   var actBadge = document.getElementById("modalFishActiveBadge");
   if (actBadge) {
     actBadge.innerText = t('time_active_now');
@@ -1026,11 +1046,15 @@ function openPriceModal(fid, skipSync) {
   // Time
   var timeEl = document.getElementById("modalFishTime");
   if (timeEl) {
-    var timeInfo = formatCatchTime(f.raw_times);
-    timeEl.innerHTML = '<span class="time-badge ' + (f.is_night ? 'time-night' : '') + '">' +
-      (f.is_night ? '🌙 ' : '☀️ ') + timeInfo.primary +
+    var timeInfo = formatCatchTime(f.raw_times, f);
+    var modalSibiriBadge = (typeof renderSibiriTimeBadge === 'function')
+      ? renderSibiriTimeBadge(f, '', { includeMulti: true })
+      : '';
+    timeEl.innerHTML = '<div class="modal-time-wrap"><span class="time-badge ' + (f.is_night ? 'time-night' : (timeInfo.isSibiriHourly ? 'time-sibiri' : '')) + '">' +
+      (f.is_night ? '🌙 ' : (timeInfo.isSibiriHourly ? '❄️ ' : '☀️ ')) + timeInfo.primary +
       (isNow ? ' <span class="time-now-active">' + t('time_active_now_short') + '</span>' : '') +
-      '</span>' + (timeInfo.sub ? ' <span style="font-size: 11px; color: var(--text-muted);">' + timeInfo.sub + '</span>' : '');
+      '</span>' + (timeInfo.sub ? ' <span style="font-size: 11px; color: var(--text-muted);">' + timeInfo.sub + '</span>' : '') +
+      modalSibiriBadge + '</div>';
   }
 
   // Season / Dates

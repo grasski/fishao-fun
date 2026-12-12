@@ -495,6 +495,9 @@ function getToolsOwnBackyardPool() {
  * Filters a static spot pool to fish catchable right now (time + season), club unlocks, Lucky Raft unlocks, Lost Valley fossil unlocks and own backyard pond.
  */
 function getActiveSpotPool(pool, locKey, nowCtx) {
+  if (locKey === 'location_6' && typeof isSibiriThawed === 'function' && !isSibiriThawed(nowCtx)) {
+    return [];
+  }
   var backyardPool = (locKey === 'location_300') ? getToolsOwnBackyardPool() : null;
   var checkClub = (locKey === 'location_112' && typeof getUnlockStatus === 'function');
   var checkLuckyRaft = (locKey === 'location_12' && typeof isLuckyRaftFishUnlocked === 'function');
@@ -587,30 +590,45 @@ function isToolsWantedFish(fish, mode) {
   return !caught;
 }
 
-function getFishMinutesLeftInWindow(fish, nowCtx) {
-  if (!fish || !fish.raw_times || !fish.raw_times.length) return null;
-  var ranges = fish._timeRanges || parseTimeWindowsToMinutes(fish.raw_times);
-  var cur = nowCtx.utcMinutes;
-  for (var i = 0; i < ranges.length; i++) {
-    if (cur >= ranges[i][0] && cur <= ranges[i][1]) {
-      var left = ranges[i][1] - cur;
-      if (ranges[i][1] >= 1439) {
-        for (var j = 0; j < ranges.length; j++) {
-          if (ranges[j][0] === 0) { left += ranges[j][1]; break; }
+function getFishMinutesLeftInWindow(fish, nowCtx, locKey) {
+  if (!fish) return null;
+  var sibiriBound = (locKey === 'location_6') || (!locKey && typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(fish));
+  var sibiriLeft = null;
+  if (sibiriBound && typeof SIBIRI_THAW_MINUTES === 'number') {
+    var minInHour = ((nowCtx.utcMinutes % 60) + 60) % 60;
+    sibiriLeft = minInHour < SIBIRI_THAW_MINUTES ? (SIBIRI_THAW_MINUTES - minInHour) : 0;
+  }
+  var rawLeft = null;
+  if (fish.raw_times && fish.raw_times.length) {
+    var ranges = fish._timeRanges || parseTimeWindowsToMinutes(fish.raw_times);
+    var cur = nowCtx.utcMinutes;
+    for (var i = 0; i < ranges.length; i++) {
+      if (cur >= ranges[i][0] && cur <= ranges[i][1]) {
+        var left = ranges[i][1] - cur;
+        if (ranges[i][1] >= 1439) {
+          for (var j = 0; j < ranges.length; j++) {
+            if (ranges[j][0] === 0) { left += ranges[j][1]; break; }
+          }
         }
+        rawLeft = left;
+        break;
       }
-      return left;
     }
   }
-  return null;
+  if (sibiriLeft !== null && rawLeft !== null) return Math.min(sibiriLeft, rawLeft);
+  if (sibiriLeft !== null) return sibiriLeft;
+  return rawLeft;
 }
 
-function getFishNextHourAvailability(fish, baseMs) {
+function getFishNextHourAvailability(fish, baseMs, locKey) {
   var start = typeof baseMs === 'number' ? baseMs : Date.now();
   var active = 0;
   for (var k = 0; k < 6; k++) {
     var ctx = createTimeNowContext(new Date(start + k * 10 * 60000));
-    if (isFishActiveNow(fish.raw_times, fish.raw_dates, ctx)) active++;
+    var isActive = (typeof isFishCatchableNow === 'function')
+      ? isFishCatchableNow(fish, ctx, locKey)
+      : isFishActiveNow(fish.raw_times, fish.raw_dates, ctx);
+    if (isActive) active++;
   }
   return active / 6;
 }
@@ -627,14 +645,15 @@ function computeSessionPlan(opts) {
   var options = enumerateToolsSpotOptions(locSet, o.nowMs !== undefined ? nowCtx : undefined);
 
   var fishMeta = new Map();
-  var getMeta = function (fish) {
-    var m = fishMeta.get(fish.id);
+  var getMeta = function (fish, locKey) {
+    var mKey = fish.id + '|' + (locKey === 'location_6' ? 'sibiri' : '');
+    var m = fishMeta.get(mKey);
     if (m) return m;
     var season = (fish.raw_dates && fish.raw_dates.length && typeof getSeasonalFishStatus === 'function')
       ? getSeasonalFishStatus(fish, new Date(nowMs))
       : null;
     var inBasket = Boolean(typeof basketFishIds !== 'undefined' && basketFishIds && basketFishIds.has(fish.id));
-    var avail = getFishNextHourAvailability(fish, nowMs);
+    var avail = getFishNextHourAvailability(fish, nowMs, locKey);
     var weight = 1;
     if (season && season.endingSoon) weight *= 1.5;
     if (inBasket) weight *= 1.25;
@@ -643,10 +662,10 @@ function computeSessionPlan(opts) {
       weight: weight,
       inBasket: inBasket,
       season: season,
-      minutesLeft: getFishMinutesLeftInWindow(fish, nowCtx),
+      minutesLeft: getFishMinutesLeftInWindow(fish, nowCtx, locKey),
       availability: avail
     };
-    fishMeta.set(fish.id, m);
+    fishMeta.set(mKey, m);
     return m;
   };
 
@@ -659,7 +678,7 @@ function computeSessionPlan(opts) {
     opt.dist.forEach(function (d) {
       if (!isToolsWantedFish(d.fish, mode)) return;
       wantedActive.add(d.fish.id);
-      var meta = getMeta(d.fish);
+      var meta = getMeta(d.fish, opt.locKey);
       wanted.push({ fish: d.fish, p: d.p, meta: meta });
       score += d.p * meta.weight;
       wantedP += d.p;

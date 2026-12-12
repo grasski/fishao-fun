@@ -180,7 +180,7 @@ function getSeasonalFishStatus(fish, refDate) {
     _calDayStatusCache[cacheId] = dayStatus;
   }
 
-  var isBitingNow = dayStatus.inSeason && (typeof isFishActiveNow === 'function' ? isFishActiveNow(fish.raw_times, rawDates) : false);
+  var isBitingNow = dayStatus.inSeason && (typeof isFishCatchableNow === 'function' ? isFishCatchableNow(fish) : (typeof isFishActiveNow === 'function' ? isFishActiveNow(fish.raw_times, rawDates) : false));
 
   return {
     inSeason: dayStatus.inSeason,
@@ -548,7 +548,7 @@ function renderCalendarView() {
     }
 
     var mergedSeasonStr = formatMergedSeasonRanges(f.raw_dates);
-    var timeInfo = typeof formatCatchTime === 'function' ? formatCatchTime(f.raw_times) : { primary: '', sub: '' };
+    var timeInfo = typeof formatCatchTime === 'function' ? formatCatchTime(f.raw_times, f) : { primary: '', sub: '' };
     var locLabels = typeof getFishParentLocationLabels === 'function' ? getFishParentLocationLabels(f) : [];
     var areaLabels = typeof getFishAreaLabels === 'function' ? getFishAreaLabels(f) : [];
 

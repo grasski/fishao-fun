@@ -158,9 +158,9 @@ function getHerbRecommendedBaits(data) {
   var locKey = getHerbLocationKey(data);
 
   if (fishObj && typeof computeFishBaitRecommendations === 'function') {
-    var isActiveNow = (typeof isFishActiveNow === 'function')
-      ? isFishActiveNow(fishObj.raw_times, fishObj.raw_dates)
-      : true;
+    var isActiveNow = (typeof isFishCatchableNow === 'function')
+      ? isFishCatchableNow(fishObj, null, locKey)
+      : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(fishObj.raw_times, fishObj.raw_dates) : true);
     var rec = computeFishBaitRecommendations(fishObj, {
       filterLoc: locKey,
       timeMode: isActiveNow ? 'now' : 'overlap'

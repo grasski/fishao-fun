@@ -12,10 +12,20 @@ function utcToLocalStr(utcH, utcM) {
   return d.getHours().toString().padStart(2, '0') + ":" + d.getMinutes().toString().padStart(2, '0');
 }
 
-function formatCatchTime(rawTimes) {
-  if (!rawTimes || rawTimes.length === 0) return { primary: t('time_all_day'), sub: "" };
+function formatCatchTime(rawTimes, fish) {
+  if (!rawTimes || rawTimes.length === 0) {
+    if (fish && typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(fish) && typeof getSibiriThawMinuteWindow === 'function') {
+      var win = getSibiriThawMinuteWindow();
+      return {
+        primary: t('time_sibiri_hourly', { window: win.label }),
+        sub: win.differsFromUtc ? "(UTC: " + win.utcLabel + ")" : "",
+        isSibiriHourly: true
+      };
+    }
+    return { primary: t('time_all_day'), sub: "", isSibiriHourly: false };
+  }
   if (userTimezone === "utc") {
-    return { primary: rawTimes.join(', ') + " UTC", sub: "" };
+    return { primary: rawTimes.join(', ') + " UTC", sub: "", isSibiriHourly: false };
   }
   var converted = rawTimes.map(function (part) {
     var clean = part.trim();
@@ -29,8 +39,58 @@ function formatCatchTime(rawTimes) {
   });
   return {
     primary: converted.join(', '),
-    sub: "(UTC: " + rawTimes.join(', ') + ")"
+    sub: "(UTC: " + rawTimes.join(', ') + ")",
+    isSibiriHourly: false
   };
+}
+
+function getSibiriTooltipText(state) {
+  var st = state || (typeof getSibiriTimerState === 'function' ? getSibiriTimerState() : null);
+  if (!st) return '';
+  var rangeStr = typeof formatSibiriWindowRange === 'function' ? formatSibiriWindowRange(st) : '';
+  return st.isThawed
+    ? t('sibiri_tooltip_thawed', { window: rangeStr, time: st.countdownText })
+    : t('sibiri_tooltip_frozen', { window: rangeStr, time: st.countdownText });
+}
+
+function getSibiriBadgeText(mode, state) {
+  var st = state || (typeof getSibiriTimerState === 'function' ? getSibiriTimerState() : null);
+  if (!st) return '';
+  var win = typeof getSibiriThawMinuteWindow === 'function' ? getSibiriThawMinuteWindow() : { label: ':00–:20' };
+  if (mode === 'window') {
+    return st.isThawed
+      ? t('sibiri_badge_window_thawed', { window: win.label, time: st.countdownText })
+      : t('sibiri_badge_window_frozen', { window: win.label, time: st.countdownText });
+  }
+  if (mode === 'multi') {
+    return st.isThawed
+      ? t('sibiri_badge_multi_thawed', { window: win.label, time: st.countdownText })
+      : t('sibiri_badge_multi_frozen', { window: win.label, time: st.countdownText });
+  }
+  return st.isThawed
+    ? t('sibiri_badge_thawed_short', { time: st.countdownText })
+    : t('sibiri_badge_frozen_short', { time: st.countdownText });
+}
+
+function renderSibiriTimeBadge(fish, activeLocKey, opts) {
+  if (!fish || typeof isFishInSibiri !== 'function' || !isFishInSibiri(fish)) return '';
+  var isOnly = typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(fish);
+  var hasRawTimes = Array.isArray(fish.raw_times) && fish.raw_times.length > 0;
+  var mode = '';
+  if (isOnly) {
+    mode = hasRawTimes ? 'window' : 'only';
+  } else if (activeLocKey === SIBIRI_LOCATION_KEY) {
+    mode = 'window';
+  } else if (opts && opts.includeMulti) {
+    mode = 'multi';
+  } else {
+    return '';
+  }
+  var st = getSibiriTimerState();
+  return '<div class="sibiri-time-badge js-sibiri-badge ' + (st.isThawed ? 'is-thawed' : 'is-frozen') +
+    '" data-sibiri-mode="' + mode + '" title="' + escapeHtml(getSibiriTooltipText(st)) + '">' +
+    '<span class="sibiri-badge-icon" aria-hidden="true">' + (st.isThawed ? '💧' : '❄️') + '</span> ' +
+    '<span class="sibiri-badge-text">' + escapeHtml(getSibiriBadgeText(mode, st)) + '</span></div>';
 }
 
 function formatCatchDate(rawDates) {
@@ -881,7 +941,7 @@ function getFishRenderData(f) {
   var data = {
     fishName: fishName,
     safeFishName: escapeHtml(fishName),
-    timeInfo: formatCatchTime(f.raw_times),
+    timeInfo: formatCatchTime(f.raw_times, f),
     dateInfo: formatCatchDate(f.raw_dates),
     locLabels: getFishLocationLabels(f),
     areaLabels: areaLabels,
@@ -892,10 +952,14 @@ function getFishRenderData(f) {
 }
 
 function renderFishRowHtml(f, idx, ctx) {
-  var isNow = isFishActiveNow(f.raw_times, f.raw_dates, ctx.nowCtx);
+  var activeLocKey = (ctx && ctx.baitFilterCtx) ? ctx.baitFilterCtx.locFilter : '';
+  var isNow = (typeof isFishCatchableNow === 'function')
+    ? isFishCatchableNow(f, ctx.nowCtx, activeLocKey)
+    : isFishActiveNow(f.raw_times, f.raw_dates, ctx.nowCtx);
   var rc = getFishRenderData(f);
   var timeInfo = rc.timeInfo;
   var dateInfo = rc.dateInfo;
+  var sibiriBadgeHtml = renderSibiriTimeBadge(f, activeLocKey);
   var dateBadgeHtml = "";
   if (dateInfo.isSeasonal) {
     var sClass = dateInfo.inSeason ? "date-badge in-season" : "date-badge out-of-season";
@@ -1019,11 +1083,11 @@ function renderFishRowHtml(f, idx, ctx) {
     '<td>' + (typeof renderFishBaitsCell === 'function' ? renderFishBaitsCell(f, ctx.baitFilterCtx) : f.baits.map(function (b) {
       return renderBaitTag(b);
     }).join('')) + '</td>' +
-    '<td><div class="time-cell"><span class="time-badge ' + (f.is_night ? 'time-night' : '') + '">' +
-    (f.is_night ? '🌙 ' : '☀️ ') + timeInfo.primary +
+    '<td><div class="time-cell"><span class="time-badge ' + (f.is_night ? 'time-night' : (timeInfo.isSibiriHourly ? 'time-sibiri' : '')) + '">' +
+    (f.is_night ? '🌙 ' : (timeInfo.isSibiriHourly ? '❄️ ' : '☀️ ')) + timeInfo.primary +
     (isNow ? '<span class="time-now-active">' + ctx.activeNowLabel + '</span>' : '') +
     '</span>' + (timeInfo.sub ? '<span class="time-subtext">' + timeInfo.sub + '</span>' : '') +
-    dateBadgeHtml + '</div></td>' +
+    sibiriBadgeHtml + dateBadgeHtml + '</div></td>' +
     '<td class="len-box"><span class="len-dim">' + f.min_l + '</span> / <strong class="len-avg">' + f.avg_l + ' cm</strong> / <span class="len-dim">' + f.max_l + ' cm</span></td>' +
     '</tr>';
 }

@@ -1433,7 +1433,25 @@
       "filter_scope_reset": "Zrušit filtr",
       "filter_scope_desc_backyard": "Ryby nasazené za domem",
       "filter_scope_desc_club": "Odemčené v klubovém revíru",
-      "filter_scope_desc_fossils": "Dokončené sbírky fosilií (5/5)"
+      "filter_scope_desc_fossils": "Dokončené sbírky fosilií (5/5)",
+      "time_sibiri_hourly": "Každou hod. {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Rozmrzlé",
+      "sibiri_header_frozen": "• Zamrzlé",
+      "sibiri_header_click_hint": "Kliknutím zobrazíš ryby v Sibiri",
+      "sibiri_status_thawed": "Sibiri je rozmrzlé",
+      "sibiri_status_frozen": "Sibiri je zamrzlé",
+      "sibiri_freezes_in": "Zamrzne za {time}",
+      "sibiri_thaws_in": "Rozmrzne za {time}",
+      "sibiri_tooltip_thawed": "Sibiri City je rozmrzlé ({window}) • Zamrzne za {time} • Rozmrzá každou hodinu na 20 min (UTC)",
+      "sibiri_tooltip_frozen": "Sibiri City je zamrzlé • Rozmrzne za {time} (další okno {window}) • Rozmrzá každou hodinu na 20 min (UTC)",
+      "sibiri_badge_thawed_short": "Rozmrzlé • {time}",
+      "sibiri_badge_frozen_short": "Zamrzlé • za {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • za {time}",
+      "sibiri_badge_multi_thawed": "V Sibiri {window} • rozmrzlé {time}",
+      "sibiri_badge_multi_frozen": "V Sibiri {window} • za {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Sibiri City je momentálně zamrzlé — další rozmrzání za {time} (každou hodinu {window}). Níže vidíš aktuální konkurenci po rozmrzání."
 };
 
   if (typeof window !== 'undefined') {

@@ -272,8 +272,15 @@ function getTableSnapshotSlice(st) {
   return { startIdx: start, endIdx: start + count - 1, rows: rows, isSelectedOnly: false };
 }
 
-function tsFormatCatchTime(rawTimes, lang, tzMode) {
+function tsFormatCatchTime(rawTimes, lang, tzMode, fish) {
   if (!rawTimes || rawTimes.length === 0) {
+    if (fish && typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(fish) && typeof getSibiriThawMinuteWindow === 'function') {
+      var win = getSibiriThawMinuteWindow(tzMode);
+      return {
+        primary: tsTranslate(lang, 'time_sibiri_hourly', { window: win.label }),
+        sub: win.differsFromUtc ? '(UTC: ' + win.utcLabel + ')' : ''
+      };
+    }
     return { primary: tsTranslate(lang, 'time_all_day'), sub: '' };
   }
   if (tzMode === 'utc') {
@@ -643,8 +650,11 @@ async function renderFishTableSnapshotCanvas(st) {
     var f = entry.fish;
     var fishName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f, lang) : f.name;
     var isHl = highlightSet.has(Number(f.id));
-    var isNow = (typeof isFishActiveNow === 'function') ? isFishActiveNow(f.raw_times, f.raw_dates, nowCtx) : false;
-    var timeInfo = tsFormatCatchTime(f.raw_times, lang, tzMode);
+    var activeSnapLoc = (st && st.baitFilterCtx) ? st.baitFilterCtx.locFilter : '';
+    var isNow = (typeof isFishCatchableNow === 'function')
+      ? isFishCatchableNow(f, nowCtx, activeSnapLoc)
+      : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(f.raw_times, f.raw_dates, nowCtx) : false);
+    var timeInfo = tsFormatCatchTime(f.raw_times, lang, tzMode, f);
     var dateInfo = tsFormatCatchDate(f.raw_dates, lang);
     var priceInfo = tsGetPriceInfo(f.id, lang, todayISO, highPct, priceMode);
     var baitItems = tsComputeBaitItems(f, st.baitFilterCtx, lang);

@@ -883,3 +883,92 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   assert.equal(ctx.filterOnlyClubUnlocked, false);
   assert.equal(ctx.filterOnlyFossilUnlocked, false);
 });
+
+test('Sibiri hourly thaw timer, catchability, time display, and Tools integration', () => {
+  const { ctx, load } = createAppSandbox({
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/ui_en.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/table.js');
+  load('js/tools.js');
+
+  const thawedStart = new Date('2026-04-10T10:00:00Z');
+  const thawedEnd = new Date('2026-04-10T10:19:59Z');
+  const frozenStart = new Date('2026-04-10T10:20:00Z');
+  const frozenEnd = new Date('2026-04-10T10:59:59Z');
+
+  assert.equal(ctx.isSibiriThawed(thawedStart), true);
+  assert.equal(ctx.isSibiriThawed(thawedEnd), true);
+  assert.equal(ctx.isSibiriThawed(frozenStart), false);
+  assert.equal(ctx.isSibiriThawed(frozenEnd), false);
+
+  const stThawed = ctx.getSibiriTimerState(new Date('2026-04-10T10:05:30Z'));
+  assert.equal(stThawed.isThawed, true);
+  assert.equal(stThawed.countdownText, '14:30');
+  assert.equal(ctx.formatSibiriWindowRange(stThawed, 'utc'), '10:00–10:20 UTC');
+
+  const stFrozen = ctx.getSibiriTimerState(new Date('2026-04-10T10:25:15Z'));
+  assert.equal(stFrozen.isThawed, false);
+  assert.equal(stFrozen.countdownText, '34:45');
+  assert.equal(ctx.formatSibiriWindowRange(stFrozen, 'utc'), '11:00–11:20 UTC');
+
+  const opah = ctx.getFishById(118);        // Sibiri-only, all day
+  const goblin = ctx.getFishById(254);      // Sibiri-only, 09:00-14:00
+  const angler = ctx.getFishById(176);      // Sibiri-only, 20:00-05:00, 10.28-11.03
+  const basking = ctx.getFishById(255);     // Multi-location: loc_8, loc_201, loc_6
+
+  const ctx1010 = ctx.createTimeNowContext(new Date('2026-04-10T10:10:00Z'));
+  const ctx1030 = ctx.createTimeNowContext(new Date('2026-04-10T10:30:00Z'));
+  const ctx1510 = ctx.createTimeNowContext(new Date('2026-04-10T15:10:00Z'));
+  const ctxOct2110 = ctx.createTimeNowContext(new Date('2026-10-30T21:10:00Z'));
+  const ctxOct2130 = ctx.createTimeNowContext(new Date('2026-10-30T21:30:00Z'));
+
+  // All-day Sibiri-only fish only active during :00-:20
+  assert.equal(ctx.isFishCatchableNow(opah, ctx1010), true);
+  assert.equal(ctx.isFishCatchableNow(opah, ctx1030), false);
+  assert.equal(ctx.matchesFishTimeFilter(opah, 'now', ctx1010), true);
+  assert.equal(ctx.matchesFishTimeFilter(opah, 'now', ctx1030), false);
+
+  // Timed Sibiri-only fish requires BOTH its raw_times and Sibiri thaw
+  assert.equal(ctx.isFishCatchableNow(goblin, ctx1010), true);
+  assert.equal(ctx.isFishCatchableNow(goblin, ctx1030), false);
+  assert.equal(ctx.isFishCatchableNow(goblin, ctx1510), false);
+
+  // Seasonal + timed Sibiri-only fish
+  assert.equal(ctx.isFishCatchableNow(angler, ctxOct2110), true);
+  assert.equal(ctx.isFishCatchableNow(angler, ctxOct2130), false);
+
+  // Multi-location fish: globally active while Sibiri frozen, inactive only when scoped to location_6
+  assert.equal(ctx.isFishCatchableNow(basking, ctx1030), true);
+  assert.equal(ctx.isFishCatchableNow(basking, ctx1030, 'location_6'), false);
+  assert.equal(ctx.isFishCatchableNow(basking, ctx1010, 'location_6'), true);
+  assert.equal(ctx.matchesFishTimeFilter(basking, 'now', ctx1030, ['location_6']), false);
+  assert.equal(ctx.matchesFishTimeFilter(basking, 'now', ctx1030, ['location_6', 'location_8']), true);
+
+  // formatCatchTime embeds hourly thaw window for Sibiri-only all-day fish
+  ctx.userTimezone = 'utc';
+  ctx.FISHAO_I18N.setLang('cs');
+  const opahTime = ctx.formatCatchTime(opah.raw_times, opah);
+  assert.equal(opahTime.isSibiriHourly, true);
+  assert.ok(opahTime.primary.includes(':00–:20'), `Expected :00–:20 in "${opahTime.primary}"`);
+  const baskingTime = ctx.formatCatchTime(basking.raw_times, basking);
+  assert.equal(baskingTime.isSibiriHourly, false);
+  assert.equal(baskingTime.primary, ctx.t('time_all_day'));
+
+  // Tools: Sibiri spot pool is empty when frozen and populated when thawed; minutesLeft respects thaw
+  const sibiriPool = ctx._spotFishesIndex.get('location_6|') || [];
+  assert.ok(sibiriPool.length > 0, 'Expected fishes in location_6 spot pool');
+  assert.equal(ctx.getActiveSpotPool(sibiriPool, 'location_6', ctx1030).length, 0, 'Frozen Sibiri pool should be empty');
+  assert.ok(ctx.getActiveSpotPool(sibiriPool, 'location_6', ctx1010).length > 0, 'Thawed Sibiri pool should be active');
+  assert.equal(ctx.getFishMinutesLeftInWindow(opah, ctx1010, 'location_6'), 10);
+  assert.equal(ctx.getFishMinutesLeftInWindow(goblin, ctx1010, 'location_6'), 10);
+  const avail = ctx.getFishNextHourAvailability(opah, Date.parse('2026-04-10T10:00:00Z'), 'location_6');
+  assert.ok(Math.abs(avail - (2 / 6)) < 1e-9, `Expected 2/6 next-hour availability for Sibiri fish, got ${avail}`);
+});

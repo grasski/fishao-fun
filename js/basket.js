@@ -998,7 +998,9 @@ function renderBasketModalContent() {
   var activeNowMap = new Map();
   for (var i = 0; i < basketFishes.length; i++) {
     var bf = basketFishes[i];
-    var isNow = (typeof isFishActiveNow === 'function') ? isFishActiveNow(bf.raw_times, bf.raw_dates, nowCtx) : false;
+    var isNow = (typeof isFishCatchableNow === 'function')
+      ? isFishCatchableNow(bf, nowCtx)
+      : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(bf.raw_times, bf.raw_dates, nowCtx) : false);
     activeNowMap.set(bf.id, isNow);
     if (isNow) nowCount++;
     if (currentUser) {
@@ -1134,7 +1136,7 @@ function renderBasketModalContent() {
         var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f) : f.name;
         var catchState = (typeof getFishCatchState === 'function') ? getFishCatchState(f.id) : 'none';
         var isNow = !!activeNowMap.get(f.id);
-        var timeInfo = formatCatchTime(f.raw_times);
+        var timeInfo = formatCatchTime(f.raw_times, f);
         var dateInfo = formatCatchDate(f.raw_dates);
         var locLabels = getFishLocationLabels(f);
         var areaLabels = getFishAreaLabels(f);
@@ -1145,6 +1147,9 @@ function renderBasketModalContent() {
           : (f.baits || []).map(function (b) { return renderBaitTag(b); }).join('');
         var seasonHtml = dateInfo.isSeasonal
           ? '<span class="date-badge ' + (dateInfo.inSeason ? 'in-season' : 'out-of-season') + '">📅 ' + dateInfo.text + '</span>'
+          : '';
+        var sibiriHtml = (typeof renderSibiriTimeBadge === 'function')
+          ? renderSibiriTimeBadge(f, '')
           : '';
         var rowStateCls = catchState === 'shiny' ? ' is-shiny' : (catchState === 'caught' ? ' is-caught' : '');
 
@@ -1166,7 +1171,8 @@ function renderBasketModalContent() {
           '</div>' +
           '<div class="bm-col-right">' +
             '<div class="bm-time-box">' +
-              '<span class="time-badge' + (f.is_night ? ' time-night' : '') + '">' + (f.is_night ? '🌙 ' : '☀️ ') + escapeHtml(timeInfo.primary) + '</span>' +
+              '<span class="time-badge' + (f.is_night ? ' time-night' : (timeInfo.isSibiriHourly ? ' time-sibiri' : '')) + '">' + (f.is_night ? '🌙 ' : (timeInfo.isSibiriHourly ? '❄️ ' : '☀️ ')) + escapeHtml(timeInfo.primary) + '</span>' +
+              sibiriHtml +
               seasonHtml +
             '</div>' +
             '<div class="bm-price-size">' +

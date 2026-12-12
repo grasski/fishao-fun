@@ -1421,7 +1421,25 @@
       "filter_scope_reset": "Clear filter",
       "filter_scope_desc_backyard": "Fish bred in your backyard pond",
       "filter_scope_desc_club": "Unlocked in your club pond",
-      "filter_scope_desc_fossils": "Completed fossil sets (5/5)"
+      "filter_scope_desc_fossils": "Completed fossil sets (5/5)",
+      "time_sibiri_hourly": "Hourly {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Thawed",
+      "sibiri_header_frozen": "• Frozen",
+      "sibiri_header_click_hint": "Click to view fish in Sibiri",
+      "sibiri_status_thawed": "Sibiri is thawed",
+      "sibiri_status_frozen": "Sibiri is frozen",
+      "sibiri_freezes_in": "Freezes in {time}",
+      "sibiri_thaws_in": "Thaws in {time}",
+      "sibiri_tooltip_thawed": "Sibiri City is thawed ({window}) • Freezes in {time} • Thaws for 20 min every hour (UTC)",
+      "sibiri_tooltip_frozen": "Sibiri City is frozen • Thaws in {time} (next window {window}) • Thaws for 20 min every hour (UTC)",
+      "sibiri_badge_thawed_short": "Thawed • {time}",
+      "sibiri_badge_frozen_short": "Frozen • in {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • in {time}",
+      "sibiri_badge_multi_thawed": "In Sibiri {window} • thawed {time}",
+      "sibiri_badge_multi_frozen": "In Sibiri {window} • in {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Sibiri City is currently frozen — next thaw in {time} (hourly {window}). Below is the current competition once thawed."
 };
 
   if (typeof window !== 'undefined') {

@@ -459,15 +459,27 @@ def render_static_fish_rows(fishes: list, fish_names: dict, taxonomies: dict, es
 
         raw_times = f.get("raw_times") or []
         is_night = bool(f.get("is_night"))
-        time_primary = (", ".join(raw_times) + " UTC") if raw_times else t("time_all_day")
+        is_sibiri_only = (len(locs) == 1 and locs[0] == "location_6")
+        if raw_times:
+            time_primary = ", ".join(raw_times) + " UTC"
+            time_icon = "🌙 " if is_night else "☀️ "
+            time_cls = " time-night" if is_night else ""
+        elif is_sibiri_only:
+            time_primary = t("time_sibiri_hourly", {"window": ":00–:20"})
+            time_icon = "❄️ "
+            time_cls = " time-sibiri"
+        else:
+            time_primary = t("time_all_day")
+            time_icon = "☀️ "
+            time_cls = ""
         date_text, is_seasonal = format_catch_date_text(f.get("raw_dates") or [], ui_dicts, lang)
         date_badge = (
             f'<div class="date-badge in-season"><span class="date-icon">📅</span> {esc(date_text)}</div>'
             if is_seasonal else ""
         )
         time_html = (
-            f'<div class="time-cell"><span class="time-badge{" time-night" if is_night else ""}">'
-            f'{"🌙 " if is_night else "☀️ "}{esc(time_primary)}</span>{date_badge}</div>'
+            f'<div class="time-cell"><span class="time-badge{time_cls}">'
+            f'{time_icon}{esc(time_primary)}</span>{date_badge}</div>'
         )
 
         # Prioritize first 4 images for mobile viewport, lazy-load the rest
@@ -991,7 +1003,13 @@ def generate_wiki_pages(
             baits_str = ", ".join(bait_names)
 
             raw_times = f.get("raw_times") or []
-            time_str = (", ".join(raw_times) + " UTC") if raw_times else t("time_all_day")
+            is_sibiri_only = (len(locs) == 1 and locs[0] == "location_6")
+            if raw_times:
+                time_str = ", ".join(raw_times) + " UTC"
+            elif is_sibiri_only:
+                time_str = t("time_sibiri_hourly", {"window": ":00–:20"}) + " UTC"
+            else:
+                time_str = t("time_all_day")
             date_text, is_seasonal = format_catch_date_text(f.get("raw_dates") or [], ui_dicts, lang)
 
             est = est_prices.get(str(fid))

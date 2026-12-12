@@ -417,9 +417,9 @@ function computeLocationsData() {
         }
       }
 
-      var isNow = (typeof isFishActiveNow === 'function')
-        ? isFishActiveNow(f.raw_times, f.raw_dates)
-        : false;
+      var isNow = (typeof isFishCatchableNow === 'function')
+        ? isFishCatchableNow(f, null, locKey)
+        : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(f.raw_times, f.raw_dates) : false);
       if (isNow && !isLockedLuckyRaft && !isLockedFossil) {
         bitingFishes.push(f);
         if (!isCaught) missingBitingFishes.push(f);
@@ -445,7 +445,7 @@ function computeLocationsData() {
         if (!f.places || f.places.indexOf(areaKey) === -1) return;
         areaTotal++;
         if (typeof caughtFishIds !== 'undefined' && caughtFishIds.has(f.id)) areaCaught++;
-        if (typeof isFishActiveNow === 'function' && isFishActiveNow(f.raw_times, f.raw_dates)) areaBiting++;
+        if (typeof isFishCatchableNow === 'function' ? isFishCatchableNow(f, null, locKey) : (typeof isFishActiveNow === 'function' && isFishActiveNow(f.raw_times, f.raw_dates))) areaBiting++;
       });
 
       return {
@@ -852,6 +852,26 @@ function renderLocationsView() {
       ? '<div class="loc-card-header-right">' + unlockBadgeHtml + completeBadgeHtml + '</div>'
       : '';
 
+    var sibiriBannerHtml = '';
+    if (loc.locKey === 'location_6' && typeof getSibiriTimerState === 'function') {
+      var sibSt = getSibiriTimerState();
+      var sibWin = typeof getSibiriThawMinuteWindow === 'function' ? getSibiriThawMinuteWindow() : { label: ':00–:20' };
+      var sibStateText = sibSt.isThawed ? t('sibiri_status_thawed') : t('sibiri_status_frozen');
+      var sibActionText = sibSt.isThawed
+        ? t('sibiri_freezes_in', { time: sibSt.countdownText })
+        : t('sibiri_thaws_in', { time: sibSt.countdownText });
+      sibiriBannerHtml =
+        '<div class="loc-sibiri-status js-sibiri-loc-card ' + (sibSt.isThawed ? 'is-thawed' : 'is-frozen') + '"' +
+        ' title="' + escapeHtml(typeof getSibiriTooltipText === 'function' ? getSibiriTooltipText(sibSt) : '') + '">' +
+          '<div class="loc-sibiri-left">' +
+            '<span class="loc-sibiri-icon" aria-hidden="true">' + (sibSt.isThawed ? '💧' : '❄️') + '</span>' +
+            '<span class="loc-sibiri-state">' + escapeHtml(sibStateText) + '</span>' +
+            '<span class="loc-sibiri-window">(' + escapeHtml(t('time_sibiri_hourly', { window: sibWin.label })) + ')</span>' +
+          '</div>' +
+          '<span class="loc-sibiri-countdown">' + escapeHtml(sibActionText) + '</span>' +
+        '</div>';
+    }
+
     return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
       '<div class="loc-card-header">' +
         '<div class="loc-card-title-row">' +
@@ -872,6 +892,7 @@ function renderLocationsView() {
           '<div class="caught-progress-fill' + (loc.isComplete ? ' complete' : '') + '" style="width: ' + loc.pct + '%;"></div>' +
         '</div>' +
       '</div>' +
+      sibiriBannerHtml +
       areasHtml +
       previewHtml +
       '<div class="loc-card-actions">' + actionsHtml + '</div>' +

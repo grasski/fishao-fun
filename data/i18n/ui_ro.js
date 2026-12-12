@@ -1433,7 +1433,25 @@
       "filter_scope_reset": "Șterge filtrul",
       "filter_scope_desc_backyard": "Pești din iazul din spatele casei",
       "filter_scope_desc_club": "Deblocați în zona clubului",
-      "filter_scope_desc_fossils": "Colecții de fosile complete (5/5)"
+      "filter_scope_desc_fossils": "Colecții de fosile complete (5/5)",
+      "time_sibiri_hourly": "La fiecare oră {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Dezghețat",
+      "sibiri_header_frozen": "• Înghețat",
+      "sibiri_header_click_hint": "Click pentru a vedea peștii din Sibiri",
+      "sibiri_status_thawed": "Sibiri este dezghețat",
+      "sibiri_status_frozen": "Sibiri este înghețat",
+      "sibiri_freezes_in": "Îngheață în {time}",
+      "sibiri_thaws_in": "Se dezgheață în {time}",
+      "sibiri_tooltip_thawed": "Sibiri City este dezghețat ({window}) • Îngheață în {time} • Se dezgheață 20 min la fiecare oră (UTC)",
+      "sibiri_tooltip_frozen": "Sibiri City este înghețat • Se dezgheață în {time} (următoarea fereastră {window}) • Se dezgheață 20 min la fiecare oră (UTC)",
+      "sibiri_badge_thawed_short": "Dezghețat • {time}",
+      "sibiri_badge_frozen_short": "Înghețat • în {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • în {time}",
+      "sibiri_badge_multi_thawed": "În Sibiri {window} • dezghețat {time}",
+      "sibiri_badge_multi_frozen": "În Sibiri {window} • în {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Sibiri City este momentan înghețat — următoarea dezghețare în {time} (la fiecare oră {window}). Mai jos vezi concurența actuală după dezghețare."
 };
 
   if (typeof window !== 'undefined') {

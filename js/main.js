@@ -45,6 +45,9 @@ function setTimezone(tz) {
   if (typeof renderHerbHeaderWidget === 'function') {
     renderHerbHeaderWidget();
   }
+  if (typeof updateSibiriTimerUI === 'function') {
+    updateSibiriTimerUI();
+  }
   var herbModal = document.getElementById("herbModalOverlay");
   if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {
     renderHerbModal();
@@ -52,6 +55,103 @@ function setTimezone(tz) {
 }
 
 var _lastClockLabelText = "";
+var _lastSibiriThawedState = null;
+
+function updateSibiriTimerUI(nowDate) {
+  if (typeof getSibiriTimerState !== 'function') return;
+  var now = (nowDate instanceof Date) ? nowDate : new Date();
+  var st = getSibiriTimerState(now);
+  var win = typeof getSibiriThawMinuteWindow === 'function' ? getSibiriThawMinuteWindow() : { label: ':00–:20' };
+  var tooltip = (typeof getSibiriTooltipText === 'function') ? getSibiriTooltipText(st) : '';
+  var headerTooltip = tooltip ? (tooltip + ' • ' + t('sibiri_header_click_hint')) : '';
+
+  var pill = document.getElementById('sibiriHeaderWidget');
+  if (pill) {
+    pill.classList.toggle('is-thawed', st.isThawed);
+    pill.classList.toggle('is-frozen', !st.isThawed);
+    pill.title = headerTooltip;
+    pill.setAttribute('aria-label', headerTooltip);
+    var iconEl = document.getElementById('sibiriHeaderIcon');
+    if (iconEl) iconEl.textContent = st.isThawed ? '💧' : '❄️';
+    var stateEl = document.getElementById('sibiriHeaderState');
+    if (stateEl) stateEl.textContent = st.isThawed ? t('sibiri_header_thawed') : t('sibiri_header_frozen');
+    var cdEl = document.getElementById('sibiriHeaderCountdown');
+    if (cdEl) cdEl.textContent = st.countdownText;
+    var winEl = document.getElementById('sibiriHeaderWindow');
+    if (winEl) winEl.textContent = win.label;
+  }
+
+  // Live-update any visible Sibiri table/modal/basket badges
+  if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+    var badges = document.querySelectorAll('.js-sibiri-badge');
+    for (var i = 0; i < badges.length; i++) {
+      var b = badges[i];
+      var mode = b.getAttribute('data-sibiri-mode') || 'only';
+      b.classList.toggle('is-thawed', st.isThawed);
+      b.classList.toggle('is-frozen', !st.isThawed);
+      b.title = tooltip;
+      var bIcon = b.querySelector('.sibiri-badge-icon');
+      if (bIcon) bIcon.textContent = st.isThawed ? '💧' : '❄️';
+      var bTxt = b.querySelector('.sibiri-badge-text');
+      if (bTxt && typeof getSibiriBadgeText === 'function') {
+        bTxt.textContent = getSibiriBadgeText(mode, st);
+      }
+    }
+
+    var locCards = document.querySelectorAll('.js-sibiri-loc-card');
+    for (var j = 0; j < locCards.length; j++) {
+      var card = locCards[j];
+      card.classList.toggle('is-thawed', st.isThawed);
+      card.classList.toggle('is-frozen', !st.isThawed);
+      card.title = tooltip;
+      var cIcon = card.querySelector('.loc-sibiri-icon');
+      if (cIcon) cIcon.textContent = st.isThawed ? '💧' : '❄️';
+      var cState = card.querySelector('.loc-sibiri-state');
+      if (cState) cState.textContent = st.isThawed ? t('sibiri_status_thawed') : t('sibiri_status_frozen');
+      var cWin = card.querySelector('.loc-sibiri-window');
+      if (cWin) cWin.textContent = '(' + t('time_sibiri_hourly', { window: win.label }) + ')';
+      var cCd = card.querySelector('.loc-sibiri-countdown');
+      if (cCd) {
+        cCd.textContent = st.isThawed
+          ? t('sibiri_freezes_in', { time: st.countdownText })
+          : t('sibiri_thaws_in', { time: st.countdownText });
+      }
+    }
+
+    var advWarns = document.querySelectorAll('.js-sibiri-advisor-warn');
+    for (var k = 0; k < advWarns.length; k++) {
+      advWarns[k].textContent = t('advisor_sibiri_frozen_warn', {
+        time: st.countdownText,
+        window: win.label
+      });
+    }
+  }
+
+  // On boundary transition (:00 thaw or :20 freeze), refresh active views automatically
+  if (_lastSibiriThawedState !== null && _lastSibiriThawedState !== st.isThawed) {
+    _lastSibiriThawedState = st.isThawed;
+    if (typeof applyFilters === 'function') applyFilters();
+    if (typeof currentView !== 'undefined' && currentView === 'locations' && typeof renderLocationsView === 'function') {
+      renderLocationsView();
+    }
+    if (typeof currentView !== 'undefined' && currentView === 'calendar' && typeof renderCalendarView === 'function') {
+      renderCalendarView();
+    }
+    if (typeof refreshToolsViewIfVisible === 'function') {
+      refreshToolsViewIfVisible();
+    }
+    var priceModal = document.getElementById('priceModalOverlay');
+    if (priceModal && priceModal.classList.contains('active') && typeof selectedModalFishId !== 'undefined' && selectedModalFishId && typeof openPriceModal === 'function') {
+      openPriceModal(selectedModalFishId, true);
+    }
+    var basketModal = document.getElementById('basketModalOverlay');
+    if (basketModal && basketModal.classList.contains('active') && typeof renderBasketModal === 'function') {
+      renderBasketModal();
+    }
+  } else {
+    _lastSibiriThawedState = st.isThawed;
+  }
+}
 
 function updateClock() {
   var now = new Date();
@@ -85,6 +185,7 @@ function updateClock() {
   if (typeof updateHerbCountdown === 'function') {
     updateHerbCountdown();
   }
+  updateSibiriTimerUI(now);
 }
 setInterval(function () {
   if (typeof document === 'undefined' || !document.hidden) {
@@ -1402,6 +1503,9 @@ function setLanguage(lang, opts) {
   }
   if (typeof renderHerbHeaderWidget === 'function') {
     renderHerbHeaderWidget();
+  }
+  if (typeof updateSibiriTimerUI === 'function') {
+    updateSibiriTimerUI();
   }
   var herbModal = document.getElementById("herbModalOverlay");
   if (herbModal && herbModal.classList.contains("active") && typeof renderHerbModal === 'function') {

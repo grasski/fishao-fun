@@ -1421,7 +1421,25 @@
       "filter_scope_reset": "Filtreyi temizle",
       "filter_scope_desc_backyard": "Arka bahçe göletindeki balıklar",
       "filter_scope_desc_club": "Kulüp alanında açılan balıklar",
-      "filter_scope_desc_fossils": "Tamamlanmış fosil setleri (5/5)"
+      "filter_scope_desc_fossils": "Tamamlanmış fosil setleri (5/5)",
+      "time_sibiri_hourly": "Her saat {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Çözüldü",
+      "sibiri_header_frozen": "• Donmuş",
+      "sibiri_header_click_hint": "Sibiri'deki balıkları görmek için tıkla",
+      "sibiri_status_thawed": "Sibiri çözüldü",
+      "sibiri_status_frozen": "Sibiri donmuş",
+      "sibiri_freezes_in": "Donmasına {time}",
+      "sibiri_thaws_in": "Çözülmesine {time}",
+      "sibiri_tooltip_thawed": "Sibiri Şehri çözüldü ({window}) • Donmasına {time} • Her saat başı 20 dk çözülür (UTC)",
+      "sibiri_tooltip_frozen": "Sibiri Şehri donmuş • Çözülmesine {time} (sonraki aralık {window}) • Her saat başı 20 dk çözülür (UTC)",
+      "sibiri_badge_thawed_short": "Çözüldü • {time}",
+      "sibiri_badge_frozen_short": "Donmuş • {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • {time}",
+      "sibiri_badge_multi_thawed": "Sibiri'de {window} • çözüldü {time}",
+      "sibiri_badge_multi_frozen": "Sibiri'de {window} • {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Sibiri Şehri şu anda donmuş — sonraki çözülme {time} sonra (her saat {window}). Çözüldüğündeki güncel rekabet aşağıda."
 };
 
   if (typeof window !== 'undefined') {

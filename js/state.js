@@ -1789,6 +1789,90 @@ function isFishActiveAtLocalHour(rawTimes, testLocalHour) {
   return isFishActiveAtUTCHour(rawTimes, d.getUTCHours());
 }
 
+var SIBIRI_LOCATION_KEY = 'location_6';
+var SIBIRI_THAW_MINUTES = 20;
+
+function isSibiriThawed(nowCtxOrDate) {
+  if (nowCtxOrDate instanceof Date) {
+    return nowCtxOrDate.getUTCMinutes() < SIBIRI_THAW_MINUTES;
+  }
+  if (nowCtxOrDate && typeof nowCtxOrDate.utcMinutes === 'number') {
+    var m = ((nowCtxOrDate.utcMinutes % 60) + 60) % 60;
+    return m < SIBIRI_THAW_MINUTES;
+  }
+  return new Date().getUTCMinutes() < SIBIRI_THAW_MINUTES;
+}
+
+function isFishInSibiri(fish) {
+  return !!(fish && Array.isArray(fish.locations) && fish.locations.indexOf(SIBIRI_LOCATION_KEY) !== -1);
+}
+
+function isSibiriOnlyFish(fish) {
+  return !!(fish && Array.isArray(fish.locations) && fish.locations.length === 1 && fish.locations[0] === SIBIRI_LOCATION_KEY);
+}
+
+function getSibiriThawMinuteWindow(tzMode) {
+  var mode = tzMode || (typeof userTimezone !== 'undefined' ? userTimezone : 'local');
+  var startMin = 0;
+  if (mode !== 'utc') {
+    var d = new Date();
+    d.setUTCHours(0, 0, 0, 0);
+    startMin = d.getMinutes();
+  }
+  var endMin = (startMin + SIBIRI_THAW_MINUTES) % 60;
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  return {
+    startMin: startMin,
+    endMin: endMin,
+    label: ':' + pad(startMin) + '–:' + pad(endMin),
+    utcLabel: ':00–:20',
+    differsFromUtc: startMin !== 0
+  };
+}
+
+function getSibiriTimerState(dateObj) {
+  var now = (dateObj instanceof Date) ? dateObj : new Date();
+  var utcMin = now.getUTCMinutes();
+  var utcSec = now.getUTCSeconds();
+  var secInHour = utcMin * 60 + utcSec;
+  var thawSeconds = SIBIRI_THAW_MINUTES * 60;
+  var isThawed = secInHour < thawSeconds;
+  var secondsRemaining = isThawed ? (thawSeconds - secInHour) : (3600 - secInHour);
+  var mm = Math.floor(secondsRemaining / 60);
+  var ss = secondsRemaining % 60;
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var curHourStart = new Date(now.getTime());
+  curHourStart.setUTCMinutes(0, 0, 0);
+  var windowStartDate = isThawed
+    ? curHourStart
+    : new Date(curHourStart.getTime() + 3600000);
+  var windowEndDate = new Date(windowStartDate.getTime() + thawSeconds * 1000);
+  return {
+    isThawed: isThawed,
+    secondsRemaining: secondsRemaining,
+    minutesRemaining: Math.ceil(secondsRemaining / 60),
+    countdownText: pad(mm) + ':' + pad(ss),
+    progressPct: isThawed
+      ? Math.round(((thawSeconds - secondsRemaining) / thawSeconds) * 100)
+      : Math.round(((3600 - thawSeconds - secondsRemaining) / (3600 - thawSeconds)) * 100),
+    windowStartDate: windowStartDate,
+    windowEndDate: windowEndDate
+  };
+}
+
+function formatSibiriWindowRange(state, tzMode) {
+  var st = state || getSibiriTimerState();
+  var mode = tzMode || (typeof userTimezone !== 'undefined' ? userTimezone : 'local');
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var fmt = function (d) {
+    if (mode === 'utc') {
+      return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+    }
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  };
+  return fmt(st.windowStartDate) + '–' + fmt(st.windowEndDate) + (mode === 'utc' ? ' UTC' : '');
+}
+
 function isFishActiveNow(rawTimes, rawDates, nowCtx) {
   if (rawDates && rawDates.length > 0 && !isFishInSeasonNow(rawDates, nowCtx)) {
     return false;
@@ -1808,10 +1892,39 @@ function isFishActiveNow(rawTimes, rawDates, nowCtx) {
   return false;
 }
 
-function matchesFishTimeFilter(f, timeVal, nowCtx) {
+function isFishCatchableNow(fish, nowCtx, locKey) {
+  if (!fish) return false;
+  if (!isFishActiveNow(fish.raw_times, fish.raw_dates, nowCtx)) return false;
+  if (locKey === SIBIRI_LOCATION_KEY) {
+    if (!isSibiriThawed(nowCtx)) return false;
+  } else if (!locKey && isSibiriOnlyFish(fish)) {
+    if (!isSibiriThawed(nowCtx)) return false;
+  }
+  return true;
+}
+
+function matchesFishTimeFilter(f, timeVal, nowCtx, locFilter) {
   if (!f) return false;
   if (!timeVal) return true;
-  if (timeVal === "now") return isFishActiveNow(f.raw_times, f.raw_dates, nowCtx);
+  if (timeVal === "now") {
+    if (Array.isArray(locFilter) && locFilter.length > 0) {
+      if (!isFishActiveNow(f.raw_times, f.raw_dates, nowCtx)) return false;
+      var fLocs = Array.isArray(f.locations) ? f.locations : [];
+      var fPlaces = Array.isArray(f.places) ? f.places : [];
+      var hasOpenLoc = false;
+      for (var li = 0; li < locFilter.length; li++) {
+        var lk = locFilter[li];
+        var inLoc = fLocs.indexOf(lk) !== -1 || fPlaces.indexOf(lk) !== -1;
+        if (!inLoc) continue;
+        if (lk !== SIBIRI_LOCATION_KEY || isSibiriThawed(nowCtx)) {
+          hasOpenLoc = true;
+          break;
+        }
+      }
+      return hasOpenLoc;
+    }
+    return isFishCatchableNow(f, nowCtx, typeof locFilter === 'string' ? locFilter : '');
+  }
   if (timeVal === "seasonal") return !!(f.raw_dates && f.raw_dates.length > 0);
   if (timeVal === "night") return !!f.is_night;
   if (timeVal === "day") return !f.is_night;

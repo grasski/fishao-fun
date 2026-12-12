@@ -600,7 +600,7 @@ function applyFilters() {
     if (!isNaN(minSize) && f.max_l < minSize) return false;
     if (!isNaN(maxSize) && f.min_l > maxSize) return false;
 
-    if (timeVal && !matchesFishTimeFilter(f, timeVal, filterNowCtx)) return false;
+    if (timeVal && !matchesFishTimeFilter(f, timeVal, filterNowCtx, selectedLocs)) return false;
 
     if (filterTodayHighPrice) {
       var entries = (typeof getNormalizedFishPrices === "function")

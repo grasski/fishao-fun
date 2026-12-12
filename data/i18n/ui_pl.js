@@ -1433,7 +1433,25 @@
       "filter_scope_reset": "Wyczyść filtr",
       "filter_scope_desc_backyard": "Ryby w stawie za domem",
       "filter_scope_desc_club": "Odblokowane na łowisku klubu",
-      "filter_scope_desc_fossils": "Ukończone kolekcje skamieniałości (5/5)"
+      "filter_scope_desc_fossils": "Ukończone kolekcje skamieniałości (5/5)",
+      "time_sibiri_hourly": "Co godz. {window}",
+      "sibiri_header_label": "Sibiri",
+      "sibiri_header_thawed": "• Rozmarznięte",
+      "sibiri_header_frozen": "• Zamarznięte",
+      "sibiri_header_click_hint": "Kliknij, aby zobaczyć ryby w Sibiri",
+      "sibiri_status_thawed": "Sibiri jest rozmarznięte",
+      "sibiri_status_frozen": "Sibiri jest zamarznięte",
+      "sibiri_freezes_in": "Zamarznie za {time}",
+      "sibiri_thaws_in": "Rozmarznie za {time}",
+      "sibiri_tooltip_thawed": "Miasto Sibiri jest rozmarznięte ({window}) • Zamarznie za {time} • Rozmarza na 20 min co godzinę (UTC)",
+      "sibiri_tooltip_frozen": "Miasto Sibiri jest zamarznięte • Rozmarznie za {time} (następne okno {window}) • Rozmarza na 20 min co godzinę (UTC)",
+      "sibiri_badge_thawed_short": "Rozmarznięte • {time}",
+      "sibiri_badge_frozen_short": "Zamarznięte • za {time}",
+      "sibiri_badge_window_thawed": "Sibiri {window} • {time}",
+      "sibiri_badge_window_frozen": "Sibiri {window} • za {time}",
+      "sibiri_badge_multi_thawed": "W Sibiri {window} • rozmarznięte {time}",
+      "sibiri_badge_multi_frozen": "W Sibiri {window} • za {time}",
+      "advisor_sibiri_frozen_warn": "❄️ Miasto Sibiri jest obecnie zamarznięte — następne rozmarzanie za {time} (co godzinę {window}). Poniżej widzisz aktualną konkurencję po rozmarznięciu."
 };
 
   if (typeof window !== 'undefined') {

@@ -774,9 +774,11 @@ function createRichBackyardFishCard(fObj, extraClass, isModal) {
   var fid = fObj.id;
   var fName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(fObj) : fObj.name;
   var stars = '★'.repeat(fObj.rating || 1);
-  var isNow = isFishActiveNow(fObj.raw_times, fObj.raw_dates);
-  var timeInfo = formatCatchTime(fObj.raw_times);
-  var timeDisplay = (fObj.raw_times && fObj.raw_times.length > 0)
+  var isNow = (typeof isFishCatchableNow === 'function')
+    ? isFishCatchableNow(fObj)
+    : isFishActiveNow(fObj.raw_times, fObj.raw_dates);
+  var timeInfo = formatCatchTime(fObj.raw_times, fObj);
+  var timeDisplay = (fObj.raw_times && fObj.raw_times.length > 0 || timeInfo.isSibiriHourly)
     ? timeInfo.primary
     : t('time_all_day');
   var dateInfo = formatCatchDate(fObj.raw_dates);

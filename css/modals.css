@@ -1631,6 +1631,13 @@ textarea.bulk-input {
   line-height: 1.4;
 }
 
+.bait-advisor-now-warn.is-sibiri-frozen {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+
 .bait-advisor-top-tip {
   display: flex;
   align-items: center;
