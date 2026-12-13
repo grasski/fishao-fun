@@ -1577,7 +1577,8 @@
       "fb_err_firestore": "Baza danych jest chwilowo niedostępna.",
       "fb_err_load": "Nie udało się załadować danych.",
       "fb_err_save": "Nie udało się zapisać zmian.",
-      "fb_err_vote": "Nie udało się zapisać głosu."
+      "fb_err_vote": "Nie udało się zapisać głosu.",
+      "fb_admin_preview_btn": "Podgląd"
 };
 
   if (typeof window !== 'undefined') {

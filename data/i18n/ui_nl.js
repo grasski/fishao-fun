@@ -1565,7 +1565,8 @@
       "fb_err_firestore": "Database is momenteel niet beschikbaar.",
       "fb_err_load": "Gegevens konden niet worden geladen.",
       "fb_err_save": "Wijzigingen konden niet worden opgeslagen.",
-      "fb_err_vote": "Stem kon niet worden opgeslagen."
+      "fb_err_vote": "Stem kon niet worden opgeslagen.",
+      "fb_admin_preview_btn": "Voorbeeld"
 };
 
   if (typeof window !== 'undefined') {

@@ -1565,7 +1565,8 @@
       "fb_err_firestore": "Veritabanı şu anda kullanılamıyor.",
       "fb_err_load": "Veriler yüklenemedi. Lütfen tekrar dene.",
       "fb_err_save": "Değişiklikler kaydedilemedi.",
-      "fb_err_vote": "Oyun kaydedilemedi."
+      "fb_err_vote": "Oyun kaydedilemedi.",
+      "fb_admin_preview_btn": "Önizleme"
 };
 
   if (typeof window !== 'undefined') {

@@ -1577,7 +1577,8 @@
       "fb_err_firestore": "Baza de date este momentan indisponibilă.",
       "fb_err_load": "Nu s-au putut încărca datele.",
       "fb_err_save": "Nu s-au putut salva modificările.",
-      "fb_err_vote": "Nu s-a putut salva votul."
+      "fb_err_vote": "Nu s-a putut salva votul.",
+      "fb_admin_preview_btn": "Previzualizare"
 };
 
   if (typeof window !== 'undefined') {

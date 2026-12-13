@@ -14,7 +14,7 @@
 
 var FEEDBACK_GITHUB_ISSUES_URL = 'https://github.com/grasski/fishao-fun/issues/new';
 var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
-var FEEDBACK_PROMPT_DELAY_MS = 45 * 1000;
+var FEEDBACK_PROMPT_DELAY_MS = 20 * 1000;
 var FEEDBACK_CACHE_TTL_MS = 2 * 60 * 1000;
 
 var FEEDBACK_TYPES = ['bug', 'fish_data', 'idea', 'translation', 'other'];
@@ -40,6 +40,7 @@ var _feedbackPollLoadedAt = 0;
 var _redesignPromptTimer = null;
 var _redesignSelectedRating = '';
 var _redesignHasCheckedRemote = false;
+var _feedbackLastAuthUid = null;
 
 async function getFeedbackFsModule() {
   if (!isFirebaseConfigured || !db || typeof getFirestoreModule !== 'function') return null;
@@ -367,15 +368,18 @@ function hideRedesignFeedbackCard(markDismissed) {
 }
 
 function scheduleRedesignFeedbackPrompt() {
-  if (_redesignPromptTimer) {
-    clearTimeout(_redesignPromptTimer);
-    _redesignPromptTimer = null;
-  }
   if (!currentUser || !currentUser.uid) {
     hideRedesignFeedbackCard(false);
     return;
   }
   if (!isFeedbackPromptEnabled() || isRedesignPromptDoneLocally(currentUser.uid)) {
+    return;
+  }
+  var card = document.getElementById('redesignFeedbackCard');
+  if (card && card.style.display !== 'none') {
+    return;
+  }
+  if (_redesignPromptTimer) {
     return;
   }
   _redesignPromptTimer = setTimeout(function () {
@@ -384,12 +388,38 @@ function scheduleRedesignFeedbackPrompt() {
   }, FEEDBACK_PROMPT_DELAY_MS);
 }
 
+function showRedesignFeedbackCardNow() {
+  var card = document.getElementById('redesignFeedbackCard');
+  if (!card) return;
+  var choices = document.getElementById('redesignFbChoices');
+  var followup = document.getElementById('redesignFbFollowup');
+  var commentInput = document.getElementById('redesignFbCommentInput');
+  _redesignSelectedRating = '';
+  if (choices) {
+    choices.style.display = 'grid';
+    var btns = choices.querySelectorAll('.redesign-fb-choice-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-selected');
+  }
+  if (followup) followup.style.display = 'none';
+  if (commentInput) commentInput.value = '';
+
+  var basketFab = document.getElementById('basketFab');
+  var hasFab = !!(basketFab && basketFab.style.display !== 'none');
+  card.classList.toggle('shift-up', hasFab);
+  card.style.display = 'flex';
+}
+
+function previewRedesignFeedbackCard() {
+  closeFeedbackModal();
+  showRedesignFeedbackCardNow();
+}
+
 async function maybeShowRedesignFeedbackCard() {
   if (!currentUser || !currentUser.uid) return;
   var uid = currentUser.uid;
   var hasOpenModal = !!(typeof document !== 'undefined' && document.querySelector('.modal-overlay.active'));
-  var cookieEl = typeof document !== 'undefined' ? document.getElementById('cookieBanner') : null;
-  var hasCookieBanner = !!(cookieEl && cookieEl.style.display !== 'none' && cookieEl.classList.contains('visible'));
+  var cookieEl = typeof document !== 'undefined' ? document.getElementById('cookieConsentBanner') : null;
+  var hasCookieBanner = !!(cookieEl && cookieEl.style.display !== 'none');
 
   if (!shouldShowRedesignPrompt({
     isSignedIn: true,
@@ -398,9 +428,12 @@ async function maybeShowRedesignFeedbackCard() {
     hasOpenModal: hasOpenModal,
     hasCookieBanner: hasCookieBanner
   })) {
-    // If temporarily blocked by an open modal or cookie banner, retry once in 30s
+    // If temporarily blocked by an open modal or cookie banner, retry in 15s
     if ((hasOpenModal || hasCookieBanner) && isFeedbackPromptEnabled() && !isRedesignPromptDoneLocally(uid)) {
-      _redesignPromptTimer = setTimeout(maybeShowRedesignFeedbackCard, 30 * 1000);
+      _redesignPromptTimer = setTimeout(function () {
+        _redesignPromptTimer = null;
+        maybeShowRedesignFeedbackCard();
+      }, 15 * 1000);
     }
     return;
   }
@@ -426,26 +459,15 @@ async function maybeShowRedesignFeedbackCard() {
   if (!currentUser || currentUser.uid !== uid || !isFeedbackPromptEnabled() || isRedesignPromptDoneLocally(uid)) {
     return;
   }
-  if (document.querySelector('.modal-overlay.active')) return;
-
-  var card = document.getElementById('redesignFeedbackCard');
-  if (!card) return;
-  var choices = document.getElementById('redesignFbChoices');
-  var followup = document.getElementById('redesignFbFollowup');
-  var commentInput = document.getElementById('redesignFbCommentInput');
-  _redesignSelectedRating = '';
-  if (choices) {
-    choices.style.display = 'grid';
-    var btns = choices.querySelectorAll('.redesign-fb-choice-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-selected');
+  if (document.querySelector('.modal-overlay.active')) {
+    _redesignPromptTimer = setTimeout(function () {
+      _redesignPromptTimer = null;
+      maybeShowRedesignFeedbackCard();
+    }, 15 * 1000);
+    return;
   }
-  if (followup) followup.style.display = 'none';
-  if (commentInput) commentInput.value = '';
 
-  var basketFab = document.getElementById('basketFab');
-  var hasFab = !!(basketFab && basketFab.style.display !== 'none');
-  card.classList.toggle('shift-up', hasFab);
-  card.style.display = 'flex';
+  showRedesignFeedbackCardNow();
 }
 
 async function submitRedesignRating(rating) {
@@ -526,10 +548,15 @@ async function persistRedesignFeedback(rating, comment) {
 }
 
 function onFeedbackAuthChanged() {
-  _feedbackMyLoadedAt = 0;
-  _feedbackAdminLoadedAt = 0;
-  _feedbackPollLoadedAt = 0;
-  _redesignHasCheckedRemote = false;
+  var nextUid = (currentUser && currentUser.uid) ? String(currentUser.uid) : '';
+  var uidChanged = (nextUid !== _feedbackLastAuthUid);
+  if (uidChanged) {
+    _feedbackLastAuthUid = nextUid;
+    _feedbackMyLoadedAt = 0;
+    _feedbackAdminLoadedAt = 0;
+    _feedbackPollLoadedAt = 0;
+    _redesignHasCheckedRemote = false;
+  }
 
   var adminTabBtn = document.getElementById('feedbackTabBtnAdmin');
   if (adminTabBtn) {
@@ -542,7 +569,7 @@ function onFeedbackAuthChanged() {
     scheduleRedesignFeedbackPrompt();
   }
   var overlay = document.getElementById('feedbackModalOverlay');
-  if (overlay && overlay.classList.contains('active')) {
+  if (uidChanged && overlay && overlay.classList.contains('active')) {
     renderFeedbackActiveTab(false);
   }
 }
@@ -596,6 +623,7 @@ function closeFeedbackModal() {
   if (overlay) overlay.classList.remove('active');
   var drop = document.getElementById('feedbackFishSuggestions');
   if (drop) drop.style.display = 'none';
+  scheduleRedesignFeedbackPrompt();
 }
 
 function switchFeedbackTab(tabName, forceRefresh) {

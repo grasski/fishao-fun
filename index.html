@@ -2961,10 +2961,11 @@
           <div class="feedback-admin-poll-card">
             <div class="feedback-admin-poll-header">
               <strong style="font-size: 13px; color: var(--text-main);" data-i18n="fb_admin_poll_title">Anketa: Jak se líbí nový vzhled?</strong>
-              <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <button type="button" id="btnFbModalTogglePoll" class="pill-btn active" onclick="window.fishaoApp.toggleFeedbackPromptFlag()" aria-pressed="true">
                   <span id="btnFbModalTogglePollText" data-i18n="admin_manual_import_on">🟢 Zapnuto</span>
                 </button>
+                <button type="button" class="pill-btn" onclick="window.fishaoApp.previewRedesignFeedbackCard()" data-i18n="fb_admin_preview_btn">Náhled</button>
                 <button type="button" class="pill-btn" onclick="window.fishaoApp.loadAdminFeedbackData(true)" data-i18n="fb_admin_refresh_btn">Obnovit</button>
               </div>
             </div>
@@ -3046,7 +3047,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.12"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.13"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
@@ -3073,8 +3074,8 @@
   <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/feedback.js?v=1.1"></script>
-  <script defer src="js/main.js?v=5.38"></script>
+  <script defer src="js/feedback.js?v=1.2"></script>
+  <script defer src="js/main.js?v=5.39"></script>
 
 </body>
 

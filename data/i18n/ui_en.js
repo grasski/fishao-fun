@@ -1565,7 +1565,8 @@
       "fb_err_firestore": "Database is currently unavailable.",
       "fb_err_load": "Could not load data. Please try again.",
       "fb_err_save": "Could not save changes.",
-      "fb_err_vote": "Could not save your vote."
+      "fb_err_vote": "Could not save your vote.",
+      "fb_admin_preview_btn": "Preview"
 };
 
   if (typeof window !== 'undefined') {

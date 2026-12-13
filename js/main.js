@@ -2306,6 +2306,7 @@ window.fishaoApp = {
   submitRedesignRating: typeof submitRedesignRating === 'function' ? submitRedesignRating : function () {},
   submitRedesignComment: typeof submitRedesignComment === 'function' ? submitRedesignComment : function () {},
   hideRedesignFeedbackCard: typeof hideRedesignFeedbackCard === 'function' ? hideRedesignFeedbackCard : function () {},
+  previewRedesignFeedbackCard: typeof previewRedesignFeedbackCard === 'function' ? previewRedesignFeedbackCard : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,

@@ -1577,7 +1577,8 @@
       "fb_err_firestore": "Databáze momentálně není dostupná.",
       "fb_err_load": "Nepodařilo se načíst data. Zkus to prosím znovu.",
       "fb_err_save": "Nepodařilo se uložit změny.",
-      "fb_err_vote": "Nepodařilo se uložit hlas."
+      "fb_err_vote": "Nepodařilo se uložit hlas.",
+      "fb_admin_preview_btn": "Náhled"
 };
 
   if (typeof window !== 'undefined') {
