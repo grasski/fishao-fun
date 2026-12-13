@@ -1873,4 +1873,8 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   assert.ok(parsedGh.searchParams.get('title').includes('[Fish Data]'));
   assert.ok(parsedGh.searchParams.get('body').includes('#531'));
   assert.ok(!ghUrl.includes('secret-uid-123'));
+
+  // 7. Guard against bare firestoreModule ReferenceError (must always load via getFirestoreModule())
+  const fbSrc = fs.readFileSync(path.join(ROOT, 'js', 'feedback.js'), 'utf8');
+  assert.equal(/\bfirestoreModule\b/.test(fbSrc), false, 'js/feedback.js must use getFirestoreModule(), not bare firestoreModule');
 });

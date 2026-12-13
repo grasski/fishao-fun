@@ -41,6 +41,15 @@ var _redesignPromptTimer = null;
 var _redesignSelectedRating = '';
 var _redesignHasCheckedRemote = false;
 
+async function getFeedbackFsModule() {
+  if (!isFirebaseConfigured || !db || typeof getFirestoreModule !== 'function') return null;
+  try {
+    return await getFirestoreModule();
+  } catch (e) {
+    return null;
+  }
+}
+
 /* ===================================================================
    PURE VALIDATION, SORTING & HELPER UTILITIES (UNIT-TESTABLE)
    =================================================================== */
@@ -397,14 +406,17 @@ async function maybeShowRedesignFeedbackCard() {
   }
 
   // Verify once against Firestore so users who already voted on another device aren't prompted again
-  if (!_redesignHasCheckedRemote && isFirebaseConfigured && db && firestoreModule) {
+  if (!_redesignHasCheckedRemote && isFirebaseConfigured && db) {
     _redesignHasCheckedRemote = true;
     try {
-      var ref = firestoreModule.doc(db, 'redesign_feedback', uid);
-      var snap = await firestoreModule.getDoc(ref);
-      if (snap.exists()) {
-        markRedesignPromptDoneLocally(uid, 'voted');
-        return;
+      var fsModule = await getFeedbackFsModule();
+      if (fsModule) {
+        var ref = fsModule.doc(db, 'redesign_feedback', uid);
+        var snap = await fsModule.getDoc(ref);
+        if (snap.exists()) {
+          markRedesignPromptDoneLocally(uid, 'voted');
+          return;
+        }
       }
     } catch (e) {
       // Fall through cleanly on offline/rules lag
@@ -486,14 +498,15 @@ async function submitRedesignComment() {
 }
 
 async function persistRedesignFeedback(rating, comment) {
-  if (!isFirebaseConfigured || !db || !firestoreModule || !currentUser) {
+  var fsModule = await getFeedbackFsModule();
+  if (!fsModule || !currentUser) {
     showToast(t('fb_err_firestore'), 'error');
     return false;
   }
   try {
     var ctx = buildFeedbackContextSnapshot();
-    var ref = firestoreModule.doc(db, 'redesign_feedback', currentUser.uid);
-    await firestoreModule.setDoc(ref, {
+    var ref = fsModule.doc(db, 'redesign_feedback', currentUser.uid);
+    await fsModule.setDoc(ref, {
       uid: currentUser.uid,
       displayName: getFeedbackAuthorDisplayName(),
       rating: rating,
@@ -501,7 +514,7 @@ async function persistRedesignFeedback(rating, comment) {
       lang: ctx.lang,
       viewport: ctx.viewport,
       appVersion: ctx.appVersion,
-      updatedAt: firestoreModule.serverTimestamp()
+      updatedAt: fsModule.serverTimestamp()
     });
     _feedbackPollLoadedAt = 0;
     return true;
@@ -641,7 +654,8 @@ function setFeedbackRoadmapFilter(statusFilter) {
 
 async function loadPublicFeedbackItems(force) {
   var listEl = document.getElementById('feedbackRoadmapList');
-  if (!isFirebaseConfigured || !db || !firestoreModule) {
+  var fsModule = await getFeedbackFsModule();
+  if (!fsModule) {
     if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_firestore')) + '</div>';
     return;
   }
@@ -652,13 +666,13 @@ async function loadPublicFeedbackItems(force) {
   }
   if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
   try {
-    var colRef = firestoreModule.collection(db, 'feedback_items');
-    var q = firestoreModule.query(
+    var colRef = fsModule.collection(db, 'feedback_items');
+    var q = fsModule.query(
       colRef,
-      firestoreModule.where('isPublic', '==', true),
-      firestoreModule.limit(100)
+      fsModule.where('isPublic', '==', true),
+      fsModule.limit(100)
     );
-    var snap = await firestoreModule.getDocs(q);
+    var snap = await fsModule.getDocs(q);
     var items = [];
     snap.forEach(function (docSnap) {
       var d = docSnap.data() || {};
@@ -757,10 +771,11 @@ async function toggleFeedbackUpvote(itemId) {
     showToast(t('fb_login_to_vote'), 'info');
     return;
   }
-  if (!isFirebaseConfigured || !db || !firestoreModule || !window.FISHAO_FS_TX) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!fsModule || !window.FISHAO_FS_TX) return;
 
   var uid = currentUser.uid;
-  var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
+  var docRef = fsModule.doc(db, 'feedback_items', itemId);
   try {
     var result = await window.FISHAO_FS_TX.readModifyWrite(db, docRef, function (data) {
       if (!data || data.isPublic !== true) return null;
@@ -912,11 +927,11 @@ function updateFeedbackCharCounters() {
   if (descCnt && descEl) descCnt.innerText = descEl.value.length + ' / 600';
 }
 
-async function findFreeUserFeedbackSlotId(uid, dateISO) {
+async function findFreeUserFeedbackSlotId(fsModule, uid, dateISO) {
   for (var slot = 1; slot <= 3; slot++) {
     var candidate = buildFeedbackSlotId(uid, dateISO, slot);
-    var ref = firestoreModule.doc(db, 'feedback_items', candidate);
-    var snap = await firestoreModule.getDoc(ref);
+    var ref = fsModule.doc(db, 'feedback_items', candidate);
+    var snap = await fsModule.getDoc(ref);
     if (!snap.exists()) return candidate;
   }
   return null;
@@ -927,7 +942,8 @@ async function submitFeedbackItem() {
     showAuthNotice();
     return;
   }
-  if (!isFirebaseConfigured || !db || !firestoreModule) {
+  var fsModule = await getFeedbackFsModule();
+  if (!fsModule) {
     showToast(t('fb_err_firestore'), 'error');
     return;
   }
@@ -955,7 +971,7 @@ async function submitFeedbackItem() {
     var dateISO = getFeedbackUtcDateISO();
     var itemId = isAdmin
       ? ('admin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))
-      : await findFreeUserFeedbackSlotId(uid, dateISO);
+      : await findFreeUserFeedbackSlotId(fsModule, uid, dateISO);
 
     if (!itemId) {
       showToast(t('fb_err_daily_limit'), 'error');
@@ -981,12 +997,12 @@ async function submitFeedbackItem() {
       adminReply: '',
       adminReplyAt: null,
       context: buildFeedbackContextSnapshot(),
-      createdAt: firestoreModule.serverTimestamp(),
-      updatedAt: firestoreModule.serverTimestamp()
+      createdAt: fsModule.serverTimestamp(),
+      updatedAt: fsModule.serverTimestamp()
     };
 
-    var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
-    await firestoreModule.setDoc(docRef, payload);
+    var docRef = fsModule.doc(db, 'feedback_items', itemId);
+    await fsModule.setDoc(docRef, payload);
 
     if (titleEl) titleEl.value = '';
     if (descEl) descEl.value = '';
@@ -1022,7 +1038,8 @@ async function loadMyFeedbackItems(force) {
     }
     return;
   }
-  if (!isFirebaseConfigured || !db || !firestoreModule) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!fsModule) return;
 
   var isFresh = _feedbackMyLoadedAt && (Date.now() - _feedbackMyLoadedAt < FEEDBACK_CACHE_TTL_MS);
   if (!force && isFresh) {
@@ -1031,13 +1048,13 @@ async function loadMyFeedbackItems(force) {
   }
   if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
   try {
-    var colRef = firestoreModule.collection(db, 'feedback_items');
-    var q = firestoreModule.query(
+    var colRef = fsModule.collection(db, 'feedback_items');
+    var q = fsModule.query(
       colRef,
-      firestoreModule.where('authorUid', '==', currentUser.uid),
-      firestoreModule.limit(50)
+      fsModule.where('authorUid', '==', currentUser.uid),
+      fsModule.limit(50)
     );
-    var snap = await firestoreModule.getDocs(q);
+    var snap = await fsModule.getDocs(q);
     var items = [];
     snap.forEach(function (docSnap) {
       var d = docSnap.data() || {};
@@ -1102,11 +1119,12 @@ function renderMyFeedbackList() {
 }
 
 async function deleteOwnFeedbackItem(itemId) {
-  if (!currentUser || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!currentUser || !fsModule) return;
   var confirmed = await showConfirmModal(t('fb_delete_confirm_title'), t('fb_delete_confirm_msg'), t('confirm_btn'), true);
   if (!confirmed) return;
   try {
-    await firestoreModule.deleteDoc(firestoreModule.doc(db, 'feedback_items', itemId));
+    await fsModule.deleteDoc(fsModule.doc(db, 'feedback_items', itemId));
     _feedbackMyItems = _feedbackMyItems.filter(function (x) { return x.id !== itemId; });
     renderMyFeedbackList();
     showToast(t('fb_deleted_toast'), 'success');
@@ -1139,7 +1157,8 @@ function setFeedbackAdminTypeFilter(typeFilter) {
 }
 
 async function loadAdminFeedbackData(force) {
-  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!currentUser || !isAdmin || !fsModule) return;
   syncFeedbackPromptVisibility();
 
   var listEl = document.getElementById('feedbackAdminList');
@@ -1152,18 +1171,18 @@ async function loadAdminFeedbackData(force) {
 
   if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
   try {
-    var itemsQ = firestoreModule.query(
-      firestoreModule.collection(db, 'feedback_items'),
-      firestoreModule.orderBy('createdAt', 'desc'),
-      firestoreModule.limit(150)
+    var itemsQ = fsModule.query(
+      fsModule.collection(db, 'feedback_items'),
+      fsModule.orderBy('createdAt', 'desc'),
+      fsModule.limit(150)
     );
-    var pollQ = firestoreModule.query(
-      firestoreModule.collection(db, 'redesign_feedback'),
-      firestoreModule.limit(300)
+    var pollQ = fsModule.query(
+      fsModule.collection(db, 'redesign_feedback'),
+      fsModule.limit(300)
     );
     var results = await Promise.all([
-      firestoreModule.getDocs(itemsQ),
-      firestoreModule.getDocs(pollQ)
+      fsModule.getDocs(itemsQ),
+      fsModule.getDocs(pollQ)
     ]);
 
     var items = [];
@@ -1303,7 +1322,8 @@ function renderAdminFeedbackList() {
 }
 
 async function saveAdminFeedbackUpdate(itemId, domKey) {
-  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!currentUser || !isAdmin || !fsModule) return;
   var existing = _feedbackAdminItems.find(function (x) { return x.id === itemId; });
   if (!existing) return;
 
@@ -1323,13 +1343,13 @@ async function saveAdminFeedbackUpdate(itemId, domKey) {
   }
 
   try {
-    var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
-    await firestoreModule.updateDoc(docRef, {
+    var docRef = fsModule.doc(db, 'feedback_items', itemId);
+    await fsModule.updateDoc(docRef, {
       status: nextStatus,
       isPublic: nextPublic,
       adminReply: repRes.text,
-      adminReplyAt: repRes.text ? firestoreModule.serverTimestamp() : null,
-      updatedAt: firestoreModule.serverTimestamp()
+      adminReplyAt: repRes.text ? fsModule.serverTimestamp() : null,
+      updatedAt: fsModule.serverTimestamp()
     });
     existing.status = nextStatus;
     existing.isPublic = nextPublic;
@@ -1345,11 +1365,12 @@ async function saveAdminFeedbackUpdate(itemId, domKey) {
 }
 
 async function deleteAdminFeedbackItem(itemId) {
-  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var fsModule = await getFeedbackFsModule();
+  if (!currentUser || !isAdmin || !fsModule) return;
   var confirmed = await showConfirmModal(t('fb_delete_confirm_title'), t('fb_delete_confirm_msg'), t('confirm_btn'), true);
   if (!confirmed) return;
   try {
-    await firestoreModule.deleteDoc(firestoreModule.doc(db, 'feedback_items', itemId));
+    await fsModule.deleteDoc(fsModule.doc(db, 'feedback_items', itemId));
     _feedbackAdminItems = _feedbackAdminItems.filter(function (x) { return x.id !== itemId; });
     _feedbackPublicLoadedAt = 0;
     _feedbackMyLoadedAt = 0;
