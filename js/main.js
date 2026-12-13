@@ -2299,6 +2299,7 @@ window.fishaoApp = {
   deleteOwnFeedbackItem: typeof deleteOwnFeedbackItem === 'function' ? deleteOwnFeedbackItem : function () {},
   setFeedbackAdminStatusFilter: typeof setFeedbackAdminStatusFilter === 'function' ? setFeedbackAdminStatusFilter : function () {},
   setFeedbackAdminTypeFilter: typeof setFeedbackAdminTypeFilter === 'function' ? setFeedbackAdminTypeFilter : function () {},
+  setFeedbackAdminPollFilter: typeof setFeedbackAdminPollFilter === 'function' ? setFeedbackAdminPollFilter : function () {},
   loadAdminFeedbackData: typeof loadAdminFeedbackData === 'function' ? loadAdminFeedbackData : function () {},
   saveAdminFeedbackUpdate: typeof saveAdminFeedbackUpdate === 'function' ? saveAdminFeedbackUpdate : function () {},
   deleteAdminFeedbackItem: typeof deleteAdminFeedbackItem === 'function' ? deleteAdminFeedbackItem : function () {},

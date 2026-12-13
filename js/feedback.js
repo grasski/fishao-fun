@@ -27,6 +27,7 @@ var _feedbackSubmitType = 'bug';
 var _feedbackSubmitFishId = null;
 var _feedbackAdminStatusFilter = 'new';
 var _feedbackAdminTypeFilter = 'all';
+var _feedbackAdminPollFilter = 'all';
 
 var _feedbackPublicItems = [];
 var _feedbackPublicLoadedAt = 0;
@@ -1242,40 +1243,58 @@ async function loadAdminFeedbackData(force) {
   }
 }
 
+function setFeedbackAdminPollFilter(rating) {
+  var next = String(rating || 'all');
+  _feedbackAdminPollFilter = (_feedbackAdminPollFilter === next) ? 'all' : next;
+  renderAdminPollSummary();
+}
+
 function renderAdminPollSummary() {
   var statsEl = document.getElementById('feedbackAdminPollStats');
   var commentsEl = document.getElementById('feedbackAdminPollComments');
   if (!statsEl) return;
 
   var love = 0, ok = 0, old = 0;
-  var comments = [];
   for (var i = 0; i < _feedbackPollEntries.length; i++) {
     var p = _feedbackPollEntries[i];
     if (p.rating === 'love') love++;
     else if (p.rating === 'ok') ok++;
     else if (p.rating === 'old') old++;
-    if (p.comment) comments.push(p);
   }
   var total = love + ok + old;
   var pct = function (n) { return total > 0 ? Math.round((n / total) * 100) + '%' : '0%'; };
 
   statsEl.innerHTML =
-    '<div class="feedback-poll-stat"><span>👍 ' + escapeHtml(t('fb_poll_love')) + '</span><strong>' + love + ' (' + pct(love) + ')</strong></div>' +
-    '<div class="feedback-poll-stat"><span>😐 ' + escapeHtml(t('fb_poll_ok')) + '</span><strong>' + ok + ' (' + pct(ok) + ')</strong></div>' +
-    '<div class="feedback-poll-stat"><span>👎 ' + escapeHtml(t('fb_poll_old')) + '</span><strong>' + old + ' (' + pct(old) + ')</strong></div>';
+    '<button type="button" class="feedback-poll-stat' + (_feedbackAdminPollFilter === 'love' ? ' active' : '') + '" onclick="window.fishaoApp.setFeedbackAdminPollFilter(\'love\')" aria-pressed="' + (_feedbackAdminPollFilter === 'love' ? 'true' : 'false') + '"><span>👍 ' + escapeHtml(t('fb_poll_love')) + '</span><strong>' + love + ' (' + pct(love) + ')</strong></button>' +
+    '<button type="button" class="feedback-poll-stat' + (_feedbackAdminPollFilter === 'ok' ? ' active' : '') + '" onclick="window.fishaoApp.setFeedbackAdminPollFilter(\'ok\')" aria-pressed="' + (_feedbackAdminPollFilter === 'ok' ? 'true' : 'false') + '"><span>😐 ' + escapeHtml(t('fb_poll_ok')) + '</span><strong>' + ok + ' (' + pct(ok) + ')</strong></button>' +
+    '<button type="button" class="feedback-poll-stat' + (_feedbackAdminPollFilter === 'old' ? ' active' : '') + '" onclick="window.fishaoApp.setFeedbackAdminPollFilter(\'old\')" aria-pressed="' + (_feedbackAdminPollFilter === 'old' ? 'true' : 'false') + '"><span>👎 ' + escapeHtml(t('fb_poll_old')) + '</span><strong>' + old + ' (' + pct(old) + ')</strong></button>';
 
   if (commentsEl) {
-    if (!comments.length) {
+    var visibleVoters = _feedbackPollEntries.filter(function (entry) {
+      if (_feedbackAdminPollFilter === 'all') return true;
+      return entry.rating === _feedbackAdminPollFilter;
+    });
+    if (!visibleVoters.length) {
       commentsEl.style.display = 'none';
       commentsEl.innerHTML = '';
     } else {
       commentsEl.style.display = 'flex';
       var iconMap = { love: '👍', ok: '😐', old: '👎' };
-      commentsEl.innerHTML = comments.slice(0, 30).map(function (c) {
+      var labelMap = { love: t('fb_poll_love'), ok: t('fb_poll_ok'), old: t('fb_poll_old') };
+      commentsEl.innerHTML = visibleVoters.slice(0, 100).map(function (c) {
+        var rKey = (c.rating === 'love' || c.rating === 'ok' || c.rating === 'old') ? c.rating : 'ok';
+        var dateStr = c.updatedAt ? formatFeedbackDate(c.updatedAt) : '';
+        var metaParts = [c.lang || '', c.viewport || '', dateStr].filter(Boolean).join(' • ');
+        var commentHtml = c.comment
+          ? '<div class="feedback-poll-comment-text">' + escapeHtml(c.comment) + '</div>'
+          : '';
         return '<div class="feedback-poll-comment-row">' +
-          '<strong>' + (iconMap[c.rating] || '') + ' ' + escapeHtml(c.displayName || 'Player') + '</strong> ' +
-          '<span style="color:var(--text-muted);">(' + escapeHtml(c.lang || '') + ' • ' + escapeHtml(c.viewport || '') + ')</span>: ' +
-          escapeHtml(c.comment) +
+          '<div class="feedback-poll-voter-head">' +
+            '<span class="feedback-poll-vote-tag is-' + rKey + '">' + (iconMap[rKey] || '') + ' ' + escapeHtml(labelMap[rKey] || rKey) + '</span>' +
+            '<strong>' + escapeHtml(c.displayName || 'Player') + '</strong>' +
+            (metaParts ? ('<span class="feedback-poll-voter-meta">' + escapeHtml(metaParts) + '</span>') : '') +
+          '</div>' +
+          commentHtml +
         '</div>';
       }).join('');
     }
