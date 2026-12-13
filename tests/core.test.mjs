@@ -2084,4 +2084,32 @@ test('Redesign poll modal banner displays saved rating summary and lets signed-i
   assert.equal(elements.feedbackModalPollEditor.style.display, 'none');
   assert.ok(elements.feedbackModalPollCurrentBadge.textContent.includes('👍'));
   assert.ok(elements.feedbackModalPollCurrentComment.textContent.includes('Teď už jsou barvy i font super!'));
+
+  // 5) Public Roadmap list never renders adminReply (visible only in author's "My Reports" tab)
+  const roadmapListEl = { innerHTML: '' };
+  const mineListEl = { innerHTML: '' };
+  ctx.document.getElementById = (id) => {
+    if (id === 'feedbackRoadmapList') return roadmapListEl;
+    if (id === 'feedbackMineList') return mineListEl;
+    return elements[id] || null;
+  };
+  const sampleItem = {
+    id: 'u42_2026-12-13_1',
+    type: 'idea',
+    status: 'approved',
+    isPublic: true,
+    title: 'Nový filtr',
+    description: 'Popis nápadu',
+    authorUid: 'u42',
+    authorName: 'RybářPetr',
+    voteCount: 3,
+    voterUids: ['u1', 'u2', 'u42'],
+    adminReply: 'Soukromá odpověď autorovi',
+  };
+  ctx._feedbackPublicItems = [sampleItem];
+  ctx._feedbackMyItems = [sampleItem];
+  ctx.renderPublicFeedbackList();
+  ctx.renderMyFeedbackList();
+  assert.equal(roadmapListEl.innerHTML.includes('Soukromá odpověď autorovi'), false, 'Public roadmap must not show adminReply');
+  assert.equal(mineListEl.innerHTML.includes('Soukromá odpověď autorovi'), true, 'Author My Reports tab must still show adminReply');
 });

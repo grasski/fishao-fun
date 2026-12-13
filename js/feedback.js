@@ -1000,9 +1000,6 @@ function renderPublicFeedbackList() {
     var canVote = ['approved', 'planned', 'in_progress'].indexOf(item.status) !== -1;
     var count = (typeof item.voteCount === 'number') ? item.voteCount : voters.length;
     var safeId = escapeHtml(item.id);
-    var replyHtml = item.adminReply
-      ? '<div class="feedback-admin-reply"><span class="feedback-admin-reply-label">' + escapeHtml(t('fb_admin_reply_label')) + '</span>' + escapeHtml(item.adminReply) + '</div>'
-      : '';
 
     return '<article class="feedback-card' + (item.status === 'done' ? ' is-done' : '') + '">' +
       '<div class="feedback-vote-col">' +
@@ -1021,7 +1018,6 @@ function renderPublicFeedbackList() {
           '<span class="feedback-card-title">' + escapeHtml(item.title || '') + '</span>' +
         '</div>' +
         '<div class="feedback-card-desc">' + escapeHtml(item.description || '') + '</div>' +
-        replyHtml +
         '<div class="feedback-card-meta">' +
           '<span>' + escapeHtml(item.authorName || 'Player') + '</span>' +
           (item.createdAt ? ('<span>• ' + escapeHtml(formatFeedbackDate(item.createdAt)) + '</span>') : '') +
