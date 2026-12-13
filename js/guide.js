@@ -1375,7 +1375,7 @@ function renderGuideCalculator(type, totals) {
   box.innerHTML =
     '<div class="guide-calc-header">' +
       '<div class="guide-calc-title-wrap">' +
-        '<h3 class="guide-calc-title">' + escapeHtml(t(type === 'tree' ? 'guide_calc_title_tree' : 'guide_calc_title_line')) + '</h3>' +
+        '<h2 class="guide-calc-title">' + escapeHtml(t(type === 'tree' ? 'guide_calc_title_tree' : 'guide_calc_title_line')) + '</h2>' +
         '<p class="guide-calc-desc">' + escapeHtml(t(type === 'tree' ? 'guide_calc_desc_tree' : 'guide_calc_desc_line')) + '</p>' +
       '</div>' +
       '<div class="guide-calc-controls">' +
@@ -3311,7 +3311,7 @@ function fitCanvasText(ctx, text, maxW) {
 }
 
 function drawCanvasPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, height, fontSpec) {
-  ctx.font = fontSpec || '700 11px Inter, "Segoe UI", system-ui, sans-serif';
+  ctx.font = fontSpec || '700 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
   var tw = ctx.measureText(text).width;
   var pw = tw + padX * 2;
   drawCanvasRoundRect(ctx, x, y, pw, height, 6);
@@ -3329,7 +3329,7 @@ function drawCanvasPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, 
 }
 
 function drawCanvasCoinText(ctx, x, y, text, textColor, fontSpec) {
-  ctx.font = fontSpec || '700 12.5px Inter, "Segoe UI", system-ui, sans-serif';
+  ctx.font = fontSpec || '700 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
   ctx.beginPath();
   ctx.arc(x + 5, y, 5, 0, Math.PI * 2);
   ctx.fillStyle = '#fbbf24';
@@ -3374,27 +3374,24 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
   var ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  var fontFamily = 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif';
+  var fontFamily = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
 
-  // Background
-  var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#0b1120');
-  bgGrad.addColorStop(1, '#0f172a');
-  ctx.fillStyle = bgGrad;
+  // Background (flat AB1 maritime canvas)
+  ctx.fillStyle = '#0f151f';
   ctx.fillRect(0, 0, W, H);
 
   // Top accent stripe
-  ctx.fillStyle = resolvedType === 'tree' ? '#10b981' : '#f59e0b';
-  ctx.fillRect(0, 0, W, 4);
+  ctx.fillStyle = resolvedType === 'tree' ? '#46b881' : '#dfa84c';
+  ctx.fillRect(0, 0, W, 3);
 
   // Header left: title & static full-table overview subtitle
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 22px ' + fontFamily;
+  ctx.fillStyle = '#eef1f5';
+  ctx.font = '700 22px ' + fontFamily;
   var titleStr = tr(resolvedType === 'tree' ? 'guide_banner_title_tree' : 'guide_banner_title_line');
   ctx.fillText(fitCanvasText(ctx, titleStr, 800), PAD, Y_HDR + 24);
 
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 12.5px ' + fontFamily;
   var subtitleStr = resolvedType === 'tree'
     ? (tr('guide_stat_max_level') + ': Lvl 20  •  ' +
@@ -3407,10 +3404,10 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
 
   // Header right: site branding + current date
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '800 13.5px ' + fontFamily;
+  ctx.fillStyle = '#45a0f0';
+  ctx.font = '700 13.5px ' + fontFamily;
   ctx.fillText('FISHAO Tracker • fishao-tracker.cz', W - PAD, Y_HDR + 22);
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 11.5px ' + fontFamily;
   var dateLabel = '';
   try { dateLabel = new Date().toLocaleDateString(locale); } catch (e) { }
@@ -3418,15 +3415,15 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
   ctx.textAlign = 'left';
 
   // Table Container
-  drawCanvasRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 12);
-  ctx.fillStyle = '#101726';
+  drawCanvasRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 10);
+  ctx.fillStyle = '#151d2a';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.save();
-  drawCanvasRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 12);
+  drawCanvasRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 10);
   ctx.clip();
 
   // Table Columns
@@ -3450,17 +3447,17 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
       ];
 
   // Table Header Bar
-  ctx.fillStyle = '#0c121e';
+  ctx.fillStyle = '#121925';
   ctx.fillRect(PAD, Y_TABLE, TABLE_W, TH_H);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
   ctx.beginPath();
   ctx.moveTo(PAD, Y_TABLE + TH_H);
   ctx.lineTo(PAD + TABLE_W, Y_TABLE + TH_H);
   ctx.stroke();
 
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '800 11px ' + fontFamily;
+  ctx.fillStyle = '#828e9e';
+  ctx.font = '700 11px ' + fontFamily;
   for (var hci = 0; hci < cols.length; hci++) {
     ctx.fillText(fitCanvasText(ctx, cols[hci].label.toUpperCase(), cols[hci].w - 16), cols[hci].x + 12, Y_TABLE + TH_H / 2 + 0.5);
   }
@@ -3634,7 +3631,7 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
   // Footer summary
   var footY = Y_TABLE + TABLE_H + 22;
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 11.5px ' + fontFamily;
   ctx.fillText(
     tr('guide_stat_total_cost') + ': ' + formatGuideInt(totals.totalPrice, lang) + ' FC  •  ' +
@@ -3643,7 +3640,7 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
     footY
   );
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = '#45a0f0';
   ctx.fillText('fishao-tracker.cz', W - PAD, footY);
   ctx.textAlign = 'left';
 
@@ -3902,7 +3899,6 @@ function renderGuideView(subType) {
     return;
   }
   if (subType === 'fossils') {
-    currentGuideSubTab = 'fossils';
     if (snapBtn) snapBtn.style.display = 'none';
     renderGuideFossilsBanner();
     renderGuideFossilsToolbar();

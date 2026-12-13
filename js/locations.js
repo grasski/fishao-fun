@@ -735,7 +735,7 @@ function renderLocationsView() {
             safeLocKey + '\', \'' + escapeHtml(a.areaKey) + '\', \'\', \'all\')">' +
             '<span>📍 ' + escapeHtml(a.label) + '</span>' +
             '<span class="loc-subarea-count">' + a.caught + '/' + a.total + '</span>' +
-          '</button>';
+            '</button>';
         }).join('') +
         '</div></div>';
     }
@@ -763,7 +763,7 @@ function renderLocationsView() {
             '<img src="/images/fish_' + f.id + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
             '<span class="loc-fish-chip-name">' + escapeHtml(fName) + '</span>' +
             '<span class="loc-fish-chip-stars">' + (f.rating || 1) + '★</span>' +
-          '</button>';
+            '</button>';
         }).join('') +
         (previewPool.length > 5 ? '<span class="loc-preview-more">+' + (previewPool.length - 5) + '</span>' : '') +
         '</div></div>';
@@ -821,12 +821,12 @@ function renderLocationsView() {
         'onerror="this.parentElement.classList.add(\'fallback-icon\');this.remove();">' +
         '<span class="loc-card-thumb-fallback" aria-hidden="true">' + loc.icon + '</span>' +
         lockOverlayHtml +
-      '</div>';
+        '</div>';
     } else {
       thumbHtml = '<div class="loc-card-thumb fallback-icon' + (isLocLocked ? ' is-locked' : '') + '">' +
         '<span class="loc-card-thumb-fallback" aria-hidden="true">' + loc.icon + '</span>' +
         lockOverlayHtml +
-      '</div>';
+        '</div>';
     }
 
     var unlockBadgeHtml = '';
@@ -863,40 +863,40 @@ function renderLocationsView() {
       sibiriBannerHtml =
         '<div class="loc-sibiri-status js-sibiri-loc-card ' + (sibSt.isThawed ? 'is-thawed' : 'is-frozen') + '"' +
         ' title="' + escapeHtml(typeof getSibiriTooltipText === 'function' ? getSibiriTooltipText(sibSt) : '') + '">' +
-          '<div class="loc-sibiri-left">' +
-            '<span class="loc-sibiri-icon" aria-hidden="true">' + (sibSt.isThawed ? '💧' : '❄️') + '</span>' +
-            '<span class="loc-sibiri-state">' + escapeHtml(sibStateText) + '</span>' +
-            '<span class="loc-sibiri-window">(' + escapeHtml(t('time_sibiri_hourly', { window: sibWin.label })) + ')</span>' +
-          '</div>' +
-          '<span class="loc-sibiri-countdown">' + escapeHtml(sibActionText) + '</span>' +
+        '<div class="loc-sibiri-left">' +
+        '<span class="loc-sibiri-icon" aria-hidden="true">' + (sibSt.isThawed ? '💧' : '❄️') + '</span>' +
+        '<span class="loc-sibiri-state">' + escapeHtml(sibStateText) + '</span>' +
+        '<span class="loc-sibiri-window">(' + escapeHtml(t('time_sibiri_hourly', { window: sibWin.label })) + ')</span>' +
+        '</div>' +
+        '<span class="loc-sibiri-countdown">' + escapeHtml(sibActionText) + '</span>' +
         '</div>';
     }
 
     return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
       '<div class="loc-card-header">' +
-        '<div class="loc-card-title-row">' +
-          thumbHtml +
-          '<div class="loc-card-titles">' +
-            '<h3 class="loc-card-name">' + safeLocName + '</h3>' +
-            '<span class="loc-category-badge cat-' + loc.category + '">' + badgeLabel + '</span>' +
-          '</div>' +
-        '</div>' +
-        headerRightHtml +
+      '<div class="loc-card-title-row">' +
+      thumbHtml +
+      '<div class="loc-card-titles">' +
+      '<h2 class="loc-card-name">' + safeLocName + '</h2>' +
+      '<span class="loc-category-badge cat-' + loc.category + '">' + badgeLabel + '</span>' +
+      '</div>' +
+      '</div>' +
+      headerRightHtml +
       '</div>' +
       '<div class="loc-progress-block">' +
-        '<div class="loc-progress-labels">' +
-          '<span>' + escapeHtml(t('loc_caught_label')) + ' <strong>' + loc.caughtCount + '</strong> / ' + loc.total + '</span>' +
-          '<span class="loc-progress-pct' + (loc.isComplete ? ' complete' : '') + '">' + loc.pct + '%</span>' +
-        '</div>' +
-        '<div class="caught-progress-track loc-progress-track">' +
-          '<div class="caught-progress-fill' + (loc.isComplete ? ' complete' : '') + '" style="width: ' + loc.pct + '%;"></div>' +
-        '</div>' +
+      '<div class="loc-progress-labels">' +
+      '<span>' + escapeHtml(t('loc_caught_label')) + ' <strong>' + loc.caughtCount + '</strong> / ' + loc.total + '</span>' +
+      '<span class="loc-progress-pct' + (loc.isComplete ? ' complete' : '') + '">' + loc.pct + '%</span>' +
+      '</div>' +
+      '<div class="caught-progress-track loc-progress-track">' +
+      '<div class="caught-progress-fill' + (loc.isComplete ? ' complete' : '') + '" style="width: ' + loc.pct + '%;"></div>' +
+      '</div>' +
       '</div>' +
       sibiriBannerHtml +
       areasHtml +
       previewHtml +
       '<div class="loc-card-actions">' + actionsHtml + '</div>' +
-    '</article>';
+      '</article>';
   }).join('');
 }
 
@@ -904,4 +904,4 @@ function renderLocationsView() {
  * Preloading 20+ large WebP previews eagerly hurts mobile bandwidth; location cards
  * already use native `<img loading="lazy">` and decode on demand when scrolled into view.
  */
-function preloadLocationImages() {}
+function preloadLocationImages() { }

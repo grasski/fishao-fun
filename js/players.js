@@ -1670,6 +1670,13 @@ async function toggleBackyardFish(fishId) {
   var fObj = (typeof getFishById === 'function') ? getFishById(fishId) : allFishes.find(function (x) { return x.id === fishId; });
   var fName = fObj ? (window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(fObj) : fObj.name) : ('#' + fishId);
 
+  if (typeof setProfileAutoSaveStatus === "function") {
+    var profOverlay = document.getElementById("profileModalOverlay");
+    if (profOverlay && profOverlay.classList.contains("active")) {
+      setProfileAutoSaveStatus("saved");
+    }
+  }
+
   if (isBred) {
     showToast(t('backyard_removed_toast', { name: fName }), "info");
   } else {
@@ -1736,9 +1743,11 @@ function renderModalBackyardOwners(fishId) {
   if (!box) return;
 
   var numericFishId = Number(fishId);
+  var byTabCount = document.getElementById("fishModalBackyardCountPill");
   // Only show this box for actual backyard-breedable fish
   if (!isFinite(numericFishId) || !isBackyardBreedable(numericFishId)) {
     box.style.display = "none";
+    if (byTabCount) byTabCount.style.display = "none";
     return;
   }
 
@@ -1815,6 +1824,11 @@ function renderBackyardOwnersFromList(owners, fishId) {
   if (!box) return;
 
   owners = Array.isArray(owners) ? owners.slice() : [];
+  var byTabCount = document.getElementById("fishModalBackyardCountPill");
+  if (byTabCount) {
+    byTabCount.textContent = String(owners.length);
+    byTabCount.style.display = "inline-flex";
+  }
 
   // Sort owners: me first, then friends, then alphabetical
   owners.sort(function (a, b) {
@@ -1971,6 +1985,8 @@ function renderBackyardProfilePicker() {
 
   var ids = Array.from(backyardFishIds).filter(isBackyardBreedable);
   if (countEl) countEl.innerText = t('profile_backyard_count_label', { count: ids.length }, ids.length + " / 83 ryb");
+  var tabBadge = document.getElementById("profileBackyardTabBadge");
+  if (tabBadge) tabBadge.textContent = ids.length + " / 83";
 
   if (ids.length === 0) {
     container.innerHTML = '<span style="font-size: 11.5px; color: var(--text-muted);">' +

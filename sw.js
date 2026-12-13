@@ -1,5 +1,5 @@
 const CACHE_IMAGES = 'fishao-images-v1';
-const CACHE_STATIC = 'fishao-static-v4';
+const CACHE_STATIC = 'fishao-static-v6';
 const IS_LOCAL_DEV = (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1');
 const MUTABLE_IMAGE_RE = /\/images\/(og-preview\.png|herb\.svg|ben\.webp)$/i;
 
@@ -89,6 +89,22 @@ self.addEventListener('fetch', (event) => {
     }
     event.respondWith(
       caches.open(CACHE_IMAGES).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Self-hosted WOFF2 fonts: Cache-First
+  if (url.pathname.includes('/assets/fonts/') && /\.woff2?$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_STATIC).then((cache) =>
         cache.match(req).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {

@@ -1050,8 +1050,8 @@ function renderClubMilestones() {
       };
       nextCard.innerHTML =
         '<div class="dash-card-header">' +
-        '<span class="dash-card-title" style="color: #fbbf24;">' + t('milestone_next_title') + '</span>' +
-        '<span class="dash-stat-badge" style="color: #fbbf24; border-color: rgba(245,158,11,0.3);">' + nextFish.points + ' ' + t('unit_pts') + '</span>' +
+        '<span class="dash-card-title" style="color: var(--state-gold-text);">' + t('milestone_next_title') + '</span>' +
+        '<span class="dash-stat-badge" style="color: var(--state-gold-text); border-color: var(--state-gold-border);">' + nextFish.points + ' ' + t('unit_pts') + '</span>' +
         '</div>' +
         '<div class="dash-card-body">' +
         '<div class="milestone-fish-row" style="margin-top: 4px;">' +
@@ -1061,11 +1061,11 @@ function renderClubMilestones() {
         '<div class="milestone-fish-info">' +
         '<div class="milestone-fish-name" style="font-size: 14px;">' + escapeHtml(nextFishName) + '</div>' +
         '<div class="milestone-fish-meta">' + escapeHtml(nextWater) + ' • ' + renderRatingBadge(nextFish.rating) + ' • ' + nextBaits + '</div>' +
-        '<div style="font-size: 11px; color: #f87171; font-weight: 700; margin-top: 2px;">' + escapeHtml(t('milestone_remaining_pts', { diff: minDiff })) + '</div>' +
+        '<div style="font-size: 11px; color: var(--state-danger-text); font-weight: 700; margin-top: 2px;">' + escapeHtml(t('milestone_remaining_pts', { diff: minDiff })) + '</div>' +
         '</div>' +
         '</div>' +
         '<div class="caught-progress-track" style="margin-top: 8px;" title="' + t('milestone_progress_title', { pct: targetPct.toFixed(0) }) + '">' +
-        '<div class="caught-progress-fill" style="width: ' + targetPct.toFixed(1) + '%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>' +
+        '<div class="caught-progress-fill" style="width: ' + targetPct.toFixed(1) + '%; background: var(--state-gold);"></div>' +
         '</div>' +
         '</div>';
     } else {
@@ -1078,11 +1078,11 @@ function renderClubMilestones() {
       nextCard.onkeydown = null;
       nextCard.innerHTML =
         '<div class="dash-card-header">' +
-        '<span class="dash-card-title" style="color: #34d399;">' + t('milestone_all_title') + '</span>' +
+        '<span class="dash-card-title" style="color: var(--state-ok-text);">' + t('milestone_all_title') + '</span>' +
         '</div>' +
         '<div class="dash-card-body" style="text-align: center; padding: 16px;">' +
         '<div style="font-size: 32px;">🏆</div>' +
-        '<div style="font-size: 14px; font-weight: 700; color: #fff; margin-top: 4px;">' + t('milestone_all_desc') + '</div>' +
+        '<div style="font-size: 14px; font-weight: 700; color: var(--text-main); margin-top: 4px;">' + t('milestone_all_desc') + '</div>' +
         '<div style="font-size: 12px; color: var(--text-muted);">' + t('milestone_all_congrats', { pts: currentClubPoints }) + '</div>' +
         '</div>';
     }

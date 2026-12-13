@@ -2,16 +2,7 @@
    FISHAO – Guide & Upgrades Styles (css/guide.css)
    =================================================================== */
 
-.sub-nav-tab.green.active {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(16, 185, 129, 0.08));
-  color: #34d399;
-  border-color: #10b981;
-  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.18);
-}
-.sub-nav-tab.green.active .tab-pill {
-  background: rgba(16, 185, 129, 0.35);
-  color: #d1fae5;
-}
+/* Sub-nav active colors are unified in css/nav.css */
 
 #sectionGuide,
 #bannerGuide {
@@ -32,7 +23,7 @@
 .guide-calc-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   padding: 16px 18px;
   margin-bottom: 16px;
   width: 100%;
@@ -41,7 +32,6 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
 }
 
 .guide-calc-header {
@@ -60,9 +50,10 @@
 
 .guide-calc-title {
   margin: 0 0 4px 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: #f8fafc;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
 }
 
 .guide-calc-desc {
@@ -135,18 +126,21 @@
   color: #34d399;
 }
 
-/* Metric Summary Grid */
+/* Metric Summary Strip (flat divided columns inside guide-calc-card) */
 .guide-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .guide-stat-card {
-  background: rgba(12, 18, 30, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--border);
+  border-radius: 0;
+  padding: 2px 12px;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
@@ -156,31 +150,27 @@
 }
 
 .guide-stat-card.accent-fc {
-  border-color: rgba(245, 158, 11, 0.35);
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), rgba(12, 18, 30, 0.85));
+  border-left-color: var(--state-gold);
 }
 
 .guide-stat-card.accent-time {
-  border-color: rgba(148, 163, 184, 0.25);
+  border-left-color: var(--border-strong);
 }
 
 .guide-stat-card.accent-fb {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(12, 18, 30, 0.85));
+  border-left-color: var(--state-ok);
 }
 
 .guide-stat-card.accent-roi {
-  border-color: rgba(56, 189, 248, 0.4);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.1), rgba(12, 18, 30, 0.85));
+  border-left-color: var(--accent);
 }
 
 .guide-stat-card.accent-line {
-  border-color: rgba(56, 189, 248, 0.35);
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), rgba(12, 18, 30, 0.85));
+  border-left-color: var(--accent);
 }
 
 .guide-stat-card.accent-colors {
-  border-color: rgba(168, 85, 247, 0.32);
+  border-left-color: var(--purple);
 }
 
 .guide-stat-label {
@@ -188,20 +178,22 @@
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.35px;
+  letter-spacing: 0.04em;
 }
 
 .guide-stat-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 18px;
-  font-weight: 800;
-  color: #f8fafc;
+  font-weight: 700;
+  color: var(--text-main);
   line-height: 1.25;
 }
 
 .guide-stat-sub {
-  font-size: 11.5px;
-  color: #cbd5e1;
-  line-height: 1.35;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
 .guide-stat-colors {
@@ -220,25 +212,17 @@
 }
 
 .guide-table-card table tbody tr.guide-row-current td {
-  background: rgba(16, 185, 129, 0.12);
-  border-bottom-color: rgba(16, 185, 129, 0.25);
-}
-
-.guide-table-card table tbody tr.guide-row-current td:first-child {
-  box-shadow: inset 3px 0 0 #10b981;
+  background: rgba(70, 184, 129, 0.1);
+  border-bottom-color: var(--state-ok-border);
 }
 
 .guide-table-card table tbody tr.guide-row-in-range td {
-  background: rgba(245, 158, 11, 0.09);
-  border-bottom-color: rgba(245, 158, 11, 0.2);
-}
-
-.guide-table-card table tbody tr.guide-row-in-range td:first-child {
-  box-shadow: inset 3px 0 0 #f59e0b;
+  background: rgba(223, 168, 76, 0.08);
+  border-bottom-color: var(--state-gold-border);
 }
 
 .guide-table-card table tbody tr.guide-row-target td {
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(223, 168, 76, 0.15);
 }
 
 .guide-lvl-cell {
@@ -249,17 +233,19 @@
 }
 
 .guide-lvl-cell strong {
-  color: #f8fafc;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 13.5px;
 }
 
 .guide-lvl-tag {
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   padding: 2px 6px;
   border-radius: 999px;
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.03em;
 }
 
 .guide-lvl-tag.current {
@@ -321,11 +307,12 @@
   margin-left: 5px;
   padding: 1px 6px;
   border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
+  border: 1px solid var(--state-ok-border);
 }
 
 .guide-line-len {
@@ -349,26 +336,26 @@
 }
 
 .guide-sub-meta {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 11.5px;
+  color: var(--text-secondary);
   margin-top: 2px;
 }
 
 .guide-roi-primary {
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--accent-bright);
   white-space: nowrap;
 }
 
 .guide-roi-harvests {
-  color: #cbd5e1;
+  color: var(--text-secondary);
   font-weight: 600;
   font-size: 11.5px;
 }
 
 .guide-roi-sub {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 11.5px;
+  color: var(--text-secondary);
   margin-top: 2px;
 }
 
@@ -420,22 +407,22 @@
   color: #6ee7b7;
 }
 .line-color-chip.color-green .line-color-dot {
-  background: #10b981;
+  background: var(--state-ok);
 }
 .line-color-chip.color-grey {
-  border-color: rgba(148, 163, 184, 0.35);
-  color: #cbd5e1;
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
 }
 .line-color-chip.color-grey .line-color-dot {
-  background: #94a3b8;
+  background: var(--text-muted);
 }
 .line-color-chip.color-golden {
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.12);
+  border-color: var(--state-gold-border);
+  color: var(--state-gold-text);
+  background: var(--state-gold-bg);
 }
 .line-color-chip.color-golden .line-color-dot {
-  background: linear-gradient(135deg, #fde047, #d97706);
+  background: var(--state-gold);
 }
 
 /* Responsive adjustments */
@@ -575,17 +562,15 @@
 }
 
 .shop-img-box.is-energy {
-  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.34), rgba(14, 116, 144, 0.16) 72%, rgba(12, 18, 30, 0.85));
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.25);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .shop-energy-svg {
   width: 38px;
   height: 38px;
-  color: #38bdf8;
-  fill: #38bdf8;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 12px rgba(14, 165, 233, 0.65));
+  color: var(--accent-bright);
+  fill: var(--accent-bright);
   display: block;
 }
 
@@ -597,9 +582,8 @@
 .shop-cat-energy-svg {
   width: 15px;
   height: 15px;
-  color: #38bdf8;
-  fill: #38bdf8;
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.85));
+  color: var(--accent-bright);
+  fill: var(--accent-bright);
   vertical-align: -2px;
   flex-shrink: 0;
 }
@@ -647,11 +631,11 @@
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  background: rgba(168, 85, 247, 0.16);
-  color: #d8b4fe;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  background: rgba(155, 143, 224, 0.16);
+  color: #d7cff8;
+  border: 1px solid rgba(155, 143, 224, 0.35);
 }
 
 .shop-fb-badge {
@@ -755,36 +739,31 @@
   gap: 4px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  background: rgba(245, 158, 11, 0.18);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--state-gold-bg);
+  color: var(--state-gold-text);
+  border: 1px solid var(--state-gold-border);
   white-space: nowrap;
 }
 
 .guide-table-card table tbody tr.shop-row-golden td {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(251, 191, 36, 0.08));
-  border-top: 1px solid rgba(251, 191, 36, 0.35);
-  border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(223, 168, 76, 0.1);
+  border-top: 1px solid var(--state-gold-border);
+  border-bottom: 1px solid var(--state-gold-border);
 }
 
 .guide-table-card table tbody tr.shop-row-golden:hover td {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.26), rgba(251, 191, 36, 0.14)) !important;
-}
-
-.guide-table-card table tbody tr.shop-row-golden td:first-child {
-  box-shadow: inset 4px 0 0 #fbbf24;
+  background: rgba(223, 168, 76, 0.16) !important;
 }
 
 .guide-table-card table tbody tr.shop-row-golden .shop-item-title {
-  color: #fde047;
+  color: var(--state-gold-text);
 }
 
 .guide-table-card table tbody tr.shop-row-golden .shop-img-box {
-  border-color: rgba(251, 191, 36, 0.55);
-  background: rgba(245, 158, 11, 0.14);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+  border-color: var(--state-gold-border);
+  background: var(--state-gold-bg);
 }
 
 /* Shop Item Detail Modal */
@@ -796,19 +775,19 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #0c121e;
+  background: var(--bg-void);
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   border: 1px solid var(--border);
 }
 
 .shop-detail-hero.is-golden {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(12, 18, 30, 0.92));
-  border-color: rgba(251, 191, 36, 0.45);
+  background: var(--bg-void);
+  border-color: var(--state-gold-border);
 }
 
 .shop-detail-hero.is-golden .shop-item-title {
-  color: #fde047;
+  color: var(--state-gold-text);
 }
 
 .shop-detail-hero .shop-img-box {
@@ -983,9 +962,9 @@
 }
 
 .guide-snapshot-preview-wrap {
-  background: #070b14;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
   padding: 10px;
   max-height: 64vh;
   overflow: auto;
@@ -1353,39 +1332,36 @@
    DECORATIONS & FOSSILS TRACKER (Signed-in collection tracking)
    =================================================================== */
 
-.sub-nav-tab.amber.active {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.09));
-  color: #fcd34d;
-  border-color: #f59e0b;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
-}
+/* Fossils sub-nav active state unified in css/nav.css */
 
 .guide-table-card table tbody tr.dec-row-owned td {
-  background: rgba(16, 185, 129, 0.07);
-}
-
-.guide-table-card table tbody tr.dec-row-owned td:first-child {
-  box-shadow: inset 3px 0 0 rgba(16, 185, 129, 0.7);
+  background: rgba(70, 184, 129, 0.08);
 }
 
 .dec-cost-fb {
-  color: #34d399;
-  font-weight: 800;
+  color: var(--state-ok-text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .dec-cost-fc {
-  color: #fbbf24;
-  font-weight: 800;
+  color: var(--state-gold-text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .dec-tracker-stats {
   margin-bottom: 12px;
+  border-top: none;
+  padding-top: 0;
 }
 
 .dec-collection-summary-card {
-  background: rgba(12, 18, 30, 0.82);
-  border: 1px solid rgba(168, 85, 247, 0.32);
-  border-radius: 12px;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
   padding: 12px 14px;
   margin-bottom: 12px;
   display: flex;
@@ -1394,8 +1370,8 @@
 }
 
 .dec-collection-summary-card.is-complete {
-  border-color: rgba(16, 185, 129, 0.48);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(12, 18, 30, 0.85));
+  border-color: var(--state-ok-border);
+  background: var(--bg-void);
 }
 
 .dec-collection-summary-top {
@@ -1487,25 +1463,27 @@
 .dec-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #10b981, #34d399);
+  background: var(--state-ok);
   transition: width 0.2s ease;
 }
 
 .dec-progress-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
 /* Fossils Tracker Table */
 .fossil-fish-name {
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-main);
 }
 
 .fossil-row:hover .fossil-fish-name {
-  color: #38bdf8;
+  color: var(--accent-bright);
 }
 
 .fossil-caught-chip {
@@ -1514,11 +1492,11 @@
   margin-left: 8px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
+  border: 1px solid var(--state-ok-border);
 }
 
 .fossil-tracker-pieces {

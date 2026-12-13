@@ -16,7 +16,7 @@
 .dash-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -31,11 +31,11 @@
 }
 
 .dash-card-title {
-  font-size: 13px;
-  font-weight: 800;
-  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
 }
 
 /* Integrated Club Card Header */
@@ -45,34 +45,38 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 12px 18px;
-  background: rgba(255, 255, 255, 0.02);
+  padding: 12px 16px;
+  margin: -16px -16px 4px -16px;
+  background: var(--bg-void);
   border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 .club-header-info-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 .club-header-title {
   font-size: 16px;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: 0.3px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
 }
 .club-chip-members {
-  background: rgba(139, 92, 246, 0.15) !important;
-  border: 1px solid rgba(139, 92, 246, 0.35) !important;
-  color: #c084fc !important;
-  font-size: 12.5px;
+  background: var(--accent-soft) !important;
+  border: 1px solid var(--accent-border) !important;
+  color: var(--accent-bright) !important;
+  font-size: 12px;
   font-weight: 600;
 }
 .club-chip-points {
-  background: rgba(245, 158, 11, 0.12) !important;
-  border: 1px solid rgba(245, 158, 11, 0.3) !important;
-  color: #fbbf24 !important;
-  font-size: 12.5px;
+  background: var(--state-gold-bg) !important;
+  border: 1px solid var(--state-gold-border) !important;
+  color: var(--state-gold-text) !important;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   font-weight: 600;
 }
 .club-header-actions-wrap {
@@ -83,16 +87,16 @@
 }
 
 .manage-card.purple-card {
-  border-top: 3px solid var(--purple);
-  background: linear-gradient(180deg, rgba(139, 92, 246, 0.08) 0%, var(--surface) 100%);
+  border-color: var(--border);
+  background: var(--surface);
 }
 .manage-card.gold-card {
-  border-top: 3px solid var(--gold);
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--surface) 100%);
+  border-color: var(--state-gold-border);
+  background: var(--surface);
 }
 .manage-card.green-card {
-  border-top: 3px solid var(--emerald);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--surface) 100%);
+  border-color: var(--state-ok-border);
+  background: var(--surface);
 }
 
 .dash-input-grid {
@@ -117,16 +121,22 @@
 .dash-input {
   background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  color: #fff;
+  border-radius: var(--radius-md);
+  color: var(--text-main);
   padding: 7px 10px;
   font-size: 13px;
   font-weight: 600;
   outline: none;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.dash-input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
-.dash-input.points { font-weight: 800; color: #818cf8; text-align: center; }
+.dash-input:focus { border-color: var(--border-focus); }
+.dash-input.points {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent-bright);
+  text-align: center;
+}
 
 .manage-quick-pts {
   margin-top: 8px;
@@ -200,8 +210,8 @@
   transition: all 0.2s;
 }
 .club-search-item:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(139, 92, 246, 0.3);
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
 }
 .club-item-name {
   font-weight: 700;
@@ -218,13 +228,14 @@
 
 /* DANGER BUTTON VARIANT */
 .pill-btn.danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--state-danger-bg);
+  color: var(--state-danger-text);
+  border-color: var(--state-danger-border);
 }
 .pill-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.3);
-  border-color: #ef4444;
+  background: rgba(224, 108, 117, 0.26);
+  border-color: var(--state-danger);
+  color: #ffffff;
 }
 
 /* SPECIAL FISHES PANEL */
@@ -263,23 +274,23 @@
   gap: 10px;
 }
 .special-fish-card {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-void);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  transition: all 0.2s;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .special-fish-card:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
 }
 .special-fish-card.unlocked {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
-  border-color: rgba(16, 185, 129, 0.35);
+  background: var(--surface-raised);
+  border-color: var(--state-ok-border);
 }
 .special-fish-left {
   display: flex;
@@ -379,35 +390,34 @@
 .milestone-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  transition: all 0.2s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
   position: relative;
 }
 .milestone-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
 }
 #nextMilestoneCard.clickable-card {
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.16s ease, background 0.16s ease;
 }
 #nextMilestoneCard.clickable-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 158, 11, 0.55);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  border-color: var(--state-gold);
+  background: var(--surface-raised);
 }
 .milestone-card.unlocked {
-  border-color: rgba(16, 185, 129, 0.4);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.07) 0%, #101726 100%);
+  border-color: var(--state-ok-border);
+  background: var(--surface);
 }
 .milestone-card.locked {
-  opacity: 0.8;
-  border-color: rgba(239, 68, 68, 0.25);
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.04) 0%, #0d1321 100%);
+  opacity: 0.86;
+  border-color: var(--border);
+  background: var(--bg-void);
 }
 
 .milestone-card-top {
@@ -427,33 +437,36 @@
   gap: 4px;
 }
 .milestone-status.unlocked {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
+  border: 1px solid var(--state-ok-border);
 }
 .milestone-status.locked {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--state-danger-bg);
+  color: var(--state-danger-text);
+  border: 1px solid var(--state-danger-border);
 }
 .milestone-status.fc {
-  background: rgba(168, 85, 247, 0.2);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(155, 143, 224, 0.16);
+  color: #d7cff8;
+  border: 1px solid rgba(155, 143, 224, 0.35);
 }
 .milestone-status.monster {
-  background: rgba(234, 179, 8, 0.2);
-  color: #facc15;
-  border: 1px solid rgba(234, 179, 8, 0.3);
+  background: var(--state-gold-bg);
+  color: var(--state-gold-text);
+  border: 1px solid var(--state-gold-border);
 }
 
 .milestone-cost-badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
-  font-weight: 800;
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.15);
-  padding: 2px 6px;
-  border-radius: 6px;
+  font-weight: 700;
+  color: var(--state-gold-text);
+  background: var(--state-gold-bg);
+  border: 1px solid var(--state-gold-border);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
 }
 
 .milestone-fish-row {
@@ -539,8 +552,8 @@
   background: rgba(255,255,255,0.1);
 }
 .btn-caught-milestone.caught {
-  background: rgba(16, 185, 129, 0.2);
-  border-color: #10b981;
-  color: #34d399;
+  background: var(--state-ok-bg);
+  border-color: var(--state-ok-border);
+  color: var(--state-ok-text);
 }
 

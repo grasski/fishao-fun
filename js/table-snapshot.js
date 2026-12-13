@@ -599,7 +599,7 @@ async function renderFishTableSnapshotCanvas(st) {
   var Y_TABLE = Y_HDR + HDR_H + 8;
   var TH_H = 44;
   var FOOT_H = 42;
-  var fontFamily = 'Inter, "Segoe UI", system-ui, -apple-system, sans-serif';
+  var fontFamily = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
   var priceMode = (typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known';
   var isEstPriceMode = (priceMode === 'estimated');
   var isMarketSunday = (typeof isMarketClosedToday === 'function') ? isMarketClosedToday() : false;
@@ -709,17 +709,14 @@ async function renderFishTableSnapshotCanvas(st) {
   var ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  // Background gradient
-  var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#090f1d');
-  bgGrad.addColorStop(1, '#0f172a');
-  ctx.fillStyle = bgGrad;
+  // Background (flat AB1 maritime canvas)
+  ctx.fillStyle = '#0f151f';
   ctx.fillRect(0, 0, W, H);
 
   // Top accent stripe
-  var accentColor = view === 'market' ? '#10b981' : (isClub ? '#f59e0b' : (view === 'lucky_raft' ? '#14b8a6' : '#38bdf8'));
+  var accentColor = view === 'market' ? '#46b881' : (isClub ? '#dfa84c' : (view === 'lucky_raft' ? '#38b2ac' : '#45a0f0'));
   ctx.fillStyle = accentColor;
-  ctx.fillRect(0, 0, W, 4);
+  ctx.fillRect(0, 0, W, 3);
 
   // Header left: view title + highlighted fish pill / subtitle
   var titleStr;
@@ -732,8 +729,8 @@ async function renderFishTableSnapshotCanvas(st) {
     titleStr = tr(titleKey);
   }
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 22px ' + fontFamily;
+  ctx.fillStyle = '#eef1f5';
+  ctx.font = '700 22px ' + fontFamily;
   ctx.fillText(titleStr, PAD, Y_HDR + 25);
 
   // Subtitle: row range + filter summary
@@ -746,16 +743,16 @@ async function renderFishTableSnapshotCanvas(st) {
   var filterStr = buildLocalizedFilterSummary(st.filterSummary, view, lang);
   var subLine = filterStr ? (rangeStr + '  •  ' + filterStr) : rangeStr;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 12.5px ' + fontFamily;
   ctx.fillText(tsFitText(ctx, subLine, W - PAD * 2 - 270), PAD, Y_HDR + 49);
 
   // Header right: site branding + date + TZ
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '800 13.5px ' + fontFamily;
+  ctx.fillStyle = '#45a0f0';
+  ctx.font = '700 13.5px ' + fontFamily;
   ctx.fillText('FISHAO Tracker • fishao-tracker.cz', W - PAD, Y_HDR + 23);
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 11.5px ' + fontFamily;
   var dateLabel = '';
   try { dateLabel = new Date().toLocaleDateString(locale); } catch (e) { }
@@ -768,36 +765,36 @@ async function renderFishTableSnapshotCanvas(st) {
   ctx.textAlign = 'left';
 
   // Table Container
-  tsRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 12);
-  ctx.fillStyle = '#0f1624';
+  tsRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 10);
+  ctx.fillStyle = '#151d2a';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
   ctx.save();
-  tsRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 12);
+  tsRoundRect(ctx, PAD, Y_TABLE, TABLE_W, TABLE_H, 10);
   ctx.clip();
 
   // Table Header Bar
-  ctx.fillStyle = '#0c121e';
+  ctx.fillStyle = '#121925';
   ctx.fillRect(PAD, Y_TABLE, TABLE_W, TH_H);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(PAD, Y_TABLE + TH_H);
   ctx.lineTo(PAD + TABLE_W, Y_TABLE + TH_H);
   ctx.stroke();
 
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '800 10.5px ' + fontFamily;
+  ctx.fillStyle = '#828e9e';
+  ctx.font = '700 10.5px ' + fontFamily;
   for (var hci = 0; hci < cols.length; hci++) {
     var hc = cols[hci];
     if (hc.key === 'price') {
       var priceHeaderRaw = String(hc.label || '').toUpperCase() + (isMarketSunday ? ' 🔒' : '');
-      ctx.font = '800 10px ' + fontFamily;
-      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 10px ' + fontFamily;
+      ctx.fillStyle = '#828e9e';
       ctx.textAlign = 'left';
       ctx.fillText(tsFitText(ctx, priceHeaderRaw, hc.w - 14), hc.x + 10, Y_TABLE + 13);
 
@@ -807,16 +804,16 @@ async function renderFishTableSnapshotCanvas(st) {
         hc.x + 10,
         Y_TABLE + 22,
         tsFitText(ctx, modeBadgeText, hc.w - 26),
-        isEstPriceMode ? 'rgba(251, 191, 36, 0.14)' : 'rgba(56, 189, 248, 0.14)',
-        isEstPriceMode ? 'rgba(251, 191, 36, 0.45)' : 'rgba(56, 189, 248, 0.36)',
-        isEstPriceMode ? '#fcd34d' : '#7dd3fc',
+        isEstPriceMode ? 'rgba(223, 168, 76, 0.14)' : 'rgba(69, 160, 240, 0.14)',
+        isEstPriceMode ? 'rgba(223, 168, 76, 0.36)' : 'rgba(69, 160, 240, 0.38)',
+        isEstPriceMode ? '#f0c97e' : '#80c2fa',
         6,
         16,
         '700 9.5px ' + fontFamily,
         4
       );
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '800 10.5px ' + fontFamily;
+      ctx.fillStyle = '#828e9e';
+      ctx.font = '700 10.5px ' + fontFamily;
       continue;
     }
     var hText = tsFitText(ctx, String(hc.label || '').toUpperCase(), hc.w - 14);
@@ -849,19 +846,15 @@ async function renderFishTableSnapshotCanvas(st) {
     var isHl = r.isHighlighted;
     var isDimmed = hasHighlights && !isHl && preparedRows.length > 1;
 
-    // Row background
+    // Row background (flat AB1)
     if (isHl) {
-      var hlGrad = ctx.createLinearGradient(PAD, ry, PAD + TABLE_W, ry);
-      hlGrad.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
-      hlGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.14)');
-      hlGrad.addColorStop(1, 'rgba(245, 158, 11, 0.10)');
-      ctx.fillStyle = hlGrad;
+      ctx.fillStyle = 'rgba(223, 168, 76, 0.14)';
       ctx.fillRect(PAD, ry, TABLE_W, rh);
     } else if (ri % 2 === 1) {
-      ctx.fillStyle = '#111a2c';
+      ctx.fillStyle = '#182130';
       ctx.fillRect(PAD, ry, TABLE_W, rh);
     } else {
-      ctx.fillStyle = '#0f1624';
+      ctx.fillStyle = '#151d2a';
       ctx.fillRect(PAD, ry, TABLE_W, rh);
     }
 
@@ -1067,9 +1060,9 @@ async function renderFishTableSnapshotCanvas(st) {
         for (var lj = 0; lj < r.locLines[li].length; lj++) {
           var lChip = r.locLines[li][lj];
           if (lChip.isArea) {
-            tsDrawPill(ctx, lx, ly, lChip.text, 'rgba(56, 189, 248, 0.12)', 'rgba(56, 189, 248, 0.34)', '#7dd3fc', 7, 21, '600 11px ' + fontFamily, 5);
+            tsDrawPill(ctx, lx, ly, lChip.text, 'rgba(69, 160, 240, 0.14)', 'rgba(69, 160, 240, 0.38)', '#80c2fa', 7, 21, '600 11px ' + fontFamily, 5);
           } else {
-            tsDrawPill(ctx, lx, ly, lChip.text, '#0c1322', 'rgba(255, 255, 255, 0.14)', '#cbd5e1', 7, 21, '600 11px ' + fontFamily, 5);
+            tsDrawPill(ctx, lx, ly, lChip.text, '#0c111a', 'rgba(255, 255, 255, 0.11)', '#b6c0ce', 7, 21, '600 11px ' + fontFamily, 5);
           }
           lx += lChip.width + 4;
         }
@@ -1089,16 +1082,13 @@ async function renderFishTableSnapshotCanvas(st) {
         var bh = 23;
         tsRoundRect(ctx, bx, by, bw, bh, 5);
         if (bItem.isBest) {
-          var bGrad = ctx.createLinearGradient(bx, by, bx + bw, by);
-          bGrad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
-          bGrad.addColorStop(1, 'rgba(20, 184, 166, 0.14)');
-          ctx.fillStyle = bGrad;
+          ctx.fillStyle = 'rgba(70, 184, 129, 0.18)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+          ctx.strokeStyle = 'rgba(70, 184, 129, 0.52)';
         } else {
-          ctx.fillStyle = '#151e30';
+          ctx.fillStyle = '#1d2738';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
         }
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -1269,13 +1259,13 @@ async function renderFishTableSnapshotCanvas(st) {
   // Footer
   var footY = Y_TABLE + TABLE_H + 22;
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#828e9e';
   ctx.font = '600 11.5px ' + fontFamily;
   ctx.fillText(tsFitText(ctx, rangeStr, W - PAD * 2 - 260), PAD, footY);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = '800 12.5px ' + fontFamily;
+  ctx.fillStyle = '#45a0f0';
+  ctx.font = '700 12.5px ' + fontFamily;
   ctx.fillText('https://fishao-tracker.cz/', W - PAD, footY);
   ctx.textAlign = 'left';
 

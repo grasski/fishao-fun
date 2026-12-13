@@ -226,7 +226,8 @@ function updateToolsNavBadge(state) {
       pill.textContent = '';
     } else {
       pill.style.display = '';
-      pill.textContent = st.signedIn ? (st.metCount + '/' + st.totalCount + ' 🔒') : '🔒';
+      var lockSvg = '<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lock"/></svg>';
+      pill.innerHTML = st.signedIn ? (st.metCount + '/' + st.totalCount + ' ' + lockSvg) : lockSvg;
     }
   });
 }
@@ -770,18 +771,17 @@ function computeProfitRanking(opts) {
 // -------------------------------------------------------------
 
 function renderToolsBanner(subTab, state) {
-  var titleKey = subTab === 'profit' ? 'tools_profit_title' : 'tools_planner_title';
+  if (subTab !== 'profit') return '';
+  var titleKey = 'tools_profit_title';
   var chips = '';
   if (state.hasAccess) {
-    if (subTab === 'profit') {
-      var isSunday = new Date().getUTCDay() === 0;
-      if (isSunday) {
-        chips += '<span class="stat-chip tools-locked-chip">⚠️ ' + escapeHtml(t('tools_profit_banner_sunday', { days: TOOLS_PRICE_WINDOW_DAYS })) + '</span>';
-      } else if (toolsProfitPriceMode === 'median') {
-        chips += '<span class="stat-chip tools-source-chip">📊 ' + escapeHtml(t('tools_profit_banner_median', { days: TOOLS_PRICE_WINDOW_DAYS })) + '</span>';
-      } else {
-        chips += '<span class="stat-chip tools-source-chip">📅 ' + escapeHtml(t('tools_profit_banner_today')) + '</span>';
-      }
+    var isSunday = new Date().getUTCDay() === 0;
+    if (isSunday) {
+      chips += '<span class="stat-chip tools-locked-chip">⚠️ ' + escapeHtml(t('tools_profit_banner_sunday', { days: TOOLS_PRICE_WINDOW_DAYS })) + '</span>';
+    } else if (toolsProfitPriceMode === 'median') {
+      chips += '<span class="stat-chip tools-source-chip">📊 ' + escapeHtml(t('tools_profit_banner_median', { days: TOOLS_PRICE_WINDOW_DAYS })) + '</span>';
+    } else {
+      chips += '<span class="stat-chip tools-source-chip">📅 ' + escapeHtml(t('tools_profit_banner_today')) + '</span>';
     }
   } else {
     chips = '<span class="stat-chip tools-locked-chip">🔒 ' + escapeHtml(t('tools_access_locked_chip', { met: state.metCount, total: state.totalCount })) + '</span>';

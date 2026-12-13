@@ -6,23 +6,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  padding: 0 4px;
+  margin-bottom: 8px;
+  padding: 0 2px;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .counter-text {
-  font-weight: 800;
-  color: #fff;
+  font-weight: 600;
+  color: var(--text-main);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .active-filter-tags {
-  margin-left: 8px;
-  color: #38bdf8;
+  margin-left: 6px;
+  color: var(--accent-bright);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .counter-hint {
@@ -31,15 +32,14 @@
 }
 
 /* ===================================================================
-   6. TABLE STYLING (High Contrast, Legible, Crisp)
+   6. TABLE STYLING (Calm Maritime Atlas – Crisp, Tabular, Scannable)
    =================================================================== */
 
 .table-container {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   overflow-x: auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 table {
@@ -50,113 +50,121 @@ table {
 }
 
 th {
-  background: #0c121e;
-  color: #94a3b8;
-  font-weight: 700;
+  background: var(--bg-void);
+  color: var(--text-muted);
+  font-weight: 600;
   text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  padding: 12px 14px;
-  border-bottom: 2px solid var(--border);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
   user-select: none;
 }
 
 td {
-  padding: 9px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
 }
 
 tbody tr {
   cursor: pointer;
   transition: background 0.12s ease;
-  background: #0f1624;
+  background: var(--surface);
   content-visibility: auto;
-  contain-intrinsic-size: auto 70px;
+  contain-intrinsic-size: auto 62px;
 }
 
 tbody tr:nth-child(even) {
-  background: #111a2c;
+  background: #1a1f27;
 }
 
 tbody tr:hover td {
-  background: #1a2740 !important;
+  background: var(--surface-hover) !important;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
 }
 
 /* Locked fish row */
 tr.row-locked {
-  opacity: 0.42;
-  filter: grayscale(0.5);
+  opacity: 0.45;
+  filter: grayscale(0.45);
 }
 
 tr.row-locked:hover {
-  opacity: 0.85;
+  opacity: 0.88;
   filter: grayscale(0);
 }
 
-/* Caught fish row */
+/* Caught & shiny fish rows – clean full-row subtle tint (no side-tab stripe) */
 tr.row-caught {
-  border-left: 3px solid #10b981;
+  background: rgba(72, 187, 138, 0.045);
 }
 
-/* Shiny caught fish row */
+tr.row-caught:nth-child(even) {
+  background: rgba(72, 187, 138, 0.065);
+}
+
 tr.row-shiny {
-  border-left: 3px solid #fbbf24;
+  background: rgba(216, 168, 82, 0.055);
+}
+
+tr.row-shiny:nth-child(even) {
+  background: rgba(216, 168, 82, 0.075);
 }
 
 /* Caught toggle button */
 .caught-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: transparent;
-  border: 2px dashed #4b5563;
+  border: 1.5px dashed rgba(186, 212, 226, 0.28);
   color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
   padding: 0;
   line-height: 1;
 }
 
 .caught-btn:hover {
-  border-color: #10b981;
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--state-ok);
+  color: var(--state-ok-text);
+  background: var(--state-ok-bg);
 }
 
 .caught-btn.caught {
-  background: #059669;
-  border: 2px solid #10b981;
-  color: #fff;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+  background: var(--state-ok-bg);
+  border: 1.5px solid var(--state-ok);
+  color: var(--state-ok-text);
 }
 
 .caught-btn.shiny {
-  background: #d97706;
-  border: 2px solid #fbbf24;
-  color: #fff;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+  background: var(--state-gold-bg);
+  border: 1.5px solid var(--state-gold);
+  color: var(--state-gold-text);
 }
 
 .caught-btn.shiny:hover {
-  border-color: #fcd34d;
-  color: #fff;
-  background: #b45309;
+  border-color: var(--state-gold-text);
+  background: rgba(216, 168, 82, 0.22);
 }
 
 /* Fish Basket ("Košík ryb") row highlight, inline badge & quick-pick mode */
 tr.row-in-basket {
-  background: rgba(56, 189, 248, 0.065);
+  background: rgba(var(--accent-rgb), 0.08);
 }
 
 tr.row-in-basket:nth-child(even) {
-  background: rgba(56, 189, 248, 0.09);
+  background: rgba(var(--accent-rgb), 0.11);
 }
 
 .fish-name-cell-line {
@@ -164,43 +172,40 @@ tr.row-in-basket:nth-child(even) {
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
-  font-weight: 700;
-  font-size: 15px;
-  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-main);
 }
 
 .badge-basket-tag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 1px 5px;
-  border-radius: 5px;
+  padding: 1px 6px;
+  border-radius: 4px;
   font-size: 11px;
   line-height: 1.25;
-  background: rgba(14, 165, 233, 0.2);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #bae6fd;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-bright);
   vertical-align: middle;
 }
 
 #sectionFishTable.basket-pick-mode tbody tr {
   cursor: pointer;
-  transition: background 0.14s ease, box-shadow 0.14s ease;
+  transition: background 0.14s ease;
 }
 
 #sectionFishTable.basket-pick-mode tbody tr:hover {
-  background: rgba(56, 189, 248, 0.16);
-  box-shadow: inset 3px 0 0 #38bdf8;
+  background: rgba(var(--accent-rgb), 0.16);
 }
 
 #sectionFishTable.basket-pick-mode tbody tr.row-in-basket {
-  background: rgba(14, 165, 233, 0.18);
-  box-shadow: inset 4px 0 0 #38bdf8;
+  background: rgba(var(--accent-rgb), 0.2);
 }
 
 #sectionFishTable.basket-pick-mode tbody tr.row-in-basket:hover {
-  background: rgba(239, 68, 68, 0.14);
-  box-shadow: inset 4px 0 0 #f87171;
+  background: var(--state-danger-bg);
 }
 
 .counter-left {
@@ -232,27 +237,25 @@ tr.row-in-basket:nth-child(even) {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 11px 15px;
-  margin-bottom: 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.92));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--accent-border);
+  background: var(--surface);
 }
 
 .fish-selection-bar.is-player-backyard {
-  border-color: rgba(20, 184, 166, 0.42);
-  background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(15, 23, 42, 0.92));
+  border-color: var(--state-ok-border);
+  background: var(--surface);
 }
 
 .fish-selection-bar.is-pick-mode {
-  border-color: rgba(251, 191, 36, 0.52);
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(14, 165, 233, 0.14) 60%, rgba(15, 23, 42, 0.94));
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 18px rgba(251, 191, 36, 0.16);
+  border-color: var(--state-gold-border);
+  background: var(--surface-raised);
 }
 
 .fish-selection-bar.is-pick-mode .fsb-title {
-  color: #fde68a;
+  color: var(--state-gold-text);
 }
 
 .fsb-left {
@@ -306,214 +309,191 @@ tr.row-in-basket:nth-child(even) {
 }
 
 .fish-img-box {
-  width: 92px;
-  height: 52px;
+  width: 80px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
   box-shadow: none;
-  padding: 2px;
+  padding: 1px;
 }
 
 .fish-img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
-  transition: transform 0.18s ease;
+  transition: transform 0.16s ease;
 }
 
 tbody tr:hover .fish-img {
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
 .badge {
-  padding: 3px 7px;
+  padding: 2px 7px;
   border-radius: 5px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
   display: inline-block;
   white-space: nowrap;
 }
 
 .badge-club-tag {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  font-size: 10px;
-  padding: 2px 6px;
+  background: var(--state-gold-bg);
+  color: var(--state-gold-text);
+  border: 1px solid var(--state-gold-border);
+  font-size: 11px;
+  padding: 1px 6px;
   border-radius: 4px;
-  margin-left: 6px;
+  margin-left: 4px;
   vertical-align: middle;
 }
 
 .badge-fruit-tag {
-  background: rgba(251, 146, 60, 0.14);
-  border: 1px solid rgba(251, 146, 60, 0.4);
-  font-size: 10px;
-  padding: 2px 5px;
+  background: var(--state-gold-bg);
+  border: 1px solid var(--state-gold-border);
+  color: var(--state-gold-text);
+  font-size: 11px;
+  padding: 1px 5px;
   border-radius: 4px;
-  margin-left: 6px;
+  margin-left: 4px;
   vertical-align: middle;
   cursor: help;
 }
 
 .badge-fossil-tag {
-  background: rgba(168, 162, 158, 0.14);
-  border: 1px solid rgba(168, 162, 158, 0.4);
-  font-size: 10px;
-  padding: 2px 5px;
+  background: rgba(186, 212, 226, 0.08);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 1px 5px;
   border-radius: 4px;
-  margin-left: 6px;
+  margin-left: 4px;
   vertical-align: middle;
   cursor: help;
 }
 .badge-fossil-tag.is-complete {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(16, 185, 129, 0.55);
+  background: var(--state-ok-bg);
+  border-color: var(--state-ok-border);
+  color: var(--state-ok-text);
 }
 
 .badge-lucky-raft-tag {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.42);
-  color: #fbbf24;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 5px;
+  background: var(--state-gold-bg);
+  border: 1px solid var(--state-gold-border);
+  color: var(--state-gold-text);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
   border-radius: 4px;
-  margin-left: 6px;
+  margin-left: 4px;
   vertical-align: middle;
   cursor: help;
 }
 .badge-lucky-raft-tag.is-unlocked {
-  background: rgba(20, 184, 166, 0.18);
-  border-color: rgba(45, 212, 191, 0.55);
-  color: #5eead4;
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
 }
 
-/* RATING BADGES (Clear rarity-based star tiers) */
+/* RATING BADGES (Restrained maritime rarity tiers – zero glow) */
 .rating-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 800;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
   border: 1px solid transparent;
   white-space: nowrap;
   vertical-align: middle;
-  line-height: 1;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .rating-badge .rating-num {
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 11px;
   padding: 1px 4px;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.4);
-  letter-spacing: -0.2px;
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .rating-badge .rating-stars-track {
   display: inline-flex;
   align-items: center;
-  letter-spacing: 1.5px;
-  font-size: 11px;
+  letter-spacing: 1px;
+  font-size: 11.5px;
 }
 
 .rating-badge .stars-inactive {
-  color: rgba(255, 255, 255, 0.15);
+  color: rgba(186, 212, 226, 0.16);
 }
 
-/* Tier 1 - Common (Slate) */
 .rating-badge.rate-1 {
-  background: rgba(148, 163, 184, 0.1);
-  border-color: rgba(148, 163, 184, 0.25);
-  color: #94a3b8;
+  background: rgba(186, 212, 226, 0.06);
+  border-color: var(--border);
+  color: var(--text-secondary);
 }
-
-.rating-badge.rate-1 .stars-active {
-  color: #cbd5e1;
-}
-
+.rating-badge.rate-1 .stars-active,
 .rating-badge.rate-1 .rating-num {
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
-/* Tier 2 - Uncommon (Emerald) */
 .rating-badge.rate-2 {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #34d399;
+  background: var(--state-ok-bg);
+  border-color: var(--state-ok-border);
+  color: var(--state-ok-text);
 }
-
-.rating-badge.rate-2 .stars-active {
-  color: #34d399;
-}
-
+.rating-badge.rate-2 .stars-active,
 .rating-badge.rate-2 .rating-num {
-  color: #6ee7b7;
+  color: var(--state-ok-text);
 }
 
-/* Tier 3 - Rare (Sky Blue) */
 .rating-badge.rate-3 {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: var(--state-info-bg);
+  border-color: var(--state-info-border);
+  color: var(--state-info-text);
 }
-
-.rating-badge.rate-3 .stars-active {
-  color: #38bdf8;
-}
-
+.rating-badge.rate-3 .stars-active,
 .rating-badge.rate-3 .rating-num {
-  color: #7dd3fc;
+  color: var(--state-info-text);
 }
 
-/* Tier 4 - Epic (Purple) */
 .rating-badge.rate-4 {
-  background: rgba(168, 85, 247, 0.14);
-  border-color: rgba(168, 85, 247, 0.4);
-  color: #c084fc;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.2);
+  background: rgba(155, 143, 224, 0.13);
+  border-color: rgba(155, 143, 224, 0.36);
+  color: #c7bef2;
 }
-
-.rating-badge.rate-4 .stars-active {
-  color: #c084fc;
-}
-
+.rating-badge.rate-4 .stars-active,
 .rating-badge.rate-4 .rating-num {
-  color: #e9d5ff;
+  color: #d6cff7;
 }
 
-/* Tier 5 - Legendary (Gold) */
 .rating-badge.rate-5 {
-  background: rgba(245, 158, 11, 0.18);
-  border-color: rgba(251, 191, 36, 0.55);
-  color: #fbbf24;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+  background: var(--state-gold-bg);
+  border-color: var(--state-gold-border);
+  color: var(--state-gold-text);
 }
-
 .rating-badge.rate-5 .stars-active {
-  color: #fbbf24;
-  text-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+  color: var(--state-gold-text);
 }
-
 .rating-badge.rate-5 .rating-num {
-  color: #fef08a;
-  background: rgba(245, 158, 11, 0.35);
+  color: #f4dba3;
+  background: rgba(216, 168, 82, 0.25);
 }
 
 .bait-tag {
-  background: #151e30;
+  background: var(--surface-input);
   border: 1px solid var(--border);
-  color: #cbd5e1;
+  color: var(--text-secondary);
   font-size: 12px;
   padding: 2px 6px;
   border-radius: 5px;
@@ -526,40 +506,43 @@ tbody tr:hover .fish-img {
 }
 
 .bait-tag.bait-best {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(20, 184, 166, 0.12));
-  border-color: rgba(16, 185, 129, 0.55);
-  color: #ecfdf5;
-  font-weight: 700;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.14);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-main);
+  font-weight: 600;
 }
 
 .bait-comp-count {
-  font-size: 9.5px;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
   padding: 1px 4px;
   border-radius: 3px;
-  line-height: 1.1;
+  line-height: 1.15;
   margin-left: 1px;
-  background: rgba(16, 185, 129, 0.25);
-  color: #6ee7b7;
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--accent-bright);
+  font-variant-numeric: tabular-nums;
 }
 
 .bait-comp-count.muted {
-  background: rgba(255, 255, 255, 0.06);
-  color: #94a3b8;
-  font-weight: 700;
+  background: rgba(186, 212, 226, 0.08);
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .bait-chance-pct {
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
   border-radius: 3px;
-  line-height: 1.1;
-  margin-left: 2px;
-  background: rgba(56, 189, 248, 0.22);
-  color: #7dd3fc;
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  line-height: 1.15;
+  margin-left: 1px;
+  background: var(--surface-raised);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
 }
 
 .th-info-badge {
@@ -608,9 +591,9 @@ tbody tr:hover .fish-img {
 }
 
 .loc-tag {
-  background: #0f1624;
+  background: var(--surface-input);
   border: 1px solid var(--border);
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 12px;
   padding: 2px 6px;
   border-radius: 4px;
@@ -672,23 +655,24 @@ tbody tr:hover .fish-img {
   margin-top: 2px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   line-height: 1.25;
 }
 
 .sibiri-time-badge.is-thawed {
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(52, 211, 153, 0.42);
-  color: #6ee7b7;
+  background: var(--state-ok-bg);
+  border: 1px solid var(--state-ok-border);
+  color: var(--state-ok-text);
 }
 
 .sibiri-time-badge.is-frozen {
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  color: #7dd3fc;
+  background: var(--state-info-bg);
+  border: 1px solid var(--state-info-border);
+  color: var(--state-info-text);
 }
 
 .modal-time-wrap {
@@ -699,61 +683,54 @@ tbody tr:hover .fish-img {
 }
 
 .time-now-active {
-  background: #34d399;
-  color: #022c22;
-  font-size: 9px;
-  font-weight: 900;
-  padding: 1px 5px;
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
+  border: 1px solid var(--state-ok-border);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
   border-radius: 999px;
-  letter-spacing: 0.5px;
-  animation: pulse 2.6s ease-in-out infinite;
-}
-
-@keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.72;
-  }
+  letter-spacing: 0.02em;
+  line-height: 1.25;
 }
 
 .len-box {
   white-space: nowrap;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .len-dim {
-  color: #8492a6;
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 11.5px;
 }
 
 .len-avg {
-  color: #f8fafc;
-  font-weight: 800;
-  font-size: 13px;
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 12.5px;
 }
 
 /* PRICE CELLS - Known price range (min–max) plus distinct count */
 .price-cell {
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 0.14s ease;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-inline {
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
+  font-family: var(--font-mono);
 }
 
 .price-range-min,
 .price-range-single {
-  color: #8492a6;
-  font-weight: 800;
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
   line-height: 1.2;
 }
 
@@ -763,38 +740,38 @@ tbody tr:hover .fish-img {
 }
 
 .price-range-max {
-  color: #8492a6;
-  font-weight: 700;
+  color: var(--text-secondary);
+  font-weight: 600;
   font-size: 12px;
 }
 
 .price-unit {
   color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .price-cell:hover .price-range-min,
 .price-cell:hover .price-range-single,
 .price-cell:hover .price-range-max {
-  color: #cbd5e1;
+  color: var(--text-main);
 }
 
 .price-empty {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #8492a6;
+  color: var(--text-muted);
   font-size: 12px;
-  border: 1px dashed #334155;
-  padding: 3px 6px;
-  border-radius: 6px;
-  transition: all 0.2s;
+  border: 1px dashed var(--border-strong);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  transition: color 0.14s ease, border-color 0.14s ease;
 }
 
 .price-empty:hover {
-  color: #94a3b8;
-  border-color: #64748b;
+  color: var(--text-secondary);
+  border-color: var(--accent-border);
 }
 
 .price-cell-stack {
@@ -805,37 +782,37 @@ tbody tr:hover .fish-img {
 }
 
 .price-known-sub {
-  font-size: 12px;
-  color: #8492a6;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  padding-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+  padding-left: 1px;
   line-height: 1.2;
 }
 
 .price-cell:hover .price-known-sub {
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .price-est-sub {
-  font-size: 12px;
-  color: rgba(251, 191, 36, 0.88);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  padding-left: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--state-gold-text);
+  font-weight: 500;
+  padding-left: 1px;
   line-height: 1.2;
 }
 
 .price-cell:hover .price-est-sub {
-  color: #fcd34d;
+  color: #f4dba3;
 }
 
 .price-est-primary {
-  color: rgba(251, 191, 36, 0.92);
+  color: var(--state-gold-text);
 }
 
 .price-cell:hover .price-est-primary {
-  color: #fcd34d;
+  color: #f4dba3;
 }
 
 .price-est-tilde {
@@ -844,22 +821,23 @@ tbody tr:hover .fish-img {
 }
 
 .price-today-val {
-  color: #34d399;
+  color: var(--state-ok-text);
 }
 
 .price-today-val.is-high {
-  color: #6ee7b7;
+  color: #9be8c6;
 }
 
 .price-cell:hover .price-today-val {
-  color: #a7f3d0;
+  color: #b7f0d7;
 }
 
 .price-history-count {
-  font-size: 9px;
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 1px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(186, 212, 226, 0.08);
+  padding: 1px 5px;
   border-radius: 3px;
   margin-left: 2px;
 }
@@ -869,18 +847,18 @@ tbody tr:hover .fish-img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
-  background: rgba(239, 68, 68, 0.18);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
-  padding: 2px 4px;
+  background: var(--state-danger-bg);
+  border: 1px solid var(--state-danger-border);
+  color: var(--state-danger-text);
+  padding: 2px 5px;
   border-radius: 4px;
   margin-left: 4px;
   vertical-align: middle;
 }
 
-/* Table header price mode toggle (stacked compactly on second line) */
+/* Table header price mode toggle */
 .th-price-wrap {
   display: inline-flex;
   flex-direction: column;
@@ -899,35 +877,34 @@ tbody tr:hover .fish-img {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  color: #7dd3fc;
-  font-size: 9.5px;
-  font-weight: 700;
-  line-height: 1.15;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent-bright);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-transform: none;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .th-price-mode-switch:hover {
-  background: rgba(56, 189, 248, 0.16);
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #bae6fd;
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-main);
 }
 
 .th-price-mode-switch.is-est {
-  border-color: rgba(251, 191, 36, 0.35);
-  color: #fcd34d;
+  border-color: var(--state-gold-border);
+  color: var(--state-gold-text);
 }
 
 .th-price-mode-switch.is-est:hover {
-  background: rgba(251, 191, 36, 0.15);
-  border-color: rgba(251, 191, 36, 0.55);
-  color: #fde68a;
+  background: var(--state-gold-bg);
+  color: #f4dba3;
 }
 
 .th-price-mode-icon {
@@ -959,32 +936,29 @@ tbody tr:hover .fish-img {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(234, 88, 12, 0.10) 55%, rgba(15, 23, 42, 0.85) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  border-left: 4px solid #f59e0b;
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  color: #fef3c7;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  animation: marketAlertPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--state-gold-border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  color: var(--text-main);
+  animation: marketAlertPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
 
 .market-reset-alert-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--state-gold-bg);
+  border: 1px solid var(--state-gold-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   flex-shrink: 0;
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
 }
 
 .market-reset-alert-content {
@@ -992,7 +966,7 @@ tbody tr:hover .fish-img {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .market-reset-alert-header {
@@ -1007,13 +981,13 @@ tbody tr:hover .fish-img {
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  background: rgba(245, 158, 11, 0.25);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  color: #fde68a;
+  letter-spacing: 0.04em;
+  background: var(--state-gold-bg);
+  border: 1px solid var(--state-gold-border);
+  color: var(--state-gold-text);
 }
 
 .market-reset-alert-title {
@@ -1177,13 +1151,12 @@ tbody tr:hover .fish-img {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(245, 158, 11, 0.12) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  border-radius: 10px;
+  background: var(--state-danger-bg);
+  border: 1px solid var(--state-danger-border);
+  border-radius: var(--radius-lg);
   padding: 14px 18px;
   margin-bottom: 14px;
-  color: #fecaca;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  color: var(--state-danger-text);
 }
 
 .sunday-notice-icon {
@@ -1375,25 +1348,24 @@ tbody tr:hover .fish-img {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
+  padding: 10px 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  border: 1px solid #34d399;
-  color: #ffffff;
+  background: var(--accent-solid);
+  border: 1px solid var(--accent-solid);
+  color: var(--accent-ink);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(16, 185, 129, 0.28);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, bottom 0.2s ease;
-  animation: marketFabPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-fab);
+  transition: transform 0.16s ease, background 0.16s ease, bottom 0.2s ease;
+  animation: marketFabPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .market-fab-btn:hover {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-color: #6ee7b7;
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-solid-hover);
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 22px rgba(16, 185, 129, 0.42);
 }
 
 .market-fab-btn:active {
@@ -1406,30 +1378,27 @@ tbody tr:hover .fish-img {
   bottom: 24px;
   right: 24px;
   z-index: var(--z-fab);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: var(--ocean-light);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.18);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, bottom 0.2s ease;
-  animation: marketFabPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-fab);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, bottom 0.2s ease;
+  animation: marketFabPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .scroll-top-fab:hover {
-  background: rgba(2, 132, 199, 0.95);
-  border-color: #7dd3fc;
-  color: #ffffff;
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 189, 248, 0.4);
 }
 
 .scroll-top-fab:active {
@@ -1437,7 +1406,7 @@ tbody tr:hover .fish-img {
 }
 
 .scroll-top-fab:focus-visible {
-  outline: 2px solid #7dd3fc;
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 
@@ -1447,30 +1416,27 @@ tbody tr:hover .fish-img {
   bottom: 24px;
   right: 24px;
   z-index: var(--z-fab);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(16, 185, 129, 0.5);
-  color: #6ee7b7;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(16, 185, 129, 0.22);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, bottom 0.2s ease;
-  animation: marketFabPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-fab);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, bottom 0.2s ease;
+  animation: marketFabPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .table-snapshot-fab:hover {
-  background: rgba(5, 150, 105, 0.95);
-  border-color: #6ee7b7;
-  color: #ffffff;
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  color: var(--accent-bright);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(16, 185, 129, 0.42);
 }
 
 .table-snapshot-fab:active {
@@ -1478,7 +1444,7 @@ tbody tr:hover .fish-img {
 }
 
 .table-snapshot-fab:focus-visible {
-  outline: 2px solid #6ee7b7;
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 
@@ -1488,37 +1454,33 @@ tbody tr:hover .fish-img {
   bottom: 24px;
   right: 24px;
   z-index: var(--z-fab);
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  color: #7dd3fc;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-bright);
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.22);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, bottom 0.2s ease;
-  animation: marketFabPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-fab);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, bottom 0.2s ease;
+  animation: marketFabPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .basket-fab:hover {
-  background: rgba(2, 132, 199, 0.95);
-  border-color: #7dd3fc;
-  color: #ffffff;
+  background: var(--surface-hover);
+  border-color: var(--accent-border);
+  color: var(--text-main);
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(56, 189, 248, 0.44);
 }
 
 .basket-fab.active {
-  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
-  border-color: #bae6fd;
-  color: #ffffff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(56, 189, 248, 0.55);
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: var(--accent-ink);
 }
 
 .basket-fab:active {
@@ -1526,7 +1488,7 @@ tbody tr:hover .fish-img {
 }
 
 .basket-fab:focus-visible {
-  outline: 2px solid #7dd3fc;
+  outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
 
@@ -1539,28 +1501,28 @@ tbody tr:hover .fish-img {
   padding: 0 5px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #0369a1;
-  border: 2px solid #0f172a;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
+  background: var(--accent-solid);
+  border: 2px solid var(--bg);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 
 .basket-fab.active .fab-count-badge {
-  background: #f59e0b;
-  color: #0b1120;
+  background: var(--state-gold);
+  color: var(--accent-ink);
 }
 
 .basket-fab.is-pick-mode {
-  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 65%, #f59e0b 145%);
-  border-color: #fde68a;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(251, 191, 36, 0.28), 0 0 22px rgba(245, 158, 11, 0.48);
+  background: var(--state-gold);
+  border-color: var(--state-gold-text);
+  color: var(--accent-ink);
 }
 
 .fab-edit-badge {
@@ -1571,9 +1533,9 @@ tbody tr:hover .fish-img {
   height: 20px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #fbbf24;
-  border: 2px solid #0f172a;
-  color: #0b1120;
+  background: var(--state-gold);
+  border: 2px solid var(--bg);
+  color: var(--bg-void);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1676,10 +1638,10 @@ input.filter-control.ts-search-input {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  z-index: 40;
-  background: #0c1322;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 10px;
+  z-index: var(--z-dropdown);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   max-height: 240px;
   overflow-y: auto;
@@ -1823,16 +1785,16 @@ input.filter-control.ts-search-input {
 }
 
 .ts-row-chip.is-highlighted {
-  border-color: #fbbf24;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
-  color: #fef08a;
-  font-weight: 700;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.22);
+  border-color: var(--state-gold-border);
+  background: var(--state-gold-bg);
+  color: var(--state-gold-text);
+  font-weight: 600;
 }
 
 .ts-row-chip-num {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1878,7 +1840,7 @@ input.filter-control.ts-search-input {
   height: 28px;
   padding: 0;
   justify-content: center;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .ts-shift-btn:disabled {
@@ -1965,10 +1927,10 @@ input.filter-control.ts-search-input {
   top: calc(100% + 5px);
   left: 0;
   right: 0;
-  z-index: 45;
-  background: #0c1322;
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  border-radius: 10px;
+  z-index: var(--z-dropdown);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
   max-height: 280px;
   overflow-y: auto;
@@ -2065,12 +2027,13 @@ select.filter-control.bm-sort-select {
 }
 
 .bm-fish-row.is-caught {
-  border-left: 3px solid #10b981;
+  border-color: var(--state-ok-border);
+  background: var(--state-ok-bg);
 }
 
 .bm-fish-row.is-shiny {
-  border-left: 3px solid #fbbf24;
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.86) 35%);
+  border-color: var(--state-gold-border);
+  background: var(--state-gold-bg);
 }
 
 .bm-col-catch {
@@ -2222,7 +2185,7 @@ select.filter-control.bm-sort-select {
   gap: 10px;
   flex-wrap: wrap;
   padding: 12px 20px;
-  background: #0c121e;
+  background: var(--bg-void);
   border-top: 1px solid var(--border);
 }
 
@@ -2270,8 +2233,8 @@ select.filter-control.bm-sort-select {
   border-color: #fbbf24;
 }
 
-tr.row-moray-caught td:first-child {
-  box-shadow: inset 3px 0 0 #fbbf24;
+tr.row-moray-caught {
+  background: rgba(216, 168, 82, 0.055);
 }
 
 /* Lucky Raft & Backyard: dual action cell (caught + crisp SVG toggle) */
@@ -2284,19 +2247,19 @@ tr.row-moray-caught td:first-child {
 
 .lucky-raft-unlock-btn,
 .backyard-table-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   padding: 0;
   cursor: pointer;
-  border: 2px dashed #4b5563;
+  border: 1.5px dashed rgba(186, 212, 226, 0.28);
   background: transparent;
-  color: #64748b;
+  color: var(--text-muted);
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.18s ease;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .lucky-raft-unlock-btn svg,
@@ -2307,50 +2270,46 @@ tr.row-moray-caught td:first-child {
 }
 
 .lucky-raft-unlock-btn:hover {
-  border-color: #38bdf8;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
 }
 
 .lucky-raft-unlock-btn.unlocked {
-  background: #0284c7;
-  border: 2px solid #38bdf8;
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  color: var(--accent-bright);
 }
 
 .lucky-raft-unlock-btn.unlocked:hover {
-  background: #0369a1;
-  border-color: #7dd3fc;
-  color: #ffffff;
+  background: rgba(var(--accent-rgb), 0.24);
+  border-color: var(--accent-bright);
 }
 
 .backyard-table-btn:hover {
-  border-color: #2dd4bf;
-  color: #2dd4bf;
-  background: rgba(20, 184, 166, 0.12);
+  border-color: var(--state-ok);
+  color: var(--state-ok-text);
+  background: var(--state-ok-bg);
 }
 
 .backyard-table-btn.active {
-  background: #0d9488;
-  border: 2px solid #2dd4bf;
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(20, 184, 166, 0.45);
+  background: var(--state-ok-bg);
+  border: 1.5px solid var(--state-ok);
+  color: var(--state-ok-text);
 }
 
 .backyard-table-btn.active:hover {
-  background: #0f766e;
-  border-color: #5eead4;
-  color: #ffffff;
+  background: rgba(72, 187, 138, 0.22);
+  border-color: var(--state-ok-text);
 }
 
 .lucky-raft-free-badge {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 2px solid rgba(56, 189, 248, 0.55);
-  background: rgba(56, 189, 248, 0.15);
-  color: #7dd3fc;
+  border: 1.5px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
   line-height: 1;
   display: inline-flex;
   align-items: center;
@@ -2358,8 +2317,8 @@ tr.row-moray-caught td:first-child {
   cursor: help;
 }
 
-tr.row-lucky-raft-unlocked td:first-child {
-  box-shadow: inset 3px 0 0 #38bdf8;
+tr.row-lucky-raft-unlocked {
+  background: rgba(var(--accent-rgb), 0.06);
 }
 
 @media (max-width: 640px) {
