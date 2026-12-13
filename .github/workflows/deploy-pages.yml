@@ -95,6 +95,37 @@ jobs:
       - name: Build bundled dist
         run: python scripts/build_dist.py --out _site
 
+      - name: Check redesign beta branch
+        id: check_beta
+        run: |
+          if git ls-remote --exit-code --heads origin feat/redesign-33 >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout redesign beta branch
+        if: steps.check_beta.outputs.exists == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: feat/redesign-33
+          path: _beta_src
+
+      - name: Validate & build hidden /beta/ preview (fail-safe)
+        if: steps.check_beta.outputs.exists == 'true'
+        continue-on-error: true
+        run: |
+          set -e
+          trap 'rm -rf "$GITHUB_WORKSPACE/_site/beta"' ERR
+          (
+            cd _beta_src
+            for f in sw.js firebase-config.js js/*.js data/*.js data/i18n/*.js scripts/*.mjs; do
+              node --check "$f"
+            done
+            node --test tests/*.test.mjs
+          )
+          PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH" python _beta_src/scripts/build_dist.py --out _site/beta --base-path /beta --beta
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
