@@ -1578,7 +1578,21 @@
       "fb_err_load": "Nepodařilo se načíst data. Zkus to prosím znovu.",
       "fb_err_save": "Nepodařilo se uložit změny.",
       "fb_err_vote": "Nepodařilo se uložit hlas.",
-      "fb_admin_preview_btn": "Náhled"
+      "fb_admin_preview_btn": "Náhled",
+      "wn_footer_link": "Co je nového",
+      "wn_badge": "Nová verze",
+      "wn_title": "Co je nového ve FISHAO Trackeru",
+      "wn_intro": "Připravili jsme velkou aktualizaci s novým vzhledem a novými komunitními funkcemi:",
+      "wn_item1_title": "Nový vzhled & rychlejší filtry",
+      "wn_item1_desc": "Přehlednější hlavička, hlavní filtry v jednom řádku bez poskakování, rozbalovací pokročilé filtry a Fosilie přímo ve Fishdexu.",
+      "wn_item2_title": "Denní Ben (Fishcoin) & chytřejší Herb",
+      "wn_item2_desc": "Dnešní stav Bena vidíš přímo v horní liště vedle Herba. Herb nově doporučí nejvýhodnější návnadu i napříč tvými odemčenými lokacemi.",
+      "wn_item3_title": "Nápady, Roadmap & Hlášení chyb",
+      "wn_item3_desc": "Nová ikonka žárovky v hlavičce otevírá veřejnou nástěnku nápadů s hlasováním i hlášení chyb na webu a v datech konkrétní ryby.",
+      "wn_item4_title": "Automatické ukládání profilu",
+      "wn_item4_desc": "Přezdívka, level, avatar, vlajka státu i ryby za domem se ukládají okamžitě bez nutnosti klikat na tlačítko Uložit.",
+      "wn_btn_open_roadmap": "Zobrazit nápady & Roadmap",
+      "wn_btn_ok": "Super, jdu lovit!"
 };
 
   if (typeof window !== 'undefined') {

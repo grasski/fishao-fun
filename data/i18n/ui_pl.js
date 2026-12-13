@@ -1578,7 +1578,21 @@
       "fb_err_load": "Nie udało się załadować danych.",
       "fb_err_save": "Nie udało się zapisać zmian.",
       "fb_err_vote": "Nie udało się zapisać głosu.",
-      "fb_admin_preview_btn": "Podgląd"
+      "fb_admin_preview_btn": "Podgląd",
+      "wn_footer_link": "Co nowego",
+      "wn_badge": "Nowa wersja",
+      "wn_title": "Co nowego w FISHAO Tracker",
+      "wn_intro": "Przygotowaliśmy dużą aktualizację z nowym wyglądem i nowymi funkcjami społeczności:",
+      "wn_item1_title": "Nowy wygląd i szybsze filtry",
+      "wn_item1_desc": "Przejrzysty nagłówek, główne filtry w jednym wierszu bez przesuwania, rozwijane filtry zaawansowane oraz Skamieniałości prosto w Fishdexie.",
+      "wn_item2_title": "Dzienny Ben (Fishcoin) i mądrzejszy Herb",
+      "wn_item2_desc": "Status Bena widzisz od razu na górnym pasku obok Herba. Herb poleca teraz najlepszą przynętę również w innych odblokowanych lokacjach.",
+      "wn_item3_title": "Pomysły, Roadmap i zgłaszanie błędów",
+      "wn_item3_desc": "Nowa ikona żarówki w nagłówku otwiera publiczną tablicę pomysłów z głosowaniem oraz formularz zgłaszania błędów strony i danych ryb.",
+      "wn_item4_title": "Automatyczny zapis profilu",
+      "wn_item4_desc": "Nick, poziom, awatar, flaga kraju i ryby za domem zapisują się natychmiast bez klikania przycisku Zapisz.",
+      "wn_btn_open_roadmap": "Zobacz pomysły i Roadmap",
+      "wn_btn_ok": "Super, idę łowić!"
 };
 
   if (typeof window !== 'undefined') {

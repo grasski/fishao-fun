@@ -146,7 +146,7 @@
   <link rel="stylesheet" href="css/locations-calendar.css?v=2.2">
   <link rel="stylesheet" href="css/guide.css?v=1.7">
   <link rel="stylesheet" href="css/tools.css?v=1.6">
-  <link rel="stylesheet" href="css/feedback.css?v=1.2">
+  <link rel="stylesheet" href="css/feedback.css?v=1.3">
   <link rel="stylesheet" href="css/responsive.css?v=5.4">
 </head>
 
@@ -187,6 +187,7 @@
     <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.16"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
     <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" fill="currentColor" fill-opacity="0.2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
     <symbol id="icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" fill="currentColor" fill-opacity="0.2"/></symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor" fill-opacity="0.22"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></symbol>
   </svg>
 
   <a href="#mainContent" class="skip-to-main" data-i18n="skip_to_content">Přeskočit na hlavní obsah</a>
@@ -1529,6 +1530,9 @@
             <a href="/ryby/" id="footerWikiLink" class="footer-link-btn">
               <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-book"/></svg> <span data-i18n="footer_wiki_link">Katalog ryb (Wiki)</span>
             </a>
+            <button type="button" class="footer-link-btn" onclick="window.fishaoApp.openWhatsNewModal()">
+              <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-sparkles"/></svg> <span data-i18n="wn_footer_link">Co je nového</span>
+            </button>
             <button type="button" class="footer-link-btn" onclick="window.fishaoApp.openFeedbackModal('roadmap')">
               <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg> <span data-i18n="fb_footer_link">Nápady &amp; Nahlásit chybu</span>
             </button>
@@ -3073,6 +3077,61 @@
     </div>
   </aside>
 
+  <!-- One-Time What's New Release Modal (auto-shown once within 5 days of release; always openable from footer) -->
+  <div class="modal-overlay" id="whatsNewModalOverlay" role="dialog" aria-modal="true" aria-labelledby="whatsNewModalTitle"
+    onclick="window.fishaoApp.onModalOverlayClick(event, 'whatsNewModalOverlay')">
+    <div class="modal-box whats-new-modal-box">
+      <div class="modal-header feedback-modal-header">
+        <div class="whats-new-title-group">
+          <span class="whats-new-badge" data-i18n="wn_badge">Nová verze</span>
+          <div class="modal-title" id="whatsNewModalTitle" data-i18n="wn_title">Co je nového ve FISHAO Trackeru</div>
+        </div>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeWhatsNewModal()"
+          aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
+      </div>
+      <div class="modal-body whats-new-body">
+        <p class="whats-new-intro" data-i18n="wn_intro">Připravili jsme velkou aktualizaci s novým vzhledem a novými komunitními funkcemi:</p>
+        <div class="whats-new-grid">
+          <div class="whats-new-item">
+            <span class="whats-new-item-icon is-blue" aria-hidden="true"><svg class="ui-icon"><use href="#icon-sliders"/></svg></span>
+            <div class="whats-new-item-text">
+              <strong data-i18n="wn_item1_title">Nový vzhled &amp; rychlejší filtry</strong>
+              <p data-i18n="wn_item1_desc">Přehlednější hlavička, hlavní filtry v jednom řádku bez poskakování, rozbalovací pokročilé filtry a Fosilie přímo ve Fishdexu.</p>
+            </div>
+          </div>
+          <div class="whats-new-item">
+            <span class="whats-new-item-icon is-gold" aria-hidden="true"><svg class="ui-icon"><use href="#icon-coins"/></svg></span>
+            <div class="whats-new-item-text">
+              <strong data-i18n="wn_item2_title">Denní Ben (Fishcoin) &amp; chytřejší Herb</strong>
+              <p data-i18n="wn_item2_desc">Dnešní stav Bena vidíš přímo v horní liště vedle Herba. Herb nově doporučí nejvýhodnější návnadu i napříč tvými odemčenými lokacemi.</p>
+            </div>
+          </div>
+          <div class="whats-new-item">
+            <span class="whats-new-item-icon is-green" aria-hidden="true"><svg class="ui-icon"><use href="#icon-lightbulb"/></svg></span>
+            <div class="whats-new-item-text">
+              <strong data-i18n="wn_item3_title">Nápady, Roadmap &amp; Hlášení chyb</strong>
+              <p data-i18n="wn_item3_desc">Nová ikonka žárovky v hlavičce otevírá veřejnou nástěnku nápadů s hlasováním i hlášení chyb na webu a v datech konkrétní ryby.</p>
+            </div>
+          </div>
+          <div class="whats-new-item">
+            <span class="whats-new-item-icon is-purple" aria-hidden="true"><svg class="ui-icon"><use href="#icon-edit"/></svg></span>
+            <div class="whats-new-item-text">
+              <strong data-i18n="wn_item4_title">Automatické ukládání profilu</strong>
+              <p data-i18n="wn_item4_desc">Přezdívka, level, avatar, vlajka státu i ryby za domem se ukládají okamžitě bez nutnosti klikat na tlačítko Uložit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer whats-new-footer">
+        <button type="button" class="pill-btn" onclick="window.fishaoApp.closeWhatsNewModal(); window.fishaoApp.openFeedbackModal('roadmap');">
+          <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+          <span data-i18n="wn_btn_open_roadmap">Zobrazit nápady &amp; Roadmap</span>
+        </button>
+        <button type="button" class="pill-btn active" onclick="window.fishaoApp.closeWhatsNewModal()" data-i18n="wn_btn_ok">Super, jdu lovit!</button>
+      </div>
+    </div>
+  </div>
+
   <!-- App Floating Toast Notification -->
   <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
 
@@ -3081,7 +3140,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.13"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.14"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
@@ -3108,8 +3167,8 @@
   <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/feedback.js?v=1.4"></script>
-  <script defer src="js/main.js?v=5.41"></script>
+  <script defer src="js/feedback.js?v=1.5"></script>
+  <script defer src="js/main.js?v=5.42"></script>
 
 </body>
 

@@ -1877,4 +1877,13 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   // 7. Guard against bare firestoreModule ReferenceError (must always load via getFirestoreModule())
   const fbSrc = fs.readFileSync(path.join(ROOT, 'js', 'feedback.js'), 'utf8');
   assert.equal(/\bfirestoreModule\b/.test(fbSrc), false, 'js/feedback.js must use getFirestoreModule(), not bare firestoreModule');
+
+  // 8. One-time What's New modal auto-show obeys 5-day expiry, seen guard, direct route, and active modal guard
+  const within5Days = Date.parse('2026-12-15T12:00:00Z');
+  const after5Days = Date.parse('2026-12-19T00:00:01Z');
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), true);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: after5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: ctx.WHATS_NEW_RELEASE.id, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: true, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: true }), false);
 });

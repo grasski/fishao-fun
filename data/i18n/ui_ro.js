@@ -1578,7 +1578,21 @@
       "fb_err_load": "Nu s-au putut încărca datele.",
       "fb_err_save": "Nu s-au putut salva modificările.",
       "fb_err_vote": "Nu s-a putut salva votul.",
-      "fb_admin_preview_btn": "Previzualizare"
+      "fb_admin_preview_btn": "Previzualizare",
+      "wn_footer_link": "Ce este nou",
+      "wn_badge": "Versiune nouă",
+      "wn_title": "Ce este nou în FISHAO Tracker",
+      "wn_intro": "Am lansat o actualizare majoră cu un design nou și funcții comunitare noi:",
+      "wn_item1_title": "Design nou & filtre mai rapide",
+      "wn_item1_desc": "Antet mai curat, filtre principale pe un singur rând fără deplasări, filtre avansate extensibile și Fosile direct în Fishdex.",
+      "wn_item2_title": "Ben zilnic (Fishcoin) & Herb mai inteligent",
+      "wn_item2_desc": "Vezi statusul lui Ben direct lângă Herb în bara de sus. Herb recomandă acum cea mai eficientă momeală și din alte locații deblocate.",
+      "wn_item3_title": "Idei, Roadmap & Raportare erori",
+      "wn_item3_desc": "Noua iconiță bec din antet deschide panoul public de idei cu voturi și formularul de raportare erori pentru site sau datele peștilor.",
+      "wn_item4_title": "Salvare automată a profilului",
+      "wn_item4_desc": "Porecla, nivelul, avatarul, steagul și peștii din curte se salvează instant fără să apeși un buton de Salvare.",
+      "wn_btn_open_roadmap": "Vezi Idei & Roadmap",
+      "wn_btn_ok": "Super, la pescuit!"
 };
 
   if (typeof window !== 'undefined') {

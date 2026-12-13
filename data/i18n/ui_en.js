@@ -1566,7 +1566,21 @@
       "fb_err_load": "Could not load data. Please try again.",
       "fb_err_save": "Could not save changes.",
       "fb_err_vote": "Could not save your vote.",
-      "fb_admin_preview_btn": "Preview"
+      "fb_admin_preview_btn": "Preview",
+      "wn_footer_link": "What's new",
+      "wn_badge": "New release",
+      "wn_title": "What's new in FISHAO Tracker",
+      "wn_intro": "We just launched a major update with a redesigned look and new community features:",
+      "wn_item1_title": "Fresh design & faster filters",
+      "wn_item1_desc": "Cleaner header, zero-shift primary filter bar with expandable advanced filters, and Fossils right inside the Fishdex.",
+      "wn_item2_title": "Daily Ben (Fishcoin) & smarter Herb",
+      "wn_item2_desc": "Track Ben's daily Fishcoin right next to Herb in the top bar. Herb now recommends the most economical bait across all your unlocked locations.",
+      "wn_item3_title": "Ideas, Roadmap & Bug Reports",
+      "wn_item3_desc": "Use the new lightbulb icon in the header to vote on upcoming features or report website and fish-data issues.",
+      "wn_item4_title": "Instant profile auto-save",
+      "wn_item4_desc": "Nickname, level, avatar, country flag, and backyard fish now save automatically without clicking a Save button.",
+      "wn_btn_open_roadmap": "View Ideas & Roadmap",
+      "wn_btn_ok": "Awesome, let's fish!"
 };
 
   if (typeof window !== 'undefined') {

@@ -1686,6 +1686,7 @@ function closeAllModals() {
   if (typeof closeHerbModal === 'function') closeHerbModal();
   if (typeof closeBenModal === 'function') closeBenModal();
   if (typeof closeFeedbackModal === 'function') closeFeedbackModal();
+  if (typeof closeWhatsNewModal === 'function') closeWhatsNewModal();
   resolveConfirmModal(false);
 }
 
@@ -1708,6 +1709,7 @@ function closeModalById(id) {
   else if (id === 'herbModalOverlay' && typeof closeHerbModal === 'function') closeHerbModal();
   else if (id === 'benModalOverlay' && typeof closeBenModal === 'function') closeBenModal();
   else if (id === 'feedbackModalOverlay' && typeof closeFeedbackModal === 'function') closeFeedbackModal();
+  else if (id === 'whatsNewModalOverlay' && typeof closeWhatsNewModal === 'function') closeWhatsNewModal();
   else if (id === 'confirmModalOverlay') resolveConfirmModal(false);
 }
 
@@ -2311,6 +2313,8 @@ window.fishaoApp = {
   submitModalRedesignRating: typeof submitModalRedesignRating === 'function' ? submitModalRedesignRating : function () {},
   submitModalRedesignComment: typeof submitModalRedesignComment === 'function' ? submitModalRedesignComment : function () {},
   hideModalRedesignPollBanner: typeof hideModalRedesignPollBanner === 'function' ? hideModalRedesignPollBanner : function () {},
+  openWhatsNewModal: typeof openWhatsNewModal === 'function' ? openWhatsNewModal : function () {},
+  closeWhatsNewModal: typeof closeWhatsNewModal === 'function' ? closeWhatsNewModal : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,
@@ -2530,6 +2534,9 @@ if (typeof window !== 'undefined') {
   }
   if (typeof checkChatIntroOnStartup === 'function') {
     checkChatIntroOnStartup();
+  }
+  if (typeof scheduleWhatsNewOnStartup === 'function') {
+    scheduleWhatsNewOnStartup();
   }
 
   if (typeof initFirebaseSync === 'function') {

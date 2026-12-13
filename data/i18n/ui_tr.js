@@ -1566,7 +1566,21 @@
       "fb_err_load": "Veriler yüklenemedi. Lütfen tekrar dene.",
       "fb_err_save": "Değişiklikler kaydedilemedi.",
       "fb_err_vote": "Oyun kaydedilemedi.",
-      "fb_admin_preview_btn": "Önizleme"
+      "fb_admin_preview_btn": "Önizleme",
+      "wn_footer_link": "Yenilikler",
+      "wn_badge": "Yeni sürüm",
+      "wn_title": "FISHAO Tracker'daki Yenilikler",
+      "wn_intro": "Yeni tasarım ve yeni topluluk özellikleriyle büyük bir güncelleme yayınladık:",
+      "wn_item1_title": "Yeni tasarım & daha hızlı filtreler",
+      "wn_item1_desc": "Daha sade üst çubuk, kaymayan tek satır ana filtreler, açılır gelişmiş filtreler ve Fishdex içinde doğrudan Fosiller sekmesi.",
+      "wn_item2_title": "Günlük Ben (Fishcoin) & daha akıllı Herb",
+      "wn_item2_desc": "Ben'in günlük durumunu üst çubukta Herb'in yanında gör. Herb artık açık tüm bölgelerindeki en ekonomik yemi de öneriyor.",
+      "wn_item3_title": "Fikirler, Yol Haritası & Hata Bildirimi",
+      "wn_item3_desc": "Üst çubuktaki yeni ampul simgesiyle yeni özelliklere oy verebilir veya site ve balık verisi hatalarını bildirebilirsin.",
+      "wn_item4_title": "Otomatik profil kaydı",
+      "wn_item4_desc": "Takma ad, seviye, avatar, ülke bayrağı ve arka bahçe balıkları Kaydet tuşuna basmadan anında kaydedilir.",
+      "wn_btn_open_roadmap": "Fikirler & Yol Haritası",
+      "wn_btn_ok": "Harika, balığa!"
 };
 
   if (typeof window !== 'undefined') {

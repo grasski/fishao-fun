@@ -1566,7 +1566,21 @@
       "fb_err_load": "Gegevens konden niet worden geladen.",
       "fb_err_save": "Wijzigingen konden niet worden opgeslagen.",
       "fb_err_vote": "Stem kon niet worden opgeslagen.",
-      "fb_admin_preview_btn": "Voorbeeld"
+      "fb_admin_preview_btn": "Voorbeeld",
+      "wn_footer_link": "Wat is nieuw",
+      "wn_badge": "Nieuwe versie",
+      "wn_title": "Wat is nieuw in FISHAO Tracker",
+      "wn_intro": "We hebben een grote update uitgebracht met een nieuw ontwerp en nieuwe communityfuncties:",
+      "wn_item1_title": "Nieuw ontwerp & snellere filters",
+      "wn_item1_desc": "Overzichtelijke kopbalk, hoofdfilters op één rij zonder verspringen, uitklapbare geavanceerde filters en Fossielen direct in de Fishdex.",
+      "wn_item2_title": "Dagelijkse Ben (Fishcoin) & slimmere Herb",
+      "wn_item2_desc": "Zie de status van Ben direct naast Herb in de bovenbalk. Herb kiest nu ook het voordeligste aas over al je ontgrendelde locaties.",
+      "wn_item3_title": "Ideeën, Roadmap & Bugmeldingen",
+      "wn_item3_desc": "Het nieuwe lamp-icoontje in de kopbalk opent het ideeënbord met stemmen en een formulier voor website- en visgegevensfouten.",
+      "wn_item4_title": "Profiel automatisch opslaan",
+      "wn_item4_desc": "Bijnaam, level, avatar, landvlag en achtertuinvissen worden direct opgeslagen zonder op Opslaan te klikken.",
+      "wn_btn_open_roadmap": "Bekijk Ideeën & Roadmap",
+      "wn_btn_ok": "Top, ik ga vissen!"
 };
 
   if (typeof window !== 'undefined') {

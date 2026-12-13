@@ -14,6 +14,12 @@
 
 var FEEDBACK_GITHUB_ISSUES_URL = 'https://github.com/grasski/fishao-fun/issues/new';
 var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
+var WHATS_NEW_STORAGE_KEY = 'fishao_whats_new_seen_v1';
+var WHATS_NEW_RELEASE = {
+  id: '2026-12-redesign-v2',
+  // Auto-popup shown for max 5 days from release (2026-12-13 -> end of 2026-12-18 UTC)
+  expiresAtUtc: '2026-12-18T23:59:59Z'
+};
 var FEEDBACK_PROMPT_DELAY_MS = 20 * 1000;
 var FEEDBACK_CACHE_TTL_MS = 2 * 60 * 1000;
 
@@ -1540,4 +1546,73 @@ async function deleteAdminFeedbackItem(itemId) {
     console.error('Failed to delete feedback item as admin:', err);
     showToast(t('fb_err_save'), 'error');
   }
+}
+
+/* ===================================================================
+   ONE-TIME WHAT'S NEW RELEASE MODAL (MAX 5 DAYS AUTO-POPUP)
+   =================================================================== */
+
+var _whatsNewTimer = null;
+
+function shouldAutoShowWhatsNew(opts) {
+  var o = opts || {};
+  var nowMs = (typeof o.nowMs === 'number') ? o.nowMs : Date.now();
+  var expiresMs = Date.parse(o.expiresAtUtc || WHATS_NEW_RELEASE.expiresAtUtc);
+  if (!isFinite(expiresMs) || nowMs > expiresMs) return false;
+  var releaseId = o.releaseId || WHATS_NEW_RELEASE.id;
+  if (o.seenId === releaseId) return false;
+  if (o.hasDirectEntityRoute) return false;
+  if (o.hasOpenModal) return false;
+  return true;
+}
+
+function openWhatsNewModal() {
+  var overlay = document.getElementById('whatsNewModalOverlay');
+  if (!overlay) return;
+  overlay.classList.add('active');
+  if (typeof safeStorageSet === 'function') {
+    safeStorageSet(WHATS_NEW_STORAGE_KEY, WHATS_NEW_RELEASE.id);
+  }
+}
+
+function closeWhatsNewModal() {
+  var overlay = document.getElementById('whatsNewModalOverlay');
+  if (overlay) overlay.classList.remove('active');
+  if (typeof safeStorageSet === 'function') {
+    safeStorageSet(WHATS_NEW_STORAGE_KEY, WHATS_NEW_RELEASE.id);
+  }
+}
+
+function scheduleWhatsNewOnStartup() {
+  if (typeof document === 'undefined' || _whatsNewTimer) return;
+  var seenId = (typeof safeStorageGet === 'function') ? safeStorageGet(WHATS_NEW_STORAGE_KEY) : null;
+  var hash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.toLowerCase() : '';
+  var search = (typeof window !== 'undefined' && window.location && window.location.search) ? window.location.search.toLowerCase() : '';
+  var hasDirectEntityRoute = /^#(fish-|ryba-|shop-|decoration-)/.test(hash) || /[?&](fish|ryba)=/.test(search);
+
+  if (!shouldAutoShowWhatsNew({
+    seenId: seenId,
+    hasDirectEntityRoute: hasDirectEntityRoute,
+    hasOpenModal: false
+  })) {
+    return;
+  }
+
+  var attemptOpen = function (retriesLeft) {
+    _whatsNewTimer = null;
+    var curSeen = (typeof safeStorageGet === 'function') ? safeStorageGet(WHATS_NEW_STORAGE_KEY) : null;
+    var hasOpenModal = !!document.querySelector('.modal-overlay.active');
+    if (shouldAutoShowWhatsNew({
+      seenId: curSeen,
+      hasDirectEntityRoute: hasDirectEntityRoute,
+      hasOpenModal: hasOpenModal
+    })) {
+      openWhatsNewModal();
+    } else if (hasOpenModal && curSeen !== WHATS_NEW_RELEASE.id && retriesLeft > 0) {
+      _whatsNewTimer = setTimeout(function () { attemptOpen(retriesLeft - 1); }, 8000);
+    }
+  };
+
+  // Gentle 1.5s delay so initial table render & any urgent alerts settle cleanly first
+  _whatsNewTimer = setTimeout(function () { attemptOpen(3); }, 1500);
 }
