@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c1320">
+  <title>404 – FISHAO Tracker</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1320;
+      --surface: #121b2b;
+      --surface-raised: #1a2538;
+      --border: rgba(255, 255, 255, 0.115);
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8a99ad;
+      --accent: #38bdf8;
+      --accent-bright: #7dd3fc;
+      --accent-solid: #0284c7;
+      --accent-solid-hover: #0369a1;
+      --emerald: #34d399;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 420px at 85% 0%, rgba(14, 165, 233, 0.1), transparent 70%),
+        radial-gradient(ellipse 60% 340px at 12% 0%, rgba(20, 184, 166, 0.06), transparent 70%);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    .brand img { width: 28px; height: 28px; display: block; }
+    .brand span { color: var(--text-muted); font-weight: 500; }
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+    p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--text-main);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: #213048; border-color: rgba(255, 255, 255, 0.24); }
+    .btn-primary {
+      background: var(--accent-solid);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-solid-hover); }
+    .quick-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .quick-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .quick-link:hover { color: #ffffff; border-color: rgba(56, 189, 248, 0.45); }
+    .quick-link.is-market { color: var(--emerald); }
+    .quick-link.is-loc { color: #22d3ee; }
+    .quick-link.is-guide { color: var(--gold); }
+    .path-hint {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <a class="brand" id="brandHomeLink" href="/">
+      <img src="/favicon.svg" alt="FISHAO Tracker" width="28" height="28" onerror="this.style.display='none'">
+      <div>FISHAO <span>Tracker</span></div>
+    </a>
+    <div><span class="code-pill">🎣 404</span></div>
+    <h1 id="errTitle">Tato ryba nám uplavala (Stránka nenalezena)</h1>
+    <p id="errDesc">Požadovaná stránka neexistuje, byla přesunuta, nebo se web právě aktualizuje.</p>
+    <div class="actions">
+      <a class="btn btn-primary" id="btnHome" href="/">🐟 Zpět na Fishdex</a>
+      <button type="button" class="btn" id="btnReload" onclick="location.reload()">🔄 Obnovit stránku</button>
+    </div>
+    <nav class="quick-links" aria-label="Quick links">
+      <a class="quick-link is-market" id="lnkMarket" href="/market/">Fish Market</a>
+      <a class="quick-link is-loc" id="lnkLocations" href="/locations/">Lokace</a>
+      <a class="quick-link is-guide" id="lnkGuide" href="/guide/">Průvodce</a>
+    </nav>
+    <div class="path-hint" id="pathHint"></div>
+  </main>
+  <script>
+    (function () {
+      var STRINGS = {
+        cs: {
+          title: 'Tato ryba nám uplavala (Stránka nenalezena)',
+          desc: 'Požadovaná stránka neexistuje, byla přesunuta, nebo se web právě aktualizuje.',
+          home: '🐟 Zpět na Fishdex',
+          reload: '🔄 Obnovit stránku',
+          market: 'Fish Market',
+          locations: 'Lokace',
+          guide: 'Průvodce'
+        },
+        en: {
+          title: 'This fish got away (Page not found)',
+          desc: 'The page you requested does not exist, was moved, or the site is currently updating.',
+          home: '🐟 Back to Fishdex',
+          reload: '🔄 Reload page',
+          market: 'Fish Market',
+          locations: 'Locations',
+          guide: 'Guide'
+        },
+        pl: {
+          title: 'Ta ryba uciekła (Nie znaleziono strony)',
+          desc: 'Szukana strona nie istnieje, została przeniesiona lub serwis jest w trakcie aktualizacji.',
+          home: '🐟 Wróć do Fishdexu',
+          reload: '🔄 Odśwież stronę',
+          market: 'Fish Market',
+          locations: 'Lokacje',
+          guide: 'Poradnik'
+        },
+        nl: {
+          title: 'Deze vis is ontsnapt (Pagina niet gevonden)',
+          desc: 'De opgevraagde pagina bestaat niet, is verplaatst of de site wordt momenteel bijgewerkt.',
+          home: '🐟 Terug naar Fishdex',
+          reload: '🔄 Pagina vernieuwen',
+          market: 'Fish Market',
+          locations: 'Locaties',
+          guide: 'Gids'
+        },
+        ro: {
+          title: 'Acest pește a scăpat (Pagina nu a fost găsită)',
+          desc: 'Pagina solicitată nu există, a fost mutată sau site-ul se actualizează momentan.',
+          home: '🐟 Înapoi la Fishdex',
+          reload: '🔄 Reîncarcă pagina',
+          market: 'Fish Market',
+          locations: 'Locații',
+          guide: 'Ghid'
+        },
+        tr: {
+          title: 'Bu balık kaçtı (Sayfa bulunamadı)',
+          desc: 'Aradığın sayfa mevcut değil, taşınmış olabilir veya site şu anda güncelleniyor.',
+          home: '🐟 Fishdex’e dön',
+          reload: '🔄 Sayfayı yenile',
+          market: 'Fish Market',
+          locations: 'Konumlar',
+          guide: 'Rehber'
+        }
+      };
+
+      var pathname = (location && location.pathname) ? location.pathname : '/';
+      var langMatch = pathname.match(/^\/(en|pl|nl|ro|tr)(\/|$)/i);
+      var lang = langMatch ? langMatch[1].toLowerCase() : '';
+      if (!lang) {
+        try {
+          var saved = localStorage.getItem('fishao_lang');
+          if (saved && STRINGS[saved]) lang = saved;
+        } catch (e) {}
+      }
+      if (!lang && navigator) {
+        var langs = navigator.languages || [navigator.language || ''];
+        for (var i = 0; i < langs.length; i++) {
+          var code = String(langs[i] || '').toLowerCase().slice(0, 2);
+          if (STRINGS[code]) { lang = code; break; }
+        }
+      }
+      if (!STRINGS[lang]) lang = 'cs';
+
+      var s = STRINGS[lang];
+      var prefix = lang === 'cs' ? '/' : ('/' + lang + '/');
+      document.documentElement.lang = lang;
+      document.title = '404 – FISHAO Tracker';
+      var set = function (id, text, href) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (text) el.textContent = text;
+        if (href) el.setAttribute('href', href);
+      };
+      set('errTitle', s.title);
+      set('errDesc', s.desc);
+      set('brandHomeLink', null, prefix);
+      set('btnHome', s.home, prefix);
+      set('btnReload', s.reload);
+      set('lnkMarket', s.market, prefix + 'market/');
+      set('lnkLocations', s.locations, prefix + 'locations/');
+      set('lnkGuide', s.guide, prefix + 'guide/');
+      var ph = document.getElementById('pathHint');
+      if (ph && pathname && pathname !== '/') ph.textContent = pathname;
+    })();
+  </script>
+</body>
+</html>

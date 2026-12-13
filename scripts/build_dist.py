@@ -84,6 +84,7 @@ JS_FILES = [
 
 STATIC_COPY_DIRS = ["images"]
 STATIC_COPY_FILES = [
+    "404.html",
     "sw.js",
     "site.webmanifest",
     "CNAME",
