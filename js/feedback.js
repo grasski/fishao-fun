@@ -17,6 +17,7 @@ var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
 var WHATS_NEW_STORAGE_KEY = 'fishao_whats_new_seen_v1';
 var WHATS_NEW_RELEASE = {
   id: '2026-12-redesign-v2',
+  releasedAtUtc: '2026-12-13T00:00:00Z',
   // Auto-popup shown for max 5 days from release (2026-12-13 -> end of 2026-12-18 UTC)
   expiresAtUtc: '2026-12-18T23:59:59Z'
 };
@@ -1566,9 +1567,26 @@ function shouldAutoShowWhatsNew(opts) {
   return true;
 }
 
+function renderWhatsNewReleaseDate() {
+  var el = document.getElementById('whatsNewReleaseDate');
+  if (!el) return;
+  try {
+    var loc = (typeof getLocale === 'function') ? getLocale() : 'cs-CZ';
+    el.innerText = new Date(WHATS_NEW_RELEASE.releasedAtUtc).toLocaleDateString(loc, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    });
+  } catch (e) {
+    el.innerText = WHATS_NEW_RELEASE.releasedAtUtc.slice(0, 10);
+  }
+}
+
 function openWhatsNewModal() {
   var overlay = document.getElementById('whatsNewModalOverlay');
   if (!overlay) return;
+  renderWhatsNewReleaseDate();
   overlay.classList.add('active');
   if (typeof safeStorageSet === 'function') {
     safeStorageSet(WHATS_NEW_STORAGE_KEY, WHATS_NEW_RELEASE.id);

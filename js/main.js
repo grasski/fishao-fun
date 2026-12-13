@@ -1646,6 +1646,9 @@ function setLanguage(lang, opts) {
   if (typeof syncFeedbackPromptVisibility === 'function') {
     syncFeedbackPromptVisibility();
   }
+  if (typeof renderWhatsNewReleaseDate === 'function') {
+    renderWhatsNewReleaseDate();
+  }
 }
 
 function openPrivacyModal() {
