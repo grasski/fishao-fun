@@ -1766,19 +1766,6 @@ test('Stage 3: Clean URL path routing & backward compatibility with #hash and ?t
   ctx.syncUrlRoute('market', null, true);
   assert.equal(loc.pathname, '/');
   assert.equal(loc.hash, '#market');
-
-  // Subpath /beta/ preview mode stays strictly inside /beta/ using #hash routing (never escapes to root /)
-  ctx.FISHAO_APP_VERSION = 'beta12-345678';
-  ctx.FISHAO_BASE_PATH = '/beta';
-  assert.equal(parse('/beta/').tab, null);
-  assert.equal(parse('/beta/', '', '#locations').tab, 'locations');
-  parse('/beta/');
-  ctx.syncUrlRoute('market', null, true);
-  assert.equal(loc.pathname, '/beta/');
-  assert.equal(loc.hash, '#market');
-  ctx.syncUrlRoute('all', null, true);
-  assert.equal(loc.pathname, '/beta/');
-  assert.equal(loc.hash, '');
 });
 
 test('Herb Smart Bait advisor prefers cheaper/better unlocked location and falls back to Herb location when locked', () => {

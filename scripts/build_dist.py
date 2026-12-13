@@ -536,8 +536,6 @@ def localize_index_html(
     extra_lang_js: str,
     build_version: str,
     i18n_bundles: dict,
-    base_path: str = "",
-    noindex: bool = False,
 ) -> str:
     cfg = LANG_CONFIG[lang]
     t = lambda k, p=None: tr_ui(ui_dicts, lang, k, p)
@@ -733,33 +731,22 @@ def localize_index_html(
     html = html.replace('<thead id="tableHead"></thead>', f'<thead id="tableHead">{thead_html}</thead>', 1)
     html = html.replace('<tbody id="tableBody"></tbody>', f'<tbody id="tableBody">{tbody_html}</tbody>', 1)
 
-    # 6. Replace CSS and JS blocks with root-relative (or subpath-prefixed) /dist/... paths
-    prefix = base_path.rstrip("/")
-    if noindex:
-        html = re.sub(
-            r'<meta name="robots" content="[^"]*">',
-            '<meta name="robots" content="noindex, nofollow">',
-            html,
-            count=1,
-        )
-
+    # 6. Replace CSS and JS blocks with root-relative /dist/... paths
     css_block_re = re.compile(r"<!-- Modern Modular Stylesheets -->[\s\S]*?</head>", re.MULTILINE)
     html, css_n = css_block_re.subn(
-        f'<!-- Bundled Stylesheet -->\n  <link rel="stylesheet" href="{prefix}/{css_name}">\n</head>',
+        f'<!-- Bundled Stylesheet -->\n  <link rel="stylesheet" href="/{css_name}">\n</head>',
         html,
     )
     if css_n != 1:
         raise RuntimeError("Could not locate CSS block in index.html")
 
     js_block_re = re.compile(r"<!-- Data scripts and localization.*?</body>", re.DOTALL)
-    prefixed_i18n = {k: f"{prefix}/{v}" for k, v in i18n_bundles.items()} if prefix else i18n_bundles
-    i18n_bundles_json = json.dumps(prefixed_i18n, separators=(",", ":"))
-    base_path_js = f'window.FISHAO_BASE_PATH={json.dumps(prefix)};' if prefix else ""
-    extra_script_tag = f'  <script defer src="{prefix}/{extra_lang_js}"></script>\n' if extra_lang_js else ""
+    i18n_bundles_json = json.dumps(i18n_bundles, separators=(",", ":"))
+    extra_script_tag = f'  <script defer src="/{extra_lang_js}"></script>\n' if extra_lang_js else ""
     html, js_n = js_block_re.subn(
-        f'<script>{base_path_js}window.FISHAO_APP_VERSION="{build_version}";window.FISHAO_I18N_BUNDLES={i18n_bundles_json};</script>\n'
+        f'<script>window.FISHAO_APP_VERSION="{build_version}";window.FISHAO_I18N_BUNDLES={i18n_bundles_json};</script>\n'
         f"{extra_script_tag}"
-        f'  <script defer src="{prefix}/{js_name}"></script>\n\n</body>',
+        f'  <script defer src="/{js_name}"></script>\n\n</body>',
         html,
     )
     if js_n != 1:
@@ -1450,8 +1437,7 @@ def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list, ui_dicts: dict) 
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
 
-def build(out_dir: pathlib.Path, base_path: str = "", beta: bool = False) -> None:
-    norm_base = ("/" + base_path.strip("/")) if base_path.strip("/") else ""
+def build(out_dir: pathlib.Path) -> None:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1470,10 +1456,6 @@ def build(out_dir: pathlib.Path, base_path: str = "", beta: bool = False) -> Non
         p = ROOT / rel
         css_parts.append(f"/* {rel} */\n" + p.read_text(encoding="utf-8"))
     css_bundle = minify_css("\n".join(css_parts), esbuild_bin)
-    if norm_base:
-        css_bundle = css_bundle.replace('url("/assets/fonts/', f'url("{norm_base}/assets/fonts/')
-        css_bundle = css_bundle.replace("url('/assets/fonts/", f"url('{norm_base}/assets/fonts/")
-        css_bundle = css_bundle.replace("url(/assets/fonts/", f"url({norm_base}/assets/fonts/")
     css_hash = short_hash(css_bundle)
     css_name = f"dist/app.{css_hash}.min.css"
     (out_dir / css_name).write_text(css_bundle, encoding="utf-8")
@@ -1513,36 +1495,6 @@ def build(out_dir: pathlib.Path, base_path: str = "", beta: bool = False) -> Non
     # 4. Load i18n dictionaries & fish data for static pre-rendering
     ui_dicts, taxonomies, fish_names, fishes, est_prices = load_i18n_and_data()
     base_html = (ROOT / "index.html").read_text(encoding="utf-8")
-
-    if beta:
-        # Lightweight subpath preview (e.g. /beta/): noindex, shares root /images and /favicon,
-        # bundles its own CSS/JS/lazy i18n and self-hosted fonts under <base_path>/assets/.
-        localized_html = localize_index_html(
-            base_html=base_html,
-            lang="cs",
-            ui_dicts=ui_dicts,
-            fishes=fishes,
-            fish_names=fish_names,
-            taxonomies=taxonomies,
-            est_prices=est_prices,
-            css_name=css_name,
-            js_name=js_name,
-            extra_lang_js="",
-            build_version=build_version,
-            i18n_bundles=i18n_bundles,
-            base_path=norm_base,
-            noindex=True,
-        )
-        (out_dir / "index.html").write_text(localized_html, encoding="utf-8")
-        assets_src = ROOT / "assets"
-        if assets_src.exists():
-            shutil.copytree(assets_src, out_dir / "assets")
-        print(
-            f"Built BETA preview at {out_dir} (base={norm_base or '/'}): "
-            f"{css_name} ({len(css_bundle)/1024:.1f} KB), "
-            f"{js_name} ({len(js_bundle)/1024:.1f} KB), version={build_version}"
-        )
-        return
 
     # 4a. Generate localized SPA landing pages + HTTP-200 clean-URL section entry pages for all supported languages
     for lang_code in ALL_LANGS:
@@ -1624,10 +1576,8 @@ def build(out_dir: pathlib.Path, base_path: str = "", beta: bool = False) -> Non
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build FISHAO static dist")
     parser.add_argument("--out", default="_site", help="Output directory")
-    parser.add_argument("--base-path", default="", help="Optional subpath mount prefix, e.g. /beta")
-    parser.add_argument("--beta", action="store_true", help="Build lightweight noindex subpath preview (skips wiki & root images)")
     args = parser.parse_args()
-    build(pathlib.Path(args.out).resolve(), base_path=args.base_path, beta=args.beta)
+    build(pathlib.Path(args.out).resolve())
 
 
 if __name__ == "__main__":

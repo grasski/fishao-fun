@@ -138,8 +138,6 @@
   --purple: #9b8fe0;
   --rose: #e06c75;
   --rose-light: #f3a6ac;
-  --theme-all: var(--accent-solid);
-  --theme-market: #46b881;
 
   /* Elevation & Radii */
   --shadow-popover: 0 14px 32px rgba(0, 0, 0, 0.52);

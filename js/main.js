@@ -296,11 +296,7 @@ function getHashOrQueryRoute() {
     var tabQuery = params.get('tab') || params.get('view');
 
     var hash = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-    var basePath = String((typeof window !== 'undefined' && window.FISHAO_BASE_PATH) || '').replace(/^\/+|\/+$/g, '');
     var p = String(window.location.pathname || '').replace(/^\/+/, '').replace(/\/+$/, '');
-    if (basePath && (p.toLowerCase() === basePath.toLowerCase() || p.toLowerCase().indexOf(basePath.toLowerCase() + '/') === 0)) {
-      p = p.slice(basePath.length).replace(/^\/+/, '');
-    }
     if (p.toLowerCase() === 'index.html') p = '';
     p = p.replace(/^(en|pl|nl|ro|tr)(?:\/|$)/i, '').replace(/\/?index\.html$/i, '').replace(/^\/+|\/+$/g, '');
     var pathSeg = (p && p.indexOf('/') === -1) ? p.toLowerCase() : '';
@@ -362,8 +358,7 @@ function syncUrlRoute(view, fishId, replace, shopItem) {
   if (isHandlingRoute) return;
   try {
     var curView = view || 'all';
-    var basePath = String((typeof window !== 'undefined' && window.FISHAO_BASE_PATH) || '').replace(/\/+$/, '');
-    var useCleanPaths = !!(window.FISHAO_APP_VERSION && !basePath);
+    var useCleanPaths = !!window.FISHAO_APP_VERSION;
     var targetPath = window.location.pathname || '/';
     var targetHash = '';
 
@@ -1530,10 +1525,9 @@ function setLanguage(lang, opts) {
   if (!opts.skipRender && typeof window !== 'undefined' && window.history && window.history.replaceState) {
     try {
       // Only rewrite the URL path to /<lang>/[<section>/] when running on the built site (or already on a localized subpath),
-      // so raw local dev servers without /en/index.html (or subpath beta previews like /beta/) never escape or 404 on F5 reload.
+      // so raw local dev servers without /en/index.html never escape or 404 on F5 reload.
       var curPath = window.location.pathname || '/';
-      var betaBase = String(window.FISHAO_BASE_PATH || '').replace(/\/+$/, '');
-      var isBuiltOrSubpath = !betaBase && !!(window.FISHAO_APP_VERSION || /^\/(en|pl|nl|ro|tr)(\/|$)/i.test(curPath));
+      var isBuiltOrSubpath = !!(window.FISHAO_APP_VERSION || /^\/(en|pl|nl|ro|tr)(\/|$)/i.test(curPath));
       var curSectionSeg = getCleanPathSegment(curPath);
       var isKnownAppPath = /^\/(en|pl|nl|ro|tr)?\/?(index\.html)?$/i.test(curPath) || !!mapRouteSlugToView(curSectionSeg);
       if (isBuiltOrSubpath && isKnownAppPath) {
@@ -2095,7 +2089,6 @@ window.fishaoApp = {
   onProfileCountrySearchInput: onProfileCountrySearchInput,
   onProfileCountrySearchKeyDown: onProfileCountrySearchKeyDown,
   onAvatarUrlInput: onAvatarUrlInput,
-  saveProfile: saveProfile,
   deleteAccount: deleteAccount,
   exportFirestoreBackup: exportFirestoreBackup,
   toggleManualImportFlag: toggleManualImportFlag,
@@ -2539,10 +2532,8 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
           worker.postMessage({ type: 'PRUNE_STATIC', activeAssets: activeAssets });
         } catch (e) { }
       };
-      if (!window.FISHAO_BASE_PATH) {
-        if (reg.active) sendPrune(reg.active);
-        else if (navigator.serviceWorker.controller) sendPrune(navigator.serviceWorker.controller);
-      }
+      if (reg.active) sendPrune(reg.active);
+      else if (navigator.serviceWorker.controller) sendPrune(navigator.serviceWorker.controller);
 
       if (reg.waiting && navigator.serviceWorker.controller && typeof window.__fishaoShowUpdateBanner === 'function') {
         window.__fishaoShowUpdateBanner();
@@ -2576,8 +2567,7 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     }
     lastVersionCheck = now;
 
-    var verBase = String(window.FISHAO_BASE_PATH || '').replace(/\/+$/, '');
-    fetch(verBase + '/version.json?t=' + now, { cache: 'no-store' })
+    fetch('/version.json?t=' + now, { cache: 'no-store' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         if (!data || !data.version) return;
