@@ -798,21 +798,18 @@
   }
 
   .modal-fish-hero {
-    padding: 10px;
+    padding: 9px 12px;
     gap: 10px;
   }
 
   .modal-fish-img-container {
-    width: 130px;
-    height: 76px;
-    padding: 2px;
-    background: transparent;
-    border: none;
-    box-shadow: none;
+    width: 108px;
+    height: 68px;
+    padding: 4px;
   }
 
   #modalFishName {
-    font-size: 16px !important;
+    font-size: 15.5px !important;
   }
 
   .modal-details-grid {
@@ -1197,14 +1194,36 @@
   }
 
   .modal-fish-hero {
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    text-align: center;
+    text-align: left;
+    padding: 8px 10px;
+    gap: 9px;
   }
 
   .modal-fish-img-container {
-    width: 150px;
-    height: 86px;
+    width: 86px;
+    height: 60px;
+    padding: 4px;
+  }
+
+  .modal-fish-header-info {
+    gap: 5px;
+    align-items: flex-start;
+  }
+
+  .fish-modal-actions {
+    gap: 4px;
+  }
+
+  .fish-modal-actions .btn-caught-pill,
+  .fish-modal-actions .btn-backyard-pill,
+  .fish-modal-actions .btn-lucky-raft-pill,
+  .fish-modal-actions .btn-basket-pill {
+    height: 26px;
+    padding: 0 7px;
+    font-size: 11px;
+    gap: 4px;
   }
 
   .players-pagination .pill-btn,
