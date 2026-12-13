@@ -80,7 +80,7 @@ JS_FILES = [
     "js/main.js",
 ]
 
-STATIC_COPY_DIRS = ["images"]
+STATIC_COPY_DIRS = ["images", "assets"]
 STATIC_COPY_FILES = [
     "sw.js",
     "site.webmanifest",
@@ -96,6 +96,24 @@ STATIC_COPY_FILES = [
 ]
 
 ALL_LANGS = ("cs", "en", "pl", "nl", "ro", "tr")
+
+CLEAN_SECTION_SLUGS = (
+    "locations",
+    "calendar",
+    "moray",
+    "lucky-raft",
+    "fossils",
+    "tools",
+    "market",
+    "profit",
+    "club",
+    "club-fishes",
+    "players",
+    "guide",
+    "line",
+    "shop",
+    "decorations",
+)
 
 LANG_CONFIG = {
     "cs": {
@@ -518,6 +536,8 @@ def localize_index_html(
     extra_lang_js: str,
     build_version: str,
     i18n_bundles: dict,
+    base_path: str = "",
+    noindex: bool = False,
 ) -> str:
     cfg = LANG_CONFIG[lang]
     t = lambda k, p=None: tr_ui(ui_dicts, lang, k, p)
@@ -713,22 +733,33 @@ def localize_index_html(
     html = html.replace('<thead id="tableHead"></thead>', f'<thead id="tableHead">{thead_html}</thead>', 1)
     html = html.replace('<tbody id="tableBody"></tbody>', f'<tbody id="tableBody">{tbody_html}</tbody>', 1)
 
-    # 6. Replace CSS and JS blocks with root-relative /dist/... paths
+    # 6. Replace CSS and JS blocks with root-relative (or subpath-prefixed) /dist/... paths
+    prefix = base_path.rstrip("/")
+    if noindex:
+        html = re.sub(
+            r'<meta name="robots" content="[^"]*">',
+            '<meta name="robots" content="noindex, nofollow">',
+            html,
+            count=1,
+        )
+
     css_block_re = re.compile(r"<!-- Modern Modular Stylesheets -->[\s\S]*?</head>", re.MULTILINE)
     html, css_n = css_block_re.subn(
-        f'<!-- Bundled Stylesheet -->\n  <link rel="stylesheet" href="/{css_name}">\n</head>',
+        f'<!-- Bundled Stylesheet -->\n  <link rel="stylesheet" href="{prefix}/{css_name}">\n</head>',
         html,
     )
     if css_n != 1:
         raise RuntimeError("Could not locate CSS block in index.html")
 
     js_block_re = re.compile(r"<!-- Data scripts and localization.*?</body>", re.DOTALL)
-    i18n_bundles_json = json.dumps(i18n_bundles, separators=(",", ":"))
-    extra_script_tag = f'  <script defer src="/{extra_lang_js}"></script>\n' if extra_lang_js else ""
+    prefixed_i18n = {k: f"{prefix}/{v}" for k, v in i18n_bundles.items()} if prefix else i18n_bundles
+    i18n_bundles_json = json.dumps(prefixed_i18n, separators=(",", ":"))
+    base_path_js = f'window.FISHAO_BASE_PATH={json.dumps(prefix)};' if prefix else ""
+    extra_script_tag = f'  <script defer src="{prefix}/{extra_lang_js}"></script>\n' if extra_lang_js else ""
     html, js_n = js_block_re.subn(
-        f'<script>window.FISHAO_APP_VERSION="{build_version}";window.FISHAO_I18N_BUNDLES={i18n_bundles_json};</script>\n'
+        f'<script>{base_path_js}window.FISHAO_APP_VERSION="{build_version}";window.FISHAO_I18N_BUNDLES={i18n_bundles_json};</script>\n'
         f"{extra_script_tag}"
-        f'  <script defer src="/{js_name}"></script>\n\n</body>',
+        f'  <script defer src="{prefix}/{js_name}"></script>\n\n</body>',
         html,
     )
     if js_n != 1:
@@ -1131,7 +1162,7 @@ def generate_wiki_pages(
   <title>{esc(page_title)}</title>
   <meta name="description" content="{esc(summary_text)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#1a2736">
+  <meta name="theme-color" content="#0b1017">
   <link rel="canonical" href="{canonical_url}">
   {hreflang_links_html}
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -1151,30 +1182,30 @@ def generate_wiki_pages(
   <script type="application/ld+json">{schema_json}</script>
   <link rel="stylesheet" href="/{css_name}">
   <style>
-    .wiki-wrap {{ max-width: 960px; margin: 0 auto; }}
+    .wiki-wrap {{ max-width: 960px; margin: 0 auto; padding: 18px 16px 36px; }}
     .wiki-topbar {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }}
-    .wiki-nav-links {{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }}
-    .wiki-link-pill {{ display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; background: #151f33; border: 1px solid var(--border-strong); color: #e2e8f0; text-decoration: none; font-size: 13px; font-weight: 600; transition: all .15s; }}
-    .wiki-link-pill:hover {{ border-color: #38bdf8; color: #fff; background: #1c2942; }}
-    .wiki-link-pill.primary {{ background: #0369a1; border-color: #38bdf8; color: #fff; }}
-    .wiki-link-pill.primary:hover {{ background: #0284c7; }}
-    .wiki-card {{ background: #101726; border: 1px solid var(--border-strong); border-radius: 14px; padding: 22px; }}
-    .wiki-hero {{ display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }}
-    .wiki-fish-img-box {{ width: 168px; height: 96px; border-radius: 12px; background: #0c121e; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 8px; flex-shrink: 0; }}
+    .wiki-nav-links {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
+    .wiki-link-pill {{ display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); color: var(--text-main); text-decoration: none; font-size: 13px; font-weight: 600; transition: border-color .15s, background .15s, color .15s; }}
+    .wiki-link-pill:hover {{ border-color: var(--accent-border); color: #ffffff; background: var(--surface-raised); }}
+    .wiki-link-pill.primary {{ background: var(--accent-solid); border-color: var(--accent); color: var(--accent-ink); }}
+    .wiki-link-pill.primary:hover {{ background: var(--accent-solid-hover); border-color: var(--accent-bright); }}
+    .wiki-card {{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 22px; }}
+    .wiki-hero {{ display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }}
+    .wiki-fish-img-box {{ width: 168px; height: 96px; border-radius: var(--radius-lg); background: var(--bg-void); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 8px; flex-shrink: 0; }}
     .wiki-fish-img-box img {{ max-width: 100%; max-height: 100%; object-fit: contain; }}
-    .wiki-title-block h1 {{ font-size: 26px; font-weight: 800; color: #fff; margin: 4px 0 6px 0; line-height: 1.2; }}
-    .wiki-summary {{ font-size: 15px; color: #cbd5e1; line-height: 1.6; margin: 0 0 18px 0; }}
-    .wiki-h2 {{ font-size: 16px; font-weight: 700; color: #38bdf8; margin: 0 0 12px 0; }}
+    .wiki-title-block h1 {{ font-size: 26px; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em; margin: 4px 0 6px 0; line-height: 1.2; }}
+    .wiki-summary {{ font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 18px 0; }}
+    .wiki-h2 {{ font-size: 15px; font-weight: 700; color: var(--accent-bright); margin: 0 0 12px 0; }}
     .wiki-specs-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }}
-    .wiki-spec-item {{ background: #151f33; border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; display: flex; flex-direction: column; gap: 4px; }}
+    .wiki-spec-item {{ background: var(--bg-void); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 11px 14px; display: flex; flex-direction: column; gap: 4px; }}
     .wiki-spec-label {{ font-size: 12px; color: var(--text-muted); font-weight: 600; }}
-    .wiki-spec-val {{ font-size: 14px; color: #f8fafc; font-weight: 600; }}
-    .wiki-langs-row {{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }}
-    .wiki-lang-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; background: #0c121e; border: 1px solid var(--border); color: #cbd5e1; text-decoration: none; font-size: 13px; }}
-    .wiki-lang-chip:hover, .wiki-lang-chip.current {{ border-color: #38bdf8; color: #fff; }}
+    .wiki-spec-val {{ font-size: 14px; color: var(--text-main); font-weight: 600; font-variant-numeric: tabular-nums; }}
+    .wiki-langs-row {{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }}
+    .wiki-lang-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--radius-md); background: var(--bg-void); border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; font-size: 13px; transition: border-color .15s, color .15s; }}
+    .wiki-lang-chip:hover, .wiki-lang-chip.current {{ border-color: var(--accent-border); color: #ffffff; background: var(--accent-soft); }}
     .wiki-rel-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }}
-    .wiki-rel-chip {{ display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: #151f33; border: 1px solid var(--border); color: #e2e8f0; text-decoration: none; font-size: 13px; font-weight: 600; }}
-    .wiki-rel-chip:hover {{ border-color: #38bdf8; background: #1c2942; }}
+    .wiki-rel-chip {{ display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); color: var(--text-main); text-decoration: none; font-size: 13px; font-weight: 600; transition: border-color .15s, background .15s; }}
+    .wiki-rel-chip:hover {{ border-color: var(--accent-border); background: var(--surface-raised); }}
     .wiki-rel-chip img {{ object-fit: contain; flex-shrink: 0; }}
   </style>
 </head>
@@ -1233,11 +1264,11 @@ def generate_wiki_pages(
           </div>
           <div class="wiki-spec-item">
             <span class="wiki-spec-label">📏 {esc(lbl["lbl_size"])}</span>
-            <span class="wiki-spec-val">{f["min_l"]} cm / <strong style="color:#38bdf8;">{f["avg_l"]} cm</strong> / {f["max_l"]} cm</span>
+            <span class="wiki-spec-val" style="font-family:var(--font-mono);">{f["min_l"]} cm / <strong style="color:var(--accent-bright);">{f["avg_l"]} cm</strong> / {f["max_l"]} cm</span>
           </div>
           <div class="wiki-spec-item">
             <span class="wiki-spec-label">💵 {esc(lbl["lbl_est_price"])}</span>
-            <span class="wiki-spec-val" style="color:#34d399;">{esc(est_str)}</span>
+            <span class="wiki-spec-val" style="font-family:var(--font-mono);color:var(--state-ok-text);">{esc(est_str)}</span>
           </div>
           <div class="wiki-spec-item">
             <span class="wiki-spec-label">✨ {esc(lbl["lbl_rarity"])}</span>
@@ -1312,23 +1343,24 @@ def generate_wiki_pages(
   <title>{esc(lbl["catalog_title"])}</title>
   <meta name="description" content="{esc(lbl["catalog_desc"])}">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#1a2736">
+  <meta name="theme-color" content="#0b1017">
   <link rel="canonical" href="{canonical_url}">
   {cat_hreflang_html}
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
   <link rel="stylesheet" href="/{css_name}">
   <style>
-    .wiki-wrap {{ max-width: 1280px; margin: 0 auto; }}
+    .wiki-wrap {{ max-width: 1280px; margin: 0 auto; padding: 18px 16px 36px; }}
     .wiki-topbar {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }}
-    .wiki-link-pill {{ display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px; background: #0369a1; border: 1px solid #38bdf8; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; }}
-    .wiki-lang-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; background: #0c121e; border: 1px solid var(--border); color: #cbd5e1; text-decoration: none; font-size: 13px; }}
-    .wiki-lang-chip.current {{ border-color: #38bdf8; color: #fff; }}
+    .wiki-link-pill {{ display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: var(--radius-md); background: var(--accent-solid); border: 1px solid var(--accent); color: var(--accent-ink); text-decoration: none; font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s; }}
+    .wiki-link-pill:hover {{ background: var(--accent-solid-hover); border-color: var(--accent-bright); }}
+    .wiki-lang-chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--radius-md); background: var(--bg-void); border: 1px solid var(--border); color: var(--text-secondary); text-decoration: none; font-size: 13px; transition: border-color .15s, color .15s; }}
+    .wiki-lang-chip:hover, .wiki-lang-chip.current {{ border-color: var(--accent-border); color: #ffffff; background: var(--accent-soft); }}
     .wiki-cat-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 18px; }}
-    .wiki-cat-item {{ display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #101726; border: 1px solid var(--border); color: #f8fafc; text-decoration: none; transition: border-color .15s, background .15s; }}
-    .wiki-cat-item:hover {{ border-color: #38bdf8; background: #151f33; }}
+    .wiki-cat-item {{ display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); color: var(--text-main); text-decoration: none; transition: border-color .15s, background .15s; }}
+    .wiki-cat-item:hover {{ border-color: var(--accent-border); background: var(--surface-raised); }}
     .wiki-cat-item img {{ object-fit: contain; flex-shrink: 0; }}
-    .wiki-cat-name {{ font-size: 14px; font-weight: 700; color: #fff; }}
+    .wiki-cat-name {{ font-size: 14px; font-weight: 700; color: var(--text-main); }}
     .wiki-cat-sub {{ font-size: 12px; color: var(--text-muted); margin-top: 2px; }}
   </style>
 </head>
@@ -1341,8 +1373,8 @@ def generate_wiki_pages(
       </div>
     </header>
     <main>
-      <h1 style="font-size:26px;font-weight:800;color:#fff;margin-bottom:6px;">{esc(lbl["catalog_h1"])}</h1>
-      <p style="font-size:14px;color:#cbd5e1;margin-bottom:16px;">{esc(lbl["catalog_lead"])}</p>
+      <h1 style="font-size:26px;font-weight:700;color:var(--text-main);letter-spacing:-0.02em;margin-bottom:6px;">{esc(lbl["catalog_h1"])}</h1>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">{esc(lbl["catalog_lead"])}</p>
       <div class="wiki-cat-grid">
         {"".join(cards_html)}
       </div>
@@ -1418,7 +1450,8 @@ def generate_sitemap(out_dir: pathlib.Path, wiki_entries: list, ui_dicts: dict) 
     (out_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
 
-def build(out_dir: pathlib.Path) -> None:
+def build(out_dir: pathlib.Path, base_path: str = "", beta: bool = False) -> None:
+    norm_base = ("/" + base_path.strip("/")) if base_path.strip("/") else ""
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1437,6 +1470,10 @@ def build(out_dir: pathlib.Path) -> None:
         p = ROOT / rel
         css_parts.append(f"/* {rel} */\n" + p.read_text(encoding="utf-8"))
     css_bundle = minify_css("\n".join(css_parts), esbuild_bin)
+    if norm_base:
+        css_bundle = css_bundle.replace('url("/assets/fonts/', f'url("{norm_base}/assets/fonts/')
+        css_bundle = css_bundle.replace("url('/assets/fonts/", f"url('{norm_base}/assets/fonts/")
+        css_bundle = css_bundle.replace("url(/assets/fonts/", f"url({norm_base}/assets/fonts/")
     css_hash = short_hash(css_bundle)
     css_name = f"dist/app.{css_hash}.min.css"
     (out_dir / css_name).write_text(css_bundle, encoding="utf-8")
@@ -1477,7 +1514,37 @@ def build(out_dir: pathlib.Path) -> None:
     ui_dicts, taxonomies, fish_names, fishes, est_prices = load_i18n_and_data()
     base_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    # 4a. Generate localized SPA landing pages for all supported languages
+    if beta:
+        # Lightweight subpath preview (e.g. /beta/): noindex, shares root /images and /favicon,
+        # bundles its own CSS/JS/lazy i18n and self-hosted fonts under <base_path>/assets/.
+        localized_html = localize_index_html(
+            base_html=base_html,
+            lang="cs",
+            ui_dicts=ui_dicts,
+            fishes=fishes,
+            fish_names=fish_names,
+            taxonomies=taxonomies,
+            est_prices=est_prices,
+            css_name=css_name,
+            js_name=js_name,
+            extra_lang_js="",
+            build_version=build_version,
+            i18n_bundles=i18n_bundles,
+            base_path=norm_base,
+            noindex=True,
+        )
+        (out_dir / "index.html").write_text(localized_html, encoding="utf-8")
+        assets_src = ROOT / "assets"
+        if assets_src.exists():
+            shutil.copytree(assets_src, out_dir / "assets")
+        print(
+            f"Built BETA preview at {out_dir} (base={norm_base or '/'}): "
+            f"{css_name} ({len(css_bundle)/1024:.1f} KB), "
+            f"{js_name} ({len(js_bundle)/1024:.1f} KB), version={build_version}"
+        )
+        return
+
+    # 4a. Generate localized SPA landing pages + HTTP-200 clean-URL section entry pages for all supported languages
     for lang_code in ALL_LANGS:
         out_rel = "index.html" if lang_code == "cs" else f"{lang_code}/index.html"
         extra_js = i18n_bundles.get(lang_code, "") if lang_code != "cs" else ""
@@ -1498,6 +1565,27 @@ def build(out_dir: pathlib.Path) -> None:
         target_path = out_dir / out_rel
         target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_text(localized_html, encoding="utf-8")
+
+        home_url = f"{SITE_ORIGIN}{LANG_CONFIG[lang_code]['home_path']}"
+        for sec_slug in CLEAN_SECTION_SLUGS:
+            sec_rel = f"{sec_slug}/index.html" if lang_code == "cs" else f"{lang_code}/{sec_slug}/index.html"
+            sec_url = f"{SITE_ORIGIN}/{sec_slug}/" if lang_code == "cs" else f"{SITE_ORIGIN}/{lang_code}/{sec_slug}/"
+            sec_html = localized_html.replace(
+                f'<link rel="canonical" id="canonicalLink" href="{home_url}">',
+                f'<link rel="canonical" id="canonicalLink" href="{sec_url}">',
+                1,
+            ).replace(
+                f'<meta property="og:url" content="{home_url}">',
+                f'<meta property="og:url" content="{sec_url}">',
+                1,
+            ).replace(
+                f'<meta name="twitter:url" content="{home_url}">',
+                f'<meta name="twitter:url" content="{sec_url}">',
+                1,
+            )
+            sec_path = out_dir / sec_rel
+            sec_path.parent.mkdir(parents=True, exist_ok=True)
+            sec_path.write_text(sec_html, encoding="utf-8")
 
     # 4b. Generate static fish wiki pages & catalogs across all supported languages
     wiki_entries = generate_wiki_pages(
@@ -1536,8 +1624,10 @@ def build(out_dir: pathlib.Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build FISHAO static dist")
     parser.add_argument("--out", default="_site", help="Output directory")
+    parser.add_argument("--base-path", default="", help="Optional subpath mount prefix, e.g. /beta")
+    parser.add_argument("--beta", action="store_true", help="Build lightweight noindex subpath preview (skips wiki & root images)")
     args = parser.parse_args()
-    build(pathlib.Path(args.out).resolve())
+    build(pathlib.Path(args.out).resolve(), base_path=args.base_path, beta=args.beta)
 
 
 if __name__ == "__main__":

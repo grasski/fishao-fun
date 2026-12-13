@@ -923,6 +923,49 @@ function toggleLuckyRaftFromModal() {
   }
 }
 
+var _activeFishModalTab = "overview";
+
+function switchFishModalTab(tabName) {
+  var validTabs = ["overview", "market", "backyard"];
+  var target = validTabs.indexOf(tabName) !== -1 ? tabName : "overview";
+  if (target === "backyard") {
+    var byBtn = document.getElementById("fishModalTabBtnBackyard");
+    if (byBtn && byBtn.style.display === "none") target = "overview";
+  }
+  _activeFishModalTab = target;
+
+  var btnMap = {
+    overview: "fishModalTabBtnOverview",
+    market: "fishModalTabBtnMarket",
+    backyard: "fishModalTabBtnBackyard"
+  };
+  var panelMap = {
+    overview: "fishModalTabOverview",
+    market: "fishModalTabMarket",
+    backyard: "fishModalTabBackyard"
+  };
+
+  validTabs.forEach(function (k) {
+    var btn = document.getElementById(btnMap[k]);
+    var panel = document.getElementById(panelMap[k]);
+    var isActive = (k === target);
+    if (btn) {
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      if (isActive && typeof btn.scrollIntoView === "function") {
+        try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) { }
+      }
+    }
+    if (panel) {
+      panel.classList.toggle("is-active", isActive);
+    }
+  });
+
+  var overlayEl = document.getElementById("priceModalOverlay");
+  var modalBody = overlayEl ? overlayEl.querySelector(".modal-body") : null;
+  if (modalBody) modalBody.scrollTop = 0;
+}
+
 function openPriceModal(fid, skipSync) {
   selectedModalFishId = fid;
   modalBaitExpandedKeys = {};
@@ -1008,6 +1051,11 @@ function openPriceModal(fid, skipSync) {
   }
   if (typeof renderModalBackyardOwners === 'function') {
     renderModalBackyardOwners(fid);
+  }
+  var byTabBtn = document.getElementById("fishModalTabBtnBackyard");
+  if (byTabBtn) {
+    var isBackyardFish = (typeof isBackyardBreedable === 'function') ? isBackyardBreedable(fid) : false;
+    byTabBtn.style.display = isBackyardFish ? "inline-flex" : "none";
   }
 
   // Locations: parent location tags plus a compact specific-area chip.
@@ -1156,22 +1204,7 @@ function openPriceModal(fid, skipSync) {
     window.syncModalBodyLock();
   }
 
-  var modalBody = overlayEl.querySelector(".modal-body");
-  if (modalBody) {
-    if (currentView === "market") {
-      requestAnimationFrame(function () {
-        var marketDivider = modalBody.querySelector(".modal-market-divider");
-        if (marketDivider) {
-          var offset = marketDivider.getBoundingClientRect().top - modalBody.getBoundingClientRect().top + modalBody.scrollTop - 12;
-          modalBody.scrollTop = Math.max(0, offset);
-        } else {
-          modalBody.scrollTop = modalBody.scrollHeight;
-        }
-      });
-    } else {
-      modalBody.scrollTop = 0;
-    }
-  }
+  switchFishModalTab(currentView === "market" ? "market" : "overview");
 }
 
 function closePriceModal(skipSync) {
@@ -1688,20 +1721,29 @@ function renderModalHistory(fid) {
 
   var todayISO = (typeof getTodayISO === "function") ? getTodayISO() : "";
   var todayEntries = todayISO ? list.filter(function (x) { return x.date === todayISO; }) : [];
+  var marketTabPill = document.getElementById("fishModalMarketPricePill");
   if (todayPriceEl) {
     todayPriceEl.classList.remove("is-high", "muted");
     todayPriceEl.removeAttribute("title");
+    if (marketTabPill) marketTabPill.classList.remove("modal-tab-pill-ok");
     if (todayEntries.length > 0) {
       var tVals = todayEntries.map(function (x) { return x.price; });
       var tMin = Math.min.apply(null, tVals);
       var tMax = Math.max.apply(null, tVals);
-      todayPriceEl.innerText = (tMin === tMax)
+      var todayStr = (tMin === tMax)
         ? (tMin.toLocaleString(locale) + " FB")
         : (tMin.toLocaleString(locale) + "–" + tMax.toLocaleString(locale) + " FB");
+      todayPriceEl.innerText = todayStr;
       var maxKnown = Math.max.apply(null, list.map(function (x) { return x.price; }));
       var highPct = (typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90;
-      if (maxKnown > 0 && tMax >= maxKnown * (highPct / 100)) {
+      var isHighToday = (maxKnown > 0 && tMax >= maxKnown * (highPct / 100));
+      if (isHighToday) {
         todayPriceEl.classList.add("is-high");
+      }
+      if (marketTabPill) {
+        marketTabPill.textContent = todayStr;
+        marketTabPill.style.display = "inline-flex";
+        if (isHighToday) marketTabPill.classList.add("modal-tab-pill-ok");
       }
     } else {
       todayPriceEl.classList.add("muted");
@@ -1710,6 +1752,10 @@ function renderModalHistory(fid) {
         todayPriceEl.setAttribute("title", t('market_closed_sunday_tooltip'));
       } else {
         todayPriceEl.innerText = "--";
+      }
+      if (marketTabPill) {
+        marketTabPill.style.display = "none";
+        marketTabPill.textContent = "";
       }
     }
   }

@@ -579,7 +579,7 @@ function renderCalendarView() {
       '</div>' +
       '<div class="cal-card-title-wrap">' +
       '<div class="cal-card-name-row">' +
-      '<h3 class="cal-card-name">' + escapeHtml(fishName) + '</h3>' +
+      '<h2 class="cal-card-name">' + escapeHtml(fishName) + '</h2>' +
       (f.is_club ? '<span class="badge-club-tag">' + escapeHtml(t('badge_club_fish')) + '</span>' : '') +
       (typeof renderLuckyRaftBadge === 'function' ? renderLuckyRaftBadge(f) : '') +
       '</div>' +

@@ -5,34 +5,36 @@
 /* Header Chat Button (mirrors .reminders-bell-btn) */
 .chat-header-btn {
   position: relative;
-  height: 40px;
-  min-width: 40px;
-  padding: 0 9px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
   background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: 11px;
-  color: var(--text-main);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .chat-header-btn:hover {
-  background: #22314a;
-  border-color: rgba(56, 189, 248, 0.5);
-  transform: translateY(-1px);
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+  color: var(--text-main);
 }
 
 .chat-header-btn.has-unread {
-  border-color: rgba(16, 185, 129, 0.65);
-  background: rgba(16, 185, 129, 0.12);
-  box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+  border-color: var(--state-ok-border);
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
 }
 
 .chat-header-icon {
-  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
 }
 
@@ -40,19 +42,20 @@
   position: absolute;
   top: -5px;
   right: -5px;
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #047857;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
+  background: var(--accent-solid);
+  color: var(--accent-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #101726;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--surface);
+  font-variant-numeric: tabular-nums;
 }
 
 .chat-action-pill {
@@ -91,7 +94,7 @@
 /* Sidebar */
 .chat-sidebar {
   border-right: 1px solid var(--border);
-  background: #0c121e;
+  background: var(--bg-void);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -220,7 +223,8 @@
 }
 
 .chat-thread-time {
-  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -251,7 +255,7 @@
 }
 
 .chat-status-chip {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -464,11 +468,11 @@
 
 .chat-safety-more-btn {
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fef3c7;
-  border-radius: 6px;
+  border: 1px solid var(--state-gold-border);
+  color: var(--state-gold-text);
+  border-radius: var(--radius-sm);
   padding: 2px 8px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -477,7 +481,7 @@
 
 .chat-safety-details {
   padding: 10px 14px;
-  background: #0c121e;
+  background: var(--bg-void);
   border-bottom: 1px solid var(--border);
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -544,8 +548,8 @@
 }
 
 .chat-msg-row.mine .chat-msg-bubble {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.34), rgba(56, 189, 248, 0.18));
-  border-color: rgba(56, 189, 248, 0.38);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .chat-msg-text {
@@ -555,7 +559,8 @@
 }
 
 .chat-msg-time {
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-muted);
   margin-top: 4px;
   text-align: right;
@@ -624,7 +629,7 @@
 .chat-composer {
   padding: 10px 14px 12px 14px;
   border-top: 1px solid var(--border);
-  background: #0c121e;
+  background: var(--bg-void);
 }
 
 .chat-composer-row {
@@ -656,20 +661,20 @@
 .chat-send-btn {
   height: 44px;
   padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  background: linear-gradient(135deg, #0284c7, #0ea5e9);
-  color: #ffffff;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--accent);
+  background: var(--accent-solid);
+  color: var(--accent-ink);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .chat-send-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+  background: var(--accent-solid-hover);
+  border-color: var(--accent-bright);
 }
 
 .chat-send-btn:disabled {
@@ -884,10 +889,10 @@
 }
 
 .chat-search-section-label {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
   padding: 8px 8px 4px 8px;
 }
@@ -898,26 +903,26 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(56, 189, 248, 0.04);
-  border: 1px solid rgba(56, 189, 248, 0.14);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
   color: var(--text-main);
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .chat-player-result-item:hover {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .chat-player-result-cta {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--ocean-light);
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   border-radius: 999px;
   padding: 2px 8px;
   white-space: nowrap;
@@ -926,11 +931,10 @@
 
 /* Admin Open Reports Notification Badge */
 .admin-badge.has-open-reports {
-  background: rgba(239, 68, 68, 0.3);
-  border-color: rgba(248, 113, 113, 0.85);
-  color: #fecaca;
+  background: var(--state-danger-bg);
+  border-color: var(--state-danger-border);
+  color: var(--state-danger-text);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
 }
 
 .admin-header-report-count {
@@ -940,10 +944,11 @@
   margin-left: 5px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #ef4444;
+  background: var(--state-danger);
   color: #ffffff;
-  font-size: 9.5px;
-  font-weight: 900;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .admin-reports-count-badge {
@@ -951,11 +956,12 @@
   align-items: center;
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(239, 68, 68, 0.22);
-  border: 1px solid rgba(239, 68, 68, 0.55);
-  color: #fca5a5;
-  font-size: 10.5px;
-  font-weight: 800;
+  background: var(--state-danger-bg);
+  border: 1px solid var(--state-danger-border);
+  color: var(--state-danger-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .admin-report-card.status-open {
@@ -1085,7 +1091,7 @@
   }
 
   .chat-peer-reason {
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   .chat-header-actions {
@@ -1109,7 +1115,7 @@
   .chat-safety-strip {
     padding: 5px 10px;
     gap: 6px;
-    font-size: 10.5px;
+    font-size: 11px;
     flex-shrink: 0;
   }
 

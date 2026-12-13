@@ -2062,6 +2062,15 @@ function updateAdminReportsAlertUI() {
       secBadge.style.display = 'none';
     }
   }
+  var tabBadge = document.getElementById('profileAdminTabBadge');
+  if (tabBadge) {
+    if (showAlert) {
+      tabBadge.textContent = adminOpenReportsCount > 99 ? '99+' : String(adminOpenReportsCount);
+      tabBadge.style.display = 'inline-flex';
+    } else {
+      tabBadge.style.display = 'none';
+    }
+  }
 }
 
 async function syncAdminReportsWatcher() {

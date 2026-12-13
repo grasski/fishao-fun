@@ -1686,10 +1686,329 @@ function syncProfileLangPicker() {
   }
 }
 
+var _profileAutoSaveTimers = {};
+var _profileAutoSaveStatusTimer = null;
+var _activeProfileTab = "general";
+
+function setProfileFieldError(elId, msg) {
+  var el = document.getElementById(elId);
+  if (!el) return;
+  if (msg) {
+    el.textContent = msg;
+    el.style.display = "block";
+  } else {
+    el.textContent = "";
+    el.style.display = "none";
+  }
+}
+
+function setProfileAutoSaveStatus(state, customMsg) {
+  var el = document.getElementById("profileAutoSaveStatus");
+  if (!el) return;
+  if (_profileAutoSaveStatusTimer) {
+    clearTimeout(_profileAutoSaveStatusTimer);
+    _profileAutoSaveStatusTimer = null;
+  }
+  el.classList.remove("is-saving", "is-saved", "is-error");
+  if (!state || state === "idle") {
+    el.style.display = "none";
+    el.textContent = "";
+    return;
+  }
+  if (state === "saving") {
+    el.classList.add("is-saving");
+    el.textContent = customMsg || t('profile_autosave_saving');
+    el.style.display = "inline-flex";
+  } else if (state === "saved") {
+    el.classList.add("is-saved");
+    el.textContent = "✓ " + (customMsg || t('profile_autosave_saved'));
+    el.style.display = "inline-flex";
+    _profileAutoSaveStatusTimer = setTimeout(function () {
+      setProfileAutoSaveStatus("idle");
+    }, 2400);
+  } else if (state === "error") {
+    el.classList.add("is-error");
+    el.textContent = customMsg || t('profile_autosave_error');
+    el.style.display = "inline-flex";
+  }
+}
+
+function switchProfileTab(tabName) {
+  var validTabs = ["general", "backyard", "account"];
+  var target = validTabs.indexOf(tabName) !== -1 ? tabName : "general";
+  _activeProfileTab = target;
+  if (target !== "general") closeProfileCountryDropdown();
+
+  var btnMap = {
+    general: "profileTabBtnGeneral",
+    backyard: "profileTabBtnBackyard",
+    account: "profileTabBtnAccount"
+  };
+  var panelMap = {
+    general: "profileTabGeneral",
+    backyard: "profileTabBackyard",
+    account: "profileTabAccount"
+  };
+
+  validTabs.forEach(function (k) {
+    var btn = document.getElementById(btnMap[k]);
+    var panel = document.getElementById(panelMap[k]);
+    var isActive = (k === target);
+    if (btn) {
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      if (isActive && typeof btn.scrollIntoView === "function") {
+        try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) { }
+      }
+    }
+    if (panel) {
+      panel.classList.toggle("is-active", isActive);
+    }
+  });
+
+  if (target === "account" && userProfile && userProfile.role === "admin" && typeof loadAdminChatReports === "function") {
+    loadAdminChatReports();
+  }
+}
+
+/**
+ * Persists a strictly allowlisted subset of profile fields to Firestore & local caches (Issue #12).
+ * Allowed patch keys: displayName, avatarUrl, preferredLang, playerLevel.
+ */
+async function persistProfilePatch(patch, opts) {
+  if (!patch || !currentUser) return false;
+  var options = opts || {};
+  var hasNick = Object.prototype.hasOwnProperty.call(patch, "displayName");
+  var hasAvatar = Object.prototype.hasOwnProperty.call(patch, "avatarUrl");
+  var hasLang = Object.prototype.hasOwnProperty.call(patch, "preferredLang");
+  var hasLevel = Object.prototype.hasOwnProperty.call(patch, "playerLevel");
+  if (!hasNick && !hasAvatar && !hasLang && !hasLevel) return false;
+
+  // Skip no-op writes if values already match userProfile
+  if (userProfile) {
+    var changed = false;
+    if (hasNick && (userProfile.displayName || "") !== patch.displayName) changed = true;
+    if (hasAvatar && (userProfile.avatarUrl || "🎣") !== patch.avatarUrl) changed = true;
+    if (hasLang && normalizePlayerLang(userProfile.preferredLang) !== normalizePlayerLang(patch.preferredLang)) changed = true;
+    if (hasLevel) {
+      var curLvl = typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null;
+      if (curLvl !== patch.playerLevel) changed = true;
+    }
+    if (!changed) return true;
+  }
+
+  setProfileAutoSaveStatus("saving");
+  try {
+    if (db) {
+      var fsModule = await getFirestoreModule();
+      var userDocRef = fsModule.doc(db, "users", currentUser.uid);
+      var fsUpdate = {};
+      if (hasNick) fsUpdate.displayName = patch.displayName;
+      if (hasAvatar) fsUpdate.avatarUrl = patch.avatarUrl;
+      if (hasLang) {
+        var normL = normalizePlayerLang(patch.preferredLang);
+        fsUpdate.preferredLang = normL ? normL : fsModule.deleteField();
+      }
+      if (hasLevel) {
+        fsUpdate.playerLevel = (patch.playerLevel !== null && patch.playerLevel !== undefined)
+          ? patch.playerLevel
+          : fsModule.deleteField();
+      }
+      await fsModule.updateDoc(userDocRef, fsUpdate);
+
+      if (currentClubId && (hasNick || hasAvatar || hasLang)) {
+        try {
+          var clubDocRef = fsModule.doc(db, "clubs", currentClubId);
+          var memUp = {};
+          if (hasNick) memUp["members." + currentUser.uid + ".displayName"] = patch.displayName;
+          if (hasAvatar) memUp["members." + currentUser.uid + ".avatarUrl"] = patch.avatarUrl;
+          if (hasLang) {
+            var clubLang = normalizePlayerLang(patch.preferredLang);
+            memUp["members." + currentUser.uid + ".preferredLang"] = clubLang ? clubLang : fsModule.deleteField();
+          }
+          await fsModule.updateDoc(clubDocRef, memUp);
+        } catch (clubErr) {
+          console.warn("Could not sync member profile to club doc:", clubErr);
+        }
+      }
+    }
+
+    var finalLang = hasLang ? normalizePlayerLang(patch.preferredLang) : normalizePlayerLang(userProfile && userProfile.preferredLang);
+    var finalLevel = hasLevel ? patch.playerLevel : (typeof getCurrentPlayerLevel === "function" ? getCurrentPlayerLevel() : null);
+
+    if (userProfile) {
+      if (hasNick) userProfile.displayName = patch.displayName;
+      if (hasAvatar) userProfile.avatarUrl = patch.avatarUrl;
+      if (hasLang) {
+        if (finalLang) userProfile.preferredLang = finalLang;
+        else delete userProfile.preferredLang;
+      }
+      if (hasLevel) {
+        if (finalLevel !== null && finalLevel !== undefined) userProfile.playerLevel = finalLevel;
+        else delete userProfile.playerLevel;
+      }
+      saveProfileToCache(currentUser.uid, userProfile);
+    }
+
+    if (typeof allPlayersList !== "undefined" && Array.isArray(allPlayersList)) {
+      var meEntry = allPlayersList.find(function (p) { return p.uid === currentUser.uid; });
+      if (meEntry) {
+        if (hasNick) meEntry.displayName = patch.displayName;
+        if (hasAvatar) meEntry.avatarUrl = patch.avatarUrl;
+        if (hasLang) {
+          if (finalLang) meEntry.preferredLang = finalLang;
+          else delete meEntry.preferredLang;
+        }
+        if (hasLevel) {
+          if (finalLevel !== null && finalLevel !== undefined) meEntry.playerLevel = finalLevel;
+          else delete meEntry.playerLevel;
+        }
+        if (currentView === "players" && typeof renderPlayersList === "function") {
+          renderPlayersList();
+        }
+      }
+    }
+
+    if (typeof updateUserInBackyardOwnersCache === "function") {
+      updateUserInBackyardOwnersCache(currentUser.uid, {
+        displayName: userProfile ? userProfile.displayName : "",
+        avatarUrl: userProfile ? userProfile.avatarUrl : "🎣",
+        preferredLang: finalLang || "",
+        playerLevel: finalLevel
+      });
+    }
+
+    if (hasNick) {
+      safeStorageSet('fishao_nick_prompted_' + currentUser.uid, '1');
+    }
+
+    updateAuthUI();
+
+    if (typeof onToolsProfileChanged === "function") {
+      onToolsProfileChanged();
+    }
+
+    if (hasLevel) {
+      var postAction = _pendingPostLevelAction;
+      if (finalLevel !== null && postAction) {
+        _pendingPostLevelAction = null;
+        if (postAction === "fishdex" && typeof applyPlayerLevelFilter === "function") {
+          applyPlayerLevelFilter(true);
+        } else if (postAction === "locations" && typeof setLocUnlockedOnly === "function") {
+          setLocUnlockedOnly(true);
+        }
+      } else if (typeof filterPlayerLevelActive !== "undefined" && filterPlayerLevelActive && typeof applyPlayerLevelFilter === "function") {
+        applyPlayerLevelFilter(finalLevel !== null);
+      }
+      if (currentView === "locations" && typeof renderLocationsView === "function") {
+        renderLocationsView();
+      }
+    }
+
+    setProfileAutoSaveStatus("saved");
+    if (options.toastSuccess) {
+      showToast(t('profile_saved_success'), "success");
+    }
+    return true;
+  } catch (err) {
+    console.error("Failed to auto-save profile:", err);
+    setProfileAutoSaveStatus("error");
+    showToast(t('err_save') + err.message, "error");
+    return false;
+  }
+}
+
+function scheduleProfileFieldAutoSave(fieldKey, delayMs) {
+  if (_profileAutoSaveTimers[fieldKey]) {
+    clearTimeout(_profileAutoSaveTimers[fieldKey]);
+    _profileAutoSaveTimers[fieldKey] = null;
+  }
+  _profileAutoSaveTimers[fieldKey] = setTimeout(function () {
+    _profileAutoSaveTimers[fieldKey] = null;
+    flushProfileFieldSave(fieldKey, { silentInvalid: true });
+  }, typeof delayMs === "number" ? delayMs : 700);
+}
+
+function flushProfileFieldSave(fieldKey, opts) {
+  var silentInvalid = !!(opts && opts.silentInvalid);
+  if (_profileAutoSaveTimers[fieldKey]) {
+    clearTimeout(_profileAutoSaveTimers[fieldKey]);
+    _profileAutoSaveTimers[fieldKey] = null;
+  }
+  if (!currentUser) return Promise.resolve(false);
+
+  if (fieldKey === "displayName") {
+    var nickInput = document.getElementById("inputProfileNickname");
+    var newNick = (nickInput ? nickInput.value : "").trim();
+    if (newNick.length < 2) {
+      if (!silentInvalid) setProfileFieldError("profileNickError", t('nick_too_short'));
+      return Promise.resolve(false);
+    }
+    if (newNick.length > 40) {
+      if (!silentInvalid) setProfileFieldError("profileNickError", t('nick_too_long'));
+      return Promise.resolve(false);
+    }
+    setProfileFieldError("profileNickError", "");
+    return persistProfilePatch({ displayName: newNick });
+  }
+
+  if (fieldKey === "avatarUrl") {
+    var urlInput = document.getElementById("inputProfileAvatarUrl");
+    var avatarUrlVal = (urlInput ? urlInput.value : "").trim();
+    if (!avatarUrlVal) {
+      setProfileFieldError("profileAvatarUrlError", "");
+      return persistProfilePatch({ avatarUrl: selectedProfilePresetEmoji || "🎣" });
+    }
+    if (avatarUrlVal.length > 500) {
+      if (!silentInvalid) setProfileFieldError("profileAvatarUrlError", t('avatar_url_too_long'));
+      return Promise.resolve(false);
+    }
+    if (!isValidHttpsUrl(avatarUrlVal)) {
+      if (!silentInvalid) setProfileFieldError("profileAvatarUrlError", t('avatar_url_https_only'));
+      return Promise.resolve(false);
+    }
+    setProfileFieldError("profileAvatarUrlError", "");
+    return persistProfilePatch({ avatarUrl: avatarUrlVal });
+  }
+
+  if (fieldKey === "playerLevel") {
+    var levelInput = document.getElementById("inputProfileLevel");
+    var rawLevel = levelInput ? String(levelInput.value).trim() : "";
+    var finalLevel = null;
+    if (rawLevel !== "") {
+      if (!/^\d+$/.test(rawLevel)) {
+        if (!silentInvalid) setProfileFieldError("profileLevelError", t('profile_level_invalid'));
+        return Promise.resolve(false);
+      }
+      var parsedLvl = parseInt(rawLevel, 10);
+      if (!isFinite(parsedLvl) || parsedLvl < 1 || parsedLvl > 999) {
+        if (!silentInvalid) setProfileFieldError("profileLevelError", t('profile_level_invalid'));
+        return Promise.resolve(false);
+      }
+      finalLevel = parsedLvl;
+    }
+    setProfileFieldError("profileLevelError", "");
+    return persistProfilePatch({ playerLevel: finalLevel });
+  }
+
+  return Promise.resolve(false);
+}
+
+function onProfileNicknameInput() {
+  setProfileFieldError("profileNickError", "");
+  scheduleProfileFieldAutoSave("displayName", 750);
+}
+
+function onProfileLevelInput() {
+  setProfileFieldError("profileLevelError", "");
+  scheduleProfileFieldAutoSave("playerLevel", 650);
+}
+
 function selectPreferredLang(code) {
   selectedProfileLang = normalizePlayerLang(code);
   syncProfileLangPicker();
   closeProfileCountryDropdown();
+  persistProfilePatch({ preferredLang: selectedProfileLang });
 }
 
 var _pendingPostLevelAction = null;
@@ -1710,6 +2029,11 @@ function openProfileModal(scrollToAdminOrOpts) {
   var nickInput = document.getElementById("inputProfileNickname");
   var urlInput = document.getElementById("inputProfileAvatarUrl");
   var levelInput = document.getElementById("inputProfileLevel");
+
+  setProfileFieldError("profileNickError", "");
+  setProfileFieldError("profileAvatarUrlError", "");
+  setProfileFieldError("profileLevelError", "");
+  setProfileAutoSaveStatus("idle");
 
   var curName = (userProfile && userProfile.displayName) ? userProfile.displayName : "";
   var curAv = (userProfile && userProfile.avatarUrl) ? userProfile.avatarUrl : "🎣";
@@ -1743,7 +2067,12 @@ function openProfileModal(scrollToAdminOrOpts) {
   var adminSection = document.getElementById("profileAdminSection");
   var isProfileAdmin = !!(userProfile && userProfile.role === 'admin');
   if (adminSection) {
-    adminSection.style.display = isProfileAdmin ? "block" : "none";
+    adminSection.style.display = isProfileAdmin ? "flex" : "none";
+  }
+  var accountTabLabel = document.getElementById("profileTabAccountLabel");
+  if (accountTabLabel) {
+    accountTabLabel.setAttribute("data-i18n", isProfileAdmin ? "profile_tab_account_admin" : "profile_tab_account");
+    accountTabLabel.textContent = t(isProfileAdmin ? "profile_tab_account_admin" : "profile_tab_account");
   }
   if (isProfileAdmin) {
     var adminJsonDateEl = document.getElementById("adminJsonImportDate");
@@ -1760,13 +2089,15 @@ function openProfileModal(scrollToAdminOrOpts) {
   if (typeof updateAdminReportsAlertUI === "function") {
     updateAdminReportsAlertUI();
   }
-  if (isProfileAdmin && (scrollToAdmin === true || (typeof adminOpenReportsCount !== "undefined" && adminOpenReportsCount > 0))) {
-    if (typeof loadAdminChatReports === "function") {
-      loadAdminChatReports();
-    }
-  }
+
+  var initialTab = opts.tab || (isProfileAdmin && scrollToAdmin ? "account" : "general");
+  switchProfileTab(initialTab);
 
   if (overlay) overlay.classList.add("active");
+  if (typeof window.syncModalBodyLock === "function") {
+    window.syncModalBodyLock();
+  }
+
   if (focusLevel && levelInput) {
     var levelBlock = document.getElementById("profileLevelBlock");
     if (levelBlock) {
@@ -1775,45 +2106,54 @@ function openProfileModal(scrollToAdminOrOpts) {
       levelBlock.classList.add("profile-level-highlight");
     }
     setTimeout(function () {
-      if (typeof levelInput.scrollIntoView === "function") {
-        try { levelInput.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { }
-      }
       levelInput.focus();
       levelInput.select();
-    }, 80);
-  } else if (isProfileAdmin && scrollToAdmin === true && adminSection && typeof adminSection.scrollIntoView === "function") {
-    setTimeout(function () {
-      adminSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 80);
   }
 }
 
 function closeProfileModal() {
+  // Flush any pending valid text/number auto-saves before closing so nothing is lost
+  ["displayName", "avatarUrl", "playerLevel"].forEach(function (k) {
+    if (_profileAutoSaveTimers[k]) {
+      flushProfileFieldSave(k, { silentInvalid: true });
+    }
+  });
   _pendingPostLevelAction = null;
   closeProfileCountryDropdown();
   var overlay = document.getElementById("profileModalOverlay");
   if (overlay) overlay.classList.remove("active");
+  if (typeof window.syncModalBodyLock === "function") {
+    window.syncModalBodyLock();
+  }
 }
 
 function selectPresetAvatar(emoji) {
   selectedProfilePresetEmoji = emoji;
   var urlInput = document.getElementById("inputProfileAvatarUrl");
   if (urlInput) urlInput.value = "";
+  setProfileFieldError("profileAvatarUrlError", "");
   var btns = document.querySelectorAll(".emoji-pick-btn");
   btns.forEach(function (b) {
     b.classList.toggle("active", b.innerText.trim() === emoji);
   });
   updateProfileModalPreview(emoji);
+  persistProfilePatch({ avatarUrl: emoji });
 }
 
 function onAvatarUrlInput(val) {
   var trimmed = (val || "").trim();
+  setProfileFieldError("profileAvatarUrlError", "");
   if (isValidHttpsUrl(trimmed)) {
     var btns = document.querySelectorAll(".emoji-pick-btn");
     btns.forEach(function (b) { b.classList.remove("active"); });
     updateProfileModalPreview(trimmed);
+    scheduleProfileFieldAutoSave("avatarUrl", 750);
   } else {
     updateProfileModalPreview(selectedProfilePresetEmoji);
+    if (!trimmed) {
+      scheduleProfileFieldAutoSave("avatarUrl", 750);
+    }
   }
 }
 
@@ -1837,13 +2177,16 @@ async function saveProfile() {
   if (!currentUser || !db) return;
   var nickInput = document.getElementById("inputProfileNickname");
   var urlInput = document.getElementById("inputProfileAvatarUrl");
+  var levelInput = document.getElementById("inputProfileLevel");
 
   var newNick = (nickInput ? nickInput.value : "").trim();
   if (newNick.length < 2) {
+    setProfileFieldError("profileNickError", t('nick_too_short'));
     showToast(t('nick_too_short'), "error");
     return;
   }
   if (newNick.length > 40) {
+    setProfileFieldError("profileNickError", t('nick_too_long'));
     showToast(t('nick_too_long'), "error");
     return;
   }
@@ -1852,10 +2195,12 @@ async function saveProfile() {
   var finalAvatar = "";
   if (avatarUrlVal) {
     if (avatarUrlVal.length > 500) {
+      setProfileFieldError("profileAvatarUrlError", t('avatar_url_too_long'));
       showToast(t('avatar_url_too_long'), "error");
       return;
     }
     if (!isValidHttpsUrl(avatarUrlVal)) {
+      setProfileFieldError("profileAvatarUrlError", t('avatar_url_https_only'));
       showToast(t('avatar_url_https_only'), "error");
       return;
     }
@@ -1866,17 +2211,18 @@ async function saveProfile() {
 
   var finalLang = normalizePlayerLang(selectedProfileLang);
 
-  var levelInput = document.getElementById("inputProfileLevel");
   var rawLevel = levelInput ? String(levelInput.value).trim() : "";
   var finalLevel = null;
   if (rawLevel !== "") {
     if (!/^\d+$/.test(rawLevel)) {
+      setProfileFieldError("profileLevelError", t('profile_level_invalid'));
       showToast(t('profile_level_invalid'), "error");
       if (levelInput) { levelInput.focus(); levelInput.select(); }
       return;
     }
     var parsedLvl = parseInt(rawLevel, 10);
     if (!isFinite(parsedLvl) || parsedLvl < 1 || parsedLvl > 999) {
+      setProfileFieldError("profileLevelError", t('profile_level_invalid'));
       showToast(t('profile_level_invalid'), "error");
       if (levelInput) { levelInput.focus(); levelInput.select(); }
       return;
@@ -1884,98 +2230,14 @@ async function saveProfile() {
     finalLevel = parsedLvl;
   }
 
-  try {
-    var fsModule = await getFirestoreModule();
-    var userDocRef = fsModule.doc(db, "users", currentUser.uid);
-    var profileUpdate = {
-      displayName: newNick,
-      avatarUrl: finalAvatar
-    };
-    profileUpdate.preferredLang = finalLang ? finalLang : fsModule.deleteField();
-    profileUpdate.playerLevel = finalLevel !== null ? finalLevel : fsModule.deleteField();
-    await fsModule.updateDoc(userDocRef, profileUpdate);
-
-    if (userProfile) {
-      userProfile.displayName = newNick;
-      userProfile.avatarUrl = finalAvatar;
-      if (finalLang) {
-        userProfile.preferredLang = finalLang;
-      } else {
-        delete userProfile.preferredLang;
-      }
-      if (finalLevel !== null) {
-        userProfile.playerLevel = finalLevel;
-      } else {
-        delete userProfile.playerLevel;
-      }
-      saveProfileToCache(currentUser.uid, userProfile);
-    }
-
-    if (typeof allPlayersList !== "undefined" && Array.isArray(allPlayersList)) {
-      var meEntry = allPlayersList.find(function (p) { return p.uid === currentUser.uid; });
-      if (meEntry) {
-        meEntry.displayName = newNick;
-        meEntry.avatarUrl = finalAvatar;
-        if (finalLang) {
-          meEntry.preferredLang = finalLang;
-        } else {
-          delete meEntry.preferredLang;
-        }
-        if (finalLevel !== null) {
-          meEntry.playerLevel = finalLevel;
-        } else {
-          delete meEntry.playerLevel;
-        }
-        if (currentView === "players" && typeof renderPlayersList === "function") {
-          renderPlayersList();
-        }
-      }
-    }
-    if (typeof updateUserInBackyardOwnersCache === "function") {
-      updateUserInBackyardOwnersCache(currentUser.uid, {
-        displayName: newNick,
-        avatarUrl: finalAvatar,
-        preferredLang: finalLang || "",
-        playerLevel: finalLevel
-      });
-    }
-
-    if (currentClubId) {
-      try {
-        var clubDocRef = fsModule.doc(db, "clubs", currentClubId);
-        var memUp = {};
-        memUp["members." + currentUser.uid + ".displayName"] = newNick;
-        memUp["members." + currentUser.uid + ".avatarUrl"] = finalAvatar;
-        memUp["members." + currentUser.uid + ".preferredLang"] = finalLang ? finalLang : fsModule.deleteField();
-        await fsModule.updateDoc(clubDocRef, memUp);
-      } catch (e) {
-        console.warn("Could not sync member profile to club doc:", e);
-      }
-    }
-
-    safeStorageSet('fishao_nick_prompted_' + currentUser.uid, '1');
-
-    var postAction = _pendingPostLevelAction;
-    _pendingPostLevelAction = null;
+  var ok = await persistProfilePatch({
+    displayName: newNick,
+    avatarUrl: finalAvatar,
+    preferredLang: finalLang,
+    playerLevel: finalLevel
+  }, { toastSuccess: true });
+  if (ok) {
     closeProfileModal();
-    updateAuthUI();
-
-    if (postAction === "fishdex" && finalLevel !== null && typeof applyPlayerLevelFilter === "function") {
-      applyPlayerLevelFilter(true);
-    } else if (postAction === "locations" && finalLevel !== null && typeof setLocUnlockedOnly === "function") {
-      setLocUnlockedOnly(true);
-    } else if (typeof filterPlayerLevelActive !== "undefined" && filterPlayerLevelActive && typeof applyPlayerLevelFilter === "function") {
-      applyPlayerLevelFilter(finalLevel !== null);
-    }
-
-    if (currentView === "locations" && typeof renderLocationsView === "function") {
-      renderLocationsView();
-    }
-
-    showToast(t('profile_saved_success'), "success");
-  } catch (err) {
-    console.error("Failed to save profile:", err);
-    showToast(t('err_save') + err.message, "error");
   }
 }
 

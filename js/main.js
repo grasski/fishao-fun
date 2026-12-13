@@ -13,11 +13,12 @@ function updateTzButtonsUI() {
 
   if (tzLocalBtn) {
     tzLocalBtn.classList.toggle("active", userTimezone === "local");
-    tzLocalBtn.innerText = "📍 " + (city || t('tz_local_short'));
+    tzLocalBtn.textContent = city || t('tz_local_short');
     tzLocalBtn.title = t('tz_local_btn_title', { tz: detectedTzName || t('tz_local_city_default') });
   }
   if (tzUtcBtn) {
     tzUtcBtn.classList.toggle("active", userTimezone === "utc");
+    tzUtcBtn.textContent = "UTC";
   }
   if (clockLabel) {
     clockLabel.innerText = userTimezone === "local" ? city : t('tz_game_utc');
@@ -79,7 +80,11 @@ function updateSibiriTimerUI(nowDate) {
     pill.title = headerTooltip;
     pill.setAttribute('aria-label', headerTooltip);
     var iconEl = document.getElementById('sibiriHeaderIcon');
-    if (iconEl) iconEl.textContent = st.isThawed ? '💧' : '❄️';
+    if (iconEl) {
+      iconEl.innerHTML = st.isThawed
+        ? '<svg class="ui-icon ui-icon-sm"><use href="#icon-droplet"/></svg>'
+        : '<svg class="ui-icon ui-icon-sm"><use href="#icon-snowflake"/></svg>';
+    }
     var stateEl = document.getElementById('sibiriHeaderState');
     if (stateEl) stateEl.textContent = st.isThawed ? t('sibiri_header_thawed') : t('sibiri_header_frozen');
     var cdEl = document.getElementById('sibiriHeaderCountdown');
@@ -212,6 +217,74 @@ var isHandlingRoute = false;
 var _pendingLocalHash = '';
 var _pendingLocalHashTimer = null;
 
+var VIEW_TO_CLEAN_SLUG = {
+  all: '',
+  locations: 'locations',
+  calendar: 'calendar',
+  moray: 'moray',
+  lucky_raft: 'lucky-raft',
+  guide_fossils: 'fossils',
+  tools_planner: 'tools',
+  market: 'market',
+  tools_profit: 'profit',
+  club_manage: 'club',
+  club: 'club-fishes',
+  players: 'players',
+  guide_tree: 'guide',
+  guide_line: 'line',
+  guide_shop: 'shop',
+  guide_decorations: 'decorations'
+};
+
+function getCleanPathSegment(pathname) {
+  var p = String(pathname || '').replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!p || p.toLowerCase() === 'index.html') return '';
+  p = p.replace(/^(en|pl|nl|ro|tr)(?:\/|$)/i, '');
+  p = p.replace(/\/?index\.html$/i, '').replace(/^\/+|\/+$/g, '');
+  if (!p || p.indexOf('/') !== -1) return '';
+  return p.toLowerCase();
+}
+
+function mapRouteSlugToView(rawTab) {
+  if (!rawTab) return null;
+  var slug = String(rawTab).trim().toLowerCase();
+  if (!slug) return null;
+  if (slug === 'market' || slug === 'trh' || slug === 'targ') {
+    return 'market';
+  } else if (slug === 'club' || slug === 'klub' || slug === 'club_manage' || slug === 'club-manage') {
+    return 'club_manage';
+  } else if (slug === 'club-fishes' || slug === 'klubove-ryby' || slug === 'ryby-klubowe') {
+    return 'club';
+  } else if (slug === 'players' || slug === 'hraci' || slug === 'komunita' || slug === 'dvorek' || slug === 'gracze' || slug === 'podworko') {
+    return 'players';
+  } else if (slug === 'moray' || slug === 'turnaj' || slug === 'turniej' || slug === 'toernooi' || slug === 'turneu' || slug === 'turnuva') {
+    return 'moray';
+  } else if (slug === 'lucky_raft' || slug === 'lucky-raft' || slug === 'luckyraft' || slug === 'raft') {
+    return 'lucky_raft';
+  } else if (slug === 'locations' || slug === 'lokace' || slug === 'mapa' || slug === 'lokalizacje') {
+    return 'locations';
+  } else if (slug === 'calendar' || slug === 'kalendar' || slug === 'sezona' || slug === 'seasonal' || slug === 'sezon' || slug === 'kalendarz') {
+    return 'calendar';
+  } else if (slug === 'guide' || slug === 'pruvodce' || slug === 'poradnik' || slug === 'tree' || slug === 'stromecek' || slug === 'guide_tree' || slug === 'guide-tree') {
+    return 'guide_tree';
+  } else if (slug === 'line' || slug === 'vlasec' || slug === 'zyka' || slug === 'zylka' || slug === 'guide_line' || slug === 'guide-line') {
+    return 'guide_line';
+  } else if (slug === 'shop' || slug === 'obchod' || slug === 'sklep' || slug === 'guide_shop' || slug === 'guide-shop') {
+    return 'guide_shop';
+  } else if (slug === 'decorations' || slug === 'dekorace' || slug === 'dekoracje' || slug === 'decoratie' || slug === 'decoratiuni' || slug === 'dekorasyon' || slug === 'guide_decorations' || slug === 'guide-decorations') {
+    return 'guide_decorations';
+  } else if (slug === 'fossils' || slug === 'fosilie' || slug === 'zkameneliny' || slug === 'skamienialosci' || slug === 'fossielen' || slug === 'fosile' || slug === 'fosiller' || slug === 'guide_fossils' || slug === 'guide-fossils') {
+    return 'guide_fossils';
+  } else if (slug === 'tools' || slug === 'nastroje' || slug === 'planner' || slug === 'planovac' || slug === 'tools_planner' || slug === 'tools-planner') {
+    return 'tools_planner';
+  } else if (slug === 'profit' || slug === 'zisk' || slug === 'tools_profit' || slug === 'tools-profit') {
+    return 'tools_profit';
+  } else if (slug === 'all' || slug === 'encyklopedie' || slug === 'ryby') {
+    return 'all';
+  }
+  return null;
+}
+
 function getHashOrQueryRoute() {
   var tab = null;
   var fishId = null;
@@ -223,6 +296,14 @@ function getHashOrQueryRoute() {
     var tabQuery = params.get('tab') || params.get('view');
 
     var hash = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+    var basePath = String((typeof window !== 'undefined' && window.FISHAO_BASE_PATH) || '').replace(/^\/+|\/+$/g, '');
+    var p = String(window.location.pathname || '').replace(/^\/+/, '').replace(/\/+$/, '');
+    if (basePath && (p.toLowerCase() === basePath.toLowerCase() || p.toLowerCase().indexOf(basePath.toLowerCase() + '/') === 0)) {
+      p = p.slice(basePath.length).replace(/^\/+/, '');
+    }
+    if (p.toLowerCase() === 'index.html') p = '';
+    p = p.replace(/^(en|pl|nl|ro|tr)(?:\/|$)/i, '').replace(/\/?index\.html$/i, '').replace(/^\/+|\/+$/g, '');
+    var pathSeg = (p && p.indexOf('/') === -1) ? p.toLowerCase() : '';
 
     // 1. Check for fish route: #fish-123, #ryba-123 or ?fish=123
     if (fishQuery && !isNaN(parseInt(fishQuery, 10))) {
@@ -247,42 +328,30 @@ function getHashOrQueryRoute() {
       }
     }
 
-    // 2. Check for tab route
-    var rawTab = tabQuery || hash;
-    if (!tab && rawTab) {
-      if (rawTab === 'market' || rawTab === 'trh' || rawTab === 'targ') {
-        tab = 'market';
-      } else if (rawTab === 'club' || rawTab === 'klub' || rawTab === 'club_manage' || rawTab === 'club-manage') {
-        tab = 'club_manage';
-      } else if (rawTab === 'club-fishes' || rawTab === 'klubove-ryby' || rawTab === 'ryby-klubowe') {
-        tab = 'club';
-      } else if (rawTab === 'players' || rawTab === 'hraci' || rawTab === 'komunita' || rawTab === 'dvorek' || rawTab === 'gracze' || rawTab === 'podworko') {
-        tab = 'players';
-      } else if (rawTab === 'moray' || rawTab === 'turnaj' || rawTab === 'turniej' || rawTab === 'toernooi' || rawTab === 'turneu' || rawTab === 'turnuva') {
-        tab = 'moray';
-      } else if (rawTab === 'lucky_raft' || rawTab === 'lucky-raft' || rawTab === 'luckyraft' || rawTab === 'raft') {
-        tab = 'lucky_raft';
-      } else if (rawTab === 'locations' || rawTab === 'lokace' || rawTab === 'mapa' || rawTab === 'lokalizacje') {
-        tab = 'locations';
-      } else if (rawTab === 'calendar' || rawTab === 'kalendar' || rawTab === 'sezona' || rawTab === 'seasonal' || rawTab === 'sezon' || rawTab === 'kalendarz') {
-        tab = 'calendar';
-      } else if (rawTab === 'guide' || rawTab === 'pruvodce' || rawTab === 'poradnik' || rawTab === 'tree' || rawTab === 'stromecek' || rawTab === 'guide_tree' || rawTab === 'guide-tree') {
-        tab = 'guide_tree';
-      } else if (rawTab === 'line' || rawTab === 'vlasec' || rawTab === 'zyka' || rawTab === 'zylka' || rawTab === 'guide_line' || rawTab === 'guide-line') {
-        tab = 'guide_line';
-      } else if (rawTab === 'shop' || rawTab === 'obchod' || rawTab === 'sklep' || rawTab === 'guide_shop' || rawTab === 'guide-shop') {
-        tab = 'guide_shop';
-      } else if (rawTab === 'decorations' || rawTab === 'dekorace' || rawTab === 'dekoracje' || rawTab === 'decoratie' || rawTab === 'decoratiuni' || rawTab === 'dekorasyon' || rawTab === 'guide_decorations' || rawTab === 'guide-decorations') {
-        tab = 'guide_decorations';
-      } else if (rawTab === 'fossils' || rawTab === 'fosilie' || rawTab === 'zkameneliny' || rawTab === 'skamienialosci' || rawTab === 'fossielen' || rawTab === 'fosile' || rawTab === 'fosiller' || rawTab === 'guide_fossils' || rawTab === 'guide-fossils') {
-        tab = 'guide_fossils';
-      } else if (rawTab === 'tools' || rawTab === 'nastroje' || rawTab === 'planner' || rawTab === 'planovac' || rawTab === 'tools_planner' || rawTab === 'tools-planner') {
-        tab = 'tools_planner';
-      } else if (rawTab === 'profit' || rawTab === 'zisk' || rawTab === 'tools_profit' || rawTab === 'tools-profit') {
-        tab = 'tools_profit';
-      } else if (rawTab === 'all' || rawTab === 'encyklopedie' || rawTab === 'ryby') {
-        tab = 'all';
-      }
+    // 2. Check for tab route: ?tab=..., #hash, or clean URL pathname (/market/, /en/locations/, etc.)
+    var mapSlug = function (raw) {
+      var s = String(raw || '').trim().toLowerCase();
+      if (!s) return null;
+      if (s === 'market' || s === 'trh' || s === 'targ') return 'market';
+      if (s === 'club' || s === 'klub' || s === 'club_manage' || s === 'club-manage') return 'club_manage';
+      if (s === 'club-fishes' || s === 'klubove-ryby' || s === 'ryby-klubowe') return 'club';
+      if (s === 'players' || s === 'hraci' || s === 'komunita' || s === 'dvorek' || s === 'gracze' || s === 'podworko') return 'players';
+      if (s === 'moray' || s === 'turnaj' || s === 'turniej' || s === 'toernooi' || s === 'turneu' || s === 'turnuva') return 'moray';
+      if (s === 'lucky_raft' || s === 'lucky-raft' || s === 'luckyraft' || s === 'raft') return 'lucky_raft';
+      if (s === 'locations' || s === 'lokace' || s === 'mapa' || s === 'lokalizacje') return 'locations';
+      if (s === 'calendar' || s === 'kalendar' || s === 'sezona' || s === 'seasonal' || s === 'sezon' || s === 'kalendarz') return 'calendar';
+      if (s === 'guide' || s === 'pruvodce' || s === 'poradnik' || s === 'tree' || s === 'stromecek' || s === 'guide_tree' || s === 'guide-tree') return 'guide_tree';
+      if (s === 'line' || s === 'vlasec' || s === 'zyka' || s === 'zylka' || s === 'guide_line' || s === 'guide-line') return 'guide_line';
+      if (s === 'shop' || s === 'obchod' || s === 'sklep' || s === 'guide_shop' || s === 'guide-shop') return 'guide_shop';
+      if (s === 'decorations' || s === 'dekorace' || s === 'dekoracje' || s === 'decoratie' || s === 'decoratiuni' || s === 'dekorasyon' || s === 'guide_decorations' || s === 'guide-decorations') return 'guide_decorations';
+      if (s === 'fossils' || s === 'fosilie' || s === 'zkameneliny' || s === 'skamienialosci' || s === 'fossielen' || s === 'fosile' || s === 'fosiller' || s === 'guide_fossils' || s === 'guide-fossils') return 'guide_fossils';
+      if (s === 'tools' || s === 'nastroje' || s === 'planner' || s === 'planovac' || s === 'tools_planner' || s === 'tools-planner') return 'tools_planner';
+      if (s === 'profit' || s === 'zisk' || s === 'tools_profit' || s === 'tools-profit') return 'tools_profit';
+      if (s === 'all' || s === 'encyklopedie' || s === 'ryby') return 'all';
+      return null;
+    };
+    if (!tab) {
+      tab = mapSlug(tabQuery) || (!fishId ? mapSlug(hash) : null) || mapSlug(pathSeg);
     }
   } catch (e) { }
 
@@ -292,15 +361,27 @@ function getHashOrQueryRoute() {
 function syncUrlRoute(view, fishId, replace, shopItem) {
   if (isHandlingRoute) return;
   try {
+    var curView = view || 'all';
+    var basePath = String((typeof window !== 'undefined' && window.FISHAO_BASE_PATH) || '').replace(/\/+$/, '');
+    var useCleanPaths = !!(window.FISHAO_APP_VERSION && !basePath);
+    var targetPath = window.location.pathname || '/';
     var targetHash = '';
+
+    if (useCleanPaths) {
+      var activeLang = (window.FISHAO_I18N && window.FISHAO_I18N.currentLang) || 'cs';
+      var langPrefix = (activeLang === 'cs') ? '/' : ('/' + activeLang + '/');
+      var cleanSlug = VIEW_TO_CLEAN_SLUG[curView] || '';
+      targetPath = cleanSlug ? (langPrefix + cleanSlug + '/') : langPrefix;
+    }
+
     if (fishId) {
       targetHash = '#fish-' + fishId;
     } else if (shopItem && shopItem.kind && shopItem.id) {
       targetHash = (shopItem.kind === 'decoration')
         ? ('#decoration-' + shopItem.id)
         : ('#shop-' + shopItem.kind + '-' + shopItem.id);
-    } else if (view && view !== 'all') {
-      targetHash = '#' + (view === 'club' ? 'club-fishes' : view);
+    } else if (!useCleanPaths && curView && curView !== 'all') {
+      targetHash = '#' + (curView === 'club' ? 'club-fishes' : curView);
     }
 
     var urlObj = new URL(window.location.href);
@@ -312,18 +393,20 @@ function syncUrlRoute(view, fishId, replace, shopItem) {
       }
     });
 
+    var curPath = window.location.pathname || '/';
     var curHash = window.location.hash || '';
-    if (!hadStaleQuery && (curHash === targetHash || (curHash === '' && targetHash === ''))) return;
+    var pathChanged = (curPath !== targetPath);
+    if (!hadStaleQuery && !pathChanged && (curHash === targetHash || (curHash === '' && targetHash === ''))) return;
 
     var cleanSearch = urlObj.searchParams.toString();
-    var newUrl = window.location.pathname + (cleanSearch ? ('?' + cleanSearch) : '') + targetHash;
+    var newUrl = targetPath + (cleanSearch ? ('?' + cleanSearch) : '') + targetHash;
 
-    var stateObj = { view: view, fishId: fishId || null, shopItem: shopItem || null };
+    var stateObj = { view: curView, fishId: fishId || null, shopItem: shopItem || null };
     if (replace && window.history && window.history.replaceState) {
       _pendingLocalHash = '';
       if (_pendingLocalHashTimer) { clearTimeout(_pendingLocalHashTimer); _pendingLocalHashTimer = null; }
       window.history.replaceState(stateObj, '', newUrl);
-    } else if (!hadStaleQuery && targetHash && targetHash !== curHash) {
+    } else if (!hadStaleQuery && !pathChanged && targetHash && targetHash !== curHash) {
       // Native fragment navigation ensures Android WebView / Mi Browser PWA registers canGoBack() for Back gesture
       _pendingLocalHash = targetHash;
       if (_pendingLocalHashTimer) clearTimeout(_pendingLocalHashTimer);
@@ -340,7 +423,7 @@ function syncUrlRoute(view, fishId, replace, shopItem) {
 
     var canLink = document.getElementById('canonicalLink');
     if (canLink) {
-      var canPath = window.location.pathname || '/';
+      var canPath = targetPath || '/';
       if (!canPath.endsWith('/') && !canPath.endsWith('.html')) canPath += '/';
       canLink.setAttribute('href', window.location.origin + canPath);
     }
@@ -428,7 +511,7 @@ function syncMobileNavTrigger() {
   var srcTitle = activeTab.querySelector(".tab-title");
   var srcPill = activeTab.querySelector(".tab-pill");
 
-  if (iconEl && srcIcon) iconEl.textContent = srcIcon.textContent.trim();
+  if (iconEl && srcIcon) iconEl.innerHTML = srcIcon.innerHTML;
   if (titleEl && srcTitle) titleEl.textContent = srcTitle.textContent.trim();
   if (pillEl) {
     var pillText = srcPill ? srcPill.textContent.trim() : "";
@@ -471,7 +554,7 @@ function closeMobileNav() {
 }
 
 function applyMorayViewChrome(isMoray) {
-  ["timeFilterGroup", "btnNow", "todayHighPriceGroup", "btnPlayerLevel", "btnOnlyCaught", "specialScopeWrap"].forEach(function (id) {
+  ["timeFilterGroup", "btnNow", "todayHighPriceGroup", "btnPlayerLevel", "btnOnlyCaught", "specialScopeWrap", "myLocationsSplitGroup"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     if (isMoray) { el.dataset.morayHidden = "1"; el.style.display = "none"; }
@@ -876,6 +959,7 @@ function switchView(view, skipSync, skipRender) {
   if (subNavMarket) subNavMarket.style.display = isMarketGroupView ? "flex" : "none";
   if (subNavClub) subNavClub.style.display = (isClubView && isInClub) ? "flex" : "none";
   if (subNavGuide) subNavGuide.style.display = isGuideView ? "flex" : "none";
+  scheduleSubNavScrollIntoView(false);
 
   var bClub = document.getElementById("bannerClub");
   var bCollection = document.getElementById("bannerCollection");
@@ -1036,10 +1120,14 @@ function switchView(view, skipSync, skipRender) {
 
   var locationFilterGroup = document.getElementById("locationFilterGroup");
   var missionSizeRow = document.getElementById("missionSizeRow");
+  var quickStatusToggles = document.getElementById("quickStatusToggles");
 
   if (locationFilterGroup) locationFilterGroup.style.display = (view !== "club") ? "flex" : "none";
+  if (quickStatusToggles) {
+    quickStatusToggles.style.display = (view === "club") ? "none" : "";
+  }
   if (missionSizeRow) {
-    missionSizeRow.style.display = (view === "all" || view === "market") ? "flex" : "none";
+    missionSizeRow.style.display = (view === "all") ? "flex" : "none";
     var sizeCluster = missionSizeRow.querySelector(".size-filter-cluster");
     if (sizeCluster) sizeCluster.style.display = (view === "all") ? "flex" : "none";
   }
@@ -1375,7 +1463,7 @@ function updateStaticTranslations() {
   } catch (e) { }
 
   document.querySelectorAll("[data-i18n]").forEach(function (el) {
-    if (el.id === "tzLocalBtn" || el.id === "clockLabel" || el.id === "marketSundayNoticeDesc") return;
+    if (el.id === "tzLocalBtn" || el.id === "tzUtcBtn" || el.id === "clockLabel" || el.id === "marketSundayNoticeDesc") return;
     var key = el.getAttribute("data-i18n");
     var val = t(key);
     if (val !== undefined && val !== null && val !== key) {
@@ -1441,12 +1529,17 @@ function setLanguage(lang, opts) {
 
   if (!opts.skipRender && typeof window !== 'undefined' && window.history && window.history.replaceState) {
     try {
-      // Only rewrite the URL path to /<lang>/ when running on the built site (or already on a localized subpath),
-      // so raw local dev servers without /en/index.html don't 404 on F5 reload.
+      // Only rewrite the URL path to /<lang>/[<section>/] when running on the built site (or already on a localized subpath),
+      // so raw local dev servers without /en/index.html (or subpath beta previews like /beta/) never escape or 404 on F5 reload.
       var curPath = window.location.pathname || '/';
-      var isBuiltOrSubpath = !!(window.FISHAO_APP_VERSION || /^\/(en|pl|nl|ro|tr)(\/|$)/i.test(curPath));
-      if (isBuiltOrSubpath && /^\/(en|pl|nl|ro|tr)?\/?(index\.html)?$/i.test(curPath)) {
-        var nextPath = (lang === 'cs') ? '/' : ('/' + lang + '/');
+      var betaBase = String(window.FISHAO_BASE_PATH || '').replace(/\/+$/, '');
+      var isBuiltOrSubpath = !betaBase && !!(window.FISHAO_APP_VERSION || /^\/(en|pl|nl|ro|tr)(\/|$)/i.test(curPath));
+      var curSectionSeg = getCleanPathSegment(curPath);
+      var isKnownAppPath = /^\/(en|pl|nl|ro|tr)?\/?(index\.html)?$/i.test(curPath) || !!mapRouteSlugToView(curSectionSeg);
+      if (isBuiltOrSubpath && isKnownAppPath) {
+        var langPrefix = (lang === 'cs') ? '/' : ('/' + lang + '/');
+        var activeSlug = (typeof currentView !== 'undefined' && VIEW_TO_CLEAN_SLUG[currentView]) ? VIEW_TO_CLEAN_SLUG[currentView] : (mapRouteSlugToView(curSectionSeg) ? curSectionSeg : '');
+        var nextPath = (window.FISHAO_APP_VERSION && activeSlug) ? (langPrefix + activeSlug + '/') : langPrefix;
         if (curPath !== nextPath && !(curPath === '/index.html' && nextPath === '/')) {
           var urlObj = new URL(window.location.href);
           urlObj.searchParams.delete('lang');
@@ -1917,6 +2010,9 @@ window.fishaoApp = {
   setTimezone: setTimezone,
   applyFilters: applyFilters,
   resetFilters: resetFilters,
+  toggleMoreFiltersDrawer: typeof toggleMoreFiltersDrawer === 'function' ? toggleMoreFiltersDrawer : function () {},
+  clearSearchInput: typeof clearSearchInput === 'function' ? clearSearchInput : function () {},
+  selectAreaSpot: typeof selectAreaSpot === 'function' ? selectAreaSpot : function () {},
   onLocationFilterChange: onLocationFilterChange,
   onPlayerLevelBtnClick: typeof onPlayerLevelBtnClick === 'function' ? onPlayerLevelBtnClick : function () {},
   updateAreaFilterOptions: updateAreaFilterOptions,
@@ -1961,6 +2057,7 @@ window.fishaoApp = {
   clearPlayerBackyardFilter: typeof clearPlayerBackyardFilter === 'function' ? clearPlayerBackyardFilter : function () {},
   togglePlayerBackyardMissingQuick: typeof togglePlayerBackyardMissingQuick === 'function' ? togglePlayerBackyardMissingQuick : function () {},
   openPriceModal: openPriceModal,
+  switchFishModalTab: switchFishModalTab,
   togglePriceChartVisibility: togglePriceChartVisibility,
   closePriceModal: closePriceModal,
   openBulkModal: openBulkModal,
@@ -1979,6 +2076,10 @@ window.fishaoApp = {
   signOut: signOut,
   openProfileModal: openProfileModal,
   closeProfileModal: closeProfileModal,
+  switchProfileTab: switchProfileTab,
+  onProfileNicknameInput: onProfileNicknameInput,
+  onProfileLevelInput: onProfileLevelInput,
+  flushProfileFieldSave: flushProfileFieldSave,
   openPlayerModal: openPlayerModal,
   togglePlayerBadge: typeof togglePlayerBadge === 'function' ? togglePlayerBadge : function () {},
   closePlayerModal: closePlayerModal,
@@ -2266,9 +2367,67 @@ function scheduleUpdateScrollTopButton() {
   });
 }
 
+function syncSubNavScrollFades(bar) {
+  if (!bar) return;
+  var maxScroll = Math.max(0, (bar.scrollWidth || 0) - (bar.clientWidth || 0));
+  bar.classList.toggle('can-scroll-left', maxScroll > 2 && (bar.scrollLeft || 0) > 4);
+  bar.classList.toggle('can-scroll-right', maxScroll > 2 && (bar.scrollLeft || 0) < maxScroll - 4);
+}
+
+function scrollActiveSubNavTabIntoView(instant) {
+  if (typeof document === 'undefined') return;
+  var bars = document.querySelectorAll('.shell-subnav-band .sub-nav-bar');
+  for (var i = 0; i < bars.length; i++) {
+    var bar = bars[i];
+    if (!bar || bar.style.display === 'none') continue;
+    var activeTab = bar.querySelector('.sub-nav-tab.active');
+    var maxScroll = Math.max(0, (bar.scrollWidth || 0) - (bar.clientWidth || 0));
+    if (activeTab && maxScroll > 2) {
+      var targetLeft = activeTab.offsetLeft - (bar.clientWidth - activeTab.offsetWidth) / 2;
+      var clamped = Math.max(0, Math.min(maxScroll, Math.round(targetLeft)));
+      var reduceMotion = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (typeof bar.scrollTo === 'function') {
+        bar.scrollTo({ left: clamped, behavior: (instant || reduceMotion) ? 'auto' : 'smooth' });
+      } else {
+        bar.scrollLeft = clamped;
+      }
+    }
+    syncSubNavScrollFades(bar);
+  }
+}
+
+function scheduleSubNavScrollIntoView(instant) {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(function () {
+      scrollActiveSubNavTabIntoView(instant);
+    });
+  } else {
+    scrollActiveSubNavTabIntoView(instant);
+  }
+}
+
+function initSubNavScrollUX() {
+  if (typeof document === 'undefined') return;
+  var bars = document.querySelectorAll('.shell-subnav-band .sub-nav-bar');
+  for (var i = 0; i < bars.length; i++) {
+    (function (bar) {
+      if (!bar || bar.dataset.scrollUxInit === '1') return;
+      bar.dataset.scrollUxInit = '1';
+      bar.addEventListener('scroll', function () {
+        syncSubNavScrollFades(bar);
+      }, { passive: true });
+      syncSubNavScrollFades(bar);
+    })(bars[i]);
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('scroll', scheduleUpdateScrollTopButton, { passive: true });
-  window.addEventListener('resize', scheduleUpdateScrollTopButton, { passive: true });
+  window.addEventListener('resize', function () {
+    scheduleUpdateScrollTopButton();
+    scrollActiveSubNavTabIntoView(true);
+  }, { passive: true });
+  initSubNavScrollUX();
 }
 
 // Initialize localization & application (avoid double initial render)
@@ -2379,8 +2538,10 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
           worker.postMessage({ type: 'PRUNE_STATIC', activeAssets: activeAssets });
         } catch (e) { }
       };
-      if (reg.active) sendPrune(reg.active);
-      else if (navigator.serviceWorker.controller) sendPrune(navigator.serviceWorker.controller);
+      if (!window.FISHAO_BASE_PATH) {
+        if (reg.active) sendPrune(reg.active);
+        else if (navigator.serviceWorker.controller) sendPrune(navigator.serviceWorker.controller);
+      }
 
       if (reg.waiting && navigator.serviceWorker.controller && typeof window.__fishaoShowUpdateBanner === 'function') {
         window.__fishaoShowUpdateBanner();
@@ -2414,7 +2575,8 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     }
     lastVersionCheck = now;
 
-    fetch('/version.json?t=' + now, { cache: 'no-store' })
+    var verBase = String(window.FISHAO_BASE_PATH || '').replace(/\/+$/, '');
+    fetch(verBase + '/version.json?t=' + now, { cache: 'no-store' })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (data) {
         if (!data || !data.version) return;

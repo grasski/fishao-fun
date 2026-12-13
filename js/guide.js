@@ -1375,7 +1375,7 @@ function renderGuideCalculator(type, totals) {
   box.innerHTML =
     '<div class="guide-calc-header">' +
       '<div class="guide-calc-title-wrap">' +
-        '<h3 class="guide-calc-title">' + escapeHtml(t(type === 'tree' ? 'guide_calc_title_tree' : 'guide_calc_title_line')) + '</h3>' +
+        '<h2 class="guide-calc-title">' + escapeHtml(t(type === 'tree' ? 'guide_calc_title_tree' : 'guide_calc_title_line')) + '</h2>' +
         '<p class="guide-calc-desc">' + escapeHtml(t(type === 'tree' ? 'guide_calc_desc_tree' : 'guide_calc_desc_line')) + '</p>' +
       '</div>' +
       '<div class="guide-calc-controls">' +

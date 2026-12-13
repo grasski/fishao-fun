@@ -138,6 +138,8 @@ function syncHeaderCenterVisibility() {
   if (!wrap) return;
   var herbVisible = !!(herbBtn && herbBtn.style.display !== 'none');
   var benVisible = !!(benBtn && benBtn.style.display !== 'none');
+  var herbBenSep = document.getElementById('herbBenSep');
+  if (herbBenSep) herbBenSep.style.display = (herbVisible && benVisible) ? '' : 'none';
   wrap.style.display = (herbVisible || benVisible) ? '' : 'none';
 }
 
@@ -155,15 +157,15 @@ function renderBenHeaderWidget() {
   var tooltip = '';
   if (fresh && currentBenDaily.givesCoin) {
     btn.classList.add('is-yes');
-    statusText = '🪙 ' + t('ben_status_yes_short');
+    statusText = t('ben_status_yes_short');
     tooltip = t('ben_header_tooltip_yes');
   } else if (fresh && !currentBenDaily.givesCoin) {
     btn.classList.add('is-no');
-    statusText = '❌ ' + t('ben_status_no_short');
+    statusText = t('ben_status_no_short');
     tooltip = t('ben_header_tooltip_no');
   } else {
     btn.classList.add('is-unknown');
-    statusText = '❓ ' + t('ben_status_unknown_short');
+    statusText = t('ben_status_unknown_short');
     tooltip = t('ben_header_tooltip_unknown');
   }
 

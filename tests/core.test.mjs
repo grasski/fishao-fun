@@ -1491,3 +1491,292 @@ test('applyFilters time filter ("Právě bere") and modal "Show in table" (openS
   assert.equal(ctx.filterNowActive, false);
   assert.ok(Array.isArray(rendered) && rendered.length > 0);
 });
+
+test('Stage 2: Issue #12 instant profile auto-save, contextual modal tabs, and 6-language i18n parity', async () => {
+  const makeEl = (initial = {}) => {
+    const classes = new Set(initial.classes || []);
+    const attrs = { ...(initial.attrs || {}) };
+    return {
+      value: initial.value ?? '',
+      textContent: initial.textContent ?? '',
+      innerHTML: initial.innerHTML ?? '',
+      style: { display: initial.display ?? '' },
+      classList: {
+        add(...cs) { cs.forEach((c) => classes.add(c)); },
+        remove(...cs) { cs.forEach((c) => classes.delete(c)); },
+        toggle(c, force) {
+          const on = force !== undefined ? !!force : !classes.has(c);
+          if (on) classes.add(c); else classes.delete(c);
+          return on;
+        },
+        contains(c) { return classes.has(c); },
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k]; },
+      scrollIntoView() {},
+    };
+  };
+
+  const els = {
+    profileAutoSaveStatus: makeEl({ display: 'none' }),
+    profileCountryMenu: makeEl({ display: 'none' }),
+    profileCountryTrigger: makeEl(),
+    profileCountryTriggerValue: makeEl(),
+    profileCountrySearch: makeEl(),
+    profileCountryList: makeEl(),
+    inputProfileNickname: makeEl({ value: 'OldNick' }),
+    inputProfileAvatarUrl: makeEl({ value: '' }),
+    inputProfileLevel: makeEl({ value: '42' }),
+    profilePreviewImg: makeEl({ display: 'none' }),
+    profilePreviewBadge: makeEl({ display: 'flex' }),
+    profileNickError: makeEl({ display: 'none' }),
+    profileAvatarUrlError: makeEl({ display: 'none' }),
+    profileLevelError: makeEl({ display: 'none' }),
+    profileTabBtnGeneral: makeEl({ classes: ['active'] }),
+    profileTabBtnBackyard: makeEl(),
+    profileTabBtnAccount: makeEl(),
+    profileTabGeneral: makeEl({ classes: ['is-active'] }),
+    profileTabBackyard: makeEl(),
+    profileTabAccount: makeEl(),
+    fishModalTabBtnOverview: makeEl({ classes: ['active'] }),
+    fishModalTabBtnMarket: makeEl(),
+    fishModalTabBtnBackyard: makeEl({ display: 'none' }),
+    fishModalTabOverview: makeEl({ classes: ['is-active'] }),
+    fishModalTabMarket: makeEl(),
+    fishModalTabBackyard: makeEl(),
+  };
+
+  const { ctx, load } = createAppSandbox({
+    document: {
+      documentElement: { lang: 'cs', classList: { add() {}, remove() {} } },
+      body: { classList: { add() {}, remove() {}, contains: () => false }, style: {} },
+      title: 'FISHAO Tracker',
+      getElementById: (id) => els[id] || null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    },
+  });
+
+  for (const lang of ['cs', 'en', 'pl', 'nl', 'ro', 'tr']) {
+    load(`data/i18n/ui_${lang}.js`);
+  }
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/auth.js');
+
+  // 1) 6-language parity for Stage 2 keys + clean profile modal header title
+  const stage2Keys = [
+    'profile_tab_general',
+    'profile_tab_backyard',
+    'profile_tab_account',
+    'profile_tab_account_admin',
+    'profile_autosave_hint',
+    'profile_autosave_saving',
+    'profile_autosave_saved',
+    'profile_autosave_error',
+    'profile_danger_zone_title',
+    'profile_danger_zone_desc',
+    'modal_fish_tab_overview',
+    'modal_fish_tab_market',
+    'modal_fish_tab_backyard',
+  ];
+  for (const lang of ['cs', 'en', 'pl', 'nl', 'ro', 'tr']) {
+    const dict = ctx[`FISHAO_I18N_UI_${lang.toUpperCase()}`];
+    assert.ok(dict, `Missing UI dictionary for ${lang}`);
+    for (const key of stage2Keys) {
+      assert.ok(typeof dict[key] === 'string' && dict[key].trim().length > 0, `Missing Stage 2 key "${key}" in ui_${lang}.js`);
+    }
+    assert.equal(dict.modal_profile_title.startsWith('👤'), false, `ui_${lang}.js modal_profile_title must not include duplicate 👤 emoji`);
+  }
+
+  // 2) Issue #12 instant profile auto-save with mocked Firestore
+  const DELETE_SENTINEL = { __deleted: true };
+  const writes = [];
+  ctx.db = { __mockDb: true };
+  ctx.currentUser = { uid: 'uid-test-12' };
+  ctx.currentClubId = 'club-alpha';
+  ctx.userProfile = { displayName: 'OldNick', avatarUrl: '🎣', preferredLang: 'CZ', playerLevel: 42 };
+  ctx.updateAuthUI = () => {};
+  ctx.showToast = () => {};
+  ctx.getFirestoreModule = async () => ({
+    doc: (_db, col, id) => ({ col, id }),
+    deleteField: () => DELETE_SENTINEL,
+    updateDoc: async (ref, data) => { writes.push({ ref, data }); },
+  });
+
+  // Selecting country flag persists immediately to /users and /clubs
+  ctx.selectPreferredLang('SK');
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(ctx.userProfile.preferredLang, 'SK');
+  assert.equal(writes.length, 2, 'Expected /users and /clubs member write on flag change');
+  assert.deepEqual({ ref: { ...writes[0].ref }, data: { ...writes[0].data } }, { ref: { col: 'users', id: 'uid-test-12' }, data: { preferredLang: 'SK' } });
+  assert.deepEqual({ ref: { ...writes[1].ref }, data: { ...writes[1].data } }, { ref: { col: 'clubs', id: 'club-alpha' }, data: { 'members.uid-test-12.preferredLang': 'SK' } });
+  assert.equal(els.profileAutoSaveStatus.classList.contains('is-saved'), true);
+
+  // Clearing country flag emits deleteField() sentinel (strictly compliant with firestore.rules)
+  writes.length = 0;
+  ctx.selectPreferredLang('');
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal('preferredLang' in ctx.userProfile, false);
+  assert.equal(writes[0].data.preferredLang, DELETE_SENTINEL);
+  assert.equal(writes[1].data['members.uid-test-12.preferredLang'], DELETE_SENTINEL);
+
+  // Selecting preset avatar persists immediately without a Save button
+  writes.length = 0;
+  ctx.selectPresetAvatar('🦈');
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(ctx.userProfile.avatarUrl, '🦈');
+  assert.deepEqual({ ...writes[0].data }, { avatarUrl: '🦈' });
+  assert.deepEqual({ ...writes[1].data }, { 'members.uid-test-12.avatarUrl': '🦈' });
+
+  // Updating playerLevel writes ONLY to /users (never leaks playerLevel to /clubs member doc)
+  writes.length = 0;
+  els.inputProfileLevel.value = '88';
+  const lvlSaved = await ctx.flushProfileFieldSave('playerLevel');
+  assert.equal(lvlSaved, true);
+  assert.equal(ctx.userProfile.playerLevel, 88);
+  assert.equal(writes.length, 1, 'playerLevel must only write to /users, not /clubs');
+  assert.deepEqual({ ref: { ...writes[0].ref }, data: { ...writes[0].data } }, { ref: { col: 'users', id: 'uid-test-12' }, data: { playerLevel: 88 } });
+
+  // Invalid short nickname is rejected with inline error and performs zero Firestore writes
+  writes.length = 0;
+  els.inputProfileNickname.value = 'X';
+  const nickSaved = await ctx.flushProfileFieldSave('displayName');
+  assert.equal(nickSaved, false);
+  assert.equal(writes.length, 0);
+  assert.equal(els.profileNickError.style.display, 'block');
+
+  // 3) Profile tabs & Fish Detail contextual tabs
+  ctx.switchProfileTab('backyard');
+  assert.equal(els.profileTabBtnBackyard.classList.contains('active'), true);
+  assert.equal(els.profileTabBackyard.classList.contains('is-active'), true);
+  assert.equal(els.profileTabGeneral.classList.contains('is-active'), false);
+
+  // Fish Detail: backyard tab falls back to overview when hidden for non-location_300 fish
+  els.fishModalTabBtnBackyard.style.display = 'none';
+  ctx.switchFishModalTab('backyard');
+  assert.equal(els.fishModalTabBtnOverview.classList.contains('active'), true);
+  assert.equal(els.fishModalTabOverview.classList.contains('is-active'), true);
+
+  // Fish Detail: market tab activates cleanly
+  ctx.switchFishModalTab('market');
+  assert.equal(els.fishModalTabBtnMarket.classList.contains('active'), true);
+  assert.equal(els.fishModalTabMarket.classList.contains('is-active'), true);
+
+  // Fish Detail: backyard tab activates when visible
+  els.fishModalTabBtnBackyard.style.display = '';
+  ctx.switchFishModalTab('backyard');
+  assert.equal(els.fishModalTabBtnBackyard.classList.contains('active'), true);
+  assert.equal(els.fishModalTabBackyard.classList.contains('is-active'), true);
+});
+
+test('Stage 3: Clean URL path routing & backward compatibility with #hash and ?tab=', () => {
+  const pushCalls = [];
+  const replaceCalls = [];
+  const loc = {
+    origin: 'https://fishao-tracker.cz',
+    href: 'https://fishao-tracker.cz/',
+    pathname: '/',
+    search: '',
+    hash: '',
+  };
+  const { ctx, load } = createAppSandbox({
+    location: loc,
+    history: {
+      pushState: (st, _t, url) => {
+        pushCalls.push({ st, url });
+        const u = new URL(url, loc.origin);
+        loc.pathname = u.pathname;
+        loc.search = u.search;
+        loc.hash = u.hash;
+        loc.href = u.href;
+      },
+      replaceState: (st, _t, url) => {
+        replaceCalls.push({ st, url });
+        const u = new URL(url, loc.origin);
+        loc.pathname = u.pathname;
+        loc.search = u.search;
+        loc.hash = u.hash;
+        loc.href = u.href;
+      },
+    },
+    addEventListener: () => {},
+  });
+
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
+  const routeBlockMatch = mainSrc.match(/var isHandlingRoute = false;[\s\S]*?function syncUrlRoute\([\s\S]*?\n\}/);
+  assert.ok(routeBlockMatch, 'Routing block must exist in js/main.js');
+  vm.runInContext(routeBlockMatch[0], ctx);
+
+  const parse = (pathname, search = '', hash = '') => {
+    loc.pathname = pathname;
+    loc.search = search;
+    loc.hash = hash;
+    loc.href = loc.origin + pathname + search + hash;
+    return ctx.getHashOrQueryRoute();
+  };
+
+  // Clean URL parsing across Czech root and localized prefixes
+  assert.equal(parse('/market/').tab, 'market');
+  assert.equal(parse('/en/locations/').tab, 'locations');
+  assert.equal(parse('/pl/club-fishes/').tab, 'club');
+  assert.equal(parse('/nl/lucky-raft/').tab, 'lucky_raft');
+  assert.equal(parse('/ro/fossils/').tab, 'guide_fossils');
+  assert.equal(parse('/tr/decorations/').tab, 'guide_decorations');
+  assert.equal(parse('/en/profit/').tab, 'tools_profit');
+  assert.equal(parse('/market/', '', '#fish-187').tab, 'market');
+  assert.equal(parse('/market/', '', '#fish-187').fishId, 187);
+
+  // Nested static wiki fish paths must NOT be misparsed as app tabs
+  assert.equal(parse('/ryba/187-sisora-yarrellova/').tab, null);
+  assert.equal(parse('/en/fish/187-bagarius/').tab, null);
+
+  // Clean URL generation on built site (window.FISHAO_APP_VERSION set)
+  ctx.FISHAO_APP_VERSION = 'abc123-def456';
+  ctx.FISHAO_I18N.setLang('cs');
+  parse('/');
+  ctx.syncUrlRoute('market', null, false);
+  assert.equal(loc.pathname, '/market/');
+  assert.equal(loc.hash, '');
+
+  ctx.FISHAO_I18N.setLang('en');
+  ctx.syncUrlRoute('locations', null, false);
+  assert.equal(loc.pathname, '/en/locations/');
+  assert.equal(loc.hash, '');
+
+  ctx.syncUrlRoute('all', null, false);
+  assert.equal(loc.pathname, '/en/');
+  assert.equal(loc.hash, '');
+
+  // Local dev server (!FISHAO_APP_VERSION) continues using safe #hash routing
+  delete ctx.FISHAO_APP_VERSION;
+  parse('/');
+  ctx.syncUrlRoute('market', null, true);
+  assert.equal(loc.pathname, '/');
+  assert.equal(loc.hash, '#market');
+
+  // Subpath /beta/ preview mode stays strictly inside /beta/ using #hash routing (never escapes to root /)
+  ctx.FISHAO_APP_VERSION = 'beta12-345678';
+  ctx.FISHAO_BASE_PATH = '/beta';
+  assert.equal(parse('/beta/').tab, null);
+  assert.equal(parse('/beta/', '', '#locations').tab, 'locations');
+  parse('/beta/');
+  ctx.syncUrlRoute('market', null, true);
+  assert.equal(loc.pathname, '/beta/');
+  assert.equal(loc.hash, '#market');
+  ctx.syncUrlRoute('all', null, true);
+  assert.equal(loc.pathname, '/beta/');
+  assert.equal(loc.hash, '');
+});
