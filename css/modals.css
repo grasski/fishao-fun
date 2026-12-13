@@ -353,13 +353,13 @@ html.modal-open {
   align-items: center;
   gap: 14px;
   background: var(--bg);
-  padding: 12px 18px;
+  padding: 10px 18px;
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .modal-fish-img-container {
-  width: 140px;
-  height: 76px;
+  width: 128px;
+  height: 64px;
   background: var(--bg-void);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -368,7 +368,7 @@ html.modal-open {
   justify-content: center;
   position: relative;
   flex-shrink: 0;
-  padding: 6px;
+  padding: 5px;
 }
 
 .modal-fish-img {
@@ -404,11 +404,10 @@ html.modal-open {
   gap: 8px;
 }
 
-.fish-modal-hero-top {
-  display: flex;
+.fish-modal-rating-wrap {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .fish-modal-actions {

@@ -141,7 +141,7 @@
   <link rel="stylesheet" href="css/table.css?v=5.4">
   <link rel="stylesheet" href="css/clubs.css?v=3.4">
   <link rel="stylesheet" href="css/players.css?v=3.6">
-  <link rel="stylesheet" href="css/modals.css?v=5.4">
+  <link rel="stylesheet" href="css/modals.css?v=5.5">
   <link rel="stylesheet" href="css/chat.css?v=2.3">
   <link rel="stylesheet" href="css/locations-calendar.css?v=2.2">
   <link rel="stylesheet" href="css/guide.css?v=1.7">
@@ -1569,6 +1569,7 @@
           <span id="modalFishIdBadge" class="fish-id-tag">#--</span>
           <span id="modalFishName" class="fish-modal-name"></span>
           <span id="modalFishAltName" class="fish-modal-alt-name" style="display: none;"></span>
+          <span id="modalFishRatingBox" class="fish-modal-rating-wrap"></span>
           <span id="modalFishClubTag" class="badge-club-tag" style="display: none;">🏆 Klubová</span>
           <span id="modalFishActiveBadge" class="modal-active-badge" style="display: none;">BERE TEĎ</span>
           <span id="modalTitleFishName" class="sr-only"></span>
@@ -1583,9 +1584,6 @@
             <img id="modalFishImg" src="" class="modal-fish-img" alt="">
           </div>
           <div class="modal-fish-header-info">
-            <div class="fish-modal-hero-top">
-              <div id="modalFishRatingBox" class="fish-modal-rating-wrap"></div>
-            </div>
             <div class="fish-modal-actions">
               <button type="button" id="modalBtnCaught" class="btn-caught-pill" onclick="window.fishaoApp.toggleCaughtFromModal()">
                 ✓ Chyceno
