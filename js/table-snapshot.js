@@ -599,7 +599,7 @@ async function renderFishTableSnapshotCanvas(st) {
   var Y_TABLE = Y_HDR + HDR_H + 8;
   var TH_H = 44;
   var FOOT_H = 42;
-  var fontFamily = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  var fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var priceMode = (typeof getPriceDisplayMode === 'function') ? getPriceDisplayMode() : 'known';
   var isEstPriceMode = (priceMode === 'estimated');
   var isMarketSunday = (typeof isMarketClosedToday === 'function') ? isMarketClosedToday() : false;

@@ -3311,7 +3311,7 @@ function fitCanvasText(ctx, text, maxW) {
 }
 
 function drawCanvasPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, height, fontSpec) {
-  ctx.font = fontSpec || '700 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  ctx.font = fontSpec || '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var tw = ctx.measureText(text).width;
   var pw = tw + padX * 2;
   drawCanvasRoundRect(ctx, x, y, pw, height, 6);
@@ -3329,7 +3329,7 @@ function drawCanvasPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, 
 }
 
 function drawCanvasCoinText(ctx, x, y, text, textColor, fontSpec) {
-  ctx.font = fontSpec || '700 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  ctx.font = fontSpec || '700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   ctx.beginPath();
   ctx.arc(x + 5, y, 5, 0, Math.PI * 2);
   ctx.fillStyle = '#fbbf24';
@@ -3374,7 +3374,7 @@ function renderGuideTableSnapshotCanvas(type, optLang) {
   var ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
 
-  var fontFamily = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  var fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
   // Background (flat AB1 maritime canvas)
   ctx.fillStyle = '#0f151f';

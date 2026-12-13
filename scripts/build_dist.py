@@ -82,7 +82,7 @@ JS_FILES = [
     "js/main.js",
 ]
 
-STATIC_COPY_DIRS = ["images", "assets"]
+STATIC_COPY_DIRS = ["images"]
 STATIC_COPY_FILES = [
     "sw.js",
     "site.webmanifest",
