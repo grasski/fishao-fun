@@ -149,6 +149,9 @@ html.modal-open {
 }
 
 .modal-tab-btn {
+  --mtab-rgb: var(--accent-rgb);
+  --mtab-color: var(--accent);
+  --mtab-text: #ffffff;
   position: relative;
   height: 40px;
   padding: 0 14px;
@@ -156,7 +159,7 @@ html.modal-open {
   border: none;
   color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -164,6 +167,32 @@ html.modal-open {
   white-space: nowrap;
   flex-shrink: 0;
   transition: color 0.14s ease, background 0.14s ease;
+}
+
+#fishModalTabBtnOverview,
+#profileTabBtnGeneral {
+  --mtab-rgb: 56, 189, 248;
+  --mtab-color: #38bdf8;
+  --mtab-text: #e0f2fe;
+}
+
+#fishModalTabBtnMarket {
+  --mtab-rgb: 16, 185, 129;
+  --mtab-color: #34d399;
+  --mtab-text: #d1fae5;
+}
+
+#fishModalTabBtnBackyard,
+#profileTabBtnBackyard {
+  --mtab-rgb: 20, 184, 166;
+  --mtab-color: #2dd4bf;
+  --mtab-text: #ccfbf1;
+}
+
+#profileTabBtnAccount {
+  --mtab-rgb: 245, 158, 11;
+  --mtab-color: #fbbf24;
+  --mtab-text: #fef3c7;
 }
 
 .modal-tab-btn + .modal-tab-btn::before {
@@ -186,13 +215,25 @@ html.modal-open {
 
 .modal-tab-btn:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--mtab-rgb), 0.1);
+}
+
+.modal-tab-btn .ui-icon {
+  color: var(--mtab-color);
+  opacity: 0.88;
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+.modal-tab-btn:hover .ui-icon,
+.modal-tab-btn.active .ui-icon {
+  color: var(--mtab-color);
+  opacity: 1;
 }
 
 .modal-tab-btn.active {
-  color: #ffffff;
+  color: var(--mtab-text);
   font-weight: 700;
-  background: rgba(var(--accent-rgb), 0.12);
+  background: rgba(var(--mtab-rgb), 0.15);
 }
 
 .modal-tab-btn.active::after {
@@ -202,11 +243,7 @@ html.modal-open {
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: var(--accent);
-}
-
-.modal-tab-btn.active .ui-icon {
-  color: var(--accent-bright);
+  background: var(--mtab-color);
 }
 
 .modal-tab-pill {
@@ -216,7 +253,7 @@ html.modal-open {
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -224,9 +261,9 @@ html.modal-open {
 }
 
 .modal-tab-btn.active .modal-tab-pill {
-  background: rgba(var(--accent-rgb), 0.24);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  color: var(--accent-bright);
+  background: rgba(var(--mtab-rgb), 0.24);
+  border-color: rgba(var(--mtab-rgb), 0.5);
+  color: var(--mtab-text);
 }
 
 .modal-tab-pill-ok {
@@ -394,9 +431,9 @@ html.modal-open {
 .fish-id-tag {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.06);
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.07);
   border: 1px solid var(--border-subtle);
   padding: 2px 7px;
   border-radius: var(--radius-sm);
@@ -412,7 +449,7 @@ html.modal-open {
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 0 10px;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -451,8 +488,8 @@ html.modal-open {
 .modal-detail-item .detail-label {
   display: block;
   font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: #94a3b8;
   margin-bottom: 4px;
 }
 .modal-detail-item .detail-val {

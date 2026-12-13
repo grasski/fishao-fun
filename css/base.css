@@ -5,69 +5,76 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Surfaces – Deep Slate Maritime (AB1) */
-  --bg-void: #0b1017;
-  --bg: #0f151f;
-  --surface: #151d2a;
-  --surface-subnav: #121925;
-  --surface-raised: #1d2738;
-  --surface-hover: #253146;
-  --surface-input: #0c111a;
-  --bg-card: #151d2a;
-  --bg-tertiary: rgba(255, 255, 255, 0.035);
+  /* Surfaces – Deep Ocean Slate (Vibrant Maritime) */
+  --bg-void: #080d16;
+  --bg: #0c1320;
+  --surface: #121b2b;
+  --surface-subnav: #0f1726;
+  --surface-raised: #1a2538;
+  --surface-hover: #213048;
+  --surface-input: #0a101b;
+  --bg-card: #121b2b;
+  --bg-tertiary: rgba(255, 255, 255, 0.04);
 
   /* Crisp Neutral Hairlines */
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.11);
-  --border-color: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.21);
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.115);
+  --border-color: rgba(255, 255, 255, 0.115);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --border-focus: var(--accent);
 
   /* Ink */
-  --text-main: #eef1f5;
-  --text-secondary: #b6c0ce;
-  --text-muted: #828e9e;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8a99ad;
 
-  /* Primary Accent – Maritime Ocean Cobalt (AB1, harmonized with original /favicon.svg) */
-  --accent-rgb: 69, 160, 240;
-  --accent: #45a0f0;
-  --accent-bright: #80c2fa;
-  --accent-solid: #166ab8;
-  --accent-solid-hover: #1c78cc;
+  /* Primary Accent – Vibrant Ocean Sky (harmonized with /favicon.svg) */
+  --accent-rgb: 56, 189, 248;
+  --accent: #38bdf8;
+  --accent-bright: #7dd3fc;
+  --accent-solid: #0284c7;
+  --accent-solid-hover: #0369a1;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(var(--accent-rgb), 0.14);
-  --accent-border: rgba(var(--accent-rgb), 0.38);
+  --accent-soft: rgba(var(--accent-rgb), 0.15);
+  --accent-border: rgba(var(--accent-rgb), 0.42);
 
-  /* Semantic Data & Game States */
-  --state-ok: #46b881;
-  --state-ok-text: #7ce0b0;
-  --state-ok-bg: rgba(70, 184, 129, 0.14);
-  --state-ok-border: rgba(70, 184, 129, 0.36);
+  /* Semantic Data & Game States – Vivid & Clear */
+  --state-ok: #10b981;
+  --state-ok-text: #34d399;
+  --state-ok-bg: rgba(16, 185, 129, 0.15);
+  --state-ok-border: rgba(16, 185, 129, 0.42);
 
-  --state-gold: #dfa84c;
-  --state-gold-text: #f0c97e;
-  --state-gold-bg: rgba(223, 168, 76, 0.14);
-  --state-gold-border: rgba(223, 168, 76, 0.36);
+  --state-gold: #f59e0b;
+  --state-gold-text: #fbbf24;
+  --state-gold-bg: rgba(245, 158, 11, 0.16);
+  --state-gold-border: rgba(251, 191, 36, 0.44);
 
-  --state-info: #56a8e8;
-  --state-info-text: #8ec9f5;
-  --state-info-bg: rgba(86, 168, 232, 0.14);
-  --state-info-border: rgba(86, 168, 232, 0.36);
+  --state-info: #38bdf8;
+  --state-info-text: #7dd3fc;
+  --state-info-bg: rgba(56, 189, 248, 0.15);
+  --state-info-border: rgba(56, 189, 248, 0.42);
 
-  --state-danger: #e06c75;
-  --state-danger-text: #f3a6ac;
-  --state-danger-bg: rgba(224, 108, 117, 0.14);
-  --state-danger-border: rgba(224, 108, 117, 0.36);
+  --state-danger: #ef4444;
+  --state-danger-text: #f87171;
+  --state-danger-bg: rgba(239, 68, 68, 0.15);
+  --state-danger-border: rgba(239, 68, 68, 0.42);
 
-  /* Backwards-compatible semantic aliases for secondary modules */
-  --ocean-light: var(--accent);
-  --emerald: #46b881;
-  --emerald-light: #7ce0b0;
-  --gold: #dfa84c;
-  --gold-light: #f0c97e;
-  --purple: #9b8fe0;
-  --rose: #e06c75;
-  --rose-light: #f3a6ac;
+  /* Named Section & Semantic Palette */
+  --ocean-light: #38bdf8;
+  --emerald: #10b981;
+  --emerald-light: #34d399;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --purple: #8b5cf6;
+  --purple-light: #c084fc;
+  --teal: #14b8a6;
+  --teal-light: #2dd4bf;
+  --cyan: #06b6d4;
+  --cyan-light: #22d3ee;
+  --orange: #f97316;
+  --orange-light: #fb923c;
+  --rose: #ef4444;
+  --rose-light: #f87171;
 
   /* Elevation & Radii */
   --shadow-popover: 0 14px 32px rgba(0, 0, 0, 0.52);
@@ -115,7 +122,11 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: 14px;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 420px at 85% 0%, rgba(14, 165, 233, 0.085), transparent 70%),
+    radial-gradient(ellipse 60% 340px at 12% 0%, rgba(20, 184, 166, 0.05), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--text-main);
   padding: 0 0 56px 0;
   line-height: 1.5;

@@ -101,7 +101,38 @@
   .mobile-nav-current-icon {
     display: inline-flex;
     align-items: center;
-    color: var(--accent-bright);
+    color: var(--accent);
+  }
+
+  .main-nav-bar[data-active-theme="blue"] .mobile-nav-current-icon {
+    color: #38bdf8;
+  }
+  .main-nav-bar[data-active-theme="yellow"] .mobile-nav-current-icon,
+  .main-nav-bar[data-active-theme="green"] .mobile-nav-current-icon {
+    color: #34d399;
+  }
+  .main-nav-bar[data-active-theme="purple"] .mobile-nav-current-icon {
+    color: #a78bfa;
+  }
+  .main-nav-bar[data-active-theme="teal"] .mobile-nav-current-icon {
+    color: #2dd4bf;
+  }
+  .main-nav-bar[data-active-theme="gold"] .mobile-nav-current-icon {
+    color: #fbbf24;
+  }
+
+  .main-nav-bar[data-active-theme="yellow"] .mobile-nav-trigger,
+  .main-nav-bar[data-active-theme="green"] .mobile-nav-trigger {
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .main-nav-bar[data-active-theme="purple"] .mobile-nav-trigger {
+    border-color: rgba(139, 92, 246, 0.35);
+  }
+  .main-nav-bar[data-active-theme="teal"] .mobile-nav-trigger {
+    border-color: rgba(20, 184, 166, 0.35);
+  }
+  .main-nav-bar[data-active-theme="gold"] .mobile-nav-trigger {
+    border-color: rgba(245, 158, 11, 0.35);
   }
 
   .mobile-nav-current-title-row {
