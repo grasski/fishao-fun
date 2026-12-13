@@ -1,0 +1,1362 @@
+/**
+ * FISHAO Tracker – Redesign Quick Poll & Community Feedback / Bug Tracker (js/feedback.js)
+ * -----------------------------------------------------------------------------------------
+ * 1. Non-blocking delayed corner poll ("How do you like the new design?") toggled by admin
+ *    via /fishao_market/config.feedbackPromptEnabled and persisted in /redesign_feedback/{uid}.
+ * 2. Full Feedback & Ideas Modal:
+ *    - Public moderated Ideas & Roadmap board with atomic 1-vote-per-player upvoting
+ *    - Private bug / fish-data / translation submission with auto-captured non-PII context
+ *    - "My Reports" status tracker with admin replies
+ *    - Admin moderation queue with 1-click publish, status/reply editor, redesign poll stats,
+ *      and 1-click pre-filled GitHub Issue link generator.
+ * Zero permanent onSnapshot listeners: all reads happen strictly on demand.
+ */
+
+var FEEDBACK_GITHUB_ISSUES_URL = 'https://github.com/grasski/fishao-fun/issues/new';
+var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
+var FEEDBACK_PROMPT_DELAY_MS = 45 * 1000;
+var FEEDBACK_CACHE_TTL_MS = 2 * 60 * 1000;
+
+var FEEDBACK_TYPES = ['bug', 'fish_data', 'idea', 'translation', 'other'];
+var FEEDBACK_STATUSES = ['new', 'approved', 'planned', 'in_progress', 'done', 'rejected'];
+var PUBLIC_ROADMAP_STATUS_ORDER = { in_progress: 0, planned: 1, approved: 2, done: 3 };
+
+var _feedbackActiveTab = 'roadmap';
+var _feedbackRoadmapFilter = 'all';
+var _feedbackSubmitType = 'bug';
+var _feedbackSubmitFishId = null;
+var _feedbackAdminStatusFilter = 'new';
+var _feedbackAdminTypeFilter = 'all';
+
+var _feedbackPublicItems = [];
+var _feedbackPublicLoadedAt = 0;
+var _feedbackMyItems = [];
+var _feedbackMyLoadedAt = 0;
+var _feedbackAdminItems = [];
+var _feedbackAdminLoadedAt = 0;
+var _feedbackPollEntries = [];
+var _feedbackPollLoadedAt = 0;
+
+var _redesignPromptTimer = null;
+var _redesignSelectedRating = '';
+var _redesignHasCheckedRemote = false;
+
+/* ===================================================================
+   PURE VALIDATION, SORTING & HELPER UTILITIES (UNIT-TESTABLE)
+   =================================================================== */
+
+function validateFeedbackPlainText(raw, minLen, maxLen) {
+  var text = String(raw == null ? '' : raw).replace(/\r\n/g, '\n').trim();
+  if (text.length < minLen) {
+    return { ok: false, text: text, errorKey: 'fb_err_too_short' };
+  }
+  if (text.length > maxLen) {
+    return { ok: false, text: text, errorKey: 'fb_err_too_long' };
+  }
+  if (/[<>]/.test(text) || /(?:javascript:|vbscript:|data:)/i.test(text)) {
+    return { ok: false, text: text, errorKey: 'fb_err_invalid_chars' };
+  }
+  return { ok: true, text: text, errorKey: null };
+}
+
+function buildFeedbackSlotId(uid, dateISO, slot) {
+  var s = parseInt(slot, 10);
+  if (!uid || !dateISO || !(s >= 1 && s <= 3)) return '';
+  return String(uid) + '_' + String(dateISO) + '_' + String(s);
+}
+
+function pickAvailableFeedbackSlot(uid, dateISO, existingIds) {
+  var used = new Set(Array.isArray(existingIds) ? existingIds : []);
+  for (var slot = 1; slot <= 3; slot++) {
+    var candidate = buildFeedbackSlotId(uid, dateISO, slot);
+    if (candidate && !used.has(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function getFeedbackTimestampMs(val) {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  if (typeof val.toMillis === 'function') return val.toMillis();
+  if (typeof val.seconds === 'number') return val.seconds * 1000;
+  var parsed = Date.parse(String(val));
+  return isNaN(parsed) ? 0 : parsed;
+}
+
+function sortPublicFeedbackItems(items) {
+  return (Array.isArray(items) ? items.slice() : []).sort(function (a, b) {
+    var oa = (a && a.status in PUBLIC_ROADMAP_STATUS_ORDER) ? PUBLIC_ROADMAP_STATUS_ORDER[a.status] : 9;
+    var ob = (b && b.status in PUBLIC_ROADMAP_STATUS_ORDER) ? PUBLIC_ROADMAP_STATUS_ORDER[b.status] : 9;
+    if (oa !== ob) return oa - ob;
+    var va = (a && typeof a.voteCount === 'number') ? a.voteCount : 0;
+    var vb = (b && typeof b.voteCount === 'number') ? b.voteCount : 0;
+    if (vb !== va) return vb - va;
+    return getFeedbackTimestampMs(b && b.createdAt) - getFeedbackTimestampMs(a && a.createdAt);
+  });
+}
+
+function computeFeedbackVoteToggle(voterUids, uid) {
+  var cleanUid = String(uid || '').trim();
+  var list = Array.isArray(voterUids) ? voterUids.slice() : [];
+  var unique = [];
+  var seen = Object.create(null);
+  for (var i = 0; i < list.length; i++) {
+    var v = String(list[i] || '').trim();
+    if (v && !seen[v]) {
+      seen[v] = true;
+      unique.push(v);
+    }
+  }
+  if (!cleanUid) {
+    return { voterUids: unique, voteCount: unique.length, voted: false };
+  }
+  var idx = unique.indexOf(cleanUid);
+  var voted;
+  if (idx !== -1) {
+    unique.splice(idx, 1);
+    voted = false;
+  } else {
+    if (unique.length >= 500) {
+      return { voterUids: unique, voteCount: unique.length, voted: false, limitReached: true };
+    }
+    unique.push(cleanUid);
+    voted = true;
+  }
+  return { voterUids: unique, voteCount: unique.length, voted: voted };
+}
+
+function getFeedbackViewportKind(widthPx) {
+  var w = (typeof widthPx === 'number' && widthPx > 0)
+    ? widthPx
+    : (typeof window !== 'undefined' ? (window.innerWidth || 1280) : 1280);
+  if (w <= 640) return 'mobile';
+  if (w <= 1024) return 'tablet';
+  return 'desktop';
+}
+
+function buildFeedbackContextSnapshot() {
+  var lang = (typeof getLang === 'function') ? getLang() : 'cs';
+  if (['cs', 'en', 'pl', 'nl', 'ro', 'tr'].indexOf(lang) === -1) lang = 'cs';
+  var view = (typeof currentView !== 'undefined' && currentView) ? String(currentView).slice(0, 40) : 'all';
+  var w = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 0;
+  var h = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 0;
+  var screenStr = (w && h) ? (w + 'x' + h) : 'unknown';
+  var appVer = (typeof window !== 'undefined' && window.FISHAO_APP_VERSION)
+    ? String(window.FISHAO_APP_VERSION).slice(0, 32)
+    : 'dev';
+  return {
+    view: view,
+    lang: lang,
+    viewport: getFeedbackViewportKind(w),
+    screen: screenStr,
+    appVersion: appVer
+  };
+}
+
+function shouldShowRedesignPrompt(opts) {
+  var o = opts || {};
+  if (!o.isSignedIn) return false;
+  if (o.promptEnabled === false) return false;
+  if (o.alreadyDone) return false;
+  if (o.hasOpenModal) return false;
+  if (o.hasCookieBanner) return false;
+  return true;
+}
+
+function findFeedbackFishById(fishId) {
+  var num = Number(fishId);
+  if (!isFinite(num) || num <= 0) return null;
+  if (typeof fishById !== 'undefined' && fishById) {
+    if (typeof fishById.get === 'function') {
+      var fromMap = fishById.get(num) || fishById.get(String(num));
+      if (fromMap) return fromMap;
+    } else if (fishById[num] || fishById[String(num)]) {
+      return fishById[num] || fishById[String(num)];
+    }
+  }
+  if (typeof allFishes !== 'undefined' && Array.isArray(allFishes)) {
+    for (var i = 0; i < allFishes.length; i++) {
+      if (Number(allFishes[i].id) === num) return allFishes[i];
+    }
+  }
+  return null;
+}
+
+function getFeedbackFishDisplayName(fishId) {
+  var f = findFeedbackFishById(fishId);
+  if (!f) return '';
+  if (typeof window !== 'undefined' && window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function') {
+    return window.FISHAO_I18N.getFishName(f) || f.name || '';
+  }
+  if (typeof getLocalizedFishName === 'function') {
+    return getLocalizedFishName(f) || f.name || '';
+  }
+  return f.name || '';
+}
+
+function buildGitHubIssuePrefillUrl(item) {
+  if (!item) return FEEDBACK_GITHUB_ISSUES_URL;
+  var typeLabelMap = {
+    bug: 'bug',
+    fish_data: 'bug',
+    idea: 'enhancement',
+    translation: 'documentation',
+    other: 'question'
+  };
+  var prefixMap = {
+    bug: '[Bug] ',
+    fish_data: '[Fish Data] ',
+    idea: '[Idea] ',
+    translation: '[i18n] ',
+    other: '[Feedback] '
+  };
+  var title = (prefixMap[item.type] || '') + String(item.title || '').trim();
+  var lines = [];
+  lines.push('### Popis / Description');
+  lines.push(String(item.description || '').trim());
+  lines.push('');
+  lines.push('### Metadata');
+  lines.push('- **Type:** `' + String(item.type || 'other') + '`');
+  if (item.fishId) {
+    var fishNameStr = getFeedbackFishDisplayName(item.fishId);
+    var fishLabel = fishNameStr ? ('#' + item.fishId + ' ' + fishNameStr) : ('#' + item.fishId);
+    lines.push('- **Fish:** ' + fishLabel);
+  }
+  lines.push('- **Reported by:** ' + String(item.authorName || 'Player'));
+  if (item.context) {
+    var c = item.context;
+    lines.push('- **Context:** view=`' + (c.view || '') + '`, lang=`' + (c.lang || '') + '`, viewport=`' + (c.viewport || '') + '` (`' + (c.screen || '') + '`), version=`' + (c.appVersion || '') + '`');
+  }
+  if (item.type === 'idea' && typeof item.voteCount === 'number') {
+    lines.push('- **Community votes:** ' + item.voteCount);
+  }
+  var params = new URLSearchParams();
+  params.set('title', title);
+  params.set('body', lines.join('\n'));
+  var ghLabel = typeLabelMap[item.type] || '';
+  if (ghLabel) params.set('labels', ghLabel);
+  return FEEDBACK_GITHUB_ISSUES_URL + '?' + params.toString();
+}
+
+function getFeedbackAuthorDisplayName() {
+  if (typeof userProfile !== 'undefined' && userProfile && userProfile.displayName) {
+    var dn = String(userProfile.displayName).replace(/[<>]/g, '').trim().slice(0, 40);
+    if (dn) return dn;
+  }
+  return 'Fishao Player';
+}
+
+function getFeedbackUtcDateISO() {
+  if (typeof getTodayISO === 'function') return getTodayISO();
+  return new Date().toISOString().slice(0, 10);
+}
+
+function formatFeedbackDate(tsVal) {
+  var ms = getFeedbackTimestampMs(tsVal);
+  if (!ms) return '';
+  try {
+    var loc = (typeof getLocale === 'function') ? getLocale() : 'cs-CZ';
+    return new Date(ms).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+}
+
+/* ===================================================================
+   ADMIN CONFIG TOGGLE FOR REDESIGN CORNER POLL
+   =================================================================== */
+
+function isFeedbackPromptEnabled() {
+  return (typeof feedbackPromptEnabled === 'undefined') ? true : (feedbackPromptEnabled !== false);
+}
+
+function syncFeedbackPromptVisibility() {
+  var enabled = isFeedbackPromptEnabled();
+  var btns = [
+    { btn: document.getElementById('btnAdminToggleFeedbackPrompt'), txt: document.getElementById('btnAdminToggleFeedbackPromptText') },
+    { btn: document.getElementById('btnFbModalTogglePoll'), txt: document.getElementById('btnFbModalTogglePollText') }
+  ];
+  for (var i = 0; i < btns.length; i++) {
+    if (btns[i].btn) {
+      btns[i].btn.classList.toggle('active', enabled);
+      btns[i].btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    }
+    if (btns[i].txt) {
+      btns[i].txt.innerText = enabled ? t('admin_manual_import_on') : t('admin_manual_import_off');
+    }
+  }
+  if (!enabled) {
+    hideRedesignFeedbackCard(false);
+  } else {
+    scheduleRedesignFeedbackPrompt();
+  }
+}
+
+async function toggleFeedbackPromptFlag() {
+  if (!isAdmin || !currentUser || !userProfile || userProfile.role !== 'admin') return;
+  if (!isFirebaseConfigured || !db || !marketConfigDocRef || !window.FISHAO_FS_TX) {
+    showToast(t('fb_err_firestore'), 'error');
+    return;
+  }
+  var nextVal = !isFeedbackPromptEnabled();
+  var btn1 = document.getElementById('btnAdminToggleFeedbackPrompt');
+  var btn2 = document.getElementById('btnFbModalTogglePoll');
+  if (btn1) btn1.disabled = true;
+  if (btn2) btn2.disabled = true;
+  try {
+    await window.FISHAO_FS_TX.setDocument(db, marketConfigDocRef, {
+      manualImportEnabled: (typeof isManualImportEnabled === 'function') ? isManualImportEnabled() : !!manualImportEnabled,
+      feedbackPromptEnabled: nextVal,
+      lastUpdated: new Date().toISOString()
+    });
+    if (typeof window._applyFeedbackPromptFlagChange === 'function') {
+      window._applyFeedbackPromptFlagChange(nextVal);
+    } else {
+      feedbackPromptEnabled = nextVal;
+      syncFeedbackPromptVisibility();
+    }
+    showToast(nextVal ? t('fb_admin_poll_enabled_toast') : t('fb_admin_poll_disabled_toast'), 'success');
+  } catch (err) {
+    console.error('Failed to toggle feedbackPromptEnabled:', err);
+    showToast(t('fb_err_save'), 'error');
+  } finally {
+    if (btn1) btn1.disabled = false;
+    if (btn2) btn2.disabled = false;
+  }
+}
+
+/* ===================================================================
+   CORNER REDESIGN FEEDBACK CARD (DELAYED, NON-BLOCKING)
+   =================================================================== */
+
+function getRedesignLocalFlagKey(uid) {
+  return REDESIGN_FEEDBACK_STORAGE_PREFIX + String(uid || '');
+}
+
+function isRedesignPromptDoneLocally(uid) {
+  if (!uid || typeof safeStorageGet !== 'function') return false;
+  return !!safeStorageGet(getRedesignLocalFlagKey(uid));
+}
+
+function markRedesignPromptDoneLocally(uid, status) {
+  if (!uid || typeof safeStorageSet !== 'function') return;
+  safeStorageSet(getRedesignLocalFlagKey(uid), String(status || 'done'));
+}
+
+function hideRedesignFeedbackCard(markDismissed) {
+  if (_redesignPromptTimer) {
+    clearTimeout(_redesignPromptTimer);
+    _redesignPromptTimer = null;
+  }
+  var card = document.getElementById('redesignFeedbackCard');
+  if (card) card.style.display = 'none';
+  if (markDismissed && currentUser && currentUser.uid) {
+    markRedesignPromptDoneLocally(currentUser.uid, 'dismissed');
+  }
+}
+
+function scheduleRedesignFeedbackPrompt() {
+  if (_redesignPromptTimer) {
+    clearTimeout(_redesignPromptTimer);
+    _redesignPromptTimer = null;
+  }
+  if (!currentUser || !currentUser.uid) {
+    hideRedesignFeedbackCard(false);
+    return;
+  }
+  if (!isFeedbackPromptEnabled() || isRedesignPromptDoneLocally(currentUser.uid)) {
+    return;
+  }
+  _redesignPromptTimer = setTimeout(function () {
+    _redesignPromptTimer = null;
+    maybeShowRedesignFeedbackCard();
+  }, FEEDBACK_PROMPT_DELAY_MS);
+}
+
+async function maybeShowRedesignFeedbackCard() {
+  if (!currentUser || !currentUser.uid) return;
+  var uid = currentUser.uid;
+  var hasOpenModal = !!(typeof document !== 'undefined' && document.querySelector('.modal-overlay.active'));
+  var cookieEl = typeof document !== 'undefined' ? document.getElementById('cookieBanner') : null;
+  var hasCookieBanner = !!(cookieEl && cookieEl.style.display !== 'none' && cookieEl.classList.contains('visible'));
+
+  if (!shouldShowRedesignPrompt({
+    isSignedIn: true,
+    promptEnabled: isFeedbackPromptEnabled(),
+    alreadyDone: isRedesignPromptDoneLocally(uid),
+    hasOpenModal: hasOpenModal,
+    hasCookieBanner: hasCookieBanner
+  })) {
+    // If temporarily blocked by an open modal or cookie banner, retry once in 30s
+    if ((hasOpenModal || hasCookieBanner) && isFeedbackPromptEnabled() && !isRedesignPromptDoneLocally(uid)) {
+      _redesignPromptTimer = setTimeout(maybeShowRedesignFeedbackCard, 30 * 1000);
+    }
+    return;
+  }
+
+  // Verify once against Firestore so users who already voted on another device aren't prompted again
+  if (!_redesignHasCheckedRemote && isFirebaseConfigured && db && firestoreModule) {
+    _redesignHasCheckedRemote = true;
+    try {
+      var ref = firestoreModule.doc(db, 'redesign_feedback', uid);
+      var snap = await firestoreModule.getDoc(ref);
+      if (snap.exists()) {
+        markRedesignPromptDoneLocally(uid, 'voted');
+        return;
+      }
+    } catch (e) {
+      // Fall through cleanly on offline/rules lag
+    }
+  }
+
+  if (!currentUser || currentUser.uid !== uid || !isFeedbackPromptEnabled() || isRedesignPromptDoneLocally(uid)) {
+    return;
+  }
+  if (document.querySelector('.modal-overlay.active')) return;
+
+  var card = document.getElementById('redesignFeedbackCard');
+  if (!card) return;
+  var choices = document.getElementById('redesignFbChoices');
+  var followup = document.getElementById('redesignFbFollowup');
+  var commentInput = document.getElementById('redesignFbCommentInput');
+  _redesignSelectedRating = '';
+  if (choices) {
+    choices.style.display = 'grid';
+    var btns = choices.querySelectorAll('.redesign-fb-choice-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-selected');
+  }
+  if (followup) followup.style.display = 'none';
+  if (commentInput) commentInput.value = '';
+
+  var basketFab = document.getElementById('basketFab');
+  var hasFab = !!(basketFab && basketFab.style.display !== 'none');
+  card.classList.toggle('shift-up', hasFab);
+  card.style.display = 'flex';
+}
+
+async function submitRedesignRating(rating) {
+  if (!currentUser || !currentUser.uid) {
+    showAuthNotice();
+    return;
+  }
+  if (['love', 'ok', 'old'].indexOf(rating) === -1) return;
+  _redesignSelectedRating = rating;
+
+  var choices = document.getElementById('redesignFbChoices');
+  if (choices) {
+    var btns = choices.querySelectorAll('.redesign-fb-choice-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-selected', btns[i].getAttribute('data-rating') === rating);
+    }
+  }
+
+  var ok = await persistRedesignFeedback(rating, '');
+  if (!ok) return;
+
+  markRedesignPromptDoneLocally(currentUser.uid, 'voted');
+  var followup = document.getElementById('redesignFbFollowup');
+  if (followup) followup.style.display = 'flex';
+  var input = document.getElementById('redesignFbCommentInput');
+  if (input && typeof input.focus === 'function') input.focus();
+}
+
+async function submitRedesignComment() {
+  if (!currentUser || !currentUser.uid || !_redesignSelectedRating) {
+    hideRedesignFeedbackCard(true);
+    return;
+  }
+  var input = document.getElementById('redesignFbCommentInput');
+  var raw = input ? input.value : '';
+  var check = validateFeedbackPlainText(raw, 0, 300);
+  if (!check.ok) {
+    showToast(t(check.errorKey), 'error');
+    return;
+  }
+  if (!check.text) {
+    hideRedesignFeedbackCard(true);
+    return;
+  }
+  var ok = await persistRedesignFeedback(_redesignSelectedRating, check.text);
+  if (ok) {
+    showToast(t('fb_poll_thanks_toast'), 'success');
+    hideRedesignFeedbackCard(true);
+  }
+}
+
+async function persistRedesignFeedback(rating, comment) {
+  if (!isFirebaseConfigured || !db || !firestoreModule || !currentUser) {
+    showToast(t('fb_err_firestore'), 'error');
+    return false;
+  }
+  try {
+    var ctx = buildFeedbackContextSnapshot();
+    var ref = firestoreModule.doc(db, 'redesign_feedback', currentUser.uid);
+    await firestoreModule.setDoc(ref, {
+      uid: currentUser.uid,
+      displayName: getFeedbackAuthorDisplayName(),
+      rating: rating,
+      comment: comment || '',
+      lang: ctx.lang,
+      viewport: ctx.viewport,
+      appVersion: ctx.appVersion,
+      updatedAt: firestoreModule.serverTimestamp()
+    });
+    _feedbackPollLoadedAt = 0;
+    return true;
+  } catch (err) {
+    console.error('Failed to save redesign feedback:', err);
+    showToast(t('fb_err_save'), 'error');
+    return false;
+  }
+}
+
+function onFeedbackAuthChanged() {
+  _feedbackMyLoadedAt = 0;
+  _feedbackAdminLoadedAt = 0;
+  _feedbackPollLoadedAt = 0;
+  _redesignHasCheckedRemote = false;
+
+  var adminTabBtn = document.getElementById('feedbackTabBtnAdmin');
+  if (adminTabBtn) {
+    adminTabBtn.style.display = (currentUser && isAdmin) ? 'inline-flex' : 'none';
+  }
+  if (!currentUser) {
+    hideRedesignFeedbackCard(false);
+    if (_feedbackActiveTab === 'admin') _feedbackActiveTab = 'roadmap';
+  } else {
+    scheduleRedesignFeedbackPrompt();
+  }
+  var overlay = document.getElementById('feedbackModalOverlay');
+  if (overlay && overlay.classList.contains('active')) {
+    renderFeedbackActiveTab(false);
+  }
+}
+
+/* ===================================================================
+   FEEDBACK & IDEAS MODAL NAVIGATION
+   =================================================================== */
+
+function openFeedbackModal(initialTab, opts) {
+  var overlay = document.getElementById('feedbackModalOverlay');
+  if (!overlay) return;
+
+  hideRedesignFeedbackCard(false);
+
+  var options = opts || {};
+  var targetTab = initialTab || 'roadmap';
+  if (targetTab === 'admin' && !(currentUser && isAdmin)) {
+    targetTab = 'roadmap';
+  }
+
+  var adminTabBtn = document.getElementById('feedbackTabBtnAdmin');
+  if (adminTabBtn) {
+    adminTabBtn.style.display = (currentUser && isAdmin) ? 'inline-flex' : 'none';
+  }
+
+  if (options.type && FEEDBACK_TYPES.indexOf(options.type) !== -1) {
+    _feedbackSubmitType = options.type;
+  }
+  if (options.fishId) {
+    var fid = parseInt(options.fishId, 10);
+    _feedbackSubmitFishId = (isFinite(fid) && fid > 0) ? fid : null;
+    if (_feedbackSubmitFishId && !options.type) {
+      _feedbackSubmitType = 'fish_data';
+    }
+  } else if (options.resetFish) {
+    _feedbackSubmitFishId = null;
+  }
+
+  overlay.classList.add('active');
+  switchFeedbackTab(targetTab, false);
+}
+
+function openFishDataReportModal(fishId) {
+  var targetId = fishId || (typeof selectedModalFishId !== 'undefined' ? selectedModalFishId : null);
+  if (typeof closePriceModal === 'function') closePriceModal();
+  openFeedbackModal('submit', { type: 'fish_data', fishId: targetId });
+}
+
+function closeFeedbackModal() {
+  var overlay = document.getElementById('feedbackModalOverlay');
+  if (overlay) overlay.classList.remove('active');
+  var drop = document.getElementById('feedbackFishSuggestions');
+  if (drop) drop.style.display = 'none';
+}
+
+function switchFeedbackTab(tabName, forceRefresh) {
+  var validTabs = ['roadmap', 'submit', 'mine', 'admin'];
+  if (validTabs.indexOf(tabName) === -1) tabName = 'roadmap';
+  if (tabName === 'admin' && !(currentUser && isAdmin)) tabName = 'roadmap';
+  _feedbackActiveTab = tabName;
+
+  var tabMap = {
+    roadmap: { btn: 'feedbackTabBtnRoadmap', panel: 'feedbackPanelRoadmap' },
+    submit: { btn: 'feedbackTabBtnSubmit', panel: 'feedbackPanelSubmit' },
+    mine: { btn: 'feedbackTabBtnMine', panel: 'feedbackPanelMine' },
+    admin: { btn: 'feedbackTabBtnAdmin', panel: 'feedbackPanelAdmin' }
+  };
+
+  Object.keys(tabMap).forEach(function (key) {
+    var btn = document.getElementById(tabMap[key].btn);
+    var panel = document.getElementById(tabMap[key].panel);
+    var isActive = (key === tabName);
+    if (btn) {
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    }
+    if (panel) {
+      panel.classList.toggle('is-active', isActive);
+    }
+  });
+
+  renderFeedbackActiveTab(!!forceRefresh);
+}
+
+function renderFeedbackActiveTab(forceRefresh) {
+  if (_feedbackActiveTab === 'roadmap') {
+    loadPublicFeedbackItems(forceRefresh);
+  } else if (_feedbackActiveTab === 'submit') {
+    renderFeedbackSubmitPanel();
+  } else if (_feedbackActiveTab === 'mine') {
+    loadMyFeedbackItems(forceRefresh);
+  } else if (_feedbackActiveTab === 'admin') {
+    loadAdminFeedbackData(forceRefresh);
+  }
+}
+
+/* ===================================================================
+   TAB 1: PUBLIC IDEAS & ROADMAP BOARD
+   =================================================================== */
+
+function setFeedbackRoadmapFilter(statusFilter) {
+  _feedbackRoadmapFilter = statusFilter || 'all';
+  var pills = document.querySelectorAll('#feedbackRoadmapFilters .feedback-filter-pill');
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle('active', pills[i].getAttribute('data-fb-filter') === _feedbackRoadmapFilter);
+  }
+  renderPublicFeedbackList();
+}
+
+async function loadPublicFeedbackItems(force) {
+  var listEl = document.getElementById('feedbackRoadmapList');
+  if (!isFirebaseConfigured || !db || !firestoreModule) {
+    if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_firestore')) + '</div>';
+    return;
+  }
+  var isFresh = _feedbackPublicLoadedAt && (Date.now() - _feedbackPublicLoadedAt < FEEDBACK_CACHE_TTL_MS);
+  if (!force && isFresh) {
+    renderPublicFeedbackList();
+    return;
+  }
+  if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
+  try {
+    var colRef = firestoreModule.collection(db, 'feedback_items');
+    var q = firestoreModule.query(
+      colRef,
+      firestoreModule.where('isPublic', '==', true),
+      firestoreModule.limit(100)
+    );
+    var snap = await firestoreModule.getDocs(q);
+    var items = [];
+    snap.forEach(function (docSnap) {
+      var d = docSnap.data() || {};
+      d.id = docSnap.id;
+      items.push(d);
+    });
+    _feedbackPublicItems = sortPublicFeedbackItems(items);
+    _feedbackPublicLoadedAt = Date.now();
+    renderPublicFeedbackList();
+  } catch (err) {
+    console.warn('Failed to load public feedback roadmap:', err);
+    if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_load')) + '</div>';
+  }
+}
+
+function getFeedbackStatusLabel(status) {
+  var key = 'fb_status_' + String(status || 'new');
+  return t(key);
+}
+
+function getFeedbackTypeLabel(type) {
+  var key = 'fb_type_' + String(type || 'other');
+  return t(key);
+}
+
+function renderFeedbackFishChipHtml(fishId) {
+  if (!fishId) return '';
+  var name = getFeedbackFishDisplayName(fishId);
+  var labelText = name ? ('#' + Number(fishId) + ' ' + name) : ('#' + Number(fishId));
+  return '<button type="button" class="feedback-fish-chip" onclick="window.fishaoApp.closeFeedbackModal(); window.fishaoApp.openPriceModal(' + Number(fishId) + ');">' +
+    '🐟 ' + escapeHtml(labelText) + '</button>';
+}
+
+function renderPublicFeedbackList() {
+  var listEl = document.getElementById('feedbackRoadmapList');
+  var badgeEl = document.getElementById('feedbackRoadmapBadge');
+  if (badgeEl) {
+    badgeEl.innerText = String(_feedbackPublicItems.length);
+    badgeEl.style.display = _feedbackPublicItems.length > 0 ? 'inline-flex' : 'none';
+  }
+  if (!listEl) return;
+
+  var filtered = _feedbackPublicItems.filter(function (item) {
+    if (_feedbackRoadmapFilter === 'all') return true;
+    return item.status === _feedbackRoadmapFilter;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="feedback-empty">' +
+      '<div>' + escapeHtml(t('fb_roadmap_empty')) + '</div>' +
+      '<button type="button" class="pill-btn active" onclick="window.fishaoApp.switchFeedbackTab(\'submit\')">' + escapeHtml(t('fb_cta_submit_idea')) + '</button>' +
+      '</div>';
+    return;
+  }
+
+  var myUid = (currentUser && currentUser.uid) ? currentUser.uid : '';
+  listEl.innerHTML = filtered.map(function (item) {
+    var voters = Array.isArray(item.voterUids) ? item.voterUids : [];
+    var hasVoted = !!(myUid && voters.indexOf(myUid) !== -1);
+    var canVote = ['approved', 'planned', 'in_progress'].indexOf(item.status) !== -1;
+    var count = (typeof item.voteCount === 'number') ? item.voteCount : voters.length;
+    var safeId = escapeHtml(item.id);
+    var replyHtml = item.adminReply
+      ? '<div class="feedback-admin-reply"><span class="feedback-admin-reply-label">' + escapeHtml(t('fb_admin_reply_label')) + '</span>' + escapeHtml(item.adminReply) + '</div>'
+      : '';
+
+    return '<article class="feedback-card' + (item.status === 'done' ? ' is-done' : '') + '">' +
+      '<div class="feedback-vote-col">' +
+        '<button type="button" class="feedback-vote-btn' + (hasVoted ? ' is-voted' : '') + '"' +
+          (canVote ? '' : ' disabled') +
+          ' onclick="window.fishaoApp.toggleFeedbackUpvote(\'' + safeId + '\')"' +
+          ' aria-pressed="' + (hasVoted ? 'true' : 'false') + '"' +
+          ' title="' + escapeHtml(hasVoted ? t('fb_vote_remove_title') : t('fb_vote_add_title')) + '">' +
+          '<span class="feedback-vote-arrow" aria-hidden="true">▲</span>' +
+          '<span class="feedback-vote-count">' + count + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="feedback-card-main">' +
+        '<div class="feedback-card-top">' +
+          '<span class="feedback-status-pill status-' + escapeHtml(item.status || 'approved') + '">' + escapeHtml(getFeedbackStatusLabel(item.status)) + '</span>' +
+          '<span class="feedback-card-title">' + escapeHtml(item.title || '') + '</span>' +
+        '</div>' +
+        '<div class="feedback-card-desc">' + escapeHtml(item.description || '') + '</div>' +
+        replyHtml +
+        '<div class="feedback-card-meta">' +
+          '<span>' + escapeHtml(item.authorName || 'Player') + '</span>' +
+          (item.createdAt ? ('<span>• ' + escapeHtml(formatFeedbackDate(item.createdAt)) + '</span>') : '') +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+async function toggleFeedbackUpvote(itemId) {
+  if (!currentUser || !currentUser.uid) {
+    showToast(t('fb_login_to_vote'), 'info');
+    return;
+  }
+  if (!isFirebaseConfigured || !db || !firestoreModule || !window.FISHAO_FS_TX) return;
+
+  var uid = currentUser.uid;
+  var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
+  try {
+    var result = await window.FISHAO_FS_TX.readModifyWrite(db, docRef, function (data) {
+      if (!data || data.isPublic !== true) return null;
+      var next = computeFeedbackVoteToggle(data.voterUids, uid);
+      if (next.limitReached) return null;
+      return {
+        voterUids: next.voterUids,
+        voteCount: next.voteCount
+      };
+    });
+    if (result && result.written && result.data) {
+      for (var i = 0; i < _feedbackPublicItems.length; i++) {
+        if (_feedbackPublicItems[i].id === itemId) {
+          _feedbackPublicItems[i].voterUids = result.data.voterUids;
+          _feedbackPublicItems[i].voteCount = result.data.voteCount;
+          break;
+        }
+      }
+      _feedbackPublicItems = sortPublicFeedbackItems(_feedbackPublicItems);
+      renderPublicFeedbackList();
+    }
+  } catch (err) {
+    console.error('Failed to toggle feedback vote:', err);
+    showToast(t('fb_err_vote'), 'error');
+  }
+}
+
+/* ===================================================================
+   TAB 2: SUBMIT BUG / FISH DATA ISSUE / IDEA
+   =================================================================== */
+
+function renderFeedbackSubmitPanel() {
+  var guestGate = document.getElementById('feedbackSubmitGuestGate');
+  var formWrap = document.getElementById('feedbackSubmitFormWrap');
+  if (!currentUser) {
+    if (guestGate) guestGate.style.display = 'flex';
+    if (formWrap) formWrap.style.display = 'none';
+    return;
+  }
+  if (guestGate) guestGate.style.display = 'none';
+  if (formWrap) formWrap.style.display = 'flex';
+
+  selectFeedbackSubmitType(_feedbackSubmitType);
+  renderFeedbackSubmitFishState();
+  renderFeedbackContextPreview();
+  updateFeedbackCharCounters();
+}
+
+function selectFeedbackSubmitType(type) {
+  if (FEEDBACK_TYPES.indexOf(type) === -1) type = 'bug';
+  _feedbackSubmitType = type;
+
+  var btns = document.querySelectorAll('#feedbackTypeGrid .feedback-type-choice');
+  for (var i = 0; i < btns.length; i++) {
+    var active = btns[i].getAttribute('data-fb-type') === type;
+    btns[i].classList.toggle('active', active);
+    btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  var fishRow = document.getElementById('feedbackFishFieldWrap');
+  if (fishRow) {
+    fishRow.style.display = (type === 'fish_data') ? 'flex' : 'none';
+  }
+  var noteEl = document.getElementById('feedbackSubmitPrivacyNote');
+  if (noteEl) {
+    noteEl.innerText = (type === 'idea') ? t('fb_submit_note_idea') : t('fb_submit_note_private');
+  }
+}
+
+function renderFeedbackSubmitFishState() {
+  var chipWrap = document.getElementById('feedbackSelectedFishWrap');
+  var input = document.getElementById('feedbackFishSearchInput');
+  if (!chipWrap) return;
+  if (_feedbackSubmitFishId) {
+    var name = getFeedbackFishDisplayName(_feedbackSubmitFishId);
+    var labelText = name ? ('#' + _feedbackSubmitFishId + ' ' + name) : ('#' + _feedbackSubmitFishId);
+    chipWrap.innerHTML = '<span class="feedback-fish-chip">🐟 ' + escapeHtml(labelText) +
+      ' <button type="button" class="redesign-fb-close" style="width:18px;height:18px;font-size:14px;" onclick="window.fishaoApp.clearFeedbackFish()" aria-label="' + escapeHtml(t('action_close')) + '">&times;</button></span>';
+    chipWrap.style.display = 'flex';
+    if (input) input.value = '';
+  } else {
+    chipWrap.innerHTML = '';
+    chipWrap.style.display = 'none';
+  }
+}
+
+function clearFeedbackFish() {
+  _feedbackSubmitFishId = null;
+  renderFeedbackSubmitFishState();
+}
+
+function onFeedbackFishSearchInput(query) {
+  var drop = document.getElementById('feedbackFishSuggestions');
+  if (!drop) return;
+  var q = String(query || '').trim().toLowerCase();
+  if (!q || typeof allFishes === 'undefined' || !Array.isArray(allFishes)) {
+    drop.style.display = 'none';
+    drop.innerHTML = '';
+    return;
+  }
+  var matches = [];
+  for (var i = 0; i < allFishes.length; i++) {
+    var f = allFishes[i];
+    var locName = getFeedbackFishDisplayName(f.id) || f.name || '';
+    if (String(f.id) === q || locName.toLowerCase().indexOf(q) !== -1 || (f.name || '').toLowerCase().indexOf(q) !== -1) {
+      matches.push({ id: f.id, name: locName });
+      if (matches.length >= 8) break;
+    }
+  }
+  if (!matches.length) {
+    drop.style.display = 'none';
+    drop.innerHTML = '';
+    return;
+  }
+  drop.innerHTML = matches.map(function (m) {
+    return '<button type="button" class="feedback-fish-suggestion-item" onclick="window.fishaoApp.selectFeedbackFish(' + m.id + ')">' +
+      '<img src="/images/fish_' + m.id + '.webp" width="28" height="18" style="object-fit:contain;" alt="" loading="lazy">' +
+      '<span>#' + m.id + ' ' + escapeHtml(m.name) + '</span>' +
+    '</button>';
+  }).join('');
+  drop.style.display = 'block';
+}
+
+function selectFeedbackFish(fishId) {
+  var fid = parseInt(fishId, 10);
+  _feedbackSubmitFishId = (isFinite(fid) && fid > 0) ? fid : null;
+  var drop = document.getElementById('feedbackFishSuggestions');
+  if (drop) drop.style.display = 'none';
+  renderFeedbackSubmitFishState();
+}
+
+function renderFeedbackContextPreview() {
+  var box = document.getElementById('feedbackContextChips');
+  if (!box) return;
+  var ctx = buildFeedbackContextSnapshot();
+  box.innerHTML =
+    '<span class="feedback-context-chip">view: ' + escapeHtml(ctx.view) + '</span>' +
+    '<span class="feedback-context-chip">lang: ' + escapeHtml(ctx.lang) + '</span>' +
+    '<span class="feedback-context-chip">' + escapeHtml(ctx.viewport) + ' (' + escapeHtml(ctx.screen) + ')</span>' +
+    '<span class="feedback-context-chip">v: ' + escapeHtml(ctx.appVersion) + '</span>';
+}
+
+function updateFeedbackCharCounters() {
+  var titleEl = document.getElementById('feedbackTitleInput');
+  var descEl = document.getElementById('feedbackDescInput');
+  var titleCnt = document.getElementById('feedbackTitleCount');
+  var descCnt = document.getElementById('feedbackDescCount');
+  if (titleCnt && titleEl) titleCnt.innerText = titleEl.value.length + ' / 80';
+  if (descCnt && descEl) descCnt.innerText = descEl.value.length + ' / 600';
+}
+
+async function findFreeUserFeedbackSlotId(uid, dateISO) {
+  for (var slot = 1; slot <= 3; slot++) {
+    var candidate = buildFeedbackSlotId(uid, dateISO, slot);
+    var ref = firestoreModule.doc(db, 'feedback_items', candidate);
+    var snap = await firestoreModule.getDoc(ref);
+    if (!snap.exists()) return candidate;
+  }
+  return null;
+}
+
+async function submitFeedbackItem() {
+  if (!currentUser || !currentUser.uid) {
+    showAuthNotice();
+    return;
+  }
+  if (!isFirebaseConfigured || !db || !firestoreModule) {
+    showToast(t('fb_err_firestore'), 'error');
+    return;
+  }
+
+  var titleEl = document.getElementById('feedbackTitleInput');
+  var descEl = document.getElementById('feedbackDescInput');
+  var submitBtn = document.getElementById('btnFeedbackSubmit');
+
+  var titleRes = validateFeedbackPlainText(titleEl ? titleEl.value : '', 3, 80);
+  if (!titleRes.ok) {
+    showToast(t(titleRes.errorKey), 'error');
+    if (titleEl) titleEl.focus();
+    return;
+  }
+  var descRes = validateFeedbackPlainText(descEl ? descEl.value : '', 10, 600);
+  if (!descRes.ok) {
+    showToast(t(descRes.errorKey), 'error');
+    if (descEl) descEl.focus();
+    return;
+  }
+
+  if (submitBtn) submitBtn.disabled = true;
+  try {
+    var uid = currentUser.uid;
+    var dateISO = getFeedbackUtcDateISO();
+    var itemId = isAdmin
+      ? ('admin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))
+      : await findFreeUserFeedbackSlotId(uid, dateISO);
+
+    if (!itemId) {
+      showToast(t('fb_err_daily_limit'), 'error');
+      return;
+    }
+
+    var isIdea = (_feedbackSubmitType === 'idea');
+    var fishIdVal = (_feedbackSubmitType === 'fish_data' && _feedbackSubmitFishId)
+      ? Number(_feedbackSubmitFishId)
+      : null;
+
+    var payload = {
+      type: _feedbackSubmitType,
+      title: titleRes.text,
+      description: descRes.text,
+      fishId: fishIdVal,
+      authorUid: uid,
+      authorName: getFeedbackAuthorDisplayName(),
+      status: 'new',
+      isPublic: false,
+      voterUids: isIdea ? [uid] : [],
+      voteCount: isIdea ? 1 : 0,
+      adminReply: '',
+      adminReplyAt: null,
+      context: buildFeedbackContextSnapshot(),
+      createdAt: firestoreModule.serverTimestamp(),
+      updatedAt: firestoreModule.serverTimestamp()
+    };
+
+    var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
+    await firestoreModule.setDoc(docRef, payload);
+
+    if (titleEl) titleEl.value = '';
+    if (descEl) descEl.value = '';
+    _feedbackSubmitFishId = null;
+    renderFeedbackSubmitFishState();
+    updateFeedbackCharCounters();
+
+    _feedbackMyLoadedAt = 0;
+    _feedbackAdminLoadedAt = 0;
+
+    showToast(isIdea ? t('fb_submit_success_idea') : t('fb_submit_success_bug'), 'success');
+    switchFeedbackTab('mine', true);
+  } catch (err) {
+    console.error('Failed to submit feedback item:', err);
+    showToast(t('fb_err_save'), 'error');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+/* ===================================================================
+   TAB 3: MY REPORTS & IDEAS
+   =================================================================== */
+
+async function loadMyFeedbackItems(force) {
+  var listEl = document.getElementById('feedbackMineList');
+  if (!currentUser || !currentUser.uid) {
+    if (listEl) {
+      listEl.innerHTML = '<div class="feedback-guest-gate">' +
+        '<div>' + escapeHtml(t('fb_mine_login_required')) + '</div>' +
+        '<button type="button" class="pill-btn active" onclick="window.fishaoApp.signIn()">' + escapeHtml(t('sign_in')) + '</button>' +
+        '</div>';
+    }
+    return;
+  }
+  if (!isFirebaseConfigured || !db || !firestoreModule) return;
+
+  var isFresh = _feedbackMyLoadedAt && (Date.now() - _feedbackMyLoadedAt < FEEDBACK_CACHE_TTL_MS);
+  if (!force && isFresh) {
+    renderMyFeedbackList();
+    return;
+  }
+  if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
+  try {
+    var colRef = firestoreModule.collection(db, 'feedback_items');
+    var q = firestoreModule.query(
+      colRef,
+      firestoreModule.where('authorUid', '==', currentUser.uid),
+      firestoreModule.limit(50)
+    );
+    var snap = await firestoreModule.getDocs(q);
+    var items = [];
+    snap.forEach(function (docSnap) {
+      var d = docSnap.data() || {};
+      d.id = docSnap.id;
+      items.push(d);
+    });
+    items.sort(function (a, b) {
+      return getFeedbackTimestampMs(b.createdAt) - getFeedbackTimestampMs(a.createdAt);
+    });
+    _feedbackMyItems = items;
+    _feedbackMyLoadedAt = Date.now();
+    renderMyFeedbackList();
+  } catch (err) {
+    console.warn('Failed to load my feedback items:', err);
+    if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_load')) + '</div>';
+  }
+}
+
+function renderMyFeedbackList() {
+  var listEl = document.getElementById('feedbackMineList');
+  var badgeEl = document.getElementById('feedbackMineBadge');
+  if (badgeEl) {
+    badgeEl.innerText = String(_feedbackMyItems.length);
+    badgeEl.style.display = _feedbackMyItems.length > 0 ? 'inline-flex' : 'none';
+  }
+  if (!listEl) return;
+
+  if (!_feedbackMyItems.length) {
+    listEl.innerHTML = '<div class="feedback-empty">' +
+      '<div>' + escapeHtml(t('fb_mine_empty')) + '</div>' +
+      '<button type="button" class="pill-btn active" onclick="window.fishaoApp.switchFeedbackTab(\'submit\')">' + escapeHtml(t('fb_tab_submit')) + '</button>' +
+      '</div>';
+    return;
+  }
+
+  listEl.innerHTML = _feedbackMyItems.map(function (item) {
+    var canDelete = (item.status === 'new' && !item.isPublic);
+    var safeId = escapeHtml(item.id);
+    var replyHtml = item.adminReply
+      ? '<div class="feedback-admin-reply"><span class="feedback-admin-reply-label">' + escapeHtml(t('fb_admin_reply_label')) + '</span>' + escapeHtml(item.adminReply) + '</div>'
+      : '';
+    return '<article class="feedback-card">' +
+      '<div class="feedback-card-main">' +
+        '<div class="feedback-card-top">' +
+          '<span class="feedback-type-pill">' + escapeHtml(getFeedbackTypeLabel(item.type)) + '</span>' +
+          '<span class="feedback-status-pill status-' + escapeHtml(item.status || 'new') + '">' + escapeHtml(getFeedbackStatusLabel(item.status)) + '</span>' +
+          (item.isPublic ? '<span class="feedback-status-pill status-approved">▲ ' + (item.voteCount || 0) + '</span>' : '') +
+          '<span class="feedback-card-title">' + escapeHtml(item.title || '') + '</span>' +
+        '</div>' +
+        renderFeedbackFishChipHtml(item.fishId) +
+        '<div class="feedback-card-desc">' + escapeHtml(item.description || '') + '</div>' +
+        replyHtml +
+        '<div class="feedback-card-meta">' +
+          (item.createdAt ? ('<span>' + escapeHtml(formatFeedbackDate(item.createdAt)) + '</span>') : '') +
+          (canDelete
+            ? ('<button type="button" class="btn-subtle-link" style="color:var(--state-danger-text);margin-left:auto;" onclick="window.fishaoApp.deleteOwnFeedbackItem(\'' + safeId + '\')">' + escapeHtml(t('fb_btn_cancel_item')) + '</button>')
+            : '') +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+async function deleteOwnFeedbackItem(itemId) {
+  if (!currentUser || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var confirmed = await showConfirmModal(t('fb_delete_confirm_title'), t('fb_delete_confirm_msg'), t('confirm_btn'), true);
+  if (!confirmed) return;
+  try {
+    await firestoreModule.deleteDoc(firestoreModule.doc(db, 'feedback_items', itemId));
+    _feedbackMyItems = _feedbackMyItems.filter(function (x) { return x.id !== itemId; });
+    renderMyFeedbackList();
+    showToast(t('fb_deleted_toast'), 'success');
+  } catch (err) {
+    console.error('Failed to delete feedback item:', err);
+    showToast(t('fb_err_save'), 'error');
+  }
+}
+
+/* ===================================================================
+   TAB 4 (ADMIN ONLY): MODERATION QUEUE & REDESIGN POLL SUMMARY
+   =================================================================== */
+
+function setFeedbackAdminStatusFilter(statusFilter) {
+  _feedbackAdminStatusFilter = statusFilter || 'new';
+  var pills = document.querySelectorAll('#feedbackAdminStatusFilters .feedback-filter-pill');
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle('active', pills[i].getAttribute('data-fb-admin-status') === _feedbackAdminStatusFilter);
+  }
+  renderAdminFeedbackList();
+}
+
+function setFeedbackAdminTypeFilter(typeFilter) {
+  _feedbackAdminTypeFilter = typeFilter || 'all';
+  var pills = document.querySelectorAll('#feedbackAdminTypeFilters .feedback-filter-pill');
+  for (var i = 0; i < pills.length; i++) {
+    pills[i].classList.toggle('active', pills[i].getAttribute('data-fb-admin-type') === _feedbackAdminTypeFilter);
+  }
+  renderAdminFeedbackList();
+}
+
+async function loadAdminFeedbackData(force) {
+  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  syncFeedbackPromptVisibility();
+
+  var listEl = document.getElementById('feedbackAdminList');
+  var isFresh = _feedbackAdminLoadedAt && (Date.now() - _feedbackAdminLoadedAt < FEEDBACK_CACHE_TTL_MS);
+  if (!force && isFresh) {
+    renderAdminPollSummary();
+    renderAdminFeedbackList();
+    return;
+  }
+
+  if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
+  try {
+    var itemsQ = firestoreModule.query(
+      firestoreModule.collection(db, 'feedback_items'),
+      firestoreModule.orderBy('createdAt', 'desc'),
+      firestoreModule.limit(150)
+    );
+    var pollQ = firestoreModule.query(
+      firestoreModule.collection(db, 'redesign_feedback'),
+      firestoreModule.limit(300)
+    );
+    var results = await Promise.all([
+      firestoreModule.getDocs(itemsQ),
+      firestoreModule.getDocs(pollQ)
+    ]);
+
+    var items = [];
+    results[0].forEach(function (docSnap) {
+      var d = docSnap.data() || {};
+      d.id = docSnap.id;
+      items.push(d);
+    });
+    _feedbackAdminItems = items;
+    _feedbackAdminLoadedAt = Date.now();
+
+    var polls = [];
+    results[1].forEach(function (docSnap) {
+      var d = docSnap.data() || {};
+      d.id = docSnap.id;
+      polls.push(d);
+    });
+    polls.sort(function (a, b) {
+      return getFeedbackTimestampMs(b.updatedAt) - getFeedbackTimestampMs(a.updatedAt);
+    });
+    _feedbackPollEntries = polls;
+    _feedbackPollLoadedAt = Date.now();
+
+    renderAdminPollSummary();
+    renderAdminFeedbackList();
+  } catch (err) {
+    console.warn('Failed to load admin feedback data:', err);
+    if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_load')) + '</div>';
+  }
+}
+
+function renderAdminPollSummary() {
+  var statsEl = document.getElementById('feedbackAdminPollStats');
+  var commentsEl = document.getElementById('feedbackAdminPollComments');
+  if (!statsEl) return;
+
+  var love = 0, ok = 0, old = 0;
+  var comments = [];
+  for (var i = 0; i < _feedbackPollEntries.length; i++) {
+    var p = _feedbackPollEntries[i];
+    if (p.rating === 'love') love++;
+    else if (p.rating === 'ok') ok++;
+    else if (p.rating === 'old') old++;
+    if (p.comment) comments.push(p);
+  }
+  var total = love + ok + old;
+  var pct = function (n) { return total > 0 ? Math.round((n / total) * 100) + '%' : '0%'; };
+
+  statsEl.innerHTML =
+    '<div class="feedback-poll-stat"><span>👍 ' + escapeHtml(t('fb_poll_love')) + '</span><strong>' + love + ' (' + pct(love) + ')</strong></div>' +
+    '<div class="feedback-poll-stat"><span>😐 ' + escapeHtml(t('fb_poll_ok')) + '</span><strong>' + ok + ' (' + pct(ok) + ')</strong></div>' +
+    '<div class="feedback-poll-stat"><span>👎 ' + escapeHtml(t('fb_poll_old')) + '</span><strong>' + old + ' (' + pct(old) + ')</strong></div>';
+
+  if (commentsEl) {
+    if (!comments.length) {
+      commentsEl.style.display = 'none';
+      commentsEl.innerHTML = '';
+    } else {
+      commentsEl.style.display = 'flex';
+      var iconMap = { love: '👍', ok: '😐', old: '👎' };
+      commentsEl.innerHTML = comments.slice(0, 30).map(function (c) {
+        return '<div class="feedback-poll-comment-row">' +
+          '<strong>' + (iconMap[c.rating] || '') + ' ' + escapeHtml(c.displayName || 'Player') + '</strong> ' +
+          '<span style="color:var(--text-muted);">(' + escapeHtml(c.lang || '') + ' • ' + escapeHtml(c.viewport || '') + ')</span>: ' +
+          escapeHtml(c.comment) +
+        '</div>';
+      }).join('');
+    }
+  }
+}
+
+function renderAdminFeedbackList() {
+  var listEl = document.getElementById('feedbackAdminList');
+  var badgeEl = document.getElementById('feedbackAdminBadge');
+  var newCount = _feedbackAdminItems.filter(function (x) { return x.status === 'new'; }).length;
+  if (badgeEl) {
+    badgeEl.innerText = String(newCount);
+    badgeEl.style.display = newCount > 0 ? 'inline-flex' : 'none';
+  }
+  if (!listEl) return;
+
+  var filtered = _feedbackAdminItems.filter(function (item) {
+    if (_feedbackAdminStatusFilter === 'new' && item.status !== 'new') return false;
+    if (_feedbackAdminStatusFilter === 'public' && !item.isPublic) return false;
+    if (_feedbackAdminStatusFilter === 'done' && item.status !== 'done' && item.status !== 'rejected') return false;
+    if (_feedbackAdminTypeFilter !== 'all' && item.type !== _feedbackAdminTypeFilter) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_admin_empty')) + '</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(function (item) {
+    var safeId = escapeHtml(item.id);
+    var domKey = safeId.replace(/[^A-Za-z0-9_-]/g, '_');
+    var ctx = item.context || {};
+    var ghUrl = buildGitHubIssuePrefillUrl(item);
+    var statusOpts = FEEDBACK_STATUSES.map(function (st) {
+      return '<option value="' + st + '"' + (item.status === st ? ' selected' : '') + '>' + escapeHtml(getFeedbackStatusLabel(st)) + '</option>';
+    }).join('');
+    var canBePublic = (item.type === 'idea');
+
+    return '<article class="feedback-card">' +
+      '<div class="feedback-card-main">' +
+        '<div class="feedback-card-top">' +
+          '<span class="feedback-type-pill">' + escapeHtml(getFeedbackTypeLabel(item.type)) + '</span>' +
+          '<span class="feedback-status-pill status-' + escapeHtml(item.status || 'new') + '">' + escapeHtml(getFeedbackStatusLabel(item.status)) + '</span>' +
+          (item.isPublic ? '<span class="feedback-status-pill status-approved">🌐 ▲ ' + (item.voteCount || 0) + '</span>' : '') +
+          '<span class="feedback-card-title">' + escapeHtml(item.title || '') + '</span>' +
+        '</div>' +
+        renderFeedbackFishChipHtml(item.fishId) +
+        '<div class="feedback-card-desc">' + escapeHtml(item.description || '') + '</div>' +
+        '<div class="feedback-card-meta">' +
+          '<span>👤 ' + escapeHtml(item.authorName || 'Player') + '</span>' +
+          (item.createdAt ? ('<span>• ' + escapeHtml(formatFeedbackDate(item.createdAt)) + '</span>') : '') +
+          '<span>• ' + escapeHtml(ctx.view || '') + ' / ' + escapeHtml(ctx.lang || '') + ' / ' + escapeHtml(ctx.viewport || '') + ' (' + escapeHtml(ctx.screen || '') + ') / ' + escapeHtml(ctx.appVersion || '') + '</span>' +
+        '</div>' +
+        '<div class="feedback-admin-controls">' +
+          '<div class="feedback-admin-controls-row">' +
+            '<select id="fbAdminSt_' + domKey + '" class="feedback-admin-select" aria-label="Status">' + statusOpts + '</select>' +
+            (canBePublic
+              ? ('<label class="feedback-admin-public-chk"><input type="checkbox" id="fbAdminPub_' + domKey + '"' + (item.isPublic ? ' checked' : '') + '> <span>' + escapeHtml(t('fb_admin_publish_chk')) + '</span></label>')
+              : '') +
+            '<a href="' + escapeHtml(ghUrl) + '" target="_blank" rel="noopener noreferrer" class="pill-btn" style="margin-left:auto;text-decoration:none;">GitHub Issue ↗</a>' +
+          '</div>' +
+          '<textarea id="fbAdminRep_' + domKey + '" class="feedback-admin-reply-input" maxlength="400" placeholder="' + escapeHtml(t('fb_admin_reply_ph')) + '">' + escapeHtml(item.adminReply || '') + '</textarea>' +
+          '<div class="feedback-admin-controls-row">' +
+            '<button type="button" class="pill-btn active" onclick="window.fishaoApp.saveAdminFeedbackUpdate(\'' + safeId + '\', \'' + domKey + '\')">' + escapeHtml(t('fb_admin_save_btn')) + '</button>' +
+            '<button type="button" class="pill-btn danger" onclick="window.fishaoApp.deleteAdminFeedbackItem(\'' + safeId + '\')">' + escapeHtml(t('fb_admin_delete_btn')) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+async function saveAdminFeedbackUpdate(itemId, domKey) {
+  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var existing = _feedbackAdminItems.find(function (x) { return x.id === itemId; });
+  if (!existing) return;
+
+  var stEl = document.getElementById('fbAdminSt_' + domKey);
+  var pubEl = document.getElementById('fbAdminPub_' + domKey);
+  var repEl = document.getElementById('fbAdminRep_' + domKey);
+
+  var nextStatus = stEl ? stEl.value : existing.status;
+  var nextPublic = (existing.type === 'idea' && pubEl) ? !!pubEl.checked : false;
+  // Auto-upgrade 'new' -> 'approved' if admin checks "Publish to roadmap"
+  if (nextPublic && nextStatus === 'new') nextStatus = 'approved';
+
+  var repRes = validateFeedbackPlainText(repEl ? repEl.value : '', 0, 400);
+  if (!repRes.ok) {
+    showToast(t(repRes.errorKey), 'error');
+    return;
+  }
+
+  try {
+    var docRef = firestoreModule.doc(db, 'feedback_items', itemId);
+    await firestoreModule.updateDoc(docRef, {
+      status: nextStatus,
+      isPublic: nextPublic,
+      adminReply: repRes.text,
+      adminReplyAt: repRes.text ? firestoreModule.serverTimestamp() : null,
+      updatedAt: firestoreModule.serverTimestamp()
+    });
+    existing.status = nextStatus;
+    existing.isPublic = nextPublic;
+    existing.adminReply = repRes.text;
+    _feedbackPublicLoadedAt = 0;
+    _feedbackMyLoadedAt = 0;
+    renderAdminFeedbackList();
+    showToast(t('fb_admin_saved_toast'), 'success');
+  } catch (err) {
+    console.error('Failed to update feedback item as admin:', err);
+    showToast(t('fb_err_save'), 'error');
+  }
+}
+
+async function deleteAdminFeedbackItem(itemId) {
+  if (!currentUser || !isAdmin || !isFirebaseConfigured || !db || !firestoreModule) return;
+  var confirmed = await showConfirmModal(t('fb_delete_confirm_title'), t('fb_delete_confirm_msg'), t('confirm_btn'), true);
+  if (!confirmed) return;
+  try {
+    await firestoreModule.deleteDoc(firestoreModule.doc(db, 'feedback_items', itemId));
+    _feedbackAdminItems = _feedbackAdminItems.filter(function (x) { return x.id !== itemId; });
+    _feedbackPublicLoadedAt = 0;
+    _feedbackMyLoadedAt = 0;
+    renderAdminFeedbackList();
+    showToast(t('fb_deleted_toast'), 'success');
+  } catch (err) {
+    console.error('Failed to delete feedback item as admin:', err);
+    showToast(t('fb_err_save'), 'error');
+  }
+}

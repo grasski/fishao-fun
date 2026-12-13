@@ -1801,3 +1801,76 @@ test('Herb Smart Bait advisor prefers cheaper/better unlocked location and falls
   assert.equal(recBeginner.isOtherLocation, false);
   assert.equal(recBeginner.herbSpotFallback, null);
 });
+
+test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote toggle, poll eligibility, and GitHub URL', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/feedback.js');
+
+  // 1. Plain-text validator blocks HTML tags, unsafe schemes, and length bounds
+  assert.equal(ctx.validateFeedbackPlainText('Chyba návnady u #531', 3, 80).ok, true);
+  assert.equal(ctx.validateFeedbackPlainText('ab', 3, 80).errorKey, 'fb_err_too_short');
+  assert.equal(ctx.validateFeedbackPlainText('x'.repeat(81), 3, 80).errorKey, 'fb_err_too_long');
+  assert.equal(ctx.validateFeedbackPlainText('<script>alert(1)</script>', 3, 80).errorKey, 'fb_err_invalid_chars');
+  assert.equal(ctx.validateFeedbackPlainText('Click javascript:alert(1)', 3, 80).errorKey, 'fb_err_invalid_chars');
+
+  // 2. Deterministic daily 3-slot ID cap
+  assert.equal(ctx.buildFeedbackSlotId('u1', '2026-12-13', 2), 'u1_2026-12-13_2');
+  assert.equal(ctx.pickAvailableFeedbackSlot('u1', '2026-12-13', []), 'u1_2026-12-13_1');
+  assert.equal(ctx.pickAvailableFeedbackSlot('u1', '2026-12-13', ['u1_2026-12-13_1', 'u1_2026-12-13_2']), 'u1_2026-12-13_3');
+  assert.equal(
+    ctx.pickAvailableFeedbackSlot('u1', '2026-12-13', ['u1_2026-12-13_1', 'u1_2026-12-13_2', 'u1_2026-12-13_3']),
+    null
+  );
+
+  // 3. Public roadmap sorting: in_progress -> planned -> approved -> done, ties by voteCount desc
+  const sorted = ctx.sortPublicFeedbackItems([
+    { id: 'done1', status: 'done', voteCount: 99, createdAt: 100 },
+    { id: 'appLo', status: 'approved', voteCount: 4, createdAt: 200 },
+    { id: 'appHi', status: 'approved', voteCount: 12, createdAt: 150 },
+    { id: 'plan1', status: 'planned', voteCount: 5, createdAt: 100 },
+    { id: 'prog1', status: 'in_progress', voteCount: 2, createdAt: 100 },
+  ]);
+  assert.deepEqual(sorted.map((x) => x.id), ['prog1', 'plan1', 'appHi', 'appLo', 'done1']);
+
+  // 4. Atomic vote toggle adds/removes strictly own uid and deduplicates
+  const v1 = ctx.computeFeedbackVoteToggle(['uA', 'uA', 'uB'], 'uC');
+  assert.equal(v1.voted, true);
+  assert.equal(v1.voteCount, 3);
+  assert.deepEqual([...v1.voterUids], ['uA', 'uB', 'uC']);
+
+  const v2 = ctx.computeFeedbackVoteToggle(v1.voterUids, 'uC');
+  assert.equal(v2.voted, false);
+  assert.equal(v2.voteCount, 2);
+  assert.deepEqual([...v2.voterUids], ['uA', 'uB']);
+
+  // 5. Redesign corner prompt eligibility guard
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: true, promptEnabled: true, alreadyDone: false, hasOpenModal: false, hasCookieBanner: false }), true);
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: false, promptEnabled: true, alreadyDone: false, hasOpenModal: false, hasCookieBanner: false }), false);
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: true, promptEnabled: false, alreadyDone: false, hasOpenModal: false, hasCookieBanner: false }), false);
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: true, promptEnabled: true, alreadyDone: true, hasOpenModal: false, hasCookieBanner: false }), false);
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: true, promptEnabled: true, alreadyDone: false, hasOpenModal: true, hasCookieBanner: false }), false);
+  assert.equal(ctx.shouldShowRedesignPrompt({ isSignedIn: true, promptEnabled: true, alreadyDone: false, hasOpenModal: false, hasCookieBanner: true }), false);
+
+  // 6. GitHub Issue prefill URL includes type/fish/context and never leaks email/UID
+  const ghUrl = ctx.buildGitHubIssuePrefillUrl({
+    type: 'fish_data',
+    title: 'Špatný čas lovu',
+    description: 'Ryba bere až od 19:00 UTC.',
+    fishId: 531,
+    authorUid: 'secret-uid-123',
+    authorName: 'RybářJirka',
+    context: { view: 'all', lang: 'cs', viewport: 'desktop', screen: '1440x900', appVersion: 'abc123' },
+  });
+  assert.ok(ghUrl.startsWith('https://github.com/grasski/fishao-fun/issues/new?'));
+  const parsedGh = new URL(ghUrl);
+  assert.equal(parsedGh.searchParams.get('labels'), 'bug');
+  assert.ok(parsedGh.searchParams.get('title').includes('[Fish Data]'));
+  assert.ok(parsedGh.searchParams.get('body').includes('#531'));
+  assert.ok(!ghUrl.includes('secret-uid-123'));
+});

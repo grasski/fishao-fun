@@ -2704,6 +2704,7 @@ async function toggleManualImportFlag() {
   try {
     await window.FISHAO_FS_TX.setDocument(db, marketConfigDocRef, {
       manualImportEnabled: nextVal,
+      feedbackPromptEnabled: (typeof isFeedbackPromptEnabled === "function") ? isFeedbackPromptEnabled() : (feedbackPromptEnabled !== false),
       lastUpdated: new Date().toISOString()
     });
     if (typeof window._applyManualImportFlagChange === "function") {

@@ -47,6 +47,7 @@ CSS_FILES = [
     "css/locations-calendar.css",
     "css/guide.css",
     "css/tools.css",
+    "css/feedback.css",
     "css/responsive.css",
 ]
 
@@ -77,6 +78,7 @@ JS_FILES = [
     "js/herb.js",
     "js/ben.js",
     "js/tools.js",
+    "js/feedback.js",
     "js/main.js",
 ]
 

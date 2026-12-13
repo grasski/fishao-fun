@@ -417,8 +417,9 @@ var firebaseSummaryShardRefs = []; // Sharded /fishao_market/prices_summary_0..3
 var marketConfigDocRef = null;
 var firebaseApp = null;
 
-// Remote feature flag (/fishao_market/config -> manualImportEnabled)
+// Remote feature flags (/fishao_market/config)
 var manualImportEnabled = false;
+var feedbackPromptEnabled = true;
 
 // Market price summary (compact + sharded), derived display map, and monthly daily cache
 var MARKET_SUMMARY_SHARD_COUNT = 4;

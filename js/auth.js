@@ -711,11 +711,16 @@ async function _runInitFirebaseSync() {
         marketConfigUnsubscribe = firestoreModule.onSnapshot(marketConfigDocRef, function (docSnap) {
           var d = docSnap.exists() ? docSnap.data() : null;
           var nextFlag = !!(d && d.manualImportEnabled === true);
-          safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: nextFlag, ts: Date.now() }));
+          var nextFbFlag = d ? (d.feedbackPromptEnabled !== false) : true;
+          safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: nextFlag, feedbackPromptEnabled: nextFbFlag, ts: Date.now() }));
           if (nextFlag !== manualImportEnabled) {
             manualImportEnabled = nextFlag;
             if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
             syncMarketPricesMode(nextFlag);
+          }
+          if (nextFbFlag !== feedbackPromptEnabled) {
+            feedbackPromptEnabled = nextFbFlag;
+            if (typeof syncFeedbackPromptVisibility === "function") syncFeedbackPromptVisibility();
           }
         }, function (error) {
           console.warn("Firestore market config warning:", error);
@@ -725,7 +730,7 @@ async function _runInitFirebaseSync() {
       window._applyManualImportFlagChange = function (nextFlag) {
         var normalized = !!nextFlag;
         manualImportEnabled = normalized;
-        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: normalized, ts: Date.now() }));
+        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: normalized, feedbackPromptEnabled: feedbackPromptEnabled !== false, ts: Date.now() }));
         if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
         syncMarketPricesMode(normalized);
         if (normalized) {
@@ -736,10 +741,22 @@ async function _runInitFirebaseSync() {
         }
       };
 
+      window._applyFeedbackPromptFlagChange = function (nextFbFlag) {
+        var normalized = (nextFbFlag !== false);
+        feedbackPromptEnabled = normalized;
+        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: !!manualImportEnabled, feedbackPromptEnabled: normalized, ts: Date.now() }));
+        if (typeof syncFeedbackPromptVisibility === "function") syncFeedbackPromptVisibility();
+      };
+
       var initialManualFlag = !!(cachedCfg && cachedCfg.manualImportEnabled === true);
+      var initialFeedbackFlag = cachedCfg ? (cachedCfg.feedbackPromptEnabled !== false) : true;
       manualImportEnabled = initialManualFlag;
+      feedbackPromptEnabled = initialFeedbackFlag;
       if (typeof syncManualImportVisibility === "function") {
         syncManualImportVisibility();
+      }
+      if (typeof syncFeedbackPromptVisibility === "function") {
+        syncFeedbackPromptVisibility();
       }
 
       var cfgAgeMs = (cachedCfg && typeof cachedCfg.ts === "number") ? (Date.now() - cachedCfg.ts) : -1;
@@ -758,11 +775,16 @@ async function _runInitFirebaseSync() {
         var cfgSnap = await firestoreModule.getDoc(marketConfigDocRef);
         var cfgData = cfgSnap.exists() ? cfgSnap.data() : null;
         var liveFlag = !!(cfgData && cfgData.manualImportEnabled === true);
-        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: liveFlag, ts: Date.now() }));
+        var liveFbFlag = cfgData ? (cfgData.feedbackPromptEnabled !== false) : true;
+        safeStorageSet(CONFIG_CACHE_KEY, JSON.stringify({ manualImportEnabled: liveFlag, feedbackPromptEnabled: liveFbFlag, ts: Date.now() }));
         if (liveFlag !== manualImportEnabled) {
           manualImportEnabled = liveFlag;
           if (typeof syncManualImportVisibility === "function") syncManualImportVisibility();
           syncMarketPricesMode(liveFlag);
+        }
+        if (liveFbFlag !== feedbackPromptEnabled) {
+          feedbackPromptEnabled = liveFbFlag;
+          if (typeof syncFeedbackPromptVisibility === "function") syncFeedbackPromptVisibility();
         }
         if (liveFlag) {
           bindConfigRealtime();
@@ -1529,6 +1551,10 @@ function updateAuthUI() {
     }
   }
 
+  if (typeof onFeedbackAuthChanged === "function") {
+    onFeedbackAuthChanged();
+  }
+
   if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations" || currentView === "guide_fossils") && typeof renderGuideView === "function") {
     renderGuideView(
       currentView === "guide_line" ? "line"
@@ -2086,6 +2112,9 @@ function openProfileModal(scrollToAdminOrOpts) {
   if (typeof syncManualImportVisibility === "function") {
     syncManualImportVisibility();
   }
+  if (typeof syncFeedbackPromptVisibility === "function") {
+    syncFeedbackPromptVisibility();
+  }
   if (typeof updateAdminReportsAlertUI === "function") {
     updateAdminReportsAlertUI();
   }
@@ -2265,6 +2294,10 @@ async function deleteAccount() {
       var privDocRef = fsModule.doc(db, "users", uid, "private", "settings");
       await fsModule.deleteDoc(privDocRef);
     } catch (e) { }
+    try {
+      await fsModule.deleteDoc(fsModule.doc(db, "redesign_feedback", uid));
+    } catch (e) { }
+    safeStorageRemove('fishao_redesign_fb_v1_' + uid);
     if (typeof removeUserFromPlayersDirectory === 'function') {
       await removeUserFromPlayersDirectory(uid);
     }

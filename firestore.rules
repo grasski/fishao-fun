@@ -68,8 +68,10 @@ service cloud.firestore {
         && (isAdmin() || (isManualImportEnabled() && request.time.dayOfWeek() != 7)))
         || (isAdmin()
         && docId == 'config'
-        && request.resource.data.keys().hasOnly(['manualImportEnabled', 'lastUpdated'])
-        && request.resource.data.manualImportEnabled is bool)
+        && request.resource.data.keys().hasOnly(['manualImportEnabled', 'feedbackPromptEnabled', 'lastUpdated'])
+        && request.resource.data.manualImportEnabled is bool
+        && (!('feedbackPromptEnabled' in request.resource.data)
+            || request.resource.data.feedbackPromptEnabled is bool))
         || (isAdmin()
         && docId == 'sync_status'
         && request.resource.data.keys().hasOnly([
@@ -108,8 +110,10 @@ service cloud.firestore {
               && request.resource.data.prices.size() >= resource.data.prices.size())))
         || (isAdmin()
         && docId == 'config'
-        && request.resource.data.keys().hasOnly(['manualImportEnabled', 'lastUpdated'])
-        && request.resource.data.manualImportEnabled is bool)
+        && request.resource.data.keys().hasOnly(['manualImportEnabled', 'feedbackPromptEnabled', 'lastUpdated'])
+        && request.resource.data.manualImportEnabled is bool
+        && (!('feedbackPromptEnabled' in request.resource.data)
+            || request.resource.data.feedbackPromptEnabled is bool))
         || (isAdmin()
         && docId == 'sync_status'
         && request.resource.data.keys().hasOnly([
@@ -892,6 +896,172 @@ service cloud.firestore {
         && request.resource.data.bannedBy == request.auth.uid;
 
       allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Redesign Quick Feedback Poll (/redesign_feedback/{userId})
+    // & Community Bug Tracker / Ideas Roadmap (/feedback_items/{itemId})
+    // -------------------------------------------------------------
+    function validFeedbackPlainText(txt, minLen, maxLen) {
+      return txt is string
+        && txt.size() >= minLen
+        && txt.size() <= maxLen
+        && !txt.matches('(?s).*[<>].*')
+        && !txt.matches('(?is).*(javascript:|vbscript:|data:).*');
+    }
+
+    function validRedesignFeedbackPayload(userId) {
+      return request.resource.data.keys().hasOnly([
+           'uid', 'displayName', 'rating', 'comment', 'lang', 'viewport', 'appVersion', 'updatedAt'
+         ])
+        && request.resource.data.keys().hasAll([
+           'uid', 'displayName', 'rating', 'comment', 'lang', 'viewport', 'appVersion', 'updatedAt'
+         ])
+        && request.resource.data.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && validFeedbackPlainText(request.resource.data.displayName, 1, 40)
+        && request.resource.data.rating in ['love', 'ok', 'old']
+        && validFeedbackPlainText(request.resource.data.comment, 0, 300)
+        && request.resource.data.lang in ['cs', 'en', 'pl', 'nl', 'ro', 'tr']
+        && request.resource.data.viewport in ['mobile', 'tablet', 'desktop']
+        && validFeedbackPlainText(request.resource.data.appVersion, 0, 32)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /redesign_feedback/{userId} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && !isChatBanned()
+        && validRedesignFeedbackPayload(userId);
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    }
+
+    function validFeedbackContext(ctx) {
+      return ctx is map
+        && ctx.keys().hasOnly(['view', 'lang', 'viewport', 'screen', 'appVersion'])
+        && (!('view' in ctx) || validFeedbackPlainText(ctx.view, 0, 40))
+        && (!('lang' in ctx) || ctx.lang in ['cs', 'en', 'pl', 'nl', 'ro', 'tr'])
+        && (!('viewport' in ctx) || ctx.viewport in ['mobile', 'tablet', 'desktop'])
+        && (!('screen' in ctx) || validFeedbackPlainText(ctx.screen, 0, 32))
+        && (!('appVersion' in ctx) || validFeedbackPlainText(ctx.appVersion, 0, 32));
+    }
+
+    function validUserFeedbackItemId(itemId) {
+      let dayPrefix = request.auth.uid + '_' + utcDateISO(request.time) + '_';
+      return itemId == dayPrefix + '1'
+        || itemId == dayPrefix + '2'
+        || itemId == dayPrefix + '3';
+    }
+
+    match /feedback_items/{itemId} {
+      // Public approved ideas are readable by everyone; private bug reports are strictly author + admin.
+      // Separate get/list so signed-in users can check free daily slot IDs (resource == null) cleanly.
+      allow get: if isAdmin()
+        || (resource != null && resource.data.isPublic == true)
+        || (isSignedIn() && (
+             (resource == null && itemId.matches('^' + request.auth.uid + '_.+$'))
+             || (resource != null && resource.data.authorUid == request.auth.uid)
+           ));
+      allow list: if isAdmin()
+        || resource.data.isPublic == true
+        || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+             'type', 'title', 'description', 'fishId', 'authorUid', 'authorName',
+             'status', 'isPublic', 'voterUids', 'voteCount', 'adminReply', 'adminReplyAt',
+             'context', 'createdAt', 'updatedAt'
+           ])
+        && request.resource.data.keys().hasAll([
+             'type', 'title', 'description', 'fishId', 'authorUid', 'authorName',
+             'status', 'isPublic', 'voterUids', 'voteCount', 'adminReply', 'adminReplyAt',
+             'context', 'createdAt', 'updatedAt'
+           ])
+        && request.resource.data.type in ['bug', 'fish_data', 'idea', 'translation', 'other']
+        && validFeedbackPlainText(request.resource.data.title, 3, 80)
+        && validFeedbackPlainText(request.resource.data.description, 10, 600)
+        && (request.resource.data.fishId == null
+            || (request.resource.data.fishId is int
+                && request.resource.data.fishId >= 1
+                && request.resource.data.fishId <= 9999))
+        && request.resource.data.authorUid == request.auth.uid
+        && validFeedbackPlainText(request.resource.data.authorName, 1, 40)
+        && validFeedbackContext(request.resource.data.context)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Signed-in players: strictly private 'new' submission, hard-capped at 3/UTC day via slot ID
+          (!isChatBanned()
+            && validUserFeedbackItemId(itemId)
+            && request.resource.data.status == 'new'
+            && request.resource.data.isPublic == false
+            && request.resource.data.adminReply == ''
+            && request.resource.data.adminReplyAt == null
+            && request.resource.data.voterUids is list
+            && ((request.resource.data.type == 'idea'
+                  && request.resource.data.voterUids.size() == 1
+                  && request.resource.data.voterUids[0] == request.auth.uid
+                  && request.resource.data.voteCount == 1)
+                || (request.resource.data.type != 'idea'
+                  && request.resource.data.voterUids.size() == 0
+                  && request.resource.data.voteCount == 0)))
+          // Admins may post roadmap items directly
+          || (isAdmin()
+            && itemId.matches('^[A-Za-z0-9_-]{4,80}$')
+            && request.resource.data.status in ['new', 'approved', 'planned', 'in_progress', 'done', 'rejected']
+            && request.resource.data.isPublic is bool
+            && (!request.resource.data.isPublic || request.resource.data.type == 'idea')
+            && request.resource.data.voterUids is list
+            && request.resource.data.voterUids.size() <= 1
+            && request.resource.data.voteCount == request.resource.data.voterUids.size()
+            && validFeedbackPlainText(request.resource.data.adminReply, 0, 400)
+            && (request.resource.data.adminReplyAt == null || request.resource.data.adminReplyAt == request.time))
+        );
+
+      allow update: if
+        // 1. Signed-in player toggling strictly their own upvote on a public idea
+        (isSignedIn()
+          && !isChatBanned()
+          && resource.data.isPublic == true
+          && resource.data.type == 'idea'
+          && resource.data.status in ['approved', 'planned', 'in_progress']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['voterUids', 'voteCount'])
+          && request.resource.data.voterUids is list
+          && request.resource.data.voterUids.size() <= 500
+          && request.resource.data.voterUids.toSet().size() == request.resource.data.voterUids.size()
+          && request.resource.data.voteCount == request.resource.data.voterUids.size()
+          && (
+            (!(request.auth.uid in resource.data.voterUids)
+              && request.auth.uid in request.resource.data.voterUids
+              && request.resource.data.voterUids.size() == resource.data.voterUids.size() + 1
+              && request.resource.data.voterUids.removeAll(resource.data.voterUids).hasOnly([request.auth.uid]))
+            || (request.auth.uid in resource.data.voterUids
+              && !(request.auth.uid in request.resource.data.voterUids)
+              && request.resource.data.voterUids.size() == resource.data.voterUids.size() - 1
+              && resource.data.voterUids.removeAll(request.resource.data.voterUids).hasOnly([request.auth.uid]))
+          ))
+        // 2. Admin moderation: publish to board, change status, reply, or refine text
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'status', 'isPublic', 'adminReply', 'adminReplyAt', 'updatedAt', 'title', 'description', 'type'
+             ])
+          && request.resource.data.type in ['bug', 'fish_data', 'idea', 'translation', 'other']
+          && validFeedbackPlainText(request.resource.data.title, 3, 80)
+          && validFeedbackPlainText(request.resource.data.description, 10, 600)
+          && request.resource.data.status in ['new', 'approved', 'planned', 'in_progress', 'done', 'rejected']
+          && request.resource.data.isPublic is bool
+          && (!request.resource.data.isPublic || request.resource.data.type == 'idea')
+          && validFeedbackPlainText(request.resource.data.adminReply, 0, 400)
+          && (request.resource.data.adminReplyAt == null || request.resource.data.adminReplyAt is timestamp)
+          && request.resource.data.updatedAt == request.time);
+
+      allow delete: if isAdmin()
+        || (isSignedIn()
+            && resource.data.authorUid == request.auth.uid
+            && resource.data.isPublic == false
+            && resource.data.status == 'new');
     }
   }
 }

@@ -1639,6 +1639,13 @@ function setLanguage(lang, opts) {
     if (typeof renderChatSidebarList === 'function') renderChatSidebarList();
     if (typeof renderChatActivePane === 'function') renderChatActivePane();
   }
+  var fbModal = document.getElementById("feedbackModalOverlay");
+  if (fbModal && fbModal.classList.contains("active") && typeof renderFeedbackActiveTab === 'function') {
+    renderFeedbackActiveTab(false);
+  }
+  if (typeof syncFeedbackPromptVisibility === 'function') {
+    syncFeedbackPromptVisibility();
+  }
 }
 
 function openPrivacyModal() {
@@ -1678,6 +1685,7 @@ function closeAllModals() {
   if (typeof closeBasketModal === 'function') closeBasketModal();
   if (typeof closeHerbModal === 'function') closeHerbModal();
   if (typeof closeBenModal === 'function') closeBenModal();
+  if (typeof closeFeedbackModal === 'function') closeFeedbackModal();
   resolveConfirmModal(false);
 }
 
@@ -1699,6 +1707,7 @@ function closeModalById(id) {
   else if (id === 'basketModalOverlay' && typeof closeBasketModal === 'function') closeBasketModal();
   else if (id === 'herbModalOverlay' && typeof closeHerbModal === 'function') closeHerbModal();
   else if (id === 'benModalOverlay' && typeof closeBenModal === 'function') closeBenModal();
+  else if (id === 'feedbackModalOverlay' && typeof closeFeedbackModal === 'function') closeFeedbackModal();
   else if (id === 'confirmModalOverlay') resolveConfirmModal(false);
 }
 
@@ -1981,6 +1990,13 @@ document.addEventListener('click', function (e) {
     var cDrop = document.getElementById("profileCountryDropdown");
     if (cDrop && !cDrop.contains(e.target)) {
       closeProfileCountryDropdown();
+    }
+  }
+  var fbDrop = document.getElementById("feedbackFishSuggestions");
+  var fbInput = document.getElementById("feedbackFishSearchInput");
+  if (fbDrop && fbDrop.style.display !== "none") {
+    if (!fbDrop.contains(e.target) && e.target !== fbInput) {
+      fbDrop.style.display = "none";
     }
   }
   var navBar = document.getElementById("mainNavBar");
@@ -2268,6 +2284,28 @@ window.fishaoApp = {
   closeBenModal: typeof closeBenModal === 'function' ? closeBenModal : function () {},
   submitBenStatus: typeof submitBenStatus === 'function' ? submitBenStatus : function () {},
   clearBenStatusAdmin: typeof clearBenStatusAdmin === 'function' ? clearBenStatusAdmin : function () {},
+  openFeedbackModal: typeof openFeedbackModal === 'function' ? openFeedbackModal : function () {},
+  openFishDataReportModal: typeof openFishDataReportModal === 'function' ? openFishDataReportModal : function () {},
+  closeFeedbackModal: typeof closeFeedbackModal === 'function' ? closeFeedbackModal : function () {},
+  switchFeedbackTab: typeof switchFeedbackTab === 'function' ? switchFeedbackTab : function () {},
+  setFeedbackRoadmapFilter: typeof setFeedbackRoadmapFilter === 'function' ? setFeedbackRoadmapFilter : function () {},
+  toggleFeedbackUpvote: typeof toggleFeedbackUpvote === 'function' ? toggleFeedbackUpvote : function () {},
+  selectFeedbackSubmitType: typeof selectFeedbackSubmitType === 'function' ? selectFeedbackSubmitType : function () {},
+  onFeedbackFishSearchInput: typeof onFeedbackFishSearchInput === 'function' ? onFeedbackFishSearchInput : function () {},
+  selectFeedbackFish: typeof selectFeedbackFish === 'function' ? selectFeedbackFish : function () {},
+  clearFeedbackFish: typeof clearFeedbackFish === 'function' ? clearFeedbackFish : function () {},
+  updateFeedbackCharCounters: typeof updateFeedbackCharCounters === 'function' ? updateFeedbackCharCounters : function () {},
+  submitFeedbackItem: typeof submitFeedbackItem === 'function' ? submitFeedbackItem : function () {},
+  deleteOwnFeedbackItem: typeof deleteOwnFeedbackItem === 'function' ? deleteOwnFeedbackItem : function () {},
+  setFeedbackAdminStatusFilter: typeof setFeedbackAdminStatusFilter === 'function' ? setFeedbackAdminStatusFilter : function () {},
+  setFeedbackAdminTypeFilter: typeof setFeedbackAdminTypeFilter === 'function' ? setFeedbackAdminTypeFilter : function () {},
+  loadAdminFeedbackData: typeof loadAdminFeedbackData === 'function' ? loadAdminFeedbackData : function () {},
+  saveAdminFeedbackUpdate: typeof saveAdminFeedbackUpdate === 'function' ? saveAdminFeedbackUpdate : function () {},
+  deleteAdminFeedbackItem: typeof deleteAdminFeedbackItem === 'function' ? deleteAdminFeedbackItem : function () {},
+  toggleFeedbackPromptFlag: typeof toggleFeedbackPromptFlag === 'function' ? toggleFeedbackPromptFlag : function () {},
+  submitRedesignRating: typeof submitRedesignRating === 'function' ? submitRedesignRating : function () {},
+  submitRedesignComment: typeof submitRedesignComment === 'function' ? submitRedesignComment : function () {},
+  hideRedesignFeedbackCard: typeof hideRedesignFeedbackCard === 'function' ? hideRedesignFeedbackCard : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,

@@ -146,6 +146,7 @@
   <link rel="stylesheet" href="css/locations-calendar.css?v=2.2">
   <link rel="stylesheet" href="css/guide.css?v=1.7">
   <link rel="stylesheet" href="css/tools.css?v=1.6">
+  <link rel="stylesheet" href="css/feedback.css?v=1.0">
   <link rel="stylesheet" href="css/responsive.css?v=5.4">
 </head>
 
@@ -185,6 +186,7 @@
     <symbol id="icon-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z" fill="currentColor" fill-opacity="0.18"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/></symbol>
     <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.16"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
     <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" fill="currentColor" fill-opacity="0.2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" fill="currentColor" fill-opacity="0.2"/></symbol>
   </svg>
 
   <a href="#mainContent" class="skip-to-main" data-i18n="skip_to_content">Přeskočit na hlavní obsah</a>
@@ -384,6 +386,14 @@
         </nav>
 
         <div class="header-right">
+          <!-- Community Ideas & Bug Reports -->
+          <button type="button" class="feedback-header-btn" id="feedbackHeaderBtn"
+            onclick="window.fishaoApp.openFeedbackModal('roadmap')"
+            title="Nápady &amp; Nahlásit chybu" data-i18n-title="fb_header_btn_title"
+            aria-label="Nápady &amp; Nahlásit chybu" data-i18n-aria-label="fb_header_btn_title">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+          </button>
+
           <!-- Reminders Bell -->
           <button type="button" class="reminders-bell-btn" id="remindersBellBtn"
             onclick="window.fishaoApp.openRemindersModal()"
@@ -1519,6 +1529,9 @@
             <a href="/ryby/" id="footerWikiLink" class="footer-link-btn">
               <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-book"/></svg> <span data-i18n="footer_wiki_link">Katalog ryb (Wiki)</span>
             </a>
+            <button type="button" class="footer-link-btn" onclick="window.fishaoApp.openFeedbackModal('roadmap')">
+              <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg> <span data-i18n="fb_footer_link">Nápady &amp; Nahlásit chybu</span>
+            </button>
             <button type="button" class="footer-link-btn" onclick="window.fishaoApp.openPrivacyModal()">
               <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-shield"/></svg> <span data-i18n="footer_privacy_link">Zásady ochrany soukromí &amp; GDPR</span>
             </button>
@@ -1659,6 +1672,13 @@
 
           <!-- Smart Bait & Location Advisor -->
           <div id="modalBaitAdvisorBox" class="modal-bait-advisor-box"></div>
+
+          <div class="fish-modal-report-row">
+            <button type="button" class="btn-subtle-link" onclick="window.fishaoApp.openFishDataReportModal()">
+              <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+              <span data-i18n="fb_report_fish_data_btn">Nahlásit chybu v datech této ryby</span>
+            </button>
+          </div>
         </div>
 
         <!-- TAB 2: Fish Market Prices & History -->
@@ -2034,6 +2054,26 @@
               </button>
             </div>
 
+            <div class="profile-admin-row">
+              <div class="profile-admin-row-info">
+                <div class="profile-admin-title">
+                  <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+                  <span data-i18n="fb_admin_profile_title">Anketa nového vzhledu &amp; Hlášení bugů</span>
+                </div>
+                <div class="profile-admin-desc" data-i18n="fb_admin_profile_desc">
+                  Zapíná/vypíná nenápadnou rohovou anketu k novému designu a otevírá frontu nahlášených chyb a nápadů.
+                </div>
+              </div>
+              <div class="profile-admin-controls">
+                <button type="button" id="btnAdminToggleFeedbackPrompt" class="pill-btn active" onclick="window.fishaoApp.toggleFeedbackPromptFlag()" aria-pressed="true">
+                  <span id="btnAdminToggleFeedbackPromptText" data-i18n="admin_manual_import_on">🟢 Zapnuto</span>
+                </button>
+                <button type="button" class="pill-btn active" onclick="window.fishaoApp.closeProfileModal(); window.fishaoApp.openFeedbackModal('admin', {});">
+                  <span data-i18n="fb_admin_open_inbox_btn">Správa feedbacku</span>
+                </button>
+              </div>
+            </div>
+
             <div class="profile-admin-row profile-admin-row-col">
               <div class="profile-admin-row-top">
                 <div class="profile-admin-row-info">
@@ -2087,6 +2127,25 @@
                   onclick="window.fishaoApp.setAdminReportsFilterMode('bans')" data-i18n="admin_reports_filter_bans">Zabanovaní</button>
               </div>
               <div id="adminChatReportsList" class="admin-reports-list"></div>
+            </div>
+          </div>
+
+          <!-- Community Ideas & Bug Reports quick access -->
+          <div class="profile-danger-card" style="border-color: var(--border); background: var(--surface-subnav);">
+            <div class="profile-danger-info">
+              <div class="profile-danger-title" style="color: var(--text-main);" data-i18n="fb_profile_card_title">Nápady, chyby &amp; moje hlášení</div>
+              <div class="profile-danger-desc" data-i18n="fb_profile_card_desc">
+                Hlasuj o nových funkcích, nahlas chybu na webu nebo sleduj stav svých odeslaných hlášení.
+              </div>
+            </div>
+            <div class="profile-danger-actions">
+              <button type="button" class="pill-btn" onclick="window.fishaoApp.closeProfileModal(); window.fishaoApp.openFeedbackModal('mine');">
+                <span data-i18n="fb_tab_mine">Moje hlášení</span>
+              </button>
+              <button type="button" class="pill-btn active" onclick="window.fishaoApp.closeProfileModal(); window.fishaoApp.openFeedbackModal('submit');">
+                <svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+                <span data-i18n="fb_tab_submit">Nahlásit / Navrhnout</span>
+              </button>
             </div>
           </div>
 
@@ -2779,6 +2838,206 @@
     </div>
   </div>
 
+  <!-- Community Feedback, Bug Tracker & Public Ideas Roadmap Modal -->
+  <div class="modal-overlay" id="feedbackModalOverlay" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle"
+    onclick="window.fishaoApp.onModalOverlayClick(event, 'feedbackModalOverlay')">
+    <div class="modal-box feedback-modal-box">
+      <div class="modal-header feedback-modal-header">
+        <div class="modal-title" id="feedbackModalTitle">
+          <svg class="ui-icon" aria-hidden="true"><use href="#icon-lightbulb"/></svg>
+          <span data-i18n="fb_modal_title">Nápady, Roadmap &amp; Hlášení chyb</span>
+        </div>
+        <button type="button" class="modal-close" onclick="window.fishaoApp.closeFeedbackModal()"
+          aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
+      </div>
+
+      <div class="feedback-tabs-bar" role="tablist">
+        <button type="button" class="feedback-tab-btn active" id="feedbackTabBtnRoadmap" role="tab" aria-selected="true"
+          onclick="window.fishaoApp.switchFeedbackTab('roadmap')">
+          <span data-i18n="fb_tab_roadmap">Nápady &amp; Roadmap</span>
+          <span class="feedback-tab-badge" id="feedbackRoadmapBadge" style="display: none;">0</span>
+        </button>
+        <button type="button" class="feedback-tab-btn" id="feedbackTabBtnSubmit" role="tab" aria-selected="false"
+          onclick="window.fishaoApp.switchFeedbackTab('submit')">
+          <span data-i18n="fb_tab_submit">Nahlásit / Navrhnout</span>
+        </button>
+        <button type="button" class="feedback-tab-btn" id="feedbackTabBtnMine" role="tab" aria-selected="false"
+          onclick="window.fishaoApp.switchFeedbackTab('mine')">
+          <span data-i18n="fb_tab_mine">Moje hlášení</span>
+          <span class="feedback-tab-badge" id="feedbackMineBadge" style="display: none;">0</span>
+        </button>
+        <button type="button" class="feedback-tab-btn" id="feedbackTabBtnAdmin" role="tab" aria-selected="false" style="display: none;"
+          onclick="window.fishaoApp.switchFeedbackTab('admin')">
+          <span data-i18n="fb_tab_admin">Admin správa</span>
+          <span class="feedback-tab-badge" id="feedbackAdminBadge" style="display: none;">0</span>
+        </button>
+      </div>
+
+      <div class="feedback-modal-body">
+        <!-- TAB 1: Public Ideas & Roadmap -->
+        <div class="feedback-panel is-active" id="feedbackPanelRoadmap" role="tabpanel">
+          <div class="feedback-toolbar">
+            <div class="feedback-filter-pills" id="feedbackRoadmapFilters">
+              <button type="button" class="feedback-filter-pill active" data-fb-filter="all" onclick="window.fishaoApp.setFeedbackRoadmapFilter('all')" data-i18n="fb_filter_all">Vše</button>
+              <button type="button" class="feedback-filter-pill" data-fb-filter="in_progress" onclick="window.fishaoApp.setFeedbackRoadmapFilter('in_progress')" data-i18n="fb_status_in_progress">Rozpracováno</button>
+              <button type="button" class="feedback-filter-pill" data-fb-filter="planned" onclick="window.fishaoApp.setFeedbackRoadmapFilter('planned')" data-i18n="fb_status_planned">Plánováno</button>
+              <button type="button" class="feedback-filter-pill" data-fb-filter="approved" onclick="window.fishaoApp.setFeedbackRoadmapFilter('approved')" data-i18n="fb_status_approved">Schválené návrhy</button>
+              <button type="button" class="feedback-filter-pill" data-fb-filter="done" onclick="window.fishaoApp.setFeedbackRoadmapFilter('done')" data-i18n="fb_status_done">Hotovo</button>
+            </div>
+            <button type="button" class="pill-btn active" onclick="window.fishaoApp.switchFeedbackTab('submit')" data-i18n="fb_cta_submit_idea">+ Navrhnout / Nahlásit</button>
+          </div>
+          <div id="feedbackRoadmapList" class="feedback-list"></div>
+        </div>
+
+        <!-- TAB 2: Submit Bug / Fish Data / Idea -->
+        <div class="feedback-panel" id="feedbackPanelSubmit" role="tabpanel">
+          <div id="feedbackSubmitGuestGate" class="feedback-guest-gate" style="display: none;">
+            <div data-i18n="fb_submit_login_required">Pro odeslání chyby nebo návrhu se prosím přihlas přes Google účet.</div>
+            <button type="button" class="pill-btn active" onclick="window.fishaoApp.signIn()" data-i18n="sign_in">Přihlásit se</button>
+          </div>
+
+          <div id="feedbackSubmitFormWrap" class="feedback-form">
+            <div class="feedback-field">
+              <label data-i18n="fb_field_type">Typ hlášení</label>
+              <div class="feedback-type-grid" id="feedbackTypeGrid">
+                <button type="button" class="feedback-type-choice active" data-fb-type="bug" onclick="window.fishaoApp.selectFeedbackSubmitType('bug')" data-i18n="fb_type_bug">Chyba na webu</button>
+                <button type="button" class="feedback-type-choice" data-fb-type="fish_data" onclick="window.fishaoApp.selectFeedbackSubmitType('fish_data')" data-i18n="fb_type_fish_data">Chyba v datech ryby</button>
+                <button type="button" class="feedback-type-choice" data-fb-type="idea" onclick="window.fishaoApp.selectFeedbackSubmitType('idea')" data-i18n="fb_type_idea">Nápad na vylepšení</button>
+                <button type="button" class="feedback-type-choice" data-fb-type="translation" onclick="window.fishaoApp.selectFeedbackSubmitType('translation')" data-i18n="fb_type_translation">Překlad / text</button>
+                <button type="button" class="feedback-type-choice" data-fb-type="other" onclick="window.fishaoApp.selectFeedbackSubmitType('other')" data-i18n="fb_type_other">Jiné</button>
+              </div>
+            </div>
+
+            <div class="feedback-field" id="feedbackFishFieldWrap" style="display: none;">
+              <label for="feedbackFishSearchInput" data-i18n="fb_field_fish">Dotčená ryba (volitelné)</label>
+              <div class="feedback-fish-picker-row">
+                <div id="feedbackSelectedFishWrap" style="display: none;"></div>
+                <input type="text" id="feedbackFishSearchInput" class="feedback-input" style="flex: 1; min-width: 180px;"
+                  placeholder="Vyhledat rybu podle názvu nebo #ID..." data-i18n-placeholder="fb_field_fish_ph"
+                  oninput="window.fishaoApp.onFeedbackFishSearchInput(this.value)" autocomplete="off">
+              </div>
+              <div id="feedbackFishSuggestions" class="feedback-fish-suggestions" style="display: none;"></div>
+            </div>
+
+            <div class="feedback-field">
+              <div class="feedback-field-label-row">
+                <label for="feedbackTitleInput" data-i18n="fb_field_title">Stručný název</label>
+                <span class="feedback-char-count" id="feedbackTitleCount">0 / 80</span>
+              </div>
+              <input type="text" id="feedbackTitleInput" class="feedback-input" maxlength="80"
+                placeholder="Např. Filtr návnad u #531 nebo návrh nové funkce..." data-i18n-placeholder="fb_field_title_ph"
+                oninput="window.fishaoApp.updateFeedbackCharCounters()">
+            </div>
+
+            <div class="feedback-field">
+              <div class="feedback-field-label-row">
+                <label for="feedbackDescInput" data-i18n="fb_field_desc">Podrobný popis</label>
+                <span class="feedback-char-count" id="feedbackDescCount">0 / 600</span>
+              </div>
+              <textarea id="feedbackDescInput" class="feedback-textarea" maxlength="600"
+                placeholder="Popiš co se stalo, jak chybu zopakovat nebo co by mělo vylepšení dělat..." data-i18n-placeholder="fb_field_desc_ph"
+                oninput="window.fishaoApp.updateFeedbackCharCounters()"></textarea>
+            </div>
+
+            <div class="feedback-context-box">
+              <div class="feedback-context-title" data-i18n="fb_context_label">Automaticky přiložený technický kontext (bez e-mailu a osobních údajů):</div>
+              <div class="feedback-context-chips" id="feedbackContextChips"></div>
+            </div>
+
+            <div class="feedback-form-footer">
+              <span class="feedback-privacy-note" id="feedbackSubmitPrivacyNote" data-i18n="fb_submit_note_private">Chyby zůstávají soukromé mezi tebou a správcem. Limit: 3 hlášení denně.</span>
+              <button type="button" id="btnFeedbackSubmit" class="pill-btn active" onclick="window.fishaoApp.submitFeedbackItem()" data-i18n="fb_btn_submit">Odeslat hlášení</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: My Reports -->
+        <div class="feedback-panel" id="feedbackPanelMine" role="tabpanel">
+          <div id="feedbackMineList" class="feedback-list"></div>
+        </div>
+
+        <!-- TAB 4: Admin Moderation & Redesign Poll Stats -->
+        <div class="feedback-panel" id="feedbackPanelAdmin" role="tabpanel">
+          <div class="feedback-admin-poll-card">
+            <div class="feedback-admin-poll-header">
+              <strong style="font-size: 13px; color: var(--text-main);" data-i18n="fb_admin_poll_title">Anketa: Jak se líbí nový vzhled?</strong>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="btnFbModalTogglePoll" class="pill-btn active" onclick="window.fishaoApp.toggleFeedbackPromptFlag()" aria-pressed="true">
+                  <span id="btnFbModalTogglePollText" data-i18n="admin_manual_import_on">🟢 Zapnuto</span>
+                </button>
+                <button type="button" class="pill-btn" onclick="window.fishaoApp.loadAdminFeedbackData(true)" data-i18n="fb_admin_refresh_btn">Obnovit</button>
+              </div>
+            </div>
+            <div id="feedbackAdminPollStats" class="feedback-admin-poll-stats"></div>
+            <div id="feedbackAdminPollComments" class="feedback-poll-comments" style="display: none;"></div>
+          </div>
+
+          <div class="feedback-toolbar">
+            <div class="feedback-filter-pills" id="feedbackAdminStatusFilters">
+              <button type="button" class="feedback-filter-pill active" data-fb-admin-status="new" onclick="window.fishaoApp.setFeedbackAdminStatusFilter('new')" data-i18n="fb_admin_filter_new">Nová</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-status="public" onclick="window.fishaoApp.setFeedbackAdminStatusFilter('public')" data-i18n="fb_admin_filter_public">Veřejná</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-status="all" onclick="window.fishaoApp.setFeedbackAdminStatusFilter('all')" data-i18n="fb_filter_all">Vše</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-status="done" onclick="window.fishaoApp.setFeedbackAdminStatusFilter('done')" data-i18n="fb_admin_filter_closed">Uzavřená</button>
+            </div>
+            <div class="feedback-filter-pills" id="feedbackAdminTypeFilters">
+              <button type="button" class="feedback-filter-pill active" data-fb-admin-type="all" onclick="window.fishaoApp.setFeedbackAdminTypeFilter('all')" data-i18n="fb_filter_all">Vše</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-type="bug" onclick="window.fishaoApp.setFeedbackAdminTypeFilter('bug')" data-i18n="fb_type_bug">Chyby</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-type="fish_data" onclick="window.fishaoApp.setFeedbackAdminTypeFilter('fish_data')" data-i18n="fb_type_fish_data">Data ryb</button>
+              <button type="button" class="feedback-filter-pill" data-fb-admin-type="idea" onclick="window.fishaoApp.setFeedbackAdminTypeFilter('idea')" data-i18n="fb_type_idea">Nápady</button>
+            </div>
+          </div>
+          <div id="feedbackAdminList" class="feedback-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Corner Redesign Feedback Card (Delayed, Admin-Toggleable) -->
+  <aside id="redesignFeedbackCard" class="redesign-feedback-card" role="region" aria-labelledby="redesignFbTitle" style="display: none;">
+    <div class="redesign-fb-header">
+      <div class="redesign-fb-title-wrap">
+        <span class="redesign-fb-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-lightbulb"/></svg></span>
+        <div>
+          <div class="redesign-fb-title" id="redesignFbTitle" data-i18n="fb_poll_title">Jak se ti líbí nový vzhled?</div>
+          <div class="redesign-fb-sub" data-i18n="fb_poll_sub">Krátké hodnocení na jedno kliknutí</div>
+        </div>
+      </div>
+      <button type="button" class="redesign-fb-close" onclick="window.fishaoApp.hideRedesignFeedbackCard(true)"
+        aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
+    </div>
+
+    <div class="redesign-fb-choices" id="redesignFbChoices">
+      <button type="button" class="redesign-fb-choice-btn is-love" data-rating="love" onclick="window.fishaoApp.submitRedesignRating('love')">
+        <span class="redesign-fb-choice-emoji" aria-hidden="true">👍</span>
+        <span data-i18n="fb_poll_love">Líbí se mi</span>
+      </button>
+      <button type="button" class="redesign-fb-choice-btn is-ok" data-rating="ok" onclick="window.fishaoApp.submitRedesignRating('ok')">
+        <span class="redesign-fb-choice-emoji" aria-hidden="true">😐</span>
+        <span data-i18n="fb_poll_ok">Ujde</span>
+      </button>
+      <button type="button" class="redesign-fb-choice-btn is-old" data-rating="old" onclick="window.fishaoApp.submitRedesignRating('old')">
+        <span class="redesign-fb-choice-emoji" aria-hidden="true">👎</span>
+        <span data-i18n="fb_poll_old">Starý lepší</span>
+      </button>
+    </div>
+
+    <div class="redesign-fb-followup" id="redesignFbFollowup" style="display: none;">
+      <div class="redesign-fb-saved-msg" data-i18n="fb_poll_saved_prompt">Díky za hlas! Chceš přidat krátkou poznámku? (nepovinné)</div>
+      <textarea id="redesignFbCommentInput" class="redesign-fb-textarea" maxlength="300"
+        placeholder="Co se povedlo nebo co vylepšit?" data-i18n-placeholder="fb_poll_comment_ph"></textarea>
+      <div class="redesign-fb-followup-actions">
+        <button type="button" class="pill-btn" onclick="window.fishaoApp.hideRedesignFeedbackCard(true)" data-i18n="action_close">Zavřít</button>
+        <button type="button" class="pill-btn active" onclick="window.fishaoApp.submitRedesignComment()" data-i18n="fb_poll_send_comment">Odeslat poznámku</button>
+      </div>
+    </div>
+
+    <div class="redesign-fb-footer-link">
+      <button type="button" class="btn-subtle-link" style="height:auto;padding:0;font-size:11.5px;" onclick="window.fishaoApp.openFeedbackModal('submit')">
+        <span data-i18n="fb_poll_report_link">Našel jsi chybu nebo máš nápad? Napiš nám →</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- App Floating Toast Notification -->
   <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true" style="display: none;"></div>
 
@@ -2787,7 +3046,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.11"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.12"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
@@ -2795,16 +3054,16 @@
   <script defer src="data/estimated_prices.js?v=1.0"></script>
   <script defer src="firebase-config.js?v=3.2"></script>
   <!-- Modular FISHAO Application Logic -->
-  <script defer src="js/state.js?v=5.7"></script>
+  <script defer src="js/state.js?v=5.8"></script>
   <script defer src="js/firestore-tx.js?v=3.4"></script>
   <script defer src="js/table.js?v=4.10"></script>
   <script defer src="js/basket.js?v=1.9"></script>
   <script defer src="js/snapshot-utils.js?v=1.1"></script>
   <script defer src="js/table-snapshot.js?v=1.10"></script>
   <script defer src="js/clubs.js?v=4.1"></script>
-  <script defer src="js/market.js?v=4.25"></script>
+  <script defer src="js/market.js?v=4.26"></script>
   <script defer src="js/filters.js?v=4.13"></script>
-  <script defer src="js/auth.js?v=4.21"></script>
+  <script defer src="js/auth.js?v=4.22"></script>
   <script defer src="js/players.js?v=4.8"></script>
   <script defer src="js/chat.js?v=2.7"></script>
   <script defer src="js/locations.js?v=1.6"></script>
@@ -2814,7 +3073,8 @@
   <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/main.js?v=5.37"></script>
+  <script defer src="js/feedback.js?v=1.0"></script>
+  <script defer src="js/main.js?v=5.38"></script>
 
 </body>
 
