@@ -2046,7 +2046,9 @@ function openProfileModal(scrollToAdminOrOpts) {
   }
   var opts = (scrollToAdminOrOpts && typeof scrollToAdminOrOpts === "object")
     ? scrollToAdminOrOpts
-    : { scrollToAdmin: scrollToAdminOrOpts === true };
+    : (typeof scrollToAdminOrOpts === "string"
+      ? { tab: scrollToAdminOrOpts }
+      : { scrollToAdmin: scrollToAdminOrOpts === true });
   var scrollToAdmin = !!opts.scrollToAdmin;
   var focusLevel = !!opts.focusLevel;
   _pendingPostLevelAction = opts.onLevelSavedAction || null;
@@ -2122,7 +2124,11 @@ function openProfileModal(scrollToAdminOrOpts) {
   var initialTab = opts.tab || (isProfileAdmin && scrollToAdmin ? "account" : "general");
   switchProfileTab(initialTab);
 
-  if (overlay) overlay.classList.add("active");
+  if (overlay) {
+    overlay.classList.add("active");
+    var modalBody = overlay.querySelector ? overlay.querySelector(".profile-modal-body") : null;
+    if (modalBody) modalBody.scrollTop = 0;
+  }
   if (typeof window.syncModalBodyLock === "function") {
     window.syncModalBodyLock();
   }

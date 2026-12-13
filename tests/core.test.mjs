@@ -1887,3 +1887,92 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: true, hasOpenModal: false }), false);
   assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: true }), false);
 });
+
+test('openProfileModal selects requested tab (backyard, account/admin, default general) and backyard triggers pass backyard tab', () => {
+  const makeEl = () => {
+    const classes = new Set();
+    const attrs = {};
+    return {
+      style: {},
+      value: '',
+      textContent: '',
+      scrollTop: 42,
+      classList: {
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        contains(c) { return classes.has(c); },
+        toggle(c, force) {
+          const want = force === undefined ? !classes.has(c) : Boolean(force);
+          if (want) classes.add(c); else classes.delete(c);
+          return want;
+        },
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      querySelector() { return null; },
+    };
+  };
+
+  const elements = {
+    profileModalOverlay: makeEl(),
+    profileTabBtnGeneral: makeEl(),
+    profileTabBtnBackyard: makeEl(),
+    profileTabBtnAccount: makeEl(),
+    profileTabGeneral: makeEl(),
+    profileTabBackyard: makeEl(),
+    profileTabAccount: makeEl(),
+    profileAdminSection: makeEl(),
+    profileTabAccountLabel: makeEl(),
+  };
+  const modalBody = { scrollTop: 99 };
+  elements.profileModalOverlay.querySelector = (sel) => (sel === '.profile-modal-body' ? modalBody : null);
+
+  const { ctx, load } = createAppSandbox();
+  ctx.document.getElementById = (id) => elements[id] || null;
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('js/state.js');
+  load('js/auth.js');
+
+  ctx.currentUser = { uid: 'u1' };
+  ctx.userProfile = { displayName: 'Jirka', avatarUrl: '🎣', role: 'user' };
+
+  // 1) Object option { tab: 'backyard' } activates backyard tab and resets modal scrollTop
+  ctx.openProfileModal({ tab: 'backyard' });
+  assert.equal(elements.profileModalOverlay.classList.contains('active'), true);
+  assert.equal(modalBody.scrollTop, 0);
+  assert.equal(elements.profileTabBtnBackyard.classList.contains('active'), true);
+  assert.equal(elements.profileTabBtnBackyard.getAttribute('aria-selected'), 'true');
+  assert.equal(elements.profileTabBackyard.classList.contains('is-active'), true);
+  assert.equal(elements.profileTabGeneral.classList.contains('is-active'), false);
+  assert.equal(elements.profileTabAccount.classList.contains('is-active'), false);
+
+  // 2) String shorthand 'backyard' also works
+  ctx.openProfileModal();
+  assert.equal(elements.profileTabGeneral.classList.contains('is-active'), true);
+  ctx.openProfileModal('backyard');
+  assert.equal(elements.profileTabBackyard.classList.contains('is-active'), true);
+
+  // 3) Boolean true opens account tab for admins, stays general for regular users
+  ctx.openProfileModal(true);
+  assert.equal(elements.profileTabGeneral.classList.contains('is-active'), true);
+  ctx.userProfile.role = 'admin';
+  ctx.openProfileModal(true);
+  assert.equal(elements.profileTabAccount.classList.contains('is-active'), true);
+
+  // 4) Regression guard: backyard manage buttons in HTML and Player modal pass tab: 'backyard'
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(
+    indexHtml,
+    /openProfileModal\(\{\s*tab:\s*'backyard'\s*\}\)[\s\S]{0,200}players_manage_my_backyard/,
+    'Hráči & Dvorek "Moje ryby za domem" button must open Profile modal on backyard tab'
+  );
+  const playersSrc = fs.readFileSync(path.join(ROOT, 'js', 'players.js'), 'utf8');
+  assert.match(
+    playersSrc,
+    /act === "edit-backyard"[\s\S]{0,160}openProfileModal\(\{\s*tab:\s*'backyard'\s*\}\)/,
+    'Player modal edit-backyard action must open Profile modal on backyard tab'
+  );
+});

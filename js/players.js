@@ -2337,7 +2337,7 @@ async function openPlayerModal(uid) {
           window.fishaoApp.addPlayerBackyardToBasket(targetUid);
         } else if (act === "edit-backyard") {
           window.fishaoApp.closePlayerModal();
-          window.fishaoApp.openProfileModal();
+          window.fishaoApp.openProfileModal({ tab: 'backyard' });
         }
       });
     }
