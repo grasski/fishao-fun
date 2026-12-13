@@ -84,6 +84,14 @@ function formatBenCountdown(ms) {
   return pad(h) + ':' + pad(m) + ':' + pad(s);
 }
 
+function formatBenDate(isoDate, lang) {
+  if (!isoDate) return '';
+  if (typeof window !== 'undefined' && window.FISHAO_I18N && typeof window.FISHAO_I18N.formatDate === 'function') {
+    return window.FISHAO_I18N.formatDate(isoDate, lang);
+  }
+  return String(isoDate);
+}
+
 function formatBenResetTime(nowDate, tzMode) {
   var mode = getBenTimezoneMode(tzMode);
   if (mode === 'utc') return '00:00 UTC';
@@ -210,7 +218,7 @@ function renderBenModal() {
   var adminClearBtn = document.getElementById('benAdminClearBtn');
 
   var resetTimeStr = formatBenResetTime();
-  if (dateEl) dateEl.textContent = todayISO + (getBenTimezoneMode() === 'utc' ? ' UTC' : '');
+  if (dateEl) dateEl.textContent = formatBenDate(todayISO) + (getBenTimezoneMode() === 'utc' ? ' UTC' : '');
   if (resetLabelEl) resetLabelEl.textContent = t('ben_reset_at_label', { time: resetTimeStr });
   if (onceHintEl) onceHintEl.textContent = t('ben_once_per_day_hint', { time: resetTimeStr });
   if (lockedTextEl) lockedTextEl.textContent = t('ben_locked_info', { time: resetTimeStr });

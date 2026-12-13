@@ -1082,6 +1082,17 @@ test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player 
   await ctx.clearBenStatusAdmin();
   assert.equal(storedDoc, null);
   assert.equal(ctx.currentBenDaily, null);
+
+  // 5) Ben modal displays localized date (Issue #38)
+  assert.equal(ctx.formatBenDate('2026-12-13', 'cs'), '13. 12. 2026');
+  assert.equal(ctx.formatBenDate('2026-12-13', 'en'), '2026-12-13');
+  const benDateBadge = { textContent: '' };
+  ctx.document.getElementById = (id) => (id === 'benModalDateBadge' ? benDateBadge : null);
+  ctx.FISHAO_I18N.currentLang = 'cs';
+  ctx.userTimezone = 'local';
+  ctx.renderBenModal();
+  assert.equal(benDateBadge.textContent, ctx.FISHAO_I18N.formatDate(today, 'cs'));
+  assert.equal(benDateBadge.textContent.includes('-'), false, 'Czech Ben date must be localized, not raw ISO YYYY-MM-DD');
 });
 
 test('Firestore echo diffing, in-place backyard/raft updates, and keyed table row reconciliation', () => {
