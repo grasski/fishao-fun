@@ -314,6 +314,70 @@
   min-height: 0;
 }
 
+/* Inline Redesign Poll Strip inside Feedback Modal */
+.feedback-modal-poll-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  background: var(--surface-subnav);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+}
+
+.feedback-modal-poll-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.feedback-modal-poll-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.feedback-modal-poll-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.redesign-fb-choice-btn.is-inline {
+  flex-direction: row;
+  padding: 5px 10px;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.feedback-modal-poll-followup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.feedback-modal-poll-comment-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.feedback-modal-poll-comment-row .feedback-input {
+  flex: 1 1 220px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
 .feedback-panel {
   display: none;
   flex-direction: column;

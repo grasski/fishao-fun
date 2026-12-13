@@ -146,7 +146,7 @@
   <link rel="stylesheet" href="css/locations-calendar.css?v=2.2">
   <link rel="stylesheet" href="css/guide.css?v=1.7">
   <link rel="stylesheet" href="css/tools.css?v=1.6">
-  <link rel="stylesheet" href="css/feedback.css?v=1.1">
+  <link rel="stylesheet" href="css/feedback.css?v=1.2">
   <link rel="stylesheet" href="css/responsive.css?v=5.4">
 </head>
 
@@ -2874,6 +2874,40 @@
       </div>
 
       <div class="feedback-modal-body">
+        <!-- Inline Redesign Poll Banner (shown only to signed-in users who haven't voted yet while poll is enabled) -->
+        <div id="feedbackModalPollBanner" class="feedback-modal-poll-banner" style="display: none;">
+          <div class="feedback-modal-poll-top">
+            <div class="feedback-modal-poll-title">
+              <span class="redesign-fb-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-lightbulb"/></svg></span>
+              <span data-i18n="fb_poll_title">Jak se ti líbí nový vzhled?</span>
+            </div>
+            <div class="feedback-modal-poll-btns" id="feedbackModalPollChoices">
+              <button type="button" class="redesign-fb-choice-btn is-inline is-love" data-rating="love" onclick="window.fishaoApp.submitModalRedesignRating('love')">
+                <span aria-hidden="true">👍</span>
+                <span data-i18n="fb_poll_love">Líbí se mi</span>
+              </button>
+              <button type="button" class="redesign-fb-choice-btn is-inline is-ok" data-rating="ok" onclick="window.fishaoApp.submitModalRedesignRating('ok')">
+                <span aria-hidden="true">😐</span>
+                <span data-i18n="fb_poll_ok">Ujde</span>
+              </button>
+              <button type="button" class="redesign-fb-choice-btn is-inline is-old" data-rating="old" onclick="window.fishaoApp.submitModalRedesignRating('old')">
+                <span aria-hidden="true">👎</span>
+                <span data-i18n="fb_poll_old">Starý lepší</span>
+              </button>
+            </div>
+          </div>
+          <div class="feedback-modal-poll-followup" id="feedbackModalPollFollowup" style="display: none;">
+            <div class="redesign-fb-saved-msg" data-i18n="fb_poll_saved_prompt">Díky za hlas! Chceš přidat krátkou poznámku? (nepovinné)</div>
+            <div class="feedback-modal-poll-comment-row">
+              <input type="text" id="feedbackModalPollCommentInput" class="feedback-input" maxlength="300"
+                placeholder="Co se povedlo nebo co vylepšit?" data-i18n-placeholder="fb_poll_comment_ph"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();window.fishaoApp.submitModalRedesignComment();}">
+              <button type="button" class="pill-btn active" onclick="window.fishaoApp.submitModalRedesignComment()" data-i18n="fb_poll_send_comment">Odeslat poznámku</button>
+              <button type="button" class="pill-btn" onclick="window.fishaoApp.hideModalRedesignPollBanner()" data-i18n="action_close">Zavřít</button>
+            </div>
+          </div>
+        </div>
+
         <!-- TAB 1: Public Ideas & Roadmap -->
         <div class="feedback-panel is-active" id="feedbackPanelRoadmap" role="tabpanel">
           <div class="feedback-toolbar">
@@ -3074,8 +3108,8 @@
   <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/feedback.js?v=1.3"></script>
-  <script defer src="js/main.js?v=5.40"></script>
+  <script defer src="js/feedback.js?v=1.4"></script>
+  <script defer src="js/main.js?v=5.41"></script>
 
 </body>
 
