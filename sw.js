@@ -1,5 +1,5 @@
 const CACHE_IMAGES = 'fishao-images-v1';
-const CACHE_STATIC = 'fishao-static-v7';
+const CACHE_STATIC = 'fishao-static-v8';
 const IS_LOCAL_DEV = (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1');
 const MUTABLE_IMAGE_RE = /\/images\/(og-preview\.png|herb\.svg|ben\.webp)$/i;
 
@@ -36,21 +36,44 @@ self.addEventListener('fetch', (event) => {
   }
 
   // HTML / navigation: Network-First (bypass 10-min GitHub Pages HTTP cache on reload)
-  // Cache under canonical URL without query params so ?tab=/?lang=/?fish= don't bloat cache
+  // Cache under canonical URL without query params so ?tab=/?lang=/?fish= don't bloat cache.
+  // Guard against transient 0-byte CDN responses: never cache them, retry explicit index.html or use cache.
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     const navCacheKey = url.origin + url.pathname;
+    const isEmptyHtmlResponse = (res) => {
+      if (!res || !res.ok) return false;
+      const cl = res.headers.get('content-length');
+      return cl !== null && Number(cl) === 0;
+    };
+    const fallbackFromCache = () =>
+      caches.match(navCacheKey).then((match) => match || caches.match(req, { ignoreSearch: true }) || caches.match('./'));
+
     event.respondWith(
       fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
+          if (isEmptyHtmlResponse(res)) {
+            const altUrl = url.pathname.endsWith('/') ? (url.origin + url.pathname + 'index.html') : null;
+            const retry = altUrl
+              ? fetch(altUrl, { cache: 'no-cache', credentials: 'same-origin' })
+                  .then((altRes) => (altRes && altRes.ok && !isEmptyHtmlResponse(altRes) ? altRes : null))
+                  .catch(() => null)
+              : Promise.resolve(null);
+            return retry.then((altRes) => {
+              if (altRes) {
+                const copy = altRes.clone();
+                caches.open(CACHE_STATIC).then((cache) => cache.put(navCacheKey, copy));
+                return altRes;
+              }
+              return fallbackFromCache().then((cached) => cached || res);
+            });
+          }
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_STATIC).then((cache) => cache.put(navCacheKey, copy));
           }
           return res;
         })
-        .catch(() =>
-          caches.match(navCacheKey).then((match) => match || caches.match(req, { ignoreSearch: true }) || caches.match('./'))
-        )
+        .catch(() => fallbackFromCache())
     );
     return;
   }
