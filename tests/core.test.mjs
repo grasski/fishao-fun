@@ -1976,3 +1976,112 @@ test('openProfileModal selects requested tab (backyard, account/admin, default g
     'Player modal edit-backyard action must open Profile modal on backyard tab'
   );
 });
+
+test('Redesign poll modal banner displays saved rating summary and lets signed-in user edit rating & comment without data loss', async () => {
+  const makeEl = (attrsInit = {}) => {
+    const classes = new Set();
+    const attrs = { ...attrsInit };
+    return {
+      style: { display: '' },
+      value: '',
+      textContent: '',
+      title: '',
+      className: '',
+      classList: {
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        contains(c) { return classes.has(c); },
+        toggle(c, force) {
+          const want = force === undefined ? !classes.has(c) : Boolean(force);
+          if (want) classes.add(c); else classes.delete(c);
+          return want;
+        },
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      removeAttribute(k) { delete attrs[k]; },
+      querySelectorAll() { return []; },
+      focus() {},
+    };
+  };
+
+  const choiceBtns = ['love', 'ok', 'old'].map((r) => makeEl({ 'data-rating': r }));
+  const elements = {
+    feedbackModalPollBanner: makeEl(),
+    feedbackModalPollSummary: makeEl(),
+    feedbackModalPollEditor: makeEl(),
+    feedbackModalPollCurrentBadge: makeEl(),
+    feedbackModalPollCurrentComment: makeEl(),
+    feedbackModalPollChoices: makeEl(),
+    feedbackModalPollFollowup: makeEl(),
+    feedbackModalPollPromptMsg: makeEl(),
+    feedbackModalPollCommentInput: makeEl(),
+  };
+  elements.feedbackModalPollChoices.querySelectorAll = () => choiceBtns;
+
+  const stored = { rating: 'old', comment: 'Staré barvy byly živější' };
+  const writes = [];
+  const toasts = [];
+  const fakeFsMod = {
+    doc: (_db, col, id) => ({ col, id }),
+    getDoc: async () => ({ exists: () => true, data: () => ({ ...stored }) }),
+    setDoc: async (_ref, payload) => {
+      writes.push(payload);
+      stored.rating = payload.rating;
+      stored.comment = payload.comment;
+    },
+    serverTimestamp: () => 'SERVER_TS',
+  };
+
+  const { ctx, load } = createAppSandbox();
+  ctx.document.getElementById = (id) => elements[id] || null;
+  ctx.showToast = (msg, kind) => toasts.push({ msg, kind });
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('js/state.js');
+  load('js/feedback.js');
+
+  ctx.isFirebaseConfigured = true;
+  ctx.db = {};
+  ctx.feedbackPromptEnabled = true;
+  ctx.currentUser = { uid: 'u42' };
+  ctx.userProfile = { displayName: 'RybářPetr' };
+  ctx.getFirestoreModule = async () => fakeFsMod;
+
+  // 1) Sync loads existing vote and displays compact summary (with "Change rating" action)
+  await ctx.syncModalRedesignPollBanner();
+  assert.equal(elements.feedbackModalPollBanner.style.display, 'flex');
+  assert.equal(elements.feedbackModalPollBanner.classList.contains('is-compact'), true);
+  assert.equal(elements.feedbackModalPollSummary.style.display, 'flex');
+  assert.equal(elements.feedbackModalPollEditor.style.display, 'none');
+  assert.ok(elements.feedbackModalPollCurrentBadge.textContent.includes('👎'));
+  assert.ok(elements.feedbackModalPollCurrentComment.textContent.includes('Staré barvy byly živější'));
+
+  // 2) Clicking "Change rating" opens editor pre-populated with current vote & comment
+  ctx.startEditModalRedesignRating();
+  assert.equal(elements.feedbackModalPollSummary.style.display, 'none');
+  assert.equal(elements.feedbackModalPollEditor.style.display, 'flex');
+  assert.equal(elements.feedbackModalPollFollowup.style.display, 'flex');
+  assert.equal(elements.feedbackModalPollCommentInput.value, 'Staré barvy byly živější');
+  assert.equal(choiceBtns[2].classList.contains('is-selected'), true);
+
+  // 3) Switching vote to "love" preserves existing comment instead of wiping it
+  await ctx.submitModalRedesignRating('love');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].rating, 'love');
+  assert.equal(writes[0].comment, 'Staré barvy byly živější');
+  assert.equal(choiceBtns[0].classList.contains('is-selected'), true);
+
+  // 4) Updating comment saves and collapses back into updated summary
+  elements.feedbackModalPollCommentInput.value = 'Teď už jsou barvy i font super!';
+  await ctx.submitModalRedesignComment();
+  assert.equal(writes.length, 2);
+  assert.equal(writes[1].rating, 'love');
+  assert.equal(writes[1].comment, 'Teď už jsou barvy i font super!');
+  assert.equal(elements.feedbackModalPollSummary.style.display, 'flex');
+  assert.equal(elements.feedbackModalPollEditor.style.display, 'none');
+  assert.ok(elements.feedbackModalPollCurrentBadge.textContent.includes('👍'));
+  assert.ok(elements.feedbackModalPollCurrentComment.textContent.includes('Teď už jsou barvy i font super!'));
+});

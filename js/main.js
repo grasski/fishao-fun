@@ -2316,6 +2316,8 @@ window.fishaoApp = {
   submitModalRedesignRating: typeof submitModalRedesignRating === 'function' ? submitModalRedesignRating : function () {},
   submitModalRedesignComment: typeof submitModalRedesignComment === 'function' ? submitModalRedesignComment : function () {},
   hideModalRedesignPollBanner: typeof hideModalRedesignPollBanner === 'function' ? hideModalRedesignPollBanner : function () {},
+  startEditModalRedesignRating: typeof startEditModalRedesignRating === 'function' ? startEditModalRedesignRating : function () {},
+  cancelEditModalRedesignRating: typeof cancelEditModalRedesignRating === 'function' ? cancelEditModalRedesignRating : function () {},
   openWhatsNewModal: typeof openWhatsNewModal === 'function' ? openWhatsNewModal : function () {},
   closeWhatsNewModal: typeof closeWhatsNewModal === 'function' ? closeWhatsNewModal : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
