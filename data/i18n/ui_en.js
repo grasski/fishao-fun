@@ -439,7 +439,6 @@
       "profile_nick_label": "Game nickname (displayed in club):",
       "profile_avatar_label": "Choose an icon or paste photo URL:",
       "profile_avatar_url_placeholder": "Paste image URL (e.g. https://...)",
-      "profile_btn_save": "💾 Save Profile",
       "confirm_cancel": "Cancel",
       "confirm_btn": "Confirm",
       "club_change_confirm": "You are already in club '{current}'. Do you want to leave and join club '{target}'?",

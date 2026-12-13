@@ -56,7 +56,7 @@
   }
 
   function drawPill(ctx, x, y, text, bgColor, borderColor, textColor, padX, height, fontSpec, radius) {
-    ctx.font = fontSpec || '700 11px Inter, "Segoe UI", system-ui, sans-serif';
+    ctx.font = fontSpec || '700 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
     var tw = ctx.measureText(text).width;
     var pw = tw + padX * 2;
     roundRect(ctx, x, y, pw, height, typeof radius === 'number' ? radius : 5);

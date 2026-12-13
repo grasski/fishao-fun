@@ -439,7 +439,6 @@
       "profile_nick_label": "Spelnaam (weergegeven in club):",
       "profile_avatar_label": "Kies een icoon of plak een foto-URL:",
       "profile_avatar_url_placeholder": "Plak afbeeldings-URL (bijv. https://...)",
-      "profile_btn_save": "💾 Profiel opslaan",
       "confirm_cancel": "Annuleren",
       "confirm_btn": "Bevestigen",
       "club_change_confirm": "Je zit al in club '{current}'. Wil je die verlaten en lid worden van club '{target}'?",

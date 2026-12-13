@@ -134,19 +134,19 @@
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 
   <!-- Modern Modular Stylesheets -->
-  <link rel="stylesheet" href="css/base.css?v=5.1">
+  <link rel="stylesheet" href="css/base.css?v=5.2">
   <link rel="stylesheet" href="css/header.css?v=5.2">
   <link rel="stylesheet" href="css/nav.css?v=5.1">
   <link rel="stylesheet" href="css/filters.css?v=5.3">
-  <link rel="stylesheet" href="css/table.css?v=5.2">
+  <link rel="stylesheet" href="css/table.css?v=5.3">
   <link rel="stylesheet" href="css/clubs.css?v=3.4">
   <link rel="stylesheet" href="css/players.css?v=3.6">
-  <link rel="stylesheet" href="css/modals.css?v=5.0">
+  <link rel="stylesheet" href="css/modals.css?v=5.2">
   <link rel="stylesheet" href="css/chat.css?v=2.3">
   <link rel="stylesheet" href="css/locations-calendar.css?v=2.2">
   <link rel="stylesheet" href="css/guide.css?v=1.7">
   <link rel="stylesheet" href="css/tools.css?v=1.6">
-  <link rel="stylesheet" href="css/responsive.css?v=5.3">
+  <link rel="stylesheet" href="css/responsive.css?v=5.4">
 </head>
 
 <body>
@@ -532,10 +532,6 @@
         <button type="button" class="sub-nav-tab purple" id="subTabGuideDecorations" onclick="window.fishaoApp.switchView('guide_decorations')">
           <span class="tab-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-home"/></svg></span>
           <span class="tab-title" data-i18n="subnav_guide_decorations">Dekorace</span>
-        </button>
-        <button type="button" class="sub-nav-tab amber" id="subTabGuideFossils" onclick="window.fishaoApp.switchView('guide_fossils')">
-          <span class="tab-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-fossil"/></svg></span>
-          <span class="tab-title" data-i18n="subnav_guide_fossils">Fosilie</span>
         </button>
       </div>
     </div>
@@ -2136,7 +2132,7 @@
         <button type="button" class="modal-close" aria-label="Zavřít" data-i18n-aria-label="action_close" onclick="window.fishaoApp.resolveConfirmModal(false)">&times;</button>
       </div>
       <div class="modal-body" style="padding: 18px 20px;">
-        <p id="confirmModalMessage" style="font-size: 14px; color: #cbd5e1; margin: 0 0 20px 0; line-height: 1.5;"></p>
+        <p id="confirmModalMessage" style="font-size: 14px; color: var(--text-secondary); margin: 0 0 20px 0; line-height: 1.5;"></p>
         <div style="display: flex; justify-content: flex-end; gap: 10px;">
           <button type="button" class="pill-btn" onclick="window.fishaoApp.resolveConfirmModal(false)"
             data-i18n="confirm_cancel">Zrušit</button>
@@ -2184,41 +2180,41 @@
           <!-- Total catches -->
           <div class="player-stat-row">
             <span class="player-stat-label">🎣 <span data-i18n="club_member_stats_total">Všechny úlovky</span></span>
-            <strong id="playerModalTotalCount" style="color: #38bdf8;">0 / 615</strong>
+            <strong id="playerModalTotalCount" style="color: var(--accent-bright);">0 / 615</strong>
           </div>
           <div class="caught-progress-track" style="margin-bottom: 12px; height: 7px;">
             <div class="caught-progress-fill" id="playerModalTotalFill"
-              style="width: 0%; background: linear-gradient(90deg, #0284c7, #38bdf8);"></div>
+              style="width: 0%; background: var(--accent);"></div>
           </div>
 
           <!-- Club catches -->
           <div class="player-stat-row">
             <span class="player-stat-label">🏆 <span data-i18n="club_member_stats_club">Klubové úlovky</span></span>
-            <strong id="playerModalClubCount" style="color: #34d399;">0 / 80</strong>
+            <strong id="playerModalClubCount" style="color: var(--state-ok-text);">0 / 80</strong>
           </div>
           <div class="caught-progress-track" style="margin-bottom: 12px; height: 7px;">
             <div class="caught-progress-fill" id="playerModalClubFill"
-              style="width: 0%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+              style="width: 0%; background: var(--state-ok);"></div>
           </div>
 
           <!-- Shiny catches -->
           <div class="player-stat-row">
             <span class="player-stat-label">✨ <span data-i18n="player_modal_stat_shiny">Zářivé úlovky</span></span>
-            <strong id="playerModalShinyCount" style="color: #fbbf24;">0 / 615</strong>
+            <strong id="playerModalShinyCount" style="color: var(--state-gold-text);">0 / 615</strong>
           </div>
           <div class="caught-progress-track" style="margin-bottom: 12px; height: 7px;">
             <div class="caught-progress-fill" id="playerModalShinyFill"
-              style="width: 0%; background: linear-gradient(90deg, #d97706, #fbbf24);"></div>
+              style="width: 0%; background: var(--state-gold);"></div>
           </div>
 
           <!-- Collected decorations -->
           <div class="player-stat-row">
             <span class="player-stat-label">🛋️ <span data-i18n="player_modal_stat_decorations">Sebrané dekorace</span></span>
-            <strong id="playerModalDecorationCount" style="color: #c084fc;">0 / 0</strong>
+            <strong id="playerModalDecorationCount" style="color: var(--purple);">0 / 0</strong>
           </div>
           <div class="caught-progress-track" style="margin-bottom: 12px; height: 7px;">
             <div class="caught-progress-fill" id="playerModalDecorationFill"
-              style="width: 0%; background: linear-gradient(90deg, #9333ea, #c084fc);"></div>
+              style="width: 0%; background: var(--purple);"></div>
           </div>
 
           <!-- Member since -->
@@ -2256,9 +2252,9 @@
       </div>
       <div class="modal-body" style="padding: 20px 24px; max-height: 70vh; overflow-y: auto;">
         <div
-          style="font-size: 13px; line-height: 1.65; color: #cbd5e1; display: flex; flex-direction: column; gap: 16px;">
+          style="font-size: 13px; line-height: 1.65; color: var(--text-secondary); display: flex; flex-direction: column; gap: 16px;">
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec1_title">1. Neziskový
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec1_title">1. Neziskový
               komunitní projekt</h4>
             <p style="margin: 0;" data-i18n="privacy_sec1_desc">Tento web je neoficiální, bezplatný a nekomerční
               fanouškovský nástroj vytvořený komunitou pro hráče hry FISHAO. Web neobsahuje žádné reklamy, placené funkce
@@ -2266,15 +2262,15 @@
           </div>
 
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec2_title">2. Jaká data
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec2_title">2. Jaká data
               zpracováváme &amp; ochrana soukromí</h4>
             <p style="margin: 0;" data-i18n="privacy_sec2_desc">Při přihlášení přes Google probíhá bezpečné ověření identity přímo u společnosti Google (Firebase Authentication). V rámci přihlašovacího systému Firebase je evidována tvá Google e-mailová adresa a UID výhradně pro technické ověření účtu. Správce webu tvůj e-mail k ničemu nepoužívá (neposíláme žádné e-maily, zprávy ani newslettery). Do herní databáze Firestore se tvůj e-mail NIKDY neukládá (databáze žádné e-maily neobsahuje). Ostatní hráči ani návštěvníci webu nemají k tvému e-mailu žádný přístup. V herní databázi se ukládá výhradně anonymní technický identifikátor (Google UID), tvá vlastní zvolená herní přezdívka, avatar (ikona ryby / emoji), členství v klubu a seznam odchycených ryb a ryb za domem. Nikdo z ostatních hráčů tak nemůže zjistit tvůj e-mail ani reálnou identitu.</p>
           </div>
 
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec3_title">3. Volitelná analytika &amp; Cookies</h4>
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec3_title">3. Volitelná analytika &amp; Cookies</h4>
             <p style="margin: 0 0 10px 0;" data-i18n="privacy_sec3_desc">Web standardně neukládá žádné sledovací cookies třetích stran a funguje plně bez nich. Pro základní anonymní statistiku provozu bez cookies využívá lehkou službu Cloudflare Web Analytics (neukládá cookies ani osobní údaje). Pokud v dolní liště udělíš souhlas s analytickými cookies, spustí se navíc volitelná anonymní služba Google Firebase Analytics (výhradně pro zjištění oblíbených ryb a typů zařízení). Pokud souhlas odmítneš nebo neudělíš, Firebase Analytics se vůbec nenačte. Do technického úložiště prohlížeče (localStorage/sessionStorage) se ukládají pouze funkční nastavení webu (zvolený jazyk, časové pásmo, mezipaměť dat). Svůj souhlas můžeš kdykoliv změnit níže.</p>
-            <div id="privacyConsentStatusWrap" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <div id="privacyConsentStatusWrap" style="background: var(--surface-subnav); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
               <div style="font-size: 12px; display: flex; align-items: center; gap: 6px;">
                 <span data-i18n="cookie_privacy_status_label">Stav analytických cookies:</span>
                 <span id="privacyConsentStatusBadge" style="font-weight: 700; padding: 2px 8px; border-radius: 4px; font-size: 11px;"></span>
@@ -2287,7 +2283,7 @@
           </div>
 
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec4_title">4. Autorská
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec4_title">4. Autorská
               práva a ochranné známky</h4>
             <p style="margin: 0;" data-i18n="privacy_sec4_desc">FISHAO je registrovaná ochranná známka společnosti
               GamoVation B.V. Všechny obrázky ryb, návnad a herní materiály jsou duševním vlastnictvím společnosti
@@ -2295,7 +2291,7 @@
           </div>
 
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec5_title">5. Správa a
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec5_title">5. Správa a
               smazání dat</h4>
             <p style="margin: 0;" data-i18n="privacy_sec5_desc">Svůj profil (přezdívku a avatar) můžeš kdykoliv
               libovolně upravit v nastavení profilu. Svůj herní profil i přihlašovací účet můžeš kdykoliv trvale smazat
@@ -2304,7 +2300,7 @@
           </div>
 
           <div>
-            <h4 style="color: #38bdf8; margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec6_title">6. Soukromý
+            <h4 style="color: var(--accent-bright); margin: 0 0 6px 0; font-size: 14px;" data-i18n="privacy_sec6_title">6. Soukromý
               chat mezi hráči</h4>
             <p style="margin: 0;" data-i18n="privacy_sec6_desc">Soukromé zprávy fungují výhradně na základě oboustranného
               schválení žádosti a bez sdílení e-mailových adres. Chat podporuje pouze prostý text do 300 znaků (bez
@@ -2556,7 +2552,7 @@
         <div id="chatRequestTargetBox" class="chat-req-target-box"></div>
 
         <fieldset style="border: none; padding: 0; margin: 0;">
-          <legend style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px; padding: 0;"
+          <legend style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px; padding: 0;"
             data-i18n="chat_req_reason_label">Důvod žádosti (vyber kategorii):</legend>
           <div class="chat-reason-list">
             <label class="chat-reason-option">
@@ -2614,7 +2610,7 @@
       </div>
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
         <div>
-          <label for="chatReportCategorySelect" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
+          <label for="chatReportCategorySelect" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;"
             data-i18n="chat_report_cat_label">Důvod nahlášení:</label>
           <select id="chatReportCategorySelect" class="filter-control" style="width: 100%;">
             <option value="illegal_content" data-i18n="chat_report_cat_illegal">🚨 Nelegální obsah / ohrožení</option>
@@ -2626,7 +2622,7 @@
         </div>
 
         <div>
-          <label for="chatReportNoteInput" style="font-size: 12px; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;"
+          <label for="chatReportNoteInput" style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;"
             data-i18n="chat_report_note_label">Doplňující poznámka (volitelné, max 300 znaků):</label>
           <textarea id="chatReportNoteInput" class="chat-textarea" rows="3" maxlength="300" style="width: 100%;"
             placeholder="Popiš stručně problém..." data-i18n-placeholder="chat_report_note_ph"></textarea>
@@ -2791,7 +2787,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.10"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.11"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
@@ -2803,9 +2799,9 @@
   <script defer src="js/firestore-tx.js?v=3.4"></script>
   <script defer src="js/table.js?v=4.10"></script>
   <script defer src="js/basket.js?v=1.9"></script>
-  <script defer src="js/snapshot-utils.js?v=1.0"></script>
-  <script defer src="js/table-snapshot.js?v=1.9"></script>
-  <script defer src="js/clubs.js?v=4.0"></script>
+  <script defer src="js/snapshot-utils.js?v=1.1"></script>
+  <script defer src="js/table-snapshot.js?v=1.10"></script>
+  <script defer src="js/clubs.js?v=4.1"></script>
   <script defer src="js/market.js?v=4.25"></script>
   <script defer src="js/filters.js?v=4.13"></script>
   <script defer src="js/auth.js?v=4.20"></script>
@@ -2813,12 +2809,12 @@
   <script defer src="js/chat.js?v=2.7"></script>
   <script defer src="js/locations.js?v=1.6"></script>
   <script defer src="js/calendar.js?v=1.4"></script>
-  <script defer src="js/guide.js?v=1.9"></script>
+  <script defer src="js/guide.js?v=1.11"></script>
   <script defer src="js/reminders.js?v=1.3"></script>
-  <script defer src="js/herb.js?v=1.4"></script>
+  <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.2"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/main.js?v=5.33"></script>
+  <script defer src="js/main.js?v=5.36"></script>
 
 </body>
 

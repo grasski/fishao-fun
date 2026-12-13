@@ -149,31 +149,110 @@ function getHerbFishLabel(data) {
 }
 
 /**
- * Computes our site's Smart Bait recommendation(s) for Herb's quest fish
- * in Herb's location (falling back to the fish's own baits if needed).
+ * Checks whether an alternative location (different from where Herb stands)
+ * is a sensible, accessible spot to recommend for catching Herb's quest fish.
+ * Excludes temporary tournaments, FC-paid locations, unowned Backyard/Raft/Fossil
+ * unlocks, and locations locked by the signed-in player's profile.
+ */
+function isHerbAltSpotEligible(spot, fishObj, herbLocKey) {
+  if (!spot || !spot.locKey) return false;
+  var lk = spot.locKey;
+  if (lk === herbLocKey) return true;
+  if (lk === 'location_201' || lk === 'location_202' || lk === 'location_203' || lk === 'location_204') return false;
+
+  var info = (typeof LOCATION_UNLOCK_INFO !== 'undefined' && LOCATION_UNLOCK_INFO) ? LOCATION_UNLOCK_INFO[lk] : null;
+  if (info && info.type === 'fc') return false;
+
+  var isSignedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  if (lk === 'location_300') {
+    return isSignedIn && typeof backyardFishIds !== 'undefined' && backyardFishIds && backyardFishIds.has(fishObj.id);
+  }
+  if (lk === 'location_112') {
+    return isSignedIn && Boolean((typeof userProfile !== 'undefined' && userProfile && userProfile.clubId) || (typeof currentClubId !== 'undefined' && currentClubId));
+  }
+  if (lk === 'location_12') {
+    if (!isSignedIn) return false;
+    var raftUnlocked = (fishObj.id === 75) || (typeof luckyRaftFishIds !== 'undefined' && luckyRaftFishIds && luckyRaftFishIds.has(fishObj.id));
+    if (!raftUnlocked) return false;
+  }
+  if (lk === 'location_108') {
+    if (!isSignedIn) return false;
+    if (typeof isFishUnlockedByFossil === 'function' && !isFishUnlockedByFossil(fishObj.id)) return false;
+  }
+  if (typeof getLocationLockState === 'function') {
+    var ls = getLocationLockState(lk);
+    if (ls && ls.isLocked) return false;
+  }
+  return true;
+}
+
+/**
+ * Computes our site's Smart Bait recommendation(s) for Herb's quest fish.
+ * Evaluates all accessible locations of the fish so a cheaper or higher-chance
+ * spot (e.g. Cool Mountain with lures instead of Laketown with fish) wins,
+ * while also keeping Herb's standing location as a quick in-place fallback.
  */
 function getHerbRecommendedBaits(data) {
-  if (!data || !data.fish) return { items: [], areaLabel: '' };
+  if (!data || !data.fish) return { items: [], locKey: '', locLabel: '', areaKey: '', areaLabel: '', isOtherLocation: false, herbSpotFallback: null };
   var fishObj = (typeof getFishById === 'function') ? getFishById(data.fish) : null;
-  var locKey = getHerbLocationKey(data);
+  var herbLocKey = getHerbLocationKey(data);
 
   if (fishObj && typeof computeFishBaitRecommendations === 'function') {
     var isActiveNow = (typeof isFishCatchableNow === 'function')
-      ? isFishCatchableNow(fishObj, null, locKey)
+      ? isFishCatchableNow(fishObj, null)
       : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(fishObj.raw_times, fishObj.raw_dates) : true);
+    var activeBackyardPool = (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null;
+    var activeLuckyRaftPool = (typeof getActiveLuckyRaftPool === 'function') ? getActiveLuckyRaftPool() : null;
+    var activeFossilPool = (typeof getActiveFossilPool === 'function') ? getActiveFossilPool() : null;
     var rec = computeFishBaitRecommendations(fishObj, {
-      filterLoc: locKey,
-      timeMode: isActiveNow ? 'now' : 'overlap'
+      timeMode: isActiveNow ? 'now' : 'overlap',
+      backyardPool: activeBackyardPool,
+      luckyRaftPool: activeLuckyRaftPool,
+      fossilPool: activeFossilPool
     });
     if (rec && Array.isArray(rec.spots) && rec.spots.length > 0) {
-      var topSpot = rec.spots[0];
-      var bestItems = (topSpot.baits || []).filter(function (b) { return b.isBestInSpot; });
-      if (!bestItems.length && topSpot.bestBait) bestItems = [topSpot.bestBait];
+      var eligibleSpots = rec.spots.filter(function (s) { return isHerbAltSpotEligible(s, fishObj, herbLocKey); });
+      var herbSpot = rec.spots.find(function (s) { return s.locKey === herbLocKey; }) || null;
+      var bestSpot = eligibleSpots[0] || herbSpot || rec.spots[0];
+
+      // Only prefer another location over Herb's own location when it is strictly better
+      if (herbSpot && bestSpot && bestSpot.locKey !== herbLocKey && typeof compareBaitScores === 'function' && bestSpot.bestBait && herbSpot.bestBait) {
+        if (compareBaitScores(bestSpot.bestBait, herbSpot.bestBait) >= 0) {
+          bestSpot = herbSpot;
+        }
+      }
+
+      var pickBestItems = function (sp) {
+        if (!sp) return [];
+        var list = (sp.baits || []).filter(function (b) { return b.isBestInSpot; });
+        if (!list.length && sp.bestBait) list = [sp.bestBait];
+        return list;
+      };
+
+      var bestItems = pickBestItems(bestSpot);
       if (bestItems.length) {
+        var isOtherLoc = Boolean(herbLocKey && bestSpot.locKey && bestSpot.locKey !== herbLocKey);
+        var herbFallback = null;
+        if (isOtherLoc && herbSpot) {
+          var herbItems = pickBestItems(herbSpot);
+          if (herbItems.length) {
+            herbFallback = {
+              items: herbItems,
+              locKey: herbSpot.locKey,
+              locLabel: herbSpot.locLabel || getHerbLocationLabel(data),
+              areaKey: herbSpot.areaKey || '',
+              areaLabel: herbSpot.areaLabel || ''
+            };
+          }
+        }
         return {
           items: bestItems,
-          locLabel: topSpot.locLabel || getHerbLocationLabel(data),
-          areaLabel: topSpot.areaLabel || ''
+          locKey: bestSpot.locKey || herbLocKey,
+          locLabel: bestSpot.locLabel || getHerbLocationLabel(data),
+          areaKey: bestSpot.areaKey || '',
+          areaLabel: bestSpot.areaLabel || '',
+          isOtherLocation: isOtherLoc,
+          herbSpotFallback: herbFallback
         };
       }
     }
@@ -184,25 +263,32 @@ function getHerbRecommendedBaits(data) {
       items: fishObj.baits.map(function (code) {
         return { bait: code, competitorCount: null, chancePct: null, isBestInSpot: true };
       }),
+      locKey: herbLocKey,
       locLabel: getHerbLocationLabel(data),
-      areaLabel: ''
+      areaKey: '',
+      areaLabel: '',
+      isOtherLocation: false,
+      herbSpotFallback: null
     };
   }
 
-  return { items: [], locLabel: getHerbLocationLabel(data), areaLabel: '' };
+  return { items: [], locKey: herbLocKey, locLabel: getHerbLocationLabel(data), areaKey: '', areaLabel: '', isOtherLocation: false, herbSpotFallback: null };
 }
 
 function getHerbRecommendedBaitSummaryText(data) {
   var rec = getHerbRecommendedBaits(data);
   if (rec.items.length > 0) {
+    var spotSuffix = rec.isOtherLocation && rec.locLabel
+      ? (' · ' + rec.locLabel + (rec.areaLabel ? (' – ' + rec.areaLabel) : ''))
+      : '';
     return rec.items.map(function (item) {
       var name = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getBaitName === 'function')
         ? window.FISHAO_I18N.getBaitName(item.bait)
         : item.bait;
       if (typeof item.chancePct === 'number') {
-        return name + ' (' + (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) + ')';
+        return name + ' (' + (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) + spotSuffix + ')';
       }
-      return name;
+      return name + spotSuffix;
     }).join(', ');
   }
   if (data && data.bait && window.FISHAO_I18N && typeof window.FISHAO_I18N.getShopItemText === 'function') {
@@ -222,46 +308,69 @@ function renderHerbRecommendedBaitsHtml(data) {
     return fallbackText ? ('<span class="bait-tag bait-best"><span>' + esc(fallbackText) + '</span></span>') : '';
   }
 
+  var renderBaitTags = function (items, spotName, isPrimary) {
+    return items.map(function (item) {
+      var bName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getBaitName === 'function')
+        ? window.FISHAO_I18N.getBaitName(item.bait)
+        : item.bait;
+      var imgHtml = (typeof renderBaitIconImg === 'function')
+        ? renderBaitIconImg(item.bait, 'bait-tag-icon', true)
+        : ('<img src="/images/bait_' + esc(item.bait) + '.webp" alt="" class="bait-tag-icon" width="15" height="15">');
+
+      var compHtml = '';
+      var chanceHtml = '';
+      var titleAttr = '';
+      if (typeof item.competitorCount === 'number' && typeof item.chancePct === 'number') {
+        var compVal = item.competitorCount === 0 ? '0' : ('+' + item.competitorCount);
+        compHtml = '<span class="bait-comp-count">' + compVal + '</span>';
+        chanceHtml = '<span class="bait-chance-pct">' + (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) + '</span>';
+        var compStr = (typeof formatCompetitorCountLabel === 'function')
+          ? formatCompetitorCountLabel(item.competitorCount)
+          : String(item.competitorCount);
+        var tip = t('bait_best_tooltip', {
+          loc: spotName,
+          bait: bName,
+          comp: compStr,
+          pct: item.chancePct
+        });
+        titleAttr = ' title="' + esc(tip) + '"';
+      }
+
+      return '<span class="bait-tag' + (isPrimary ? ' bait-best' : '') + '"' + titleAttr + '>' +
+        imgHtml +
+        '<span>' + esc(bName) + '</span>' +
+        compHtml +
+        chanceHtml +
+      '</span>';
+    }).join('');
+  };
+
   var spotName = rec.areaLabel ? (rec.locLabel + ' – ' + rec.areaLabel) : rec.locLabel;
-  var tagsHtml = rec.items.map(function (item) {
-    var bName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getBaitName === 'function')
-      ? window.FISHAO_I18N.getBaitName(item.bait)
-      : item.bait;
-    var imgHtml = (typeof renderBaitIconImg === 'function')
-      ? renderBaitIconImg(item.bait, 'bait-tag-icon', true)
-      : ('<img src="/images/bait_' + esc(item.bait) + '.webp" alt="" class="bait-tag-icon" width="15" height="15">');
-
-    var compHtml = '';
-    var chanceHtml = '';
-    var titleAttr = '';
-    if (typeof item.competitorCount === 'number' && typeof item.chancePct === 'number') {
-      var compVal = item.competitorCount === 0 ? '0' : ('+' + item.competitorCount);
-      compHtml = '<span class="bait-comp-count">' + compVal + '</span>';
-      chanceHtml = '<span class="bait-chance-pct">' + (item.chancePct === 100 ? '100%' : ('~' + item.chancePct + '%')) + '</span>';
-      var compStr = (typeof formatCompetitorCountLabel === 'function')
-        ? formatCompetitorCountLabel(item.competitorCount)
-        : String(item.competitorCount);
-      var tip = t('bait_best_tooltip', {
-        loc: spotName,
-        bait: bName,
-        comp: compStr,
-        pct: item.chancePct
-      });
-      titleAttr = ' title="' + esc(tip) + '"';
-    }
-
-    return '<span class="bait-tag bait-best"' + titleAttr + '>' +
-      imgHtml +
-      '<span>' + esc(bName) + '</span>' +
-      compHtml +
-      chanceHtml +
-    '</span>';
-  }).join('');
-
-  if (rec.areaLabel) {
-    tagsHtml += '<span class="herb-bait-spot-note">📍 ' + esc(rec.areaLabel) + '</span>';
+  var primaryBaitCode = rec.items[0] ? rec.items[0].bait : '';
+  var primaryHtml = renderBaitTags(rec.items, spotName, true);
+  if (rec.isOtherLocation && rec.locLabel) {
+    var otherSpotLabel = rec.areaLabel ? (rec.locLabel + ' – ' + rec.areaLabel) : rec.locLabel;
+    primaryHtml += '<button type="button" class="herb-bait-spot-btn" onclick="window.fishaoApp.openHerbRecommendedSpot(\'' +
+      esc(rec.locKey) + '\',\'' + esc(rec.areaKey || '') + '\',\'' + esc(primaryBaitCode) + '\')" title="' +
+      esc(t('herb_open_location_title')) + '">📍 ' + esc(otherSpotLabel) + '</button>';
+  } else if (rec.areaLabel) {
+    primaryHtml += '<span class="herb-bait-spot-note">📍 ' + esc(rec.areaLabel) + '</span>';
   }
-  return tagsHtml;
+
+  if (!rec.herbSpotFallback) {
+    return primaryHtml;
+  }
+
+  var fb = rec.herbSpotFallback;
+  var fbSpotName = fb.areaLabel ? (fb.locLabel + ' – ' + fb.areaLabel) : fb.locLabel;
+  var fbHtml = renderBaitTags(fb.items, fbSpotName, false);
+  return '<div class="herb-bait-rows">' +
+    '<div class="herb-bait-row">' + primaryHtml + '</div>' +
+    '<div class="herb-bait-alt-row">' +
+      '<span class="herb-bait-alt-label">📍 ' + esc(fbSpotName) + ':</span>' +
+      fbHtml +
+    '</div>' +
+  '</div>';
 }
 
 function renderHerbHeaderWidget() {
@@ -375,6 +484,16 @@ function openHerbLocationInFishdex() {
   var locKey = getHerbLocationKey(currentHerbDaily);
   closeHerbModal();
   if (locKey && typeof openLocationInFishdex === 'function') {
+    openLocationInFishdex(locKey);
+  }
+}
+
+function openHerbRecommendedSpot(locKey, areaKey, baitCode) {
+  closeHerbModal();
+  if (!locKey) return;
+  if (typeof openSpotBaitInFishdex === 'function' && baitCode) {
+    openSpotBaitInFishdex(locKey, areaKey || '', baitCode);
+  } else if (typeof openLocationInFishdex === 'function') {
     openLocationInFishdex(locKey);
   }
 }

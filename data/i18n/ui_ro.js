@@ -441,7 +441,6 @@
       "profile_nick_label": "Poreclă în joc (afișată în club):",
       "profile_avatar_label": "Alege o pictogramă sau lipește URL-ul unei poze:",
       "profile_avatar_url_placeholder": "Lipește URL imagine (ex. https://...)",
-      "profile_btn_save": "💾 Salvează profilul",
       "confirm_cancel": "Anulează",
       "confirm_btn": "Confirmă",
       "club_change_confirm": "Ești deja în clubul '{current}'. Vrei să îl părăsești și să intri în clubul '{target}'?",

@@ -1780,3 +1780,37 @@ test('Stage 3: Clean URL path routing & backward compatibility with #hash and ?t
   assert.equal(loc.pathname, '/beta/');
   assert.equal(loc.hash, '');
 });
+
+test('Herb Smart Bait advisor prefers cheaper/better unlocked location and falls back to Herb location when locked', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/locations.js');
+  load('js/herb.js');
+
+  const herbQuest = { date: '2026-12-13', loc: 1, fish: 531, bait: 5, amount: 3 };
+
+  // Guest / unlocked player: #531 in Cool Mountain (lures ~29%) beats Laketown (fish ~29%) on bait economy
+  ctx.currentUser = null;
+  const recGuest = ctx.getHerbRecommendedBaits(herbQuest);
+  assert.equal(recGuest.locKey, 'location_4');
+  assert.equal(recGuest.items[0].bait, 'lures');
+  assert.equal(recGuest.isOtherLocation, true);
+  assert.ok(recGuest.herbSpotFallback, 'Should retain Herb standing location as secondary fallback');
+  assert.equal(recGuest.herbSpotFallback.locKey, 'location_1');
+  assert.equal(recGuest.herbSpotFallback.items[0].bait, 'fish');
+
+  // Signed-in beginner at Level 5 (Cool Mountain requires Level 10): stays in Laketown with fish bait
+  ctx.currentUser = { uid: 'lvl5-user' };
+  ctx.userProfile = { playerLevel: 5 };
+  ctx.getCurrentPlayerLevel = () => 5;
+  const recBeginner = ctx.getHerbRecommendedBaits(herbQuest);
+  assert.equal(recBeginner.locKey, 'location_1');
+  assert.equal(recBeginner.items[0].bait, 'fish');
+  assert.equal(recBeginner.isOtherLocation, false);
+  assert.equal(recBeginner.herbSpotFallback, null);
+});

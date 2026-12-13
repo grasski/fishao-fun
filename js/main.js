@@ -889,7 +889,6 @@ function switchView(view, skipSync, skipRender) {
     if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "line") view = "guide_line";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "shop") view = "guide_shop";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "decorations") view = "guide_decorations";
-    else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "fossils") view = "guide_fossils";
     else view = "guide_tree";
   }
   if (view === "tools") {
@@ -910,10 +909,11 @@ function switchView(view, skipSync, skipRender) {
     logAnalyticsEvent("screen_view", { screen_name: view });
   }
 
-  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "lucky_raft" || view === "tools_planner");
+  var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "lucky_raft" || view === "guide_fossils" || view === "tools_planner");
   var isMarketGroupView = (view === "market" || view === "tools_profit");
   var isClubView = (view === "club_manage" || view === "club");
-  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations" || view === "guide_fossils");
+  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations");
+  var isGuideSectionView = (isGuideView || view === "guide_fossils");
   var isToolsTabView = (view === "tools_planner" || view === "tools_profit");
 
   var tabAllEl = document.getElementById("tabAll");
@@ -942,11 +942,11 @@ function switchView(view, skipSync, skipRender) {
     "guide_line": "subTabGuideLine",
     "guide_shop": "subTabGuideShop",
     "guide_decorations": "subTabGuideDecorations",
-    "guide_fossils": "subTabGuideFossils",
+    "guide_fossils": "tabFishdexFossils",
     "tools_planner": "subTabToolsPlanner",
     "tools_profit": "subTabToolsProfit"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "tabLuckyRaft", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideFossils", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "tabLuckyRaft", "tabFishdexFossils", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
@@ -986,7 +986,7 @@ function switchView(view, skipSync, skipRender) {
   if (bMoray) bMoray.style.display = (view === "moray") ? "flex" : "none";
   if (bLuckyRaft) bLuckyRaft.style.display = (view === "lucky_raft") ? "flex" : "none";
   if (bPlayers) bPlayers.style.display = (view === "players" && currentUser) ? "flex" : "none";
-  if (secGuide) secGuide.style.display = isGuideView ? "block" : "none";
+  if (secGuide) secGuide.style.display = isGuideSectionView ? "block" : "none";
   if (secTools) secTools.style.display = isToolsTabView ? "block" : "none";
 
   var subNoticePlayers = document.getElementById("subNoticePlayers");
@@ -1015,7 +1015,7 @@ function switchView(view, skipSync, skipRender) {
     return;
   }
 
-  if (isGuideView) {
+  if (isGuideSectionView) {
     if (secPlayers) secPlayers.style.display = "none";
     if (secManage) secManage.style.display = "none";
     if (secLocations) secLocations.style.display = "none";
@@ -2268,6 +2268,7 @@ window.fishaoApp = {
   openHerbModal: typeof openHerbModal === 'function' ? openHerbModal : function () {},
   closeHerbModal: typeof closeHerbModal === 'function' ? closeHerbModal : function () {},
   openHerbLocationInFishdex: typeof openHerbLocationInFishdex === 'function' ? openHerbLocationInFishdex : function () {},
+  openHerbRecommendedSpot: typeof openHerbRecommendedSpot === 'function' ? openHerbRecommendedSpot : function () {},
   openHerbFishDetail: typeof openHerbFishDetail === 'function' ? openHerbFishDetail : function () {},
   onHerbPopupOptOutChange: typeof onHerbPopupOptOutChange === 'function' ? onHerbPopupOptOutChange : function () {},
   openBenModal: typeof openBenModal === 'function' ? openBenModal : function () {},
@@ -2622,14 +2623,14 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     var banner = document.createElement('div');
     banner.id = 'appUpdateBanner';
     banner.setAttribute('role', 'status');
-    banner.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--z-toast, 10002);background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;border-radius:12px;padding:10px 14px;box-shadow:0 10px 28px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;width:calc(100vw - 24px);max-width:390px;box-sizing:border-box;transition:top 0.2s ease;';
+    banner.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--z-toast, 10002);background:var(--surface-raised, #1d2738);color:var(--text-main, #eef1f5);border:1px solid var(--accent-border, rgba(69,160,240,0.38));border-radius:var(--radius-lg, 10px);padding:10px 14px;box-shadow:var(--shadow-popover, 0 14px 32px rgba(0,0,0,0.52));display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;width:calc(100vw - 24px);max-width:390px;box-sizing:border-box;transition:top 0.2s ease;';
     var msg = document.createElement('span');
     msg.style.cssText = 'flex:1;line-height:1.35;';
     msg.textContent = '🔄 ' + (typeof t === 'function' && t('app_update_available') !== 'app_update_available' ? t('app_update_available') : 'Je dostupná nová verze webu.');
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = (typeof t === 'function' && t('app_update_reload') !== 'app_update_reload' ? t('app_update_reload') : 'Obnovit');
-    btn.style.cssText = 'background:#38bdf8;color:#0f172a;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;';
+    btn.style.cssText = 'background:var(--accent-solid, #166ab8);color:var(--accent-ink, #ffffff);border:none;border-radius:var(--radius-md, 8px);padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;';
     btn.onclick = function () {
       btn.disabled = true;
       btn.style.opacity = '0.7';
@@ -2639,7 +2640,7 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     closeBtn.type = 'button';
     closeBtn.textContent = '×';
     closeBtn.setAttribute('aria-label', 'Close');
-    closeBtn.style.cssText = 'background:transparent;color:#94a3b8;border:none;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;flex-shrink:0;';
+    closeBtn.style.cssText = 'background:transparent;color:var(--text-muted, #828e9e);border:none;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;flex-shrink:0;';
     closeBtn.onclick = function () {
       isBannerDismissed = true;
       banner.remove();

@@ -439,7 +439,6 @@
       "profile_nick_label": "Oyun takma adı (kulüpte görünür):",
       "profile_avatar_label": "Bir simge seçin veya fotoğraf URL'si yapıştırın:",
       "profile_avatar_url_placeholder": "Görsel URL'si yapıştırın (örn. https://...)",
-      "profile_btn_save": "💾 Profili Kaydet",
       "confirm_cancel": "İptal",
       "confirm_btn": "Onayla",
       "club_change_confirm": "Zaten '{current}' kulübündesiniz. Ayrılıp '{target}' kulübüne katılmak istiyor musunuz?",

@@ -1151,13 +1151,12 @@ tbody tr:hover .fish-img {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(245, 158, 11, 0.12) 100%);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  border-radius: 10px;
+  background: var(--state-danger-bg);
+  border: 1px solid var(--state-danger-border);
+  border-radius: var(--radius-lg);
   padding: 14px 18px;
   margin-bottom: 14px;
-  color: #fecaca;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  color: var(--state-danger-text);
 }
 
 .sunday-notice-icon {
@@ -1534,9 +1533,9 @@ tbody tr:hover .fish-img {
   height: 20px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #fbbf24;
-  border: 2px solid #0f172a;
-  color: #0b1120;
+  background: var(--state-gold);
+  border: 2px solid var(--bg);
+  color: var(--bg-void);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1639,10 +1638,10 @@ input.filter-control.ts-search-input {
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  z-index: 40;
-  background: #0c1322;
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-radius: 10px;
+  z-index: var(--z-dropdown);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   max-height: 240px;
   overflow-y: auto;
@@ -1928,10 +1927,10 @@ input.filter-control.ts-search-input {
   top: calc(100% + 5px);
   left: 0;
   right: 0;
-  z-index: 45;
-  background: #0c1322;
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  border-radius: 10px;
+  z-index: var(--z-dropdown);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
   max-height: 280px;
   overflow-y: auto;
@@ -2186,7 +2185,7 @@ select.filter-control.bm-sort-select {
   gap: 10px;
   flex-wrap: wrap;
   padding: 12px 20px;
-  background: #0c121e;
+  background: var(--bg-void);
   border-top: 1px solid var(--border);
 }
 

@@ -441,7 +441,6 @@
       "profile_nick_label": "Herní přezdívka (zobrazí se v klubu):",
       "profile_avatar_label": "Vyber si ikonu nebo vlož URL fotky:",
       "profile_avatar_url_placeholder": "Vložit URL obrázku (např. https://...)",
-      "profile_btn_save": "💾 Uložit profil",
       "confirm_cancel": "Zrušit",
       "confirm_btn": "Potvrdit",
       "club_change_confirm": "Už jsi v klubu '{current}'. Chceš jej opustit a připojit se ke klubu '{target}'?",

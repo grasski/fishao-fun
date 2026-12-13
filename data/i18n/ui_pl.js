@@ -441,7 +441,6 @@
       "profile_nick_label": "Nick w grze (widoczny w klubie):",
       "profile_avatar_label": "Wybierz ikonę lub wklej URL zdjęcia:",
       "profile_avatar_url_placeholder": "Wklej URL obrazka (np. https://...)",
-      "profile_btn_save": "💾 Zapisz profil",
       "confirm_cancel": "Anuluj",
       "confirm_btn": "Potwierdź",
       "club_change_confirm": "Należysz już do klubu '{current}'. Czy chcesz go opuścić i dołączyć do klubu '{target}'?",
