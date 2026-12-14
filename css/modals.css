@@ -1614,6 +1614,21 @@ textarea.bulk-input {
   line-height: 1.4;
 }
 
+.profile-guide-levels-row {
+  margin-top: 0;
+}
+
+.profile-guide-level-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.profile-guide-select {
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
 /* Profile Tab 2: Backyard Header */
 .profile-backyard-header {
   display: flex;

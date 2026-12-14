@@ -1174,6 +1174,9 @@ function syncGuideLevelsFromProfile(privData, skipMigrate) {
   if (changed && typeof currentView !== 'undefined' && (currentView === 'guide_tree' || currentView === 'guide_line')) {
     renderGuideView(currentView === 'guide_line' ? 'line' : 'tree');
   }
+  if (typeof syncProfileGuideLevelPickers === 'function') {
+    syncProfileGuideLevelPickers();
+  }
 }
 
 function onGuideCalcChange(type, bound, val) {
@@ -1186,6 +1189,9 @@ function onGuideCalcChange(type, bound, val) {
     setGuideRangeState(type, nextFrom, nextTo);
     renderGuideView(type);
     persistGuideCurrentLevel(type, nextFrom);
+    if (typeof syncProfileGuideLevelPickers === 'function') {
+      syncProfileGuideLevelPickers();
+    }
   } else {
     var targetTo = (st.from === 20) ? 20 : Math.max(st.from + 1, Math.min(20, num));
     setGuideRangeState(type, st.from, targetTo);

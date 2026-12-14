@@ -1991,6 +1991,28 @@
               Zobrazí se v profilu, odemkne rychlý filtr lokací ve Fishdexu a zámečky v Lokacích.
             </div>
           </div>
+
+          <div class="profile-section-card profile-guide-levels-card">
+            <div class="profile-subfields-row profile-guide-levels-row">
+              <div class="profile-guide-level-block">
+                <label for="selectProfileTreeLevel" class="profile-field-label" data-i18n="profile_tree_level_label">
+                  🌳 Stromeček (Level):
+                </label>
+                <select id="selectProfileTreeLevel" class="dash-input profile-guide-select"
+                  onchange="window.fishaoApp.onProfileGuideLevelChange('tree', this.value)"></select>
+              </div>
+              <div class="profile-guide-level-block">
+                <label for="selectProfileLineLevel" class="profile-field-label" data-i18n="profile_line_level_label">
+                  🧵 Vlasec (Level):
+                </label>
+                <select id="selectProfileLineLevel" class="dash-input profile-guide-select"
+                  onchange="window.fishaoApp.onProfileGuideLevelChange('line', this.value)"></select>
+              </div>
+            </div>
+            <div class="profile-level-hint" data-i18n="profile_guide_levels_hint">
+              Synchronizuje se s kalkulačkou v sekci Průvodce (Stromeček a Vlasec).
+            </div>
+          </div>
         </div>
 
         <!-- TAB 2: Backyard Pond Fish (83 species) -->

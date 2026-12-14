@@ -2264,3 +2264,129 @@ test('purge-market-before-date planner deletes cleared months, trims partial mon
     t: [4, 6]
   });
 });
+
+test('Issue #39: Profile modal Money Tree & Fishing Line level selectors sync with Guide and Firestore private settings', async () => {
+  const makeClassList = (initial = []) => {
+    const set = new Set(initial);
+    return {
+      add: (...c) => c.forEach((x) => set.add(x)),
+      remove: (...c) => c.forEach((x) => set.delete(x)),
+      toggle: (x, force) => (force === undefined ? (set.has(x) ? set.delete(x) : set.add(x)) : (force ? set.add(x) : set.delete(x))),
+      contains: (x) => set.has(x),
+    };
+  };
+  const makeEl = (overrides = {}) => ({
+    value: '',
+    innerHTML: '',
+    textContent: '',
+    style: { display: overrides.display || '' },
+    classList: makeClassList(overrides.classes || []),
+    setAttribute() {},
+    ...overrides,
+  });
+
+  const els = {
+    selectProfileTreeLevel: makeEl(),
+    selectProfileLineLevel: makeEl(),
+    profileAutoSaveStatus: makeEl({ display: 'none' }),
+  };
+
+  const { ctx, load } = createAppSandbox({
+    document: {
+      documentElement: { lang: 'cs', classList: { add() {}, remove() {} } },
+      body: { classList: { add() {}, remove() {}, contains: () => false }, style: {} },
+      title: 'FISHAO Tracker',
+      getElementById: (id) => els[id] || null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    },
+  });
+
+  for (const lang of ['cs', 'en', 'pl', 'nl', 'ro', 'tr']) {
+    load(`data/i18n/ui_${lang}.js`);
+  }
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('js/state.js');
+  load('js/guide.js');
+  load('js/auth.js');
+
+  // 1) 6-language parity for new Profile Tree/Line keys
+  const requiredKeys = [
+    'profile_tree_level_label',
+    'profile_line_level_label',
+    'profile_guide_levels_hint',
+    'profile_guide_level_unset',
+  ];
+  for (const lang of ['cs', 'en', 'pl', 'nl', 'ro', 'tr']) {
+    const dict = ctx[`FISHAO_I18N_UI_${lang.toUpperCase()}`];
+    assert.ok(dict, `Missing UI dictionary for ${lang}`);
+    for (const key of requiredKeys) {
+      assert.ok(typeof dict[key] === 'string' && dict[key].trim().length > 0, `Missing key "${key}" in ui_${lang}.js`);
+    }
+  }
+
+  // 2) Mock Firestore & user session
+  const DELETE_SENTINEL = { __deleted: true };
+  const writes = [];
+  let renderedGuideTypes = [];
+  ctx.db = { __mockDb: true };
+  ctx.currentUser = { uid: 'uid-test-39' };
+  ctx.userProfile = { displayName: 'Fisher39', avatarUrl: '🎣' };
+  ctx.showToast = () => {};
+  ctx.currentView = 'guide_tree';
+  ctx.renderGuideView = (type) => { renderedGuideTypes.push(type); };
+  ctx.getFirestoreModule = async () => ({
+    doc: (_db, ...parts) => ({ path: parts.join('/') }),
+    deleteField: () => DELETE_SENTINEL,
+    setDoc: async (ref, data, opts) => { writes.push({ ref, data, opts }); },
+  });
+
+  // Initial sync: unset when fishao_guide_*_saved is absent
+  ctx.syncProfileGuideLevelPickers();
+  assert.equal(els.selectProfileTreeLevel.value, '');
+  assert.equal(els.selectProfileLineLevel.value, '');
+  assert.ok(els.selectProfileTreeLevel.innerHTML.includes('value="20"'));
+  assert.ok(els.selectProfileLineLevel.innerHTML.includes('cm)'));
+
+  // Setting Money Tree level to 12 persists to /users/{uid}/private/settings and updates guide state + view
+  const okTree = await ctx.onProfileGuideLevelChange('tree', '12');
+  assert.equal(okTree, true);
+  assert.equal(ctx.guideTreeFromLevel, 12);
+  assert.equal(ctx.localStorage.getItem('fishao_guide_tree_saved'), '1');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].ref.path, 'users/uid-test-39/private/settings');
+  assert.equal(writes[0].data.treeLevel, 12);
+  assert.deepEqual(renderedGuideTypes, ['tree']);
+  assert.equal(els.profileAutoSaveStatus.classList.contains('is-saved'), true);
+
+  // Setting Fishing Line level to 18 persists lineLevel
+  writes.length = 0;
+  ctx.currentView = 'guide_line';
+  const okLine = await ctx.onProfileGuideLevelChange('line', '18');
+  assert.equal(okLine, true);
+  assert.equal(ctx.guideLineFromLevel, 18);
+  assert.equal(ctx.localStorage.getItem('fishao_guide_line_saved'), '1');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].data.lineLevel, 18);
+  assert.deepEqual(renderedGuideTypes, ['tree', 'line']);
+
+  // Clearing Money Tree level resets local flag and emits deleteField() sentinel (valid in firestore.rules)
+  writes.length = 0;
+  const okClear = await ctx.onProfileGuideLevelChange('tree', '');
+  assert.equal(okClear, true);
+  assert.equal(ctx.guideTreeFromLevel, 1);
+  assert.equal(ctx.localStorage.getItem('fishao_guide_tree_saved'), null);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].data.treeLevel, DELETE_SENTINEL);
+
+  // Invalid levels are rejected with zero Firestore writes
+  writes.length = 0;
+  assert.equal(await ctx.onProfileGuideLevelChange('tree', '0'), false);
+  assert.equal(await ctx.onProfileGuideLevelChange('tree', '21'), false);
+  assert.equal(await ctx.onProfileGuideLevelChange('line', 'abc'), false);
+  assert.equal(writes.length, 0);
+});

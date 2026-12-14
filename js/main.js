@@ -1586,6 +1586,7 @@ function setLanguage(lang, opts) {
   if (typeof renderPlayersList === 'function' && currentView === 'players') renderPlayersList();
   if (typeof renderBackyardProfilePicker === 'function') renderBackyardProfilePicker();
   if (typeof syncProfileLangPicker === 'function') syncProfileLangPicker();
+  if (typeof syncProfileGuideLevelPickers === 'function') syncProfileGuideLevelPickers();
   if (typeof updateCalendarTabPill === 'function') updateCalendarTabPill();
   if ((currentView === 'guide_tree' || currentView === 'guide_line' || currentView === 'guide_shop' || currentView === 'guide_decorations' || currentView === 'guide_fossils') && typeof renderGuideView === 'function') {
     renderGuideView(
@@ -2103,6 +2104,7 @@ window.fishaoApp = {
   switchProfileTab: switchProfileTab,
   onProfileNicknameInput: onProfileNicknameInput,
   onProfileLevelInput: onProfileLevelInput,
+  onProfileGuideLevelChange: onProfileGuideLevelChange,
   flushProfileFieldSave: flushProfileFieldSave,
   openPlayerModal: openPlayerModal,
   togglePlayerBadge: typeof togglePlayerBadge === 'function' ? togglePlayerBadge : function () {},

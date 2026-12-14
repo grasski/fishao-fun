@@ -2037,6 +2037,120 @@ function selectPreferredLang(code) {
   persistProfilePatch({ preferredLang: selectedProfileLang });
 }
 
+function buildProfileGuideLevelOptionsHtml(type, selectedLevel) {
+  var isLine = type === "line";
+  var dataList = isLine
+    ? (typeof GUIDE_LINE_DATA !== "undefined" && Array.isArray(GUIDE_LINE_DATA) ? GUIDE_LINE_DATA : null)
+    : (typeof GUIDE_TREE_DATA !== "undefined" && Array.isArray(GUIDE_TREE_DATA) ? GUIDE_TREE_DATA : null);
+  var fmtInt = typeof formatGuideInt === "function" ? formatGuideInt : function (n) { return String(n); };
+  var unsetLabel = typeof t === "function" ? t("profile_guide_level_unset") : "—";
+  var html = '<option value=""' + (selectedLevel === null ? ' selected' : '') + '>' + escapeHtml(unsetLabel) + '</option>';
+  for (var lvl = 1; lvl <= 20; lvl++) {
+    var item = dataList ? dataList[lvl - 1] : null;
+    var suffix = "";
+    if (item) {
+      suffix = isLine
+        ? (" (" + fmtInt(item.length_cm) + " cm)")
+        : (" (🪙 " + item.fc + " FC / " + fmtInt(item.fb) + " FB)");
+    }
+    var sel = selectedLevel === lvl ? ' selected' : '';
+    html += '<option value="' + lvl + '"' + sel + '>Lvl ' + lvl + escapeHtml(suffix) + '</option>';
+  }
+  return html;
+}
+
+function syncProfileGuideLevelPickers() {
+  var treeSel = document.getElementById("selectProfileTreeLevel");
+  var lineSel = document.getElementById("selectProfileLineLevel");
+  if (!treeSel && !lineSel) return;
+
+  var savedTree = (safeStorageGet("fishao_guide_tree_saved") === "1" && typeof guideTreeFromLevel === "number" && guideTreeFromLevel >= 1 && guideTreeFromLevel <= 20)
+    ? guideTreeFromLevel
+    : null;
+  var savedLine = (safeStorageGet("fishao_guide_line_saved") === "1" && typeof guideLineFromLevel === "number" && guideLineFromLevel >= 1 && guideLineFromLevel <= 20)
+    ? guideLineFromLevel
+    : null;
+
+  if (treeSel) {
+    treeSel.innerHTML = buildProfileGuideLevelOptionsHtml("tree", savedTree);
+    treeSel.value = savedTree !== null ? String(savedTree) : "";
+  }
+  if (lineSel) {
+    lineSel.innerHTML = buildProfileGuideLevelOptionsHtml("line", savedLine);
+    lineSel.value = savedLine !== null ? String(savedLine) : "";
+  }
+}
+
+async function onProfileGuideLevelChange(type, rawVal) {
+  if (type !== "tree" && type !== "line") return false;
+  if (!currentUser) return false;
+
+  var isLine = type === "line";
+  var fieldKey = isLine ? "lineLevel" : "treeLevel";
+  var savedFlagKey = isLine ? "fishao_guide_line_saved" : "fishao_guide_tree_saved";
+  var trimmed = rawVal === null || rawVal === undefined ? "" : String(rawVal).trim();
+
+  var finalLevel = null;
+  if (trimmed !== "") {
+    if (!/^\d+$/.test(trimmed)) return false;
+    var parsed = parseInt(trimmed, 10);
+    if (!isFinite(parsed) || parsed < 1 || parsed > 20) return false;
+    finalLevel = parsed;
+  }
+
+  if (finalLevel === null) {
+    safeStorageRemove(savedFlagKey);
+    if (typeof setGuideRangeState === "function") {
+      setGuideRangeState(type, 1, 20);
+    } else if (isLine) {
+      if (typeof guideLineFromLevel !== "undefined") guideLineFromLevel = 1;
+      safeStorageSet("fishao_guide_line_from", "1");
+      safeStorageSet("fishao_guide_line_to", "20");
+    } else {
+      if (typeof guideTreeFromLevel !== "undefined") guideTreeFromLevel = 1;
+      safeStorageSet("fishao_guide_tree_from", "1");
+      safeStorageSet("fishao_guide_tree_to", "20");
+    }
+  } else {
+    if (typeof getGuideRangeState === "function" && typeof setGuideRangeState === "function") {
+      var st = getGuideRangeState(type);
+      var nextTo = (finalLevel === 20) ? 20 : (st.to <= finalLevel ? Math.min(20, finalLevel + 1) : st.to);
+      setGuideRangeState(type, finalLevel, nextTo);
+    } else if (isLine) {
+      if (typeof guideLineFromLevel !== "undefined") guideLineFromLevel = finalLevel;
+      safeStorageSet("fishao_guide_line_from", String(finalLevel));
+    } else {
+      if (typeof guideTreeFromLevel !== "undefined") guideTreeFromLevel = finalLevel;
+      safeStorageSet("fishao_guide_tree_from", String(finalLevel));
+    }
+    safeStorageSet(savedFlagKey, "1");
+  }
+
+  setProfileAutoSaveStatus("saving");
+  try {
+    if (db) {
+      var fsModule = await getFirestoreModule();
+      var payload = {};
+      payload[fieldKey] = finalLevel !== null ? finalLevel : fsModule.deleteField();
+      await savePrivateUserSettings(payload);
+    }
+    if (userProfile) {
+      saveProfileToCache(currentUser.uid, userProfile);
+    }
+    if (typeof currentView !== "undefined" && typeof renderGuideView === "function") {
+      if (!isLine && currentView === "guide_tree") renderGuideView("tree");
+      if (isLine && currentView === "guide_line") renderGuideView("line");
+    }
+    setProfileAutoSaveStatus("saved");
+    return true;
+  } catch (err) {
+    console.error("Failed to save guide level from profile:", err);
+    setProfileAutoSaveStatus("error");
+    showToast(t("err_save") + err.message, "error");
+    return false;
+  }
+}
+
 var _pendingPostLevelAction = null;
 
 function openProfileModal(scrollToAdminOrOpts) {
@@ -2087,6 +2201,7 @@ function openProfileModal(scrollToAdminOrOpts) {
 
   selectedProfileLang = normalizePlayerLang(userProfile && userProfile.preferredLang);
   syncProfileLangPicker();
+  syncProfileGuideLevelPickers();
 
   if (typeof renderBackyardProfilePicker === 'function') {
     renderBackyardProfilePicker();
