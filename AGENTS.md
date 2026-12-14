@@ -64,5 +64,7 @@ Welcome! This is the official developer and agent guide for the **FISHAO (fishao
     * For Backyard (`location_300`), competitors are filtered against `getActiveBackyardPool()` (viewed player's or own `backyardFishIds`). For Lucky Raft (`location_12`), competitors are filtered against `getActiveLuckyRaftPool()` (`#75` + signed-in player's `luckyRaftFishIds`).
     * `compareBaitScores` ranks by exact `rawChance` descending, resolving ties first by **bait store economy** (`BAIT_ECONOMY_RANK`) and second by **lower bycatch weight** (`competitorWeight`, then `competitorCount` and `commonCount`).
     * UI displays pure percentage badges (`~X%`) and the per-star competitor breakdown (**excluding the target fish**). Keep `advisor_info_desc` in all 6 `ui_*.js` files synced with any formula changes.
+12. **Feature Announcements:**
+    * After completing a new user-facing feature, ask the user whether they want to add a feature announcement (if yes, use the `.agents/skills/publish-feature-announcement/SKILL.md` skill).
 
 For detailed documentation, refer to the Antigravity Skill at `.agents/skills/fishao/SKILL.md`.
