@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "oyun içi sıralama ile aynı",
       "market_reset_alert_ack_btn": "✓ Anladım",
       "market_reset_alert_close_title": "Bildirimi kapat",
-      "market_reset_alert_desc": "<strong class=\"market-reset-alert-date\">14.12.2026</strong> itibarıyla oyun geliştiricisi Fish Market fiyat aralığını daralttı (taban fiyatın %60–150'sinden %80–130'una: daha yüksek minimum, daha düşük maksimum). Eski fiyat geçmişi bu nedenle sıfırlandı ve bugünden itibaren yeniden toplanıyor. <strong>Tahmini fiyatlar (Tahm.)</strong> şimdiden güncellendi — fiyat sütunu başlığından bunlara geçebilirsin.",
+      "market_reset_alert_desc": "<strong class=\"market-reset-alert-date\">14.12.2026</strong> itibarıyla oyun geliştiricisi Fish Market fiyat aralığını daralttı (taban fiyatın %60–150'sinden %80–130'una: daha yüksek minimum, daha düşük maksimum). Eski fiyat geçmişi sıfırlandı, önceki kayıtlardan yeniden ölçeklenen başlangıç min/maks fiyatları eklendi ve yeni günlük fiyatlar bugünden itibaren toplanıyor. <strong>Tahmini fiyatlar (Tahm.)</strong> da güncellendi — fiyat sütunu başlığından bunlara geçebilirsin.",
       "market_reset_alert_tag": "Duyuru",
       "market_reset_alert_title": "Fish Market fiyat değişikliği (14.12.2026)",
       "market_sunday_banner_desc": "FISHAO'da Fish Market her Pazar {window} saatleri arasında kapalıdır. Önceki günlere ait bilinen fiyatlar aşağıda gösterilmektedir.",

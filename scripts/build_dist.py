@@ -702,7 +702,7 @@ def localize_index_html(
             ("footer_recaptcha_notice", "p"),
             ("players_community_notice", "span"),
             ("club_community_notice", "span"),
-            ("market_reset_alert", "span"),
+            ("market_reset_alert_desc", "div"),
             ("bulk_desc", "p"),
             ("reminders_preset_sid_btn", "button"),
         ):

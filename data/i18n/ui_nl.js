@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "gesorteerd zoals in het spel",
       "market_reset_alert_ack_btn": "✓ Begrepen",
       "market_reset_alert_close_title": "Melding sluiten",
-      "market_reset_alert_desc": "Per <strong class=\"market-reset-alert-date\">14.12.2026</strong> heeft de spelontwikkelaar het prijsbereik van de Fish Market verkleind (van 60–150% naar 80–130% van de basisprijs: hoger minimum, lager maximum). De oudere prijshistorie is daarom gereset en wordt vanaf vandaag opnieuw opgebouwd. <strong>Geschatte prijzen (Schat.)</strong> zijn al bijgewerkt — je kunt ernaar overschakelen in de kop van de prijskolom.",
+      "market_reset_alert_desc": "Per <strong class=\"market-reset-alert-date\">14.12.2026</strong> heeft de spelontwikkelaar het prijsbereik van de Fish Market verkleind (van 60–150% naar 80–130% van de basisprijs: hoger minimum, lager maximum). De oudere prijshistorie is gereset, omgerekende min/max-prijzen uit eerdere data zijn als startbasis toegevoegd en nieuwe dagprijzen worden vanaf vandaag verzameld. <strong>Geschatte prijzen (Schat.)</strong> zijn ook bijgewerkt — je kunt ernaar overschakelen in de kop van de prijskolom.",
       "market_reset_alert_tag": "Melding",
       "market_reset_alert_title": "Wijziging Fish Market-prijzen (14.12.2026)",
       "market_sunday_banner_desc": "Fish Market in FISHAO is elke zondag gesloten tijdens {window}. Bekende prijzen van eerdere dagen staan hieronder.",

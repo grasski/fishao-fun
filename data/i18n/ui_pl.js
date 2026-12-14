@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "sortowane tak jak w grze",
       "market_reset_alert_ack_btn": "✓ Rozumiem",
       "market_reset_alert_close_title": "Zamknij powiadomienie",
-      "market_reset_alert_desc": "Od <strong class=\"market-reset-alert-date\">14.12.2026</strong> twórca gry zawęził zakres cen skupu w Fish Markecie (z 60–150% do 80–130% ceny bazowej: wyższe minimum, niższe maksimum). Starsza historia cen została zresetowana i jest zbierana od nowa od dziś. <strong>Szacowane ceny (Szac.)</strong> są już zaktualizowane — możesz na nie przełączyć w nagłówku kolumny ceny.",
+      "market_reset_alert_desc": "Od <strong class=\"market-reset-alert-date\">14.12.2026</strong> twórca gry zawęził zakres cen skupu w Fish Markecie (z 60–150% do 80–130% ceny bazowej: wyższe minimum, niższe maksimum). Starsza historia cen została zresetowana, jako punkt wyjścia dodaliśmy przeliczone ceny min/max z wcześniejszych zapisów, a nowe dzienne ceny są zbierane od dziś. <strong>Szacowane ceny (Szac.)</strong> są również zaktualizowane — możesz na nie przełączyć w nagłówku kolumny ceny.",
       "market_reset_alert_tag": "Informacja",
       "market_reset_alert_title": "Zmiana cen w Fish Markecie (14.12.2026)",
       "market_sunday_banner_desc": "Fish Market w grze FISHAO jest zamknięty w każdą niedzielę w godzinach {window}. Poniżej wyświetlane są znane ceny z poprzednich dni.",

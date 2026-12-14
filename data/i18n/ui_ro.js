@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "sortat la fel ca în joc",
       "market_reset_alert_ack_btn": "✓ Am înțeles",
       "market_reset_alert_close_title": "Închide notificarea",
-      "market_reset_alert_desc": "Începând cu <strong class=\"market-reset-alert-date\">14.12.2026</strong>, dezvoltatorul jocului a restrâns intervalul prețurilor din Fish Market (de la 60–150% la 80–130% din prețul de bază: minim mai mare, maxim mai mic). Istoricul anterior de prețuri a fost resetat și se colectează din nou de astăzi. <strong>Prețurile estimate (Est.)</strong> sunt deja actualizate — poți comuta la ele din antetul coloanei de preț.",
+      "market_reset_alert_desc": "Începând cu <strong class=\"market-reset-alert-date\">14.12.2026</strong>, dezvoltatorul jocului a restrâns intervalul prețurilor din Fish Market (de la 60–150% la 80–130% din prețul de bază: minim mai mare, maxim mai mic). Istoricul anterior a fost resetat, am precompletat prețuri min/max recalculate din înregistrările anterioare ca bază de pornire, iar noile prețuri zilnice se colectează de astăzi. <strong>Prețurile estimate (Est.)</strong> sunt de asemenea actualizate — poți comuta la ele din antetul coloanei de preț.",
       "market_reset_alert_tag": "Notificare",
       "market_reset_alert_title": "Modificarea prețurilor din Fish Market (14.12.2026)",
       "market_sunday_banner_desc": "Fish Market din FISHAO este închis în fiecare duminică în intervalul {window}. Prețurile cunoscute din zilele anterioare sunt afișate mai jos.",

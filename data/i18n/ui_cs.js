@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "řazeno stejně jako ve hře",
       "market_reset_alert_ack_btn": "✓ Rozumím",
       "market_reset_alert_close_title": "Zavřít upozornění",
-      "market_reset_alert_desc": "Od <strong class=\"market-reset-alert-date\">14.12.2026</strong> vývojář hry zúžil rozpětí výkupních cen ve Fish Marketu (z 60–150 % na 80–130 % základní ceny: vyšší minimum, nižší maximum). Starší historie cen byla proto vyresetována a nové ceny se sbírají načisto od dnešního dne. <strong>Odhadované ceny (Odhad)</strong> jsou už aktualizované — v hlavičce sloupce ceny si na ně můžeš přepnout.",
+      "market_reset_alert_desc": "Od <strong class=\"market-reset-alert-date\">14.12.2026</strong> vývojář hry zúžil rozpětí výkupních cen ve Fish Marketu (z 60–150 % na 80–130 % základní ceny: vyšší minimum, nižší maximum). Starší historie cen byla vyresetována, jako výchozí základ jsme vložili přepočítané min/max ceny z předchozí historie a další ceny se sbírají od dnešního dne. <strong>Odhadované ceny (Odhad)</strong> jsou také aktualizované — můžeš na ně přepnout v hlavičce sloupce ceny.",
       "market_reset_alert_tag": "Upozornění",
       "market_reset_alert_title": "Změna cen ve Fish Marketu (14.12.2026)",
       "market_sunday_banner_desc": "Výkup ryb ve hře FISHAO je uzavřen každou neděli v čase {window}. Níže jsou zobrazeny známé ceny z předchozích dnů.",

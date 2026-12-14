@@ -241,7 +241,7 @@
       "market_sorted_like_in_game": "sorted same as in-game",
       "market_reset_alert_ack_btn": "✓ Got it",
       "market_reset_alert_close_title": "Dismiss notice",
-      "market_reset_alert_desc": "As of <strong class=\"market-reset-alert-date\">14.12.2026</strong>, the game developer narrowed the Fish Market price range (from 60–150% to 80–130% of base price: higher minimum, lower maximum). Older price history has been reset and is now collected fresh from today. <strong>Estimated prices (Est.)</strong> are already updated — you can switch to them in the price column header.",
+      "market_reset_alert_desc": "As of <strong class=\"market-reset-alert-date\">14.12.2026</strong>, the game developer narrowed the Fish Market price range (from 60–150% to 80–130% of base price: higher minimum, lower maximum). Older price history was reset, baseline min/max prices rescaled from previous records have been pre-filled, and new daily prices are collected from today. <strong>Estimated prices (Est.)</strong> are also updated — you can switch to them in the price column header.",
       "market_reset_alert_tag": "Notice",
       "market_reset_alert_title": "Fish Market price rebalance (14.12.2026)",
       "market_sunday_banner_desc": "Fish Market in FISHAO is closed every Sunday during {window}. Known prices from previous days are shown below.",
