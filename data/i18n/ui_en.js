@@ -1614,6 +1614,8 @@
       "wn_r2_item3_desc": "Toggle off baits you don't want to use right inside \"What to fish now\". The Profit Calculator now also accounts for base rod price.",
       "wn_r2_item4_title": "Updated Fish Market price estimates",
       "wn_r2_item4_desc": "Refreshed estimated price ranges (80%–130% after the market reset) and Top Prices / Only Caught quick filters always visible on mobile.",
+      "wn_r2_item5_title": "What's New changelog & history",
+      "wn_r2_item5_desc": "Browse past releases right inside the What's New modal and open it anytime from the footer, {icon} Ideas & Roadmap, or the update banner.",
       "wn_intro": "We just launched a major update with a redesigned look and new community features:",
       "wn_item1_title": "Fresh design & faster filters",
       "wn_item1_desc": "Cleaner header, zero-shift primary filter bar with expandable advanced filters, and Fossils right inside the Fishdex.",

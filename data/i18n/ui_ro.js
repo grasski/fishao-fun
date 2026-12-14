@@ -1626,6 +1626,8 @@
       "wn_r2_item3_desc": "În „Ce să pescuiesc acum” poți dezactiva cu un clic momelile nedorite. Calculatorul de profit include acum și prețul de bază al undiței.",
       "wn_r2_item4_title": "Estimări actualizate pentru Fish Market",
       "wn_r2_item4_desc": "Intervale actualizate ale prețurilor estimate (80%–130% după resetarea pieței) și filtre rapide Top prețuri / Doar prinși mereu vizibile pe mobil.",
+      "wn_r2_item5_title": "Istoric și prezentare noutăți",
+      "wn_r2_item5_desc": "În fereastra Ce este nou poți răsfoi acum actualizările anterioare și o poți deschide oricând din subsol, {icon} Idei & Roadmap sau bara de actualizare.",
       "wn_intro": "Am lansat o actualizare majoră cu un design nou și funcții comunitare noi:",
       "wn_item1_title": "Design nou & filtre mai rapide",
       "wn_item1_desc": "Antet mai curat, filtre principale pe un singur rând fără deplasări, filtre avansate extensibile și Fosile direct în Fishdex.",

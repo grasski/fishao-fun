@@ -1256,6 +1256,14 @@
   line-height: 1.45;
 }
 
+.whats-new-inline-icon {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-right: 2px;
+  color: var(--state-gold-text, #f3c969);
+}
+
 .whats-new-pager {
   display: flex;
   align-items: center;

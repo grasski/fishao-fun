@@ -1614,6 +1614,8 @@
       "wn_r2_item3_desc": "Schakel in \"Wat nu te vangen\" met één klik aas uit dat je niet wilt gebruiken. De Winstcalculator rekent nu ook de basisprijs van de hengel mee.",
       "wn_r2_item4_title": "Bijgewerkte schattingen op de Fish Market",
       "wn_r2_item4_desc": "Vernieuwde schattingsbandbreedte (80%–130% na de marktreset) en de snelfilters Topprijzen en Alleen gevangen altijd zichtbaar op mobiel.",
+      "wn_r2_item5_title": "Overzicht & geschiedenis van updates",
+      "wn_r2_item5_desc": "Blader in Wat is nieuw door eerdere updates en open het venster altijd via de footer, {icon} Ideeën & Roadmap of de updatemelding.",
       "wn_intro": "We hebben een grote update uitgebracht met een nieuw ontwerp en nieuwe communityfuncties:",
       "wn_item1_title": "Nieuw ontwerp & snellere filters",
       "wn_item1_desc": "Overzichtelijke kopbalk, hoofdfilters op één rij zonder verspringen, uitklapbare geavanceerde filters en Fossielen direct in de Fishdex.",

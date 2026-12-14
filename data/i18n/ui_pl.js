@@ -1626,6 +1626,8 @@
       "wn_r2_item3_desc": "W „Co teraz łowić” możesz jednym kliknięciem wyłączyć niechciane przynęty. Kalkulator zysku uwzględnia teraz także podstawową cenę wędki.",
       "wn_r2_item4_title": "Dokładniejsze szacunki cen na Fish Markecie",
       "wn_r2_item4_desc": "Zaktualizowany zakres szacowanych cen (80%–130% po resecie rynku) oraz szybkie filtry Top ceny i Tylko złowione zawsze pod ręką na telefonie.",
+      "wn_r2_item5_title": "Przegląd i historia nowości",
+      "wn_r2_item5_desc": "W oknie Co nowego możesz teraz przeglądać starsze aktualizacje i otworzyć je w dowolnym momencie ze stopki, okna {icon} Pomysły i Roadmap oraz paska aktualizacji.",
       "wn_intro": "Przygotowaliśmy dużą aktualizację z nowym wyglądem i nowymi funkcjami społeczności:",
       "wn_item1_title": "Nowy wygląd i szybsze filtry",
       "wn_item1_desc": "Przejrzysty nagłówek, główne filtry w jednym wierszu bez przesuwania, rozwijane filtry zaawansowane oraz Skamieniałości prosto w Fishdexie.",

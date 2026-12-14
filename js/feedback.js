@@ -25,6 +25,7 @@ var WHATS_NEW_RELEASES = [
     expiresAtUtc: '2026-12-19T23:59:59Z',
     introKey: 'wn_r2_intro',
     items: [
+      { icon: 'icon-sparkles', color: 'is-gold', titleKey: 'wn_r2_item5_title', descKey: 'wn_r2_item5_desc', inlineIcon: 'icon-lightbulb' },
       { icon: 'icon-home', color: 'is-blue', titleKey: 'wn_r2_item1_title', descKey: 'wn_r2_item1_desc' },
       { icon: 'icon-tree', color: 'is-green', titleKey: 'wn_r2_item2_title', descKey: 'wn_r2_item2_desc' },
       { icon: 'icon-calc', color: 'is-purple', titleKey: 'wn_r2_item3_title', descKey: 'wn_r2_item3_desc' },
@@ -1806,7 +1807,12 @@ function renderWhatsNewModal() {
         + '</span>';
       html += '<div class="whats-new-item-text">';
       html += '<strong>' + escapeHtml(t(item.titleKey)) + '</strong>';
-      html += '<p>' + escapeHtml(t(item.descKey)) + '</p>';
+      var descHtml = escapeHtml(t(item.descKey));
+      if (item.inlineIcon) {
+        var inlineIconHtml = '<svg class="ui-icon whats-new-inline-icon" aria-hidden="true"><use href="#' + escapeHtml(item.inlineIcon) + '"/></svg>';
+        descHtml = descHtml.replace(/\{icon\}/g, inlineIconHtml);
+      }
+      html += '<p>' + descHtml + '</p>';
       html += '</div>';
       html += '</div>';
     }

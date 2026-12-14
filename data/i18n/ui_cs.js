@@ -1626,6 +1626,8 @@
       "wn_r2_item3_desc": "V „Co teď chytat“ lze jedním kliknutím vypnout návnady, které nechceš používat. Kalkulačka výdělku nově počítá i se základní cenou prutu.",
       "wn_r2_item4_title": "Přesnější odhady cen na Fish Marketu",
       "wn_r2_item4_desc": "Aktualizovaný rozsah odhadovaných cen (80 %–130 % po resetu trhu) a rychlé filtry Top ceny i Pouze chycené vždy po ruce i na mobilu.",
+      "wn_r2_item5_title": "Přehled & historie novinek na webu",
+      "wn_r2_item5_desc": "V okně Co je nového teď můžeš listovat staršími aktualizacemi a kdykoli ho otevřít z patičky, okna {icon} Nápady & Roadmap i z hlášky o nové verzi.",
       "wn_intro": "Připravili jsme velkou aktualizaci s novým vzhledem a novými komunitními funkcemi:",
       "wn_item1_title": "Nový vzhled & rychlejší filtry",
       "wn_item1_desc": "Přehlednější hlavička, hlavní filtry v jednom řádku bez poskakování, rozbalovací pokročilé filtry a Fosilie přímo ve Fishdexu.",

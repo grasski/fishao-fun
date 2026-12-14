@@ -1614,6 +1614,8 @@
       "wn_r2_item3_desc": "“Şimdi ne tutmalıyım” ekranında istemediğin yemleri tek tıkla devre dışı bırakabilirsin. Kâr Hesaplayıcı artık temel olta fiyatını da hesaba katıyor.",
       "wn_r2_item4_title": "Güncellenen Fish Market fiyat tahminleri",
       "wn_r2_item4_desc": "Piyasa sıfırlaması sonrası güncellenen tahmini fiyat aralığı (%80–%130) ve mobilde her zaman görünür En Yüksek Fiyatlar / Sadece Tutulanlar filtreleri.",
+      "wn_r2_item5_title": "Yenilikler özeti & sürüm geçmişi",
+      "wn_r2_item5_desc": "Yenilikler penceresinde artık önceki güncellemeler arasında gezinebilir; alt bilgiden, {icon} Fikirler & Yol Haritası'ndan veya güncelleme bildiriminden istediğin zaman açabilirsin.",
       "wn_intro": "Yeni tasarım ve yeni topluluk özellikleriyle büyük bir güncelleme yayınladık:",
       "wn_item1_title": "Yeni tasarım & daha hızlı filtreler",
       "wn_item1_desc": "Daha sade üst çubuk, kaymayan tek satır ana filtreler, açılır gelişmiş filtreler ve Fishdex içinde doğrudan Fosiller sekmesi.",
