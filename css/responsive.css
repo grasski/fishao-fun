@@ -589,6 +589,68 @@
     padding: 9px 10px;
   }
 
+  /* Fish Market on Mobile: always keep Top Prices & Only Caught directly visible */
+  #filterCard.market-mode {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: stretch;
+  }
+
+  #filterCard.market-mode .search-group {
+    order: 1;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  #filterCard.market-mode #todayHighPriceGroup {
+    order: 2;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 36px;
+    display: flex;
+    align-items: stretch;
+  }
+
+  #filterCard.market-mode #todayHighPriceGroup .pill-btn {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px 0 10px;
+    border: none;
+    border-radius: 0;
+  }
+
+  #filterCard.market-mode #todayHighPriceGroup .pct-input-wrap {
+    flex: 0 0 auto;
+    height: 100%;
+    padding: 0 9px 0 7px;
+    gap: 3px;
+  }
+
+  #filterCard.market-mode #btnOnlyCaught {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+
+  #filterCard.market-mode #sortByGroup {
+    order: 4;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    max-width: none;
+  }
+
+  #filterCard.market-mode .filter-group-reset {
+    order: 5;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
   .filter-row-main {
     display: grid;
     grid-template-columns: 1fr 1fr;
