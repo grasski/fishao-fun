@@ -1232,10 +1232,35 @@ select.filter-control option {
 #filterCard.market-mode .advanced-filters-drawer-body,
 #filterCard.market-mode .filter-drawer-selects,
 #filterCard.market-mode #missionSizeRow,
-#filterCard.market-mode .quick-status-toggles {
+#filterCard.market-mode .quick-status-toggles,
+#filterCard.lucky-raft-mode .filter-row-main,
+#filterCard.lucky-raft-mode .advanced-filters-drawer,
+#filterCard.lucky-raft-mode .advanced-filters-drawer-inner,
+#filterCard.lucky-raft-mode .advanced-filters-drawer-body,
+#filterCard.lucky-raft-mode .filter-drawer-selects,
+#filterCard.lucky-raft-mode #missionSizeRow,
+#filterCard.lucky-raft-mode .quick-status-toggles {
   display: contents !important;
   opacity: 1 !important;
   visibility: visible !important;
+}
+#filterCard.market-mode .advanced-filters-drawer,
+#filterCard.lucky-raft-mode .advanced-filters-drawer {
+  grid-template-rows: 1fr !important;
+  margin-top: 0 !important;
+  transition: none !important;
+}
+#filterCard.market-mode .advanced-filters-drawer-inner,
+#filterCard.lucky-raft-mode .advanced-filters-drawer-inner {
+  overflow: visible !important;
+  min-height: auto !important;
+  transform: none !important;
+  transition: none !important;
+}
+#filterCard.market-mode .advanced-filters-drawer-body,
+#filterCard.lucky-raft-mode .advanced-filters-drawer-body {
+  padding-top: 0 !important;
+  border-top: none !important;
 }
 #filterCard.market-mode .search-group {
   order: 1;
@@ -1280,18 +1305,6 @@ select.filter-control option {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-#filterCard.lucky-raft-mode .filter-row-main,
-#filterCard.lucky-raft-mode .advanced-filters-drawer,
-#filterCard.lucky-raft-mode .advanced-filters-drawer-inner,
-#filterCard.lucky-raft-mode .advanced-filters-drawer-body,
-#filterCard.lucky-raft-mode .filter-drawer-selects,
-#filterCard.lucky-raft-mode #missionSizeRow,
-#filterCard.lucky-raft-mode .quick-status-toggles {
-  display: contents !important;
-  opacity: 1 !important;
-  visibility: visible !important;
 }
 
 #filterCard.lucky-raft-mode .filter-drawer-selects .filter-label {

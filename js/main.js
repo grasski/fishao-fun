@@ -1111,15 +1111,24 @@ function switchView(view, skipSync, skipRender) {
     filterCard.style.display = "flex";
     filterCard.classList.toggle("market-mode", view === "market");
     filterCard.classList.toggle("lucky-raft-mode", view === "lucky_raft");
+    var advancedDrawer = document.getElementById("advancedFiltersDrawer");
+    if (advancedDrawer) {
+      var drawerVisibleInView = (view === "market" || view === "lucky_raft" || filterCard.classList.contains("filters-expanded"));
+      advancedDrawer.setAttribute("aria-hidden", drawerVisibleInView ? "false" : "true");
+    }
   }
 
   var locationFilterGroup = document.getElementById("locationFilterGroup");
   var missionSizeRow = document.getElementById("missionSizeRow");
   var quickStatusToggles = document.getElementById("quickStatusToggles");
+  var btnOnlyCaught = document.getElementById("btnOnlyCaught");
 
   if (locationFilterGroup) locationFilterGroup.style.display = (view !== "club") ? "flex" : "none";
   if (quickStatusToggles) {
     quickStatusToggles.style.display = (view === "club") ? "none" : "";
+  }
+  if (btnOnlyCaught) {
+    btnOnlyCaught.style.display = (typeof currentUser !== "undefined" && currentUser && view !== "moray" && view !== "lucky_raft") ? "" : "none";
   }
   if (missionSizeRow) {
     missionSizeRow.style.display = (view === "all") ? "flex" : "none";
