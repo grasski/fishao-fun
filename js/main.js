@@ -2215,6 +2215,8 @@ window.fishaoApp = {
   setToolsPlannerMode: typeof setToolsPlannerMode === 'function' ? setToolsPlannerMode : function () {},
   toggleToolsPlannerInfo: typeof toggleToolsPlannerInfo === 'function' ? toggleToolsPlannerInfo : function () {},
   toggleToolsPlannerExpand: typeof toggleToolsPlannerExpand === 'function' ? toggleToolsPlannerExpand : function () {},
+  toggleToolsPlannerBait: typeof toggleToolsPlannerBait === 'function' ? toggleToolsPlannerBait : function () {},
+  resetToolsPlannerBaits: typeof resetToolsPlannerBaits === 'function' ? resetToolsPlannerBaits : function () {},
   toggleToolsFcLocations: typeof toggleToolsFcLocations === 'function' ? toggleToolsFcLocations : function () {},
   toggleToolsProfitShowAll: typeof toggleToolsProfitShowAll === 'function' ? toggleToolsProfitShowAll : function () {},
   toggleToolsProfitFcBaits: typeof toggleToolsProfitFcBaits === 'function' ? toggleToolsProfitFcBaits : function () {},

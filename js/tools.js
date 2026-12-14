@@ -49,6 +49,10 @@ var TOOLS_DEFAULT_ENERGY_PACKS = [
 ];
 
 var TOOLS_MAIN_BAITS = ['insects', 'vegetal', 'fish', 'dough', 'lures', 'meat', 'shark', 'hook'];
+var TOOLS_ALL_BAITS = TOOLS_MAIN_BAITS.concat([
+  'prehistoric', 'monkfish', 'star', 'pelican', 'tuna', 'marlin', 'barracuda', 'monster'
+]);
+var toolsPlannerDisabledBaits = new Set();
 
 function getToolsEnergyPacks() {
   if (typeof GUIDE_SHOP_DATA !== 'undefined' && GUIDE_SHOP_DATA && Array.isArray(GUIDE_SHOP_DATA.energy) && GUIDE_SHOP_DATA.energy.length) {
@@ -590,9 +594,14 @@ function computeSessionPlan(opts) {
     return m;
   };
 
+  var disabledSet = (o.disabledBaits instanceof Set)
+    ? o.disabledBaits
+    : (Array.isArray(o.disabledBaits) ? new Set(o.disabledBaits) : toolsPlannerDisabledBaits);
+
   var wantedActive = new Set();
   var scored = [];
   options.forEach(function (opt) {
+    if (disabledSet && disabledSet.has(opt.bait)) return;
     var wanted = [];
     var score = 0;
     var wantedP = 0;
@@ -910,6 +919,34 @@ function getToolsFcLocationNamesText() {
   return TOOLS_FC_LOCATIONS.map(function (k) { return getToolsLocName(k); }).join(', ');
 }
 
+function renderPlannerBaitChips() {
+  var hasDisabled = toolsPlannerDisabledBaits.size > 0;
+  var resetBtn = '<button type="button" class="tools-bait-reset-btn' + (hasDisabled ? ' has-disabled' : '') + '"' +
+    (hasDisabled ? '' : ' disabled') +
+    ' onclick="window.fishaoApp.resetToolsPlannerBaits()"' +
+    ' title="' + escapeHtml(t('tools_planner_bait_reset_title')) + '">' +
+    '<span aria-hidden="true">↺</span><span>' + escapeHtml(t('tools_planner_bait_reset')) + '</span>' +
+  '</button>';
+
+  var chipsHtml = TOOLS_ALL_BAITS.map(function (bait) {
+    var isDisabled = toolsPlannerDisabledBaits.has(bait);
+    var iconHtml = (typeof renderBaitIconImg === 'function')
+      ? renderBaitIconImg(bait, 'bait-tag-icon', true)
+      : '';
+    return '<button type="button" class="tools-bait-chip ' + (isDisabled ? 'is-disabled' : 'is-enabled') + '"' +
+      ' aria-pressed="' + (isDisabled ? 'false' : 'true') + '"' +
+      ' onclick="window.fishaoApp.toggleToolsPlannerBait(\'' + bait + '\')">' +
+      iconHtml +
+      '<span>' + escapeHtml(getToolsBaitName(bait)) + '</span>' +
+    '</button>';
+  }).join('');
+
+  return '<div class="tools-bait-bar" role="group" aria-label="' + escapeHtml(t('tools_planner_bait_bar_aria')) + '">' +
+    resetBtn +
+    '<div class="tools-bait-scroll">' + chipsHtml + '</div>' +
+  '</div>';
+}
+
 function renderPlannerView() {
   var plan = computeSessionPlan({
     mode: toolsPlannerMode,
@@ -928,7 +965,10 @@ function renderPlannerView() {
 
   var body = '';
   if (!plan.picks.length) {
-    body = '<div class="tools-empty">' + escapeHtml(t(plan.locCount ? 'tools_planner_empty' : 'tools_no_locations')) + '</div>';
+    var emptyKey = toolsPlannerDisabledBaits.size >= TOOLS_ALL_BAITS.length
+      ? 'tools_planner_all_baits_disabled'
+      : (plan.locCount ? 'tools_planner_empty' : 'tools_no_locations');
+    body = '<div class="tools-empty">' + escapeHtml(t(emptyKey)) + '</div>';
   } else {
     body = '<div class="tools-plan-grid">' + plan.picks.map(function (pick, idx) {
       var opt = pick.option;
@@ -967,7 +1007,7 @@ function renderPlannerView() {
 
   var summary = '<div class="tools-summary-line">' + escapeHtml(t('tools_planner_summary', { count: plan.wantedActiveCount, locs: plan.locCount })) + '</div>';
 
-  return renderToolsLevelNotice() + renderPlannerToolbar() + infoBox + summary + body;
+  return renderToolsLevelNotice() + renderPlannerToolbar() + renderPlannerBaitChips() + infoBox + summary + body;
 }
 
 function renderToolsEnergyBoltSvg(cls) {
@@ -1241,6 +1281,22 @@ function toggleToolsPlannerInfo() {
 function toggleToolsPlannerExpand(spotKey) {
   if (!spotKey) return;
   toolsPlannerExpandedSpots[spotKey] = !toolsPlannerExpandedSpots[spotKey];
+  refreshToolsViewIfVisible();
+}
+
+function toggleToolsPlannerBait(baitCode) {
+  if (!baitCode || TOOLS_ALL_BAITS.indexOf(baitCode) === -1) return;
+  if (toolsPlannerDisabledBaits.has(baitCode)) {
+    toolsPlannerDisabledBaits.delete(baitCode);
+  } else {
+    toolsPlannerDisabledBaits.add(baitCode);
+  }
+  refreshToolsViewIfVisible();
+}
+
+function resetToolsPlannerBaits() {
+  if (!toolsPlannerDisabledBaits.size) return;
+  toolsPlannerDisabledBaits.clear();
   refreshToolsViewIfVisible();
 }
 

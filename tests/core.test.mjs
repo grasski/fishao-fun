@@ -448,6 +448,35 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   assert.equal(spotKeys.size, plan.picks.length);
   assert.ok(plan.picks[0].wantedP > 0 && plan.picks[0].wantedP <= 1);
 
+  // Bait quick-chip filtering: disabling top pick's bait promotes another bait; reset restores all
+  assert.equal(ctx.TOOLS_ALL_BAITS.length, 16);
+  const topBait = plan.picks[0].option.bait;
+  const planWithoutTopBait = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_1', 'location_2', 'location_3']),
+    disabledBaits: new Set([topBait]),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.ok(planWithoutTopBait.picks.length > 0);
+  assert.ok(planWithoutTopBait.picks.every((p) => p.option.bait !== topBait));
+
+  const planAllDisabled = ctx.computeSessionPlan({
+    mode: 'missing',
+    locSet: new Set(['location_1', 'location_2', 'location_3']),
+    disabledBaits: new Set(ctx.TOOLS_ALL_BAITS),
+    nowMs: Date.UTC(2026, 6, 15, 12, 0, 0)
+  });
+  assert.equal(planAllDisabled.picks.length, 0);
+
+  ctx.toggleToolsPlannerBait('shark');
+  assert.equal(ctx.toolsPlannerDisabledBaits.has('shark'), true);
+  ctx.toggleToolsPlannerBait('shark');
+  assert.equal(ctx.toolsPlannerDisabledBaits.has('shark'), false);
+  ctx.toggleToolsPlannerBait('shark');
+  ctx.toggleToolsPlannerBait('meat');
+  ctx.resetToolsPlannerBaits();
+  assert.equal(ctx.toolsPlannerDisabledBaits.size, 0);
+
   // Profit Calculator (#26) uses today's price in 'today' mode and median in 'median'/Sunday mode
   const todayISO = new Date().toISOString().slice(0, 10);
   const olderISO = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
