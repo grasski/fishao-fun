@@ -521,7 +521,9 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct, optPriceMode) {
       var minTEst = Math.min.apply(null, tEstPrices);
       var maxTEst = Math.max.apply(null, tEstPrices);
       var tEstStr = (minTEst === maxTEst) ? minTEst.toLocaleString(locale) : (minTEst.toLocaleString(locale) + '–' + maxTEst.toLocaleString(locale));
-      var isHighEst = !!(est.max > 0 && maxTEst >= est.max * ((highPct || 90) / 100));
+      var isHighEst = (typeof isTodayPriceHigh === 'function')
+        ? isTodayPriceHigh(maxTEst, list, fid, highPct || 90, 'estimated')
+        : !!(est.max > 0 && maxTEst >= est.max * ((highPct || 90) / 100));
       return { primary: tEstStr, unit: 'FB', countText: estCountText, isToday: true, isHigh: isHighEst, isEstPrimary: false, estStr: estStr, isEstSub: true };
     }
     var estPrimary = est.min.toLocaleString(locale) + '–' + est.max.toLocaleString(locale);
@@ -546,7 +548,9 @@ function tsGetPriceInfo(fid, lang, todayISO, highPct, optPriceMode) {
     var minT = Math.min.apply(null, tPrices);
     var maxT = Math.max.apply(null, tPrices);
     var tStr = (minT === maxT) ? minT.toLocaleString(locale) : (minT.toLocaleString(locale) + '–' + maxT.toLocaleString(locale));
-    var isHigh = !!(maxP > 0 && maxT >= maxP * ((highPct || 90) / 100));
+    var isHigh = (typeof isTodayPriceHigh === 'function')
+      ? isTodayPriceHigh(maxT, list, fid, highPct || 90, 'known')
+      : !!(maxP > 0 && maxT >= maxP * ((highPct || 90) / 100));
     return { primary: tStr, unit: 'FB', countText: countText, isToday: true, isHigh: isHigh, isEstPrimary: false, estStr: knownRangeStr, isEstSub: false };
   }
 

@@ -2415,7 +2415,7 @@ async function exportFirestoreBackup() {
   try {
     var firestoreModule = await getFirestoreModule();
 
-    // 1. Fetch Market docs (4 summary shards, config, sync_status)
+    // 1. Fetch Market docs (4 summary shards, config, sync_status, herb_daily)
     var readOptDoc = async function (docId) {
       try {
         var s = await firestoreModule.getDoc(firestoreModule.doc(db, "fishao_market", docId));
@@ -2430,11 +2430,13 @@ async function exportFirestoreBackup() {
       readOptDoc("prices_summary_2"),
       readOptDoc("prices_summary_3"),
       readOptDoc("config"),
-      readOptDoc("sync_status")
+      readOptDoc("sync_status"),
+      readOptDoc("herb_daily")
     ]);
     var shardDocs = marketDocs.slice(0, 4);
     var configData = marketDocs[4];
     var syncStatusData = marketDocs[5];
+    var herbDailyData = marketDocs[6];
 
     // Fetch monthly daily archives (/fishao_market_daily)
     var dailySnap = await firestoreModule.getDocs(firestoreModule.collection(db, "fishao_market_daily"));
@@ -2471,7 +2473,8 @@ async function exportFirestoreBackup() {
       }));
     }
 
-    // 4. Fetch Moderation Collections (/chat_reports, /chat_bans) - private /chats are intentionally excluded
+    // 4. Fetch Moderation & Feedback Collections (/chat_reports, /chat_bans, /feedback_items, /redesign_feedback)
+    // Private /chats are intentionally excluded.
     var readOptCollection = async function (colName) {
       try {
         var colSnap = await firestoreModule.getDocs(firestoreModule.collection(db, colName));
@@ -2485,12 +2488,16 @@ async function exportFirestoreBackup() {
         return [];
       }
     };
-    var moderationCols = await Promise.all([
+    var extraCols = await Promise.all([
       readOptCollection("chat_reports"),
-      readOptCollection("chat_bans")
+      readOptCollection("chat_bans"),
+      readOptCollection("feedback_items"),
+      readOptCollection("redesign_feedback")
     ]);
-    var chatReportsList = moderationCols[0];
-    var chatBansList = moderationCols[1];
+    var chatReportsList = extraCols[0];
+    var chatBansList = extraCols[1];
+    var feedbackItemsList = extraCols[2];
+    var redesignFeedbackList = extraCols[3];
 
     var summaryFishCount = shardDocs.reduce(function (acc, s) {
       return acc + ((s && s.prices) ? Object.keys(s.prices).length : 0);
@@ -2499,7 +2506,7 @@ async function exportFirestoreBackup() {
     // Compile backup payload
     var backupData = {
       app: "FISHAO Tracker",
-      version: "2.2",
+      version: "2.3",
       exportedAt: new Date().toISOString(),
       stats: {
         usersCount: usersList.length,
@@ -2508,7 +2515,9 @@ async function exportFirestoreBackup() {
         marketSummaryFishCount: summaryFishCount,
         dailyMonthsCount: Object.keys(dailyArchive).length,
         chatReportsCount: chatReportsList.length,
-        chatBansCount: chatBansList.length
+        chatBansCount: chatBansList.length,
+        feedbackItemsCount: feedbackItemsList.length,
+        redesignFeedbackCount: redesignFeedbackList.length
       },
       collections: {
         fishao_market: {
@@ -2517,14 +2526,17 @@ async function exportFirestoreBackup() {
           prices_summary_2: shardDocs[2],
           prices_summary_3: shardDocs[3],
           config: configData,
-          sync_status: syncStatusData
+          sync_status: syncStatusData,
+          herb_daily: herbDailyData
         },
         fishao_market_daily: dailyArchive,
         clubs: clubsList,
         users: usersList,
         users_private: usersPrivateMap,
         chat_reports: chatReportsList,
-        chat_bans: chatBansList
+        chat_bans: chatBansList,
+        feedback_items: feedbackItemsList,
+        redesign_feedback: redesignFeedbackList
       }
     };
 

@@ -138,7 +138,7 @@
   <link rel="stylesheet" href="css/header.css?v=5.2">
   <link rel="stylesheet" href="css/nav.css?v=5.2">
   <link rel="stylesheet" href="css/filters.css?v=5.4">
-  <link rel="stylesheet" href="css/table.css?v=5.4">
+  <link rel="stylesheet" href="css/table.css?v=5.5">
   <link rel="stylesheet" href="css/clubs.css?v=3.4">
   <link rel="stylesheet" href="css/players.css?v=3.6">
   <link rel="stylesheet" href="css/modals.css?v=5.5">
@@ -741,15 +741,15 @@
       </div>
     </div>
 
-    <!-- Dismissible Market Price Reset Alert Banner (shown in Market view) -->
+    <!-- Dismissible Market Price Reset Alert Banner (shown on Fishdex & Market views) -->
     <div class="market-reset-alert-banner" id="bannerMarketResetAlert" role="alert" style="display: none;">
       <div class="market-reset-alert-icon" aria-hidden="true">⚠️</div>
       <div class="market-reset-alert-content">
         <div class="market-reset-alert-header">
           <span class="market-reset-alert-badge" data-i18n="market_reset_alert_tag">Upozornění</span>
-          <span class="market-reset-alert-title" data-i18n="market_reset_alert_title">Ceny ve Fish Marketu byly resetovány</span>
+          <span class="market-reset-alert-title" data-i18n="market_reset_alert_title">Změna cen ve Fish Marketu (14.12.2026)</span>
         </div>
-        <div class="market-reset-alert-desc" data-i18n="market_reset_alert_desc">Dne <strong class="market-reset-alert-date">10.11.2026</strong> musely být z důvodu snížení výkupních cen na straně herního serveru všechny dosavadní ceny resetovány, aby ceník opět odpovídal aktuální situaci ve hře. Budeme rádi za přidání nových cen!</div>
+        <div class="market-reset-alert-desc" data-i18n="market_reset_alert_desc">Od <strong class="market-reset-alert-date">14.12.2026</strong> vývojář hry zúžil rozpětí výkupních cen ve Fish Marketu (z 60–150 % na 80–130 % základní ceny: vyšší minimum, nižší maximum). Starší historie cen byla proto vyresetována a nové ceny se sbírají načisto od dnešního dne. <strong>Odhadované ceny (Odhad)</strong> jsou už aktualizované — v hlavičce sloupce ceny si na ně můžeš přepnout.</div>
       </div>
       <div class="market-reset-alert-actions">
         <button type="button" class="market-reset-alert-btn" onclick="window.fishaoApp.dismissMarketResetAlert()" data-i18n="market_reset_alert_ack_btn">✓ Rozumím</button>
@@ -3150,24 +3150,24 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.15"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.16"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
   <script defer src="data/fishes.js?v=3.2"></script>
-  <script defer src="data/estimated_prices.js?v=1.0"></script>
+  <script defer src="data/estimated_prices.js?v=1.1"></script>
   <script defer src="firebase-config.js?v=3.2"></script>
   <!-- Modular FISHAO Application Logic -->
-  <script defer src="js/state.js?v=5.8"></script>
+  <script defer src="js/state.js?v=5.9"></script>
   <script defer src="js/firestore-tx.js?v=3.4"></script>
-  <script defer src="js/table.js?v=4.10"></script>
+  <script defer src="js/table.js?v=4.11"></script>
   <script defer src="js/basket.js?v=1.9"></script>
   <script defer src="js/snapshot-utils.js?v=1.2"></script>
-  <script defer src="js/table-snapshot.js?v=1.11"></script>
+  <script defer src="js/table-snapshot.js?v=1.12"></script>
   <script defer src="js/clubs.js?v=4.1"></script>
-  <script defer src="js/market.js?v=4.26"></script>
-  <script defer src="js/filters.js?v=4.13"></script>
-  <script defer src="js/auth.js?v=4.23"></script>
+  <script defer src="js/market.js?v=4.28"></script>
+  <script defer src="js/filters.js?v=4.14"></script>
+  <script defer src="js/auth.js?v=4.24"></script>
   <script defer src="js/players.js?v=4.9"></script>
   <script defer src="js/chat.js?v=2.7"></script>
   <script defer src="js/locations.js?v=1.6"></script>

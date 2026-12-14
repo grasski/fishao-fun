@@ -626,10 +626,48 @@ function setPriceDisplayMode(mode) {
   if (typeof refreshOpenBasketModal === "function") {
     refreshOpenBasketModal();
   }
+  if (typeof renderModalHistory === "function" && typeof selectedModalFishId !== "undefined" && selectedModalFishId) {
+    renderModalHistory(selectedModalFishId);
+  }
 }
 
 function togglePriceDisplayMode() {
   setPriceDisplayMode(getPriceDisplayMode() === "estimated" ? "known" : "estimated");
+}
+
+// Minimum recorded market observations required before "known" mode highlights
+// today's price as high (prevents every fish from glowing green right after a
+// market history reset when only 1–2 days exist).
+var MIN_KNOWN_PRICES_FOR_HIGH = 3;
+
+function countPriceObservations(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return 0;
+  var total = 0;
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i];
+    if (!e || typeof e !== "object") continue;
+    var c = Number(e.count);
+    total += (isFinite(c) && c > 1) ? Math.floor(c) : 1;
+  }
+  return total;
+}
+
+function isTodayPriceHigh(todayMax, entries, fid, highPct, priceModeOverride) {
+  if (!isFinite(todayMax) || todayMax <= 0) return false;
+  var pct = (typeof highPct === "number" && isFinite(highPct) && highPct > 0) ? highPct : 90;
+  var mode = priceModeOverride || getPriceDisplayMode();
+  if (mode === "estimated") {
+    var est = getEstimatedPrice(fid);
+    return !!(est && est.max > 0 && todayMax >= est.max * (pct / 100));
+  }
+  if (!Array.isArray(entries) || entries.length < 2) return false;
+  if (countPriceObservations(entries) < MIN_KNOWN_PRICES_FOR_HIGH) return false;
+  var maxKnown = 0;
+  for (var i = 0; i < entries.length; i++) {
+    var p = Number(entries[i] && entries[i].price);
+    if (isFinite(p) && p > maxKnown) maxKnown = p;
+  }
+  return !!(maxKnown > 0 && todayMax >= maxKnown * (pct / 100));
 }
 
 // Timezone Detection

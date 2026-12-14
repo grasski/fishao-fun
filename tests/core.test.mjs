@@ -2124,3 +2124,95 @@ test('Redesign poll modal banner displays saved rating summary and lets signed-i
   assert.equal(roadmapListEl.innerHTML.includes('Soukromá odpověď autorovi'), false, 'Public roadmap must not show adminReply');
   assert.equal(mineListEl.innerHTML.includes('Soukromá odpověď autorovi'), true, 'Author My Reports tab must still show adminReply');
 });
+
+test('isTodayPriceHigh enforces 3-observation guard in known mode and uses updated estimated max immediately', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('data/estimated_prices.js');
+  load('js/state.js');
+
+  // Updated estimated range for fish #15 (5★ base 360 -> 80%-130% = 288..468)
+  const est15 = ctx.getEstimatedPrice(15);
+  assert.deepEqual(JSON.parse(JSON.stringify(est15)), { min: 288, max: 468 });
+
+  // Known mode: 1 or 2 observations must NOT light up as high
+  assert.equal(ctx.isTodayPriceHigh(400, [{ date: '2026-12-14', price: 400, count: 1 }], 15, 90, 'known'), false);
+  assert.equal(
+    ctx.isTodayPriceHigh(400, [
+      { date: '2026-12-14', price: 400, count: 1 },
+      { date: '2026-12-15', price: 320, count: 1 }
+    ], 15, 90, 'known'),
+    false
+  );
+  // Known mode: 3 observations of only 1 unique price (min === max) must NOT light up as high
+  assert.equal(ctx.isTodayPriceHigh(400, [{ date: '2026-12-16', price: 400, count: 3 }], 15, 90, 'known'), false);
+  // Known mode: 3+ observations across 2+ distinct prices highlights properly (including narrow 1★ fish)
+  assert.equal(
+    ctx.isTodayPriceHigh(6, [
+      { date: '2026-12-16', price: 6, count: 2 },
+      { date: '2026-12-15', price: 4, count: 1 }
+    ], 18, 90, 'known'),
+    true
+  );
+  assert.equal(
+    ctx.isTodayPriceHigh(300, [
+      { date: '2026-12-16', price: 300, count: 1 },
+      { date: '2026-12-15', price: 420, count: 1 },
+      { date: '2026-12-14', price: 450, count: 1 }
+    ], 15, 90, 'known'),
+    false
+  );
+
+  // Estimated mode works immediately on Day 1 against est.max (468 * 0.9 = 421.2)
+  assert.equal(ctx.isTodayPriceHigh(422, [{ date: '2026-12-14', price: 422, count: 1 }], 15, 90, 'estimated'), true);
+  assert.equal(ctx.isTodayPriceHigh(421, [{ date: '2026-12-14', price: 421, count: 1 }], 15, 90, 'estimated'), false);
+});
+
+test('purge-market-before-date planner deletes cleared months, trims partial months, and rebuilds compact summary shards', async () => {
+  const mod = await import('../scripts/purge-market-before-date.mjs');
+  const dailyDocs = {
+    '2026-11': {
+      days: {
+        '2026-11-28': { '15': 520, '18': 3 },
+        '2026-11-30': { '15': 220 }
+      }
+    },
+    '2026-12': {
+      days: {
+        '2026-12-12': { '15': 535, '18': 7 },
+        '2026-12-14': { '15': 400, '18': 5 },
+        '2026-12-15': { '15': 400, '18': [4, 6] }
+      }
+    }
+  };
+
+  const plan = mod.buildPurgeBeforeDatePlan(dailyDocs, '2026-12-14');
+  assert.equal(plan.removedDaysCount, 3);
+  assert.equal(plan.keptDaysCount, 2);
+  assert.equal(plan.removedEntriesCount, 5);
+  assert.equal(plan.keptEntriesCount, 5);
+  assert.equal(plan.latestKeptDate, '2026-12-15');
+
+  const mNov = plan.monthPlans.find((m) => m.monthId === '2026-11');
+  const mDec = plan.monthPlans.find((m) => m.monthId === '2026-12');
+  assert.equal(mNov.action, 'delete');
+  assert.equal(mDec.action, 'update');
+  assert.deepEqual(Object.keys(mDec.keptDays).sort(), ['2026-12-14', '2026-12-15']);
+
+  // Fish #15 -> shard 3 (15 % 4 = 3), price 400 seen twice (latest 2026-12-15)
+  assert.deepEqual(plan.rebuiltShards[3]['15'], {
+    p: '400:261215:2',
+    td: '2026-12-15',
+    t: [400]
+  });
+  // Fish #18 -> shard 2 (18 % 4 = 2), prices 4, 5, 6 sorted ascending, latest day 2026-12-15 had [4, 6]
+  assert.deepEqual(plan.rebuiltShards[2]['18'], {
+    p: '4:261215|5:261214|6:261215',
+    td: '2026-12-15',
+    t: [4, 6]
+  });
+});

@@ -1734,9 +1734,13 @@ function renderModalHistory(fid) {
         ? (tMin.toLocaleString(locale) + " FB")
         : (tMin.toLocaleString(locale) + "–" + tMax.toLocaleString(locale) + " FB");
       todayPriceEl.innerText = todayStr;
-      var maxKnown = Math.max.apply(null, list.map(function (x) { return x.price; }));
       var highPct = (typeof getTodayHighPricePct === "function") ? getTodayHighPricePct() : 90;
-      var isHighToday = (maxKnown > 0 && tMax >= maxKnown * (highPct / 100));
+      var isHighToday = (typeof isTodayPriceHigh === "function")
+        ? isTodayPriceHigh(tMax, list, fid, highPct)
+        : (function () {
+            var maxKnown = Math.max.apply(null, list.map(function (x) { return x.price; }));
+            return maxKnown > 0 && tMax >= maxKnown * (highPct / 100);
+          })();
       if (isHighToday) {
         todayPriceEl.classList.add("is-high");
       }
@@ -2614,12 +2618,14 @@ function exportPricesJson() {
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 }
 
-var MARKET_RESET_ALERT_STORAGE_KEY = 'fishao_market_reset_alert_dismissed_v1';
+var MARKET_RESET_ALERT_STORAGE_KEY = 'fishao_market_reset_alert_dismissed_v2_20261214';
+var MARKET_RESET_ALERT_EXPIRES_MS = Date.UTC(2027, 0, 15, 23, 59, 59); // Jan 15, 2027 23:59:59 UTC
 
 /**
- * Returns whether the Fish Market price reset notice has been dismissed locally.
+ * Returns whether the Fish Market price reset notice has been dismissed locally or expired.
  */
 function isMarketResetAlertDismissed() {
+  if (Date.now() > MARKET_RESET_ALERT_EXPIRES_MS) return true;
   try {
     return localStorage.getItem(MARKET_RESET_ALERT_STORAGE_KEY) === '1';
   } catch (e) {
@@ -2633,7 +2639,8 @@ function isMarketResetAlertDismissed() {
 function updateMarketResetAlertVisibility() {
   var banner = document.getElementById("bannerMarketResetAlert");
   if (!banner) return;
-  var shouldShow = (currentView === "market") && !isMarketResetAlertDismissed();
+  var isRelevantView = (currentView === "all" || currentView === "market" || currentView === "tools_profit");
+  var shouldShow = isRelevantView && !isMarketResetAlertDismissed();
   banner.style.display = shouldShow ? "flex" : "none";
 }
 

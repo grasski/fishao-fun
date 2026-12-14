@@ -620,20 +620,27 @@ function applyFilters() {
         ? getNormalizedFishPrices(f.id)
         : normalizePriceEntries(getFishPrices(f.id));
       if (!entries.length) return false;
-      var refMax = 0;
-      if (priceMode === "estimated") {
-        var estPrice = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(f.id) : null;
-        if (estPrice && estPrice.max > 0) refMax = estPrice.max;
-      } else {
-        for (var ei = 0; ei < entries.length; ei++) {
-          if (entries[ei].price > refMax) refMax = entries[ei].price;
+      var todayMax = 0;
+      for (var ti = 0; ti < entries.length; ti++) {
+        if (entries[ti].date === todayISO && entries[ti].price > todayMax) {
+          todayMax = entries[ti].price;
         }
       }
-      if (!(refMax > 0)) return false;
-      var threshold = refMax * (todayHighPct / 100);
-      var hasTodayHigh = entries.some(function (entry) {
-        return entry.date === todayISO && entry.price >= threshold;
-      });
+      if (!(todayMax > 0)) return false;
+      var hasTodayHigh = (typeof isTodayPriceHigh === "function")
+        ? isTodayPriceHigh(todayMax, entries, f.id, todayHighPct, priceMode)
+        : (function () {
+            var refMax = 0;
+            if (priceMode === "estimated") {
+              var estPrice = (typeof getEstimatedPrice === "function") ? getEstimatedPrice(f.id) : null;
+              if (estPrice && estPrice.max > 0) refMax = estPrice.max;
+            } else {
+              for (var ei = 0; ei < entries.length; ei++) {
+                if (entries[ei].price > refMax) refMax = entries[ei].price;
+              }
+            }
+            return refMax > 0 && todayMax >= refMax * (todayHighPct / 100);
+          })();
       if (!hasTodayHigh) return false;
     }
 

@@ -184,7 +184,9 @@ function renderPriceCell(fid, priceCtx) {
       var todayPriceEstStr = (minTEst === maxTEst)
         ? minTEst.toLocaleString(locale)
         : (minTEst.toLocaleString(locale) + '–' + maxTEst.toLocaleString(locale));
-      var isHighTodayEst = !!(est.max > 0 && maxTEst >= est.max * (highPct / 100));
+      var isHighTodayEst = (typeof isTodayPriceHigh === "function")
+        ? isTodayPriceHigh(maxTEst, list, fid, highPct, "estimated")
+        : !!(est.max > 0 && maxTEst >= est.max * (highPct / 100));
       var estTodayTitle = t('price_today_sub', { price: todayPriceEstStr }) + estTitleSuffix + knownInfoTitle;
       var estTodayHtml = '<span class="price-range-single price-today-val' + (isHighTodayEst ? ' is-high' : '') + '">' + todayPriceEstStr + '</span>' +
         '<span class="price-unit">FB</span>';
@@ -230,7 +232,9 @@ function renderPriceCell(fid, priceCtx) {
     var todayPriceStr = (minT === maxT)
       ? minT.toLocaleString(locale)
       : (minT.toLocaleString(locale) + '–' + maxT.toLocaleString(locale));
-    var isHighToday = !!(maxP > 0 && maxT >= maxP * (highPct / 100));
+    var isHighToday = (typeof isTodayPriceHigh === "function")
+      ? isTodayPriceHigh(maxT, list, fid, highPct, "known")
+      : !!(maxP > 0 && maxT >= maxP * (highPct / 100));
     var knownRangeTitle = t('price_cell_range_title', {
       min: minP.toLocaleString(locale),
       max: maxP.toLocaleString(locale),
