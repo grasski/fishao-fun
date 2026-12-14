@@ -1015,6 +1015,25 @@ function renderFishRowHtml(f, idx, ctx) {
       escapeHtml(fossilTitle) + '">🦴</span>';
   }
 
+  var decSetBadgeHtml = "";
+  var reqDecCol = (typeof getDecorationCollectionByRewardFishId === 'function')
+    ? getDecorationCollectionByRewardFishId(f.id)
+    : null;
+  if (reqDecCol) {
+    var decColName = (typeof getDecorationCollectionName === 'function')
+      ? getDecorationCollectionName(reqDecCol.id)
+      : ('#' + reqDecCol.id);
+    var decSetTitle = t('dec_set_requirement_badge_title', { set: decColName });
+    var decSetCls = 'badge-dec-set-tag';
+    if (typeof currentUser !== 'undefined' && currentUser && typeof computeDecorationCollectionProgress === 'function') {
+      var dProg = computeDecorationCollectionProgress(reqDecCol.id);
+      decSetTitle += ' (' + dProg.ownedCount + '/' + dProg.totalCount + ')';
+      if (dProg.complete) decSetCls += ' is-complete';
+    }
+    decSetBadgeHtml = '<span class="' + decSetCls + '" title="' +
+      escapeHtml(decSetTitle) + '">🛋️</span>';
+  }
+
   var showInlineLuckyRaftUnlock = (currentView === "all" && typeof requiresLuckyRaftUnlock === "function" && requiresLuckyRaftUnlock(f));
   var showInlineBackyardToggle = (currentView === "all" && typeof isBackyardBreedable === "function" && isBackyardBreedable(f.id));
   var luckyRaftBadgeHtml = (currentView !== "lucky_raft" && !showInlineLuckyRaftUnlock) ? renderLuckyRaftBadge(f) : "";
@@ -1092,6 +1111,7 @@ function renderFishRowHtml(f, idx, ctx) {
     (f.is_club ? '<span class="badge-club-tag">' + ctx.clubTagText + '</span>' : '') +
     fruitBadgeHtml +
     fossilBadgeHtml +
+    decSetBadgeHtml +
     luckyRaftBadgeHtml +
     basketTagHtml +
     '</div>' + altMatchHtml + '</td>' +

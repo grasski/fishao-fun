@@ -655,6 +655,41 @@ html.modal-open {
   color: #34d399;
 }
 
+.dec-set-modal-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dec-set-modal-btn {
+  font-family: inherit;
+  cursor: pointer;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.dec-set-modal-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.dec-set-modal-arrow {
+  opacity: 0.75;
+  font-weight: 800;
+}
+
+.dec-set-modal-progress {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.dec-set-modal-progress.is-complete {
+  color: #34d399;
+}
+
 /* LUCKY RAFT UNLOCK PILL BUTTON (fish detail modal header) */
 .btn-lucky-raft-pill {
   display: inline-flex;

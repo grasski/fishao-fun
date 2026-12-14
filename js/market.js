@@ -893,6 +893,42 @@ function renderModalFossilPieces(fid) {
   fossilPiecesEl.innerHTML = '<span class="fossil-pieces">' + lettersHtml + progressHtml + '</span>';
 }
 
+function renderModalDecorationSet(fid) {
+  var decBox = document.getElementById("modalFishDecorationSetBox");
+  var decValEl = document.getElementById("modalFishDecorationSet");
+  if (!decBox || !decValEl) return;
+  var col = (typeof getDecorationCollectionByRewardFishId === 'function')
+    ? getDecorationCollectionByRewardFishId(fid)
+    : null;
+  if (!col) {
+    decBox.style.display = "none";
+    return;
+  }
+  decBox.style.display = "block";
+  var colName = (typeof getDecorationCollectionName === 'function')
+    ? getDecorationCollectionName(col.id)
+    : ('#' + col.id);
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var prog = (isLoggedIn && typeof computeDecorationCollectionProgress === 'function')
+    ? computeDecorationCollectionProgress(col.id)
+    : null;
+  var progressHtml = prog
+    ? '<span class="dec-set-modal-progress' + (prog.complete ? ' is-complete' : '') + '">' +
+        (prog.complete ? '✓ ' : '') + prog.ownedCount + '/' + prog.totalCount + '</span>'
+    : '';
+  var keyCls = col.key ? (' col-key-' + escapeHtml(col.key)) : '';
+  decValEl.innerHTML =
+    '<div class="dec-set-modal-row">' +
+      '<button type="button" class="dec-collection-badge dec-set-modal-btn' + keyCls + '" ' +
+        'onclick="window.fishaoApp.openDecorationCollection(' + col.id + ')" ' +
+        'title="' + escapeHtml(t('modal_dec_set_open_title')) + '">' +
+        '<span>🛋️ ' + escapeHtml(colName) + '</span>' +
+        '<span class="dec-set-modal-arrow" aria-hidden="true">→</span>' +
+      '</button>' +
+      progressHtml +
+    '</div>';
+}
+
 function updateModalLuckyRaftBtn(fid) {
   var btn = document.getElementById("modalBtnLuckyRaft");
   if (!btn) return;
@@ -1175,6 +1211,9 @@ function openPriceModal(fid, skipSync) {
 
   // Fossil collection requirement (collections_complete -> 5 pieces A-E)
   renderModalFossilPieces(fid);
+
+  // Furniture Factory decoration set requirement (location_113 -> 5 sets)
+  renderModalDecorationSet(fid);
 
   var initialPriceDate = getTodayISO();
   var elNewDate = document.getElementById("newPriceDate");

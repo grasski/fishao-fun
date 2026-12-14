@@ -2213,14 +2213,19 @@ function translateDecorationSeason(val) {
 
 var _decCollectionById = null;
 var _decCollectionOrder = null;
+var _decCollectionByRewardFishId = null;
 
 function ensureDecorationCollectionMaps() {
-  if (_decCollectionById && _decCollectionOrder) return;
+  if (_decCollectionById && _decCollectionOrder && _decCollectionByRewardFishId) return;
   _decCollectionById = Object.create(null);
   _decCollectionOrder = Object.create(null);
+  _decCollectionByRewardFishId = Object.create(null);
   GUIDE_DECORATION_COLLECTIONS.forEach(function (col, idx) {
     _decCollectionById[String(col.id)] = col;
     _decCollectionOrder[String(col.id)] = idx;
+    if (col.rewardFishId) {
+      _decCollectionByRewardFishId[String(col.rewardFishId)] = col;
+    }
   });
 }
 
@@ -2228,6 +2233,30 @@ function getDecorationCollectionById(cid) {
   if (!cid) return null;
   ensureDecorationCollectionMaps();
   return _decCollectionById[String(cid)] || null;
+}
+
+function getDecorationCollectionByRewardFishId(fishId) {
+  if (!fishId) return null;
+  ensureDecorationCollectionMaps();
+  return _decCollectionByRewardFishId[String(fishId)] || null;
+}
+
+function openDecorationCollection(colId) {
+  if (!colId) return;
+  if (typeof closePriceModal === 'function') {
+    closePriceModal(true);
+  }
+  guideDecCollectionFilter = String(colId);
+  guideDecSearchQuery = '';
+  guideDecRarityFilter = '';
+  guideDecSourceFilter = '';
+  guideDecSeasonFilter = '';
+  guideDecOwnedFilter = '';
+  if (typeof switchView === 'function') {
+    switchView('guide_decorations');
+  } else {
+    renderGuideView('decorations');
+  }
 }
 
 function getDecorationCollectionOrderIndex(cid) {
@@ -2517,10 +2546,14 @@ function renderGuideDecorationsSummary() {
       var rfName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function')
         ? window.FISHAO_I18N.getFishName(rfId)
         : ('#' + rfId);
-      rewardHtml += '<button type="button" class="dec-reward-fish-btn" onclick="window.fishaoApp.openPriceModal(' + rfId + ')">' +
-        '<img src="/images/fish_' + rfId + '.webp" alt="" onerror="this.style.display=\'none\';">' +
-        '<span>' + escapeHtml(rfName) + '</span>' +
-      '</button>';
+      var unlockLabelKey = (isLoggedIn && colProg.complete) ? 'guide_dec_unlocked_fish_label' : 'guide_dec_unlocks_fish_label';
+      rewardHtml += '<span class="dec-reward-fish-wrap">' +
+        '<span class="dec-reward-fish-label">' + escapeHtml(t(unlockLabelKey)) + '</span>' +
+        '<button type="button" class="dec-reward-fish-btn' + (isLoggedIn && colProg.complete ? ' is-unlocked' : '') + '" onclick="window.fishaoApp.openPriceModal(' + rfId + ')">' +
+          '<img src="/images/fish_' + rfId + '.webp" alt="" onerror="this.style.display=\'none\';">' +
+          '<span>' + escapeHtml(rfName) + '</span>' +
+        '</button>' +
+      '</span>';
     }
 
     var actionBtnHtml = '';
@@ -2658,6 +2691,12 @@ function renderGuideDecorationsToolbar() {
     }).map(function (col) {
       var cSel = (String(guideDecCollectionFilter) === String(col.id)) ? ' selected' : '';
       var cLabel = getDecorationCollectionName(col.id) + ' (' + (colCounts[String(col.id)] || 0) + ')';
+      if (col.rewardFishId) {
+        var rfNameOpt = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function')
+          ? window.FISHAO_I18N.getFishName(col.rewardFishId)
+          : ('#' + col.rewardFishId);
+        cLabel += ' — 🐟 ' + rfNameOpt;
+      }
       return '<option value="' + col.id + '"' + cSel + '>' + escapeHtml(cLabel) + '</option>';
     }).join('');
 
@@ -2740,6 +2779,33 @@ function renderGuideDecorationsToolbar() {
   renderGuideDecorationsSummary();
 }
 
+function renderDecorationTableRewardFishHtml(item, isLoggedIn) {
+  var cids = getItemCollectionIds(item);
+  if (!cids.length) return '';
+  var parts = [];
+  for (var i = 0; i < cids.length; i++) {
+    var colMeta = getDecorationCollectionById(cids[i]);
+    if (!colMeta || !colMeta.rewardFishId) continue;
+    var rfId = colMeta.rewardFishId;
+    var rfName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function')
+      ? window.FISHAO_I18N.getFishName(rfId)
+      : ('#' + rfId);
+    var colProg = isLoggedIn ? computeDecorationCollectionProgress(colMeta.id) : null;
+    var isComplete = Boolean(colProg && colProg.complete);
+    var titleText = t(isComplete ? 'guide_dec_unlocked_fish_hint' : 'guide_dec_unlocks_fish_hint', { fish: rfName });
+    parts.push(
+      '<button type="button" class="dec-reward-fish-btn is-compact' + (isComplete ? ' is-unlocked' : '') + '" ' +
+        'onclick="window.fishaoApp.openPriceModal(' + rfId + ')" ' +
+        'title="' + escapeHtml(titleText) + '">' +
+        '<span class="dec-reward-fish-prefix">' + escapeHtml(t(isComplete ? 'guide_dec_unlocked_fish_short' : 'guide_dec_unlocks_fish_short')) + '</span>' +
+        '<img src="/images/fish_' + rfId + '.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';">' +
+        '<span>' + escapeHtml(rfName) + '</span>' +
+      '</button>'
+    );
+  }
+  return parts.join('');
+}
+
 function renderGuideDecorationsTable() {
   var thead = document.getElementById('guideTableHead');
   var tbody = document.getElementById('guideTableBody');
@@ -2789,11 +2855,15 @@ function renderGuideDecorationsTable() {
       'onclick="window.fishaoApp.toggleOwnedDecoration(' + item.id + ')" ' +
       'title="' + escapeHtml(btnTitle) + '" aria-label="' + escapeHtml(btnTitle) + '">' +
       (owned ? '✓' : '') + '</button>';
+    var rewardFishHtml = renderDecorationTableRewardFishHtml(item, isLoggedIn);
+    var collectionCellHtml = rewardFishHtml
+      ? '<div class="dec-table-col-cell">' + renderDecorationCollectionBadges(item.collectionId) + rewardFishHtml + '</div>'
+      : renderDecorationCollectionBadges(item.collectionId);
     return '<tr class="dec-no-modal-row' + (owned ? ' dec-row-owned' : '') + '">' +
       '<td style="text-align:center;">' + toggleBtnHtml + '</td>' +
       '<td>' + imgHtml + '</td>' +
       '<td><div class="shop-item-name-row"><span class="shop-item-title">' + escapeHtml(name) + '</span></div></td>' +
-      '<td>' + renderDecorationCollectionBadges(item.collectionId) + '</td>' +
+      '<td>' + collectionCellHtml + '</td>' +
       '<td>' + renderDecorationRarityBadge(item.rarity) + '</td>' +
       '<td>' + renderDecorationSourceBadge(item.source) + '</td>' +
       '<td>' + lvlHtml + '</td>' +
@@ -3178,11 +3248,18 @@ function openGuideShopItemModal(kind, id, skipSync) {
           var rewardFishName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function')
             ? window.FISHAO_I18N.getFishName(rewardFishId)
             : ('#' + rewardFishId);
-          rewardParts.push('<button type="button" class="dec-reward-fish-btn" ' +
-            'onclick="window.fishaoApp.closeGuideShopItemModal(true); window.fishaoApp.openPriceModal(' + rewardFishId + ')">' +
-            '<img src="/images/fish_' + rewardFishId + '.webp" alt="" onerror="this.style.display=\'none\';">' +
-            '<span>' + escapeHtml(rewardFishName) + '</span>' +
-          '</button>');
+          var isLoggedInModal = Boolean(typeof currentUser !== 'undefined' && currentUser);
+          var modalColProg = isLoggedInModal ? computeDecorationCollectionProgress(cid) : null;
+          var modalColComplete = Boolean(modalColProg && modalColProg.complete);
+          var modalUnlockLbl = t(modalColComplete ? 'guide_dec_unlocked_fish_label' : 'guide_dec_unlocks_fish_label');
+          rewardParts.push('<span class="dec-reward-fish-wrap">' +
+            '<span class="dec-reward-fish-label">' + escapeHtml(modalUnlockLbl) + '</span>' +
+            '<button type="button" class="dec-reward-fish-btn' + (modalColComplete ? ' is-unlocked' : '') + '" ' +
+              'onclick="window.fishaoApp.closeGuideShopItemModal(true); window.fishaoApp.openPriceModal(' + rewardFishId + ')">' +
+              '<img src="/images/fish_' + rewardFishId + '.webp" alt="" onerror="this.style.display=\'none\';">' +
+              '<span>' + escapeHtml(rewardFishName) + '</span>' +
+            '</button>' +
+          '</span>');
         }
       });
       if (rewardParts.length > 0) {

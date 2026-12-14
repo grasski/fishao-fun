@@ -296,6 +296,26 @@ test('Decorations and fossils tracker computes remaining costs and enforces sign
   ctx.toggleOwnedFossilPiece(39, 'A');
   assert.equal(ctx.ownedDecorationIds.size, 0);
   assert.equal(ctx.ownedFossilPieces.size, 0);
+
+  // Bidirectional Furniture Factory fish <-> decoration set mapping
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(1100)?.id, 79);
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(1101)?.id, 80);
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(1102)?.id, 81);
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(1103)?.id, 82);
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(1104)?.id, 83);
+  assert.equal(ctx.getDecorationCollectionByRewardFishId(14), null);
+
+  const balloonDec = ctx.GUIDE_DECORATIONS_DATA.find((d) => ctx.getItemCollectionIds(d).includes(79));
+  const simpleDec = ctx.GUIDE_DECORATIONS_DATA.find((d) => ctx.getItemCollectionIds(d).includes(17));
+  assert.ok(balloonDec && simpleDec);
+  const balloonRewardHtml = ctx.renderDecorationTableRewardFishHtml(balloonDec, false);
+  assert.ok(balloonRewardHtml.includes('openPriceModal(1100)'));
+  assert.ok(!balloonRewardHtml.includes('is-unlocked'));
+  assert.equal(ctx.renderDecorationTableRewardFishHtml(simpleDec, false), '');
+
+  ctx.ownedDecorationIds = new Set(col79OwnedIds);
+  const balloonUnlockedHtml = ctx.renderDecorationTableRewardFishHtml(balloonDec, true);
+  assert.ok(balloonUnlockedHtml.includes('is-unlocked'));
 });
 
 test('Guide shop bait per-cast price calculation and formatting', () => {

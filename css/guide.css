@@ -1316,6 +1316,55 @@
   border-radius: 4px;
 }
 
+.dec-reward-fish-btn.is-unlocked {
+  border-color: var(--state-ok-border);
+  background: var(--state-ok-bg);
+  color: var(--state-ok-text);
+}
+
+.dec-reward-fish-btn.is-unlocked:hover {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+}
+
+.dec-reward-fish-btn.is-compact {
+  gap: 5px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+.dec-reward-fish-btn.is-compact img {
+  width: 18px;
+  height: 18px;
+}
+
+.dec-reward-fish-prefix {
+  opacity: 0.82;
+  font-weight: 600;
+}
+
+.dec-table-col-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.dec-reward-fish-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dec-reward-fish-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 640px) {
   .shop-img-box.is-decoration {
     width: 52px;
