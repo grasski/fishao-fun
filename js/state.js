@@ -302,6 +302,55 @@ function getActiveFossilPool(pieceSetOpt) {
   return pool;
 }
 
+// Furniture Factory decoration-set unlocks (location_113): 5 fish unlocked by completing sets 79-83
+var FURNITURE_FACTORY_LOCATION_KEY = "location_113";
+
+function requiresFactoryUnlock(fishOrId) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  if (!f) return false;
+  if (typeof getDecorationCollectionByRewardFishId === 'function') {
+    return Boolean(getDecorationCollectionByRewardFishId(f.id));
+  }
+  return Array.isArray(f.locations) && f.locations.indexOf(FURNITURE_FACTORY_LOCATION_KEY) !== -1;
+}
+
+function isFactoryFishUnlocked(fishOrId, ownedDecSetOpt) {
+  var f = (fishOrId && typeof fishOrId === 'object') ? fishOrId : getFishById(Number(fishOrId));
+  if (!f) return false;
+  if (!requiresFactoryUnlock(f)) return true;
+  if (typeof getDecorationCollectionByRewardFishId !== 'function' ||
+      typeof computeDecorationCollectionProgress !== 'function') {
+    return false;
+  }
+  var col = getDecorationCollectionByRewardFishId(f.id);
+  if (!col) return true;
+  var prog = computeDecorationCollectionProgress(col.id, ownedDecSetOpt);
+  return Boolean(prog && prog.complete);
+}
+
+/**
+ * Returns the active Furniture Factory catchable pool (Set of fish IDs) for `location_113`
+ * competitor filtering when signed in (or when `ownedDecSetOpt` is explicitly passed):
+ * includes only factory fish whose required decoration set is complete.
+ * Returns `null` for signed-out guests.
+ */
+function getActiveFactoryPool(ownedDecSetOpt) {
+  var explicit = (ownedDecSetOpt instanceof Set);
+  if (!explicit && (typeof currentUser === 'undefined' || !currentUser)) {
+    return null;
+  }
+  var setRef = explicit ? ownedDecSetOpt : (typeof ownedDecorationIds !== 'undefined' ? ownedDecorationIds : null);
+  var pool = new Set();
+  for (var i = 0; i < allFishes.length; i++) {
+    var f = allFishes[i];
+    if (!f || !Array.isArray(f.locations) || f.locations.indexOf(FURNITURE_FACTORY_LOCATION_KEY) === -1) continue;
+    if (isFactoryFishUnlocked(f, setRef)) {
+      pool.add(f.id);
+    }
+  }
+  return pool;
+}
+
 function clearBaitRecCache() {
   if (typeof _baitRecCache !== 'undefined' && _baitRecCache && typeof _baitRecCache.clear === 'function') {
     _baitRecCache.clear();
@@ -347,6 +396,7 @@ var filterOnlyCaught = false;
 var filterOnlyBackyard = false;
 var filterOnlyClubUnlocked = false;
 var filterOnlyFossilUnlocked = false;
+var filterOnlyFactoryUnlocked = false;
 var filterOnlyBasket = false;
 var filterPlayerLevelActive = false;
 
@@ -2229,6 +2279,9 @@ function computeFishBaitRecommendations(fish, options) {
   var fossilPool = ('fossilPool' in opts)
     ? (opts.fossilPool instanceof Set ? opts.fossilPool : null)
     : getActiveFossilPool();
+  var factoryPool = ('factoryPool' in opts)
+    ? (opts.factoryPool instanceof Set ? opts.factoryPool : null)
+    : getActiveFactoryPool();
   var nowCtx = opts.nowCtx || (timeMode === 'now' ? createTimeNowContext() : null);
   var lang = getLang();
 
@@ -2256,6 +2309,9 @@ function computeFishBaitRecommendations(fish, options) {
   }
   if (fossilPool && locKeys.indexOf('location_108') !== -1) {
     cacheKey += '|fos:' + Array.from(fossilPool).sort(function (a, b) { return a - b; }).join(',');
+  }
+  if (factoryPool && locKeys.indexOf('location_113') !== -1) {
+    cacheKey += '|fac:' + Array.from(factoryPool).sort(function (a, b) { return a - b; }).join(',');
   }
 
   var cachedRec = _baitRecCache.get(cacheKey);
@@ -2303,6 +2359,9 @@ function computeFishBaitRecommendations(fish, options) {
         }
         if (fossilPool && locKey === 'location_108') {
           if (!fossilPool.has(other.id)) continue;
+        }
+        if (factoryPool && locKey === 'location_113') {
+          if (!factoryPool.has(other.id)) continue;
         }
         if (timeMode === 'now') {
           if (!isFishActiveNow(other.raw_times, other.raw_dates, nowCtx)) continue;
@@ -2479,6 +2538,9 @@ function renderFishBaitsCell(fish, filterCtx) {
   var fossilPool = (filterCtx && 'fossilPool' in filterCtx)
     ? filterCtx.fossilPool
     : getActiveFossilPool();
+  var factoryPool = (filterCtx && 'factoryPool' in filterCtx)
+    ? filterCtx.factoryPool
+    : getActiveFactoryPool();
 
   var rec = computeFishBaitRecommendations(fish, {
     timeMode: timeMode,
@@ -2487,7 +2549,8 @@ function renderFishBaitsCell(fish, filterCtx) {
     onlyUnlockedClub: hideLocked,
     backyardPool: backyardPool,
     luckyRaftPool: luckyRaftPool,
-    fossilPool: fossilPool
+    fossilPool: fossilPool,
+    factoryPool: factoryPool
   });
 
   if (!rec.spots.length) {

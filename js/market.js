@@ -422,6 +422,7 @@ var modalBaitAdvisorTimeMode = 'now'; // 'now' | 'overlap'
 var modalBaitAdvisorOnlyMyBackyard = true;
 var modalBaitAdvisorOnlyMyLuckyRaft = true;
 var modalBaitAdvisorOnlyMyFossils = true;
+var modalBaitAdvisorOnlyMyFactory = true;
 var modalBaitExpandedKeys = {};
 var modalBaitInfoOpen = false;
 
@@ -498,6 +499,15 @@ function toggleModalBaitAdvisorLuckyRaft() {
 
 function toggleModalBaitAdvisorFossils() {
   modalBaitAdvisorOnlyMyFossils = !modalBaitAdvisorOnlyMyFossils;
+  if (selectedModalFishId) {
+    var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
+    var rec = renderModalBaitAdvisor(selectedModalFishId);
+    if (fishObj) renderModalHeaderBaits(fishObj, rec);
+  }
+}
+
+function toggleModalBaitAdvisorFactory() {
+  modalBaitAdvisorOnlyMyFactory = !modalBaitAdvisorOnlyMyFactory;
   if (selectedModalFishId) {
     var fishObj = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
     var rec = renderModalBaitAdvisor(selectedModalFishId);
@@ -608,11 +618,20 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     ? availableFossilPool
     : null;
 
+  var isFactoryLocFish = Array.isArray(fish.locations) && fish.locations.indexOf('location_113') !== -1;
+  var availableFactoryPool = (isFactoryLocFish && typeof getActiveFactoryPool === 'function')
+    ? getActiveFactoryPool()
+    : null;
+  var activeFactoryPool = (availableFactoryPool && modalBaitAdvisorOnlyMyFactory)
+    ? availableFactoryPool
+    : null;
+
   var rec = precomputedRec || computeFishBaitRecommendations(fish, {
     timeMode: modalBaitAdvisorTimeMode,
     backyardPool: activeBackyardPool,
     luckyRaftPool: activeLuckyRaftPool,
-    fossilPool: activeFossilPool
+    fossilPool: activeFossilPool,
+    factoryPool: activeFactoryPool
   });
   if (!rec || !rec.spots || rec.spots.length === 0) {
     box.style.display = "none";
@@ -659,6 +678,13 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       escapeHtml(t('advisor_mode_fossils')) +
     '</button>';
   }
+  if (availableFactoryPool) {
+    modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (modalBaitAdvisorOnlyMyFactory ? ' active' : '') + '"' +
+      ' title="' + escapeHtml(t('advisor_mode_factory_title')) + '"' +
+      ' onclick="window.fishaoApp.toggleModalBaitAdvisorFactory()">' +
+      escapeHtml(t('advisor_mode_factory')) +
+    '</button>';
+  }
   modeBtnsHtml += '<button type="button" class="bait-advisor-mode-btn' + (isNowActive ? ' active' : '') + '"' +
     ' title="' + escapeHtml(t('advisor_mode_now_title')) + '"' +
     ' onclick="window.fishaoApp.setModalBaitAdvisorTimeMode(\'now\')">' +
@@ -698,6 +724,12 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
       typeof requiresFossilUnlock === 'function' && requiresFossilUnlock(fish) &&
       typeof isFossilFishUnlocked === 'function' && !isFossilFishUnlocked(fish)) {
     fossilLockWarnHtml = '<div class="bait-advisor-lock-warn">🔒 ' + escapeHtml(t('advisor_fossil_locked_warn')) + '</div>';
+  }
+  var factoryLockWarnHtml = '';
+  if (typeof currentUser !== 'undefined' && currentUser &&
+      typeof requiresFactoryUnlock === 'function' && requiresFactoryUnlock(fish) &&
+      typeof isFactoryFishUnlocked === 'function' && !isFactoryFishUnlocked(fish)) {
+    factoryLockWarnHtml = '<div class="bait-advisor-lock-warn">🔒 ' + escapeHtml(t('advisor_factory_locked_warn')) + '</div>';
   }
 
   var topTipHtml = '';
@@ -855,6 +887,7 @@ function renderModalBaitAdvisor(fid, precomputedRec) {
     infoBoxHtml +
     luckyRaftLockWarnHtml +
     fossilLockWarnHtml +
+    factoryLockWarnHtml +
     nowWarnHtml +
     topTipHtml +
     '<div class="bait-advisor-spots-grid">' + spotsHtml + '</div>';

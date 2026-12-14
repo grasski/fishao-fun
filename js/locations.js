@@ -392,6 +392,8 @@ function computeLocationsData() {
     var luckyRaftUnlockableTotal = 0;
     var fossilUnlockedCount = 0;
     var fossilUnlockableTotal = 0;
+    var factoryUnlockedCount = 0;
+    var factoryUnlockableTotal = 0;
 
     locFishes.forEach(function (f) {
       var isCaught = (typeof caughtFishIds !== 'undefined' && caughtFishIds.has(f.id));
@@ -417,10 +419,20 @@ function computeLocationsData() {
         }
       }
 
+      var isLockedFactory = false;
+      if (locKey === 'location_113' && typeof requiresFactoryUnlock === 'function' && requiresFactoryUnlock(f)) {
+        factoryUnlockableTotal++;
+        if (isLoggedInForLoc && typeof isFactoryFishUnlocked === 'function' && isFactoryFishUnlocked(f)) {
+          factoryUnlockedCount++;
+        } else if (isLoggedInForLoc) {
+          isLockedFactory = true;
+        }
+      }
+
       var isNow = (typeof isFishCatchableNow === 'function')
         ? isFishCatchableNow(f, null, locKey)
         : ((typeof isFishActiveNow === 'function') ? isFishActiveNow(f.raw_times, f.raw_dates) : false);
-      if (isNow && !isLockedLuckyRaft && !isLockedFossil) {
+      if (isNow && !isLockedLuckyRaft && !isLockedFossil && !isLockedFactory) {
         bitingFishes.push(f);
         if (!isCaught) missingBitingFishes.push(f);
       }
@@ -483,6 +495,8 @@ function computeLocationsData() {
       luckyRaftUnlockableTotal: luckyRaftUnlockableTotal,
       fossilUnlockedCount: fossilUnlockedCount,
       fossilUnlockableTotal: fossilUnlockableTotal,
+      factoryUnlockedCount: factoryUnlockedCount,
+      factoryUnlockableTotal: factoryUnlockableTotal,
       areas: areas
     };
   });
@@ -807,6 +821,14 @@ function renderLocationsView() {
         : t('loc_btn_fossils_open');
       actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.switchView(\'guide_fossils\')">🦴 ' +
         escapeHtml(fosBtnLabel) + '</button>';
+    }
+
+    if (loc.locKey === 'location_113' && loc.factoryUnlockableTotal > 0) {
+      var facBtnLabel = isLoggedIn
+        ? t('loc_btn_factory_progress', { unlocked: loc.factoryUnlockedCount, total: loc.factoryUnlockableTotal })
+        : t('loc_btn_factory_open');
+      actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.openFactoryDecorations()">🛋️ ' +
+        escapeHtml(facBtnLabel) + '</button>';
     }
 
     var isLocLocked = Boolean(loc.lockState && loc.lockState.isLocked);

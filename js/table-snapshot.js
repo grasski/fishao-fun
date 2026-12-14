@@ -179,6 +179,7 @@ function captureActiveFilterMeta() {
     onlyBasket: typeof filterOnlyBasket !== 'undefined' ? !!filterOnlyBasket : false,
     onlyClubUnlocked: (typeof filterOnlyClubUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyClubUnlocked : false,
     onlyFossilUnlocked: (typeof filterOnlyFossilUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyFossilUnlocked : false,
+    onlyFactoryUnlocked: (typeof filterOnlyFactoryUnlocked !== 'undefined' && currentView === 'all') ? !!filterOnlyFactoryUnlocked : false,
     playerBackyardName: (typeof activePlayerBackyardFilter !== 'undefined' && activePlayerBackyardFilter && activePlayerBackyardFilter.displayName)
       ? activePlayerBackyardFilter.displayName
       : ''

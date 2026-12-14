@@ -655,6 +655,9 @@ async function _runInitFirebaseSync() {
         if (typeof filterOnlyFossilUnlocked !== 'undefined') {
           filterOnlyFossilUnlocked = false;
         }
+        if (typeof filterOnlyFactoryUnlocked !== 'undefined') {
+          filterOnlyFactoryUnlocked = false;
+        }
         if (typeof activePlayerBackyardFilter !== 'undefined') {
           activePlayerBackyardFilter = null;
         }

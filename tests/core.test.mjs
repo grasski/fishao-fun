@@ -878,10 +878,12 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   assert.equal(ctx.locationFilterValues.includes('location_300'), true);
   assert.equal(ctx.locationFilterValues.includes('location_112'), true);
   assert.equal(ctx.locationFilterValues.includes('location_108'), true);
+  assert.equal(ctx.locationFilterValues.includes('location_113'), true);
   assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['backyard', 'club', 'fossils']);
   assert.equal(ctx.filterOnlyBackyard, true);
   assert.equal(ctx.filterOnlyClubUnlocked, true);
   assert.equal(ctx.filterOnlyFossilUnlocked, true);
+  assert.equal(ctx.filterOnlyFactoryUnlocked, false);
 
   // Verify real applyFilters() output with all 3 scopes active under "My locations"
   const { ctx: fctx, load: fload } = createAppSandbox();
@@ -2409,4 +2411,86 @@ test('Issue #39: Profile modal Money Tree & Fishing Line level selectors sync wi
   assert.equal(await ctx.onProfileGuideLevelChange('tree', '21'), false);
   assert.equal(await ctx.onProfileGuideLevelChange('line', 'abc'), false);
   assert.equal(writes.length, 0);
+});
+
+test('Furniture Factory decoration-set unlocks filter Tools, Bait Advisor, and Locations consistently', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/guide.js');
+  load('js/tools.js');
+  load('js/locations.js');
+  load('js/filters.js');
+
+  const factoryFishes = ctx.allFishes.filter((f) => Array.isArray(f.locations) && f.locations.includes('location_113'));
+  assert.equal(factoryFishes.length, 5);
+  const f1100 = ctx.getFishById(1100);
+  const f1101 = ctx.getFishById(1101);
+  assert.ok(f1100 && f1101);
+
+  // Guest (signed out): getActiveFactoryPool returns null (no competitor filtering)
+  ctx.currentUser = null;
+  ctx.ownedDecorationIds = new Set();
+  assert.equal(ctx.getActiveFactoryPool(), null);
+  assert.equal(ctx.requiresFactoryUnlock(f1100), true);
+  assert.equal(ctx.requiresFactoryUnlock(14), false);
+
+  // Signed-in with 0 owned decorations: all 5 factory fish are locked
+  ctx.currentUser = { uid: 'u-factory-test' };
+  ctx.ownedDecorationIds = new Set();
+  assert.equal(ctx.isFactoryFishUnlocked(f1100), false);
+  assert.equal(ctx.getActiveFactoryPool().size, 0);
+  const nowCtx = { utcMonth: 6, utcDay: 15, utcMinutes: 12 * 60 };
+  assert.equal(ctx.getActiveSpotPool(factoryFishes, 'location_113', nowCtx).length, 0);
+
+  // Locations overview excludes locked factory fish from biting count for signed-in user
+  const locStatsLocked = ctx.computeLocationsData().find((l) => l.locKey === 'location_113');
+  assert.ok(locStatsLocked);
+  assert.equal(locStatsLocked.factoryUnlockableTotal, 5);
+  assert.equal(locStatsLocked.factoryUnlockedCount, 0);
+  assert.equal(locStatsLocked.bitingFishes.length, 0);
+
+  // Complete Balloon set (79 -> fish #1100): only #1100 is unlocked
+  const set79Ids = ctx.GUIDE_DECORATIONS_DATA
+    .filter((d) => ctx.getItemCollectionIds(d).includes(79))
+    .map((d) => d.id);
+  ctx.ownedDecorationIds = new Set(set79Ids);
+  ctx.clearBaitRecCache();
+  assert.equal(ctx.isFactoryFishUnlocked(f1100), true);
+  assert.equal(ctx.isFactoryFishUnlocked(f1101), false);
+  assert.deepEqual(Array.from(ctx.getActiveFactoryPool()), [1100]);
+
+  // Tools getActiveSpotPool returns only #1100
+  const activePoolOne = ctx.getActiveSpotPool(factoryFishes, 'location_113', nowCtx);
+  assert.deepEqual(Array.from(activePoolOne, (f) => f.id), [1100]);
+
+  // Bait Advisor for #1100 has 0 competitors on location_113 when only #1100 is unlocked,
+  // vs >=1 competitor (e.g. #1101 shares dough/insects/vegetal) when Candy set (80) is also completed
+  const recOne = ctx.computeFishBaitRecommendations(f1100, { timeMode: 'overlap' });
+  assert.equal(recOne.spots.length, 1);
+  assert.equal(recOne.spots[0].bestBait.competitorCount, 0);
+
+  const set80Ids = ctx.GUIDE_DECORATIONS_DATA
+    .filter((d) => ctx.getItemCollectionIds(d).includes(80))
+    .map((d) => d.id);
+  ctx.ownedDecorationIds = new Set([...set79Ids, ...set80Ids]);
+  ctx.clearBaitRecCache();
+  const recTwo = ctx.computeFishBaitRecommendations(f1100, { timeMode: 'overlap' });
+  assert.equal(recTwo.spots[0].bestBait.competitorCount, 1);
+
+  const locStatsTwo = ctx.computeLocationsData().find((l) => l.locKey === 'location_113');
+  assert.equal(locStatsTwo.factoryUnlockedCount, 2);
+  assert.equal(locStatsTwo.bitingFishes.length, 2);
+
+  // Special scope ("Moje odemčené") supports 'factory' option
+  ctx.currentView = 'all';
+  assert.equal(ctx.setSpecialScopeFilter('factory', { skipRender: true }), true);
+  assert.equal(ctx.filterOnlyFactoryUnlocked, true);
+  assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['factory']);
+  assert.equal(ctx.toggleSpecialScopeOption('factory', { skipRender: true }), true);
+  assert.equal(ctx.filterOnlyFactoryUnlocked, false);
 });

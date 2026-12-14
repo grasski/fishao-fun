@@ -1337,6 +1337,9 @@ function refreshRenderedBaitCellsForLocation(locKey) {
   if (typeof getActiveFossilPool === 'function') {
     ctx.baitFilterCtx.fossilPool = getActiveFossilPool();
   }
+  if (typeof getActiveFactoryPool === 'function') {
+    ctx.baitFilterCtx.factoryPool = getActiveFactoryPool();
+  }
 
   for (var i = 0; i < tbody.children.length; i++) {
     var tr = tbody.children[i];
@@ -1479,6 +1482,7 @@ function renderTableBody(data) {
       backyardPool: (typeof getActiveBackyardPool === 'function') ? getActiveBackyardPool() : null,
       luckyRaftPool: (typeof getActiveLuckyRaftPool === 'function') ? getActiveLuckyRaftPool() : null,
       fossilPool: (typeof getActiveFossilPool === 'function') ? getActiveFossilPool() : null,
+      factoryPool: (typeof getActiveFactoryPool === 'function') ? getActiveFactoryPool() : null,
       nowCtx: nowCtx
     }
   };

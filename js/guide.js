@@ -693,6 +693,8 @@ function scheduleOwnedDecorationsSync() {
       if (Array.isArray(rollbackBase) && currentUser && currentUser.uid === uid) {
         ownedDecorationIds = new Set(rollbackBase);
         updateOwnedCollectionsCache();
+        if (typeof clearBaitRecCache === 'function') clearBaitRecCache();
+        if (typeof invalidateToolsOptionsCache === 'function') invalidateToolsOptionsCache();
         if (typeof currentView !== 'undefined' && currentView === 'guide_decorations') {
           renderGuideDecorationsBanner();
           renderGuideDecorationsSummary();
@@ -835,6 +837,9 @@ function toggleOwnedDecoration(decId) {
   } else {
     ownedDecorationIds.add(numId);
   }
+  if (typeof clearBaitRecCache === 'function') clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === 'function') invalidateToolsOptionsCache();
+  if (typeof updateSpecialScopeUI === 'function') updateSpecialScopeUI();
   scheduleOwnedDecorationsSync();
 
   renderGuideDecorationsBanner();
@@ -860,6 +865,9 @@ function toggleOwnedDecorationCollection(collectionId, markOwned) {
     if (markOwned) ownedDecorationIds.add(Number(d.id));
     else ownedDecorationIds.delete(Number(d.id));
   });
+  if (typeof clearBaitRecCache === 'function') clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === 'function') invalidateToolsOptionsCache();
+  if (typeof updateSpecialScopeUI === 'function') updateSpecialScopeUI();
   scheduleOwnedDecorationsSync();
 
   renderGuideDecorationsBanner();
@@ -2250,6 +2258,23 @@ function openDecorationCollection(colId) {
   guideDecSearchQuery = '';
   guideDecRarityFilter = '';
   guideDecSourceFilter = '';
+  guideDecSeasonFilter = '';
+  guideDecOwnedFilter = '';
+  if (typeof switchView === 'function') {
+    switchView('guide_decorations');
+  } else {
+    renderGuideView('decorations');
+  }
+}
+
+function openFactoryDecorations() {
+  if (typeof closePriceModal === 'function') {
+    closePriceModal(true);
+  }
+  guideDecCollectionFilter = '';
+  guideDecSearchQuery = '';
+  guideDecRarityFilter = '';
+  guideDecSourceFilter = 'EIIS_FURNITURE_FACTORY';
   guideDecSeasonFilter = '';
   guideDecOwnedFilter = '';
   if (typeof switchView === 'function') {
