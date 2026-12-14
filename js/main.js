@@ -2337,6 +2337,8 @@ window.fishaoApp = {
   cancelEditModalRedesignRating: typeof cancelEditModalRedesignRating === 'function' ? cancelEditModalRedesignRating : function () {},
   openWhatsNewModal: typeof openWhatsNewModal === 'function' ? openWhatsNewModal : function () {},
   closeWhatsNewModal: typeof closeWhatsNewModal === 'function' ? closeWhatsNewModal : function () {},
+  setWhatsNewPage: typeof setWhatsNewPage === 'function' ? setWhatsNewPage : function () {},
+  stepWhatsNewPage: typeof stepWhatsNewPage === 'function' ? stepWhatsNewPage : function () {},
   openChatModal: typeof openChatModal === 'function' ? openChatModal : null,
   closeChatModal: typeof closeChatModal === 'function' ? closeChatModal : null,
   openChatIntroModal: typeof openChatIntroModal === 'function' ? openChatIntroModal : null,
@@ -2685,16 +2687,35 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     var banner = document.createElement('div');
     banner.id = 'appUpdateBanner';
     banner.setAttribute('role', 'status');
-    banner.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--z-toast, 10002);background:var(--surface-raised, #1d2738);color:var(--text-main, #eef1f5);border:1px solid var(--accent-border, rgba(69,160,240,0.38));border-radius:var(--radius-lg, 10px);padding:10px 14px;box-shadow:var(--shadow-popover, 0 14px 32px rgba(0,0,0,0.52));display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;width:calc(100vw - 24px);max-width:390px;box-sizing:border-box;transition:top 0.2s ease;';
+    banner.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:var(--z-toast, 10002);background:var(--surface-raised, #1d2738);color:var(--text-main, #eef1f5);border:1px solid var(--accent-border, rgba(69,160,240,0.38));border-radius:var(--radius-lg, 10px);padding:10px 14px;box-shadow:var(--shadow-popover, 0 14px 32px rgba(0,0,0,0.52));display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;font-size:13px;width:calc(100vw - 24px);max-width:480px;box-sizing:border-box;transition:top 0.2s ease;';
     var msg = document.createElement('span');
-    msg.style.cssText = 'flex:1;line-height:1.35;';
+    msg.style.cssText = 'flex:1 1 180px;line-height:1.35;';
     msg.textContent = '🔄 ' + (typeof t === 'function' && t('app_update_available') !== 'app_update_available' ? t('app_update_available') : 'Je dostupná nová verze webu.');
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto;';
+    var wnBtn = document.createElement('button');
+    wnBtn.type = 'button';
+    wnBtn.textContent = (typeof t === 'function' && t('wn_footer_link') !== 'wn_footer_link' ? t('wn_footer_link') : 'Co je nového');
+    wnBtn.style.cssText = 'background:var(--surface-subnav, #151d2b);color:var(--text-main, #eef1f5);border:1px solid var(--border, rgba(255,255,255,0.14));border-radius:var(--radius-md, 8px);padding:6px 10px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = (typeof t === 'function' && t('app_update_reload') !== 'app_update_reload' ? t('app_update_reload') : 'Obnovit');
     btn.style.cssText = 'background:var(--accent-solid, #166ab8);color:var(--accent-ink, #ffffff);border:none;border-radius:var(--radius-md, 8px);padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;';
+    wnBtn.onclick = function () {
+      wnBtn.disabled = true;
+      btn.disabled = true;
+      wnBtn.style.opacity = '0.7';
+      btn.style.opacity = '0.7';
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('fishao_open_whats_new_after_reload', '1');
+        }
+      } catch (e) {}
+      forceHardReload();
+    };
     btn.onclick = function () {
       btn.disabled = true;
+      wnBtn.disabled = true;
       btn.style.opacity = '0.7';
       forceHardReload();
     };
@@ -2707,9 +2728,11 @@ if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       isBannerDismissed = true;
       banner.remove();
     };
+    actions.appendChild(wnBtn);
+    actions.appendChild(btn);
+    actions.appendChild(closeBtn);
     banner.appendChild(msg);
-    banner.appendChild(btn);
-    banner.appendChild(closeBtn);
+    banner.appendChild(actions);
     document.body.appendChild(banner);
     positionUpdateBanner();
   }

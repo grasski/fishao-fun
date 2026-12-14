@@ -15,12 +15,75 @@
 var FEEDBACK_GITHUB_ISSUES_URL = 'https://github.com/grasski/fishao-fun/issues/new';
 var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
 var WHATS_NEW_STORAGE_KEY = 'fishao_whats_new_seen_v1';
-var WHATS_NEW_RELEASE = {
-  id: '2026-12-redesign-v2',
-  releasedAtUtc: '2026-12-13T00:00:00Z',
-  // Auto-popup shown for max 5 days from release (2026-12-13 -> end of 2026-12-18 UTC)
-  expiresAtUtc: '2026-12-18T23:59:59Z'
-};
+var WHATS_NEW_POST_RELOAD_KEY = 'fishao_open_whats_new_after_reload';
+var WHATS_NEW_RELEASES = [
+  {
+    id: '2026-12-14-factory-tools',
+    releasedAtUtc: '2026-12-14T00:00:00Z',
+    // Auto-popup disabled for this release (viewable on demand via footer "What's new")
+    autoShow: false,
+    expiresAtUtc: '2026-12-19T23:59:59Z',
+    introKey: 'wn_r2_intro',
+    items: [
+      { icon: 'icon-home', color: 'is-blue', titleKey: 'wn_r2_item1_title', descKey: 'wn_r2_item1_desc' },
+      { icon: 'icon-tree', color: 'is-green', titleKey: 'wn_r2_item2_title', descKey: 'wn_r2_item2_desc' },
+      { icon: 'icon-calc', color: 'is-purple', titleKey: 'wn_r2_item3_title', descKey: 'wn_r2_item3_desc' },
+      { icon: 'icon-coins', color: 'is-gold', titleKey: 'wn_r2_item4_title', descKey: 'wn_r2_item4_desc' }
+    ]
+  },
+  {
+    id: '2026-12-redesign-v2',
+    releasedAtUtc: '2026-12-13T00:00:00Z',
+    expiresAtUtc: '2026-12-18T23:59:59Z',
+    introKey: 'wn_intro',
+    items: [
+      { icon: 'icon-sliders', color: 'is-blue', titleKey: 'wn_item1_title', descKey: 'wn_item1_desc' },
+      { icon: 'icon-coins', color: 'is-gold', titleKey: 'wn_item2_title', descKey: 'wn_item2_desc' },
+      { icon: 'icon-lightbulb', color: 'is-green', titleKey: 'wn_item3_title', descKey: 'wn_item3_desc' },
+      { icon: 'icon-edit', color: 'is-purple', titleKey: 'wn_item4_title', descKey: 'wn_item4_desc' }
+    ]
+  },
+  {
+    id: '2026-12-11-sibiri-raft-fossils',
+    releasedAtUtc: '2026-12-11T00:00:00Z',
+    autoShow: false,
+    expiresAtUtc: '2026-12-16T23:59:59Z',
+    introKey: 'wn_r3_intro',
+    items: [
+      { icon: 'icon-snowflake', color: 'is-blue', titleKey: 'wn_r3_item1_title', descKey: 'wn_r3_item1_desc' },
+      { icon: 'icon-raft', color: 'is-gold', titleKey: 'wn_r3_item2_title', descKey: 'wn_r3_item2_desc' },
+      { icon: 'icon-fossil', color: 'is-green', titleKey: 'wn_r3_item3_title', descKey: 'wn_r3_item3_desc' },
+      { icon: 'icon-cart', color: 'is-purple', titleKey: 'wn_r3_item4_title', descKey: 'wn_r3_item4_desc' }
+    ]
+  },
+  {
+    id: '2026-12-06-tools-guide',
+    releasedAtUtc: '2026-12-06T00:00:00Z',
+    autoShow: false,
+    expiresAtUtc: '2026-12-11T23:59:59Z',
+    introKey: 'wn_r4_intro',
+    items: [
+      { icon: 'icon-target', color: 'is-blue', titleKey: 'wn_r4_item1_title', descKey: 'wn_r4_item1_desc' },
+      { icon: 'icon-calc', color: 'is-gold', titleKey: 'wn_r4_item2_title', descKey: 'wn_r4_item2_desc' },
+      { icon: 'icon-book', color: 'is-green', titleKey: 'wn_r4_item3_title', descKey: 'wn_r4_item3_desc' },
+      { icon: 'icon-users', color: 'is-purple', titleKey: 'wn_r4_item4_title', descKey: 'wn_r4_item4_desc' }
+    ]
+  },
+  {
+    id: '2026-12-01-herb-moray-plan',
+    releasedAtUtc: '2026-12-01T00:00:00Z',
+    autoShow: false,
+    expiresAtUtc: '2026-12-06T23:59:59Z',
+    introKey: 'wn_r5_intro',
+    items: [
+      { icon: 'icon-sparkles', color: 'is-green', titleKey: 'wn_r5_item1_title', descKey: 'wn_r5_item1_desc' },
+      { icon: 'icon-trophy', color: 'is-gold', titleKey: 'wn_r5_item2_title', descKey: 'wn_r5_item2_desc' },
+      { icon: 'icon-list', color: 'is-blue', titleKey: 'wn_r5_item3_title', descKey: 'wn_r5_item3_desc' },
+      { icon: 'icon-pin', color: 'is-purple', titleKey: 'wn_r5_item4_title', descKey: 'wn_r5_item4_desc' }
+    ]
+  }
+];
+var WHATS_NEW_RELEASE = WHATS_NEW_RELEASES[0];
 var FEEDBACK_PROMPT_DELAY_MS = 20 * 1000;
 var FEEDBACK_CACHE_TTL_MS = 2 * 60 * 1000;
 
@@ -390,7 +453,7 @@ function getRedesignRatingMeta(rating) {
 function renderModalRedesignPollBanner() {
   var banner = document.getElementById('feedbackModalPollBanner');
   if (!banner) return;
-  if (!currentUser || !currentUser.uid || !isFeedbackPromptEnabled() || _feedbackActiveTab === 'admin') {
+  if (!currentUser || !currentUser.uid || !isFeedbackPromptEnabled() || _feedbackActiveTab !== 'roadmap') {
     banner.style.display = 'none';
     return;
   }
@@ -1666,9 +1729,21 @@ async function deleteAdminFeedbackItem(itemId) {
    =================================================================== */
 
 var _whatsNewTimer = null;
+var _whatsNewPageIdx = 0;
+
+function clampWhatsNewPageIdx(idx) {
+  var len = Array.isArray(WHATS_NEW_RELEASES) ? WHATS_NEW_RELEASES.length : 0;
+  if (len <= 0) return 0;
+  var n = parseInt(idx, 10);
+  if (isNaN(n) || n < 0) return 0;
+  if (n >= len) return len - 1;
+  return n;
+}
 
 function shouldAutoShowWhatsNew(opts) {
   var o = opts || {};
+  var autoShow = (typeof o.autoShow === 'boolean') ? o.autoShow : (WHATS_NEW_RELEASE.autoShow !== false);
+  if (!autoShow) return false;
   var nowMs = (typeof o.nowMs === 'number') ? o.nowMs : Date.now();
   var expiresMs = Date.parse(o.expiresAtUtc || WHATS_NEW_RELEASE.expiresAtUtc);
   if (!isFinite(expiresMs) || nowMs > expiresMs) return false;
@@ -1679,26 +1754,115 @@ function shouldAutoShowWhatsNew(opts) {
   return true;
 }
 
-function renderWhatsNewReleaseDate() {
-  var el = document.getElementById('whatsNewReleaseDate');
-  if (!el) return;
+function formatWhatsNewDate(isoUtc) {
+  if (!isoUtc) return '';
   try {
     var loc = (typeof getLocale === 'function') ? getLocale() : 'cs-CZ';
-    el.innerText = new Date(WHATS_NEW_RELEASE.releasedAtUtc).toLocaleDateString(loc, {
+    return new Date(isoUtc).toLocaleDateString(loc, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC'
     });
   } catch (e) {
-    el.innerText = WHATS_NEW_RELEASE.releasedAtUtc.slice(0, 10);
+    return String(isoUtc).slice(0, 10);
   }
 }
 
-function openWhatsNewModal() {
+function renderWhatsNewModal() {
+  if (typeof document === 'undefined') return;
+  if (!Array.isArray(WHATS_NEW_RELEASES) || !WHATS_NEW_RELEASES.length) return;
+  _whatsNewPageIdx = clampWhatsNewPageIdx(_whatsNewPageIdx);
+  var rel = WHATS_NEW_RELEASES[_whatsNewPageIdx];
+  var isLatest = _whatsNewPageIdx === 0;
+  var total = WHATS_NEW_RELEASES.length;
+
+  var badgeEl = document.getElementById('whatsNewBadge');
+  if (badgeEl) {
+    badgeEl.innerText = isLatest ? t('wn_badge') : t('wn_badge_archive');
+    badgeEl.classList.toggle('is-archive', !isLatest);
+  }
+
+  var dateEl = document.getElementById('whatsNewReleaseDate');
+  if (dateEl) {
+    dateEl.innerText = formatWhatsNewDate(rel.releasedAtUtc);
+  }
+
+  var introEl = document.getElementById('whatsNewIntro');
+  if (introEl) {
+    introEl.innerText = t(rel.introKey);
+  }
+
+  var gridEl = document.getElementById('whatsNewGrid');
+  if (gridEl) {
+    var items = Array.isArray(rel.items) ? rel.items : [];
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var colorCls = item.color ? ' ' + escapeHtml(item.color) : '';
+      html += '<div class="whats-new-item">';
+      html += '<span class="whats-new-item-icon' + colorCls + '" aria-hidden="true">'
+        + '<svg class="ui-icon"><use href="#' + escapeHtml(item.icon || 'icon-sparkles') + '"/></svg>'
+        + '</span>';
+      html += '<div class="whats-new-item-text">';
+      html += '<strong>' + escapeHtml(t(item.titleKey)) + '</strong>';
+      html += '<p>' + escapeHtml(t(item.descKey)) + '</p>';
+      html += '</div>';
+      html += '</div>';
+    }
+    gridEl.innerHTML = html;
+  }
+
+  var pagerEl = document.getElementById('whatsNewPager');
+  if (pagerEl) {
+    pagerEl.hidden = total <= 1;
+    if (total > 1) {
+      var prevBtn = document.getElementById('whatsNewPrevBtn');
+      var nextBtn = document.getElementById('whatsNewNextBtn');
+      if (prevBtn) prevBtn.disabled = _whatsNewPageIdx <= 0;
+      if (nextBtn) nextBtn.disabled = _whatsNewPageIdx >= total - 1;
+
+      var counterEl = document.getElementById('whatsNewPagerCounter');
+      if (counterEl) counterEl.innerText = (_whatsNewPageIdx + 1) + ' / ' + total;
+
+      var dotsEl = document.getElementById('whatsNewPagerDots');
+      if (dotsEl) {
+        var dotsHtml = '';
+        for (var d = 0; d < total; d++) {
+          var isCur = d === _whatsNewPageIdx;
+          var dotDate = formatWhatsNewDate(WHATS_NEW_RELEASES[d].releasedAtUtc);
+          dotsHtml += '<button type="button" class="whats-new-pager-dot' + (isCur ? ' active' : '') + '"'
+            + ' role="tab" aria-selected="' + (isCur ? 'true' : 'false') + '"'
+            + ' title="' + escapeHtml(dotDate) + '"'
+            + ' aria-label="' + escapeHtml((d + 1) + ' / ' + total + ' – ' + dotDate) + '"'
+            + ' onclick="window.fishaoApp.setWhatsNewPage(' + d + ')"></button>';
+        }
+        dotsEl.innerHTML = dotsHtml;
+      }
+    }
+  }
+}
+
+function renderWhatsNewReleaseDate() {
+  renderWhatsNewModal();
+}
+
+function setWhatsNewPage(idx) {
+  var next = clampWhatsNewPageIdx(idx);
+  if (next === _whatsNewPageIdx) return;
+  _whatsNewPageIdx = next;
+  renderWhatsNewModal();
+}
+
+function stepWhatsNewPage(delta) {
+  setWhatsNewPage(_whatsNewPageIdx + (parseInt(delta, 10) || 0));
+}
+
+function openWhatsNewModal(pageIdx) {
   var overlay = document.getElementById('whatsNewModalOverlay');
   if (!overlay) return;
-  renderWhatsNewReleaseDate();
+  _whatsNewPageIdx = (typeof pageIdx === 'number') ? clampWhatsNewPageIdx(pageIdx) : 0;
+  renderWhatsNewModal();
   overlay.classList.add('active');
   if (typeof safeStorageSet === 'function') {
     safeStorageSet(WHATS_NEW_STORAGE_KEY, WHATS_NEW_RELEASE.id);
@@ -1713,8 +1877,34 @@ function closeWhatsNewModal() {
   }
 }
 
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var overlay = document.getElementById('whatsNewModalOverlay');
+    if (!overlay || !overlay.classList.contains('active')) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
+    if (WHATS_NEW_RELEASES.length <= 1) return;
+    e.preventDefault();
+    stepWhatsNewPage(e.key === 'ArrowLeft' ? -1 : 1);
+  });
+}
+
 function scheduleWhatsNewOnStartup() {
   if (typeof document === 'undefined' || _whatsNewTimer) return;
+  var openAfterReload = false;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(WHATS_NEW_POST_RELOAD_KEY) === '1') {
+      sessionStorage.removeItem(WHATS_NEW_POST_RELOAD_KEY);
+      openAfterReload = true;
+    }
+  } catch (e) {}
+  if (openAfterReload) {
+    _whatsNewTimer = setTimeout(function () {
+      _whatsNewTimer = null;
+      openWhatsNewModal(0);
+    }, 350);
+    return;
+  }
   var seenId = (typeof safeStorageGet === 'function') ? safeStorageGet(WHATS_NEW_STORAGE_KEY) : null;
   var hash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.toLowerCase() : '';
   var search = (typeof window !== 'undefined' && window.location && window.location.search) ? window.location.search.toLowerCase() : '';

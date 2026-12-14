@@ -1959,14 +1959,24 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   const fbSrc = fs.readFileSync(path.join(ROOT, 'js', 'feedback.js'), 'utf8');
   assert.equal(/\bfirestoreModule\b/.test(fbSrc), false, 'js/feedback.js must use getFirestoreModule(), not bare firestoreModule');
 
-  // 8. One-time What's New modal auto-show obeys 5-day expiry, seen guard, direct route, and active modal guard
-  const within5Days = Date.parse('2026-12-15T12:00:00Z');
-  const after5Days = Date.parse('2026-12-19T00:00:01Z');
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), true);
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: after5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: ctx.WHATS_NEW_RELEASE.id, hasDirectEntityRoute: false, hasOpenModal: false }), false);
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: true, hasOpenModal: false }), false);
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: true }), false);
+  // 8. One-time What's New modal auto-show obeys 5-day expiry, seen guard, direct route, active modal guard, and pager bounds
+  const releasedMs = Date.parse(ctx.WHATS_NEW_RELEASE.releasedAtUtc);
+  const expiresMs = Date.parse(ctx.WHATS_NEW_RELEASE.expiresAtUtc);
+  const within5Days = releasedMs + 24 * 3600 * 1000;
+  const after5Days = expiresMs + 1000;
+  assert.ok(Array.isArray(ctx.WHATS_NEW_RELEASES) && ctx.WHATS_NEW_RELEASES.length >= 2);
+  assert.equal(ctx.WHATS_NEW_RELEASE.id, ctx.WHATS_NEW_RELEASES[0].id);
+  assert.equal(ctx.clampWhatsNewPageIdx(-3), 0);
+  assert.equal(ctx.clampWhatsNewPageIdx(1), 1);
+  assert.equal(ctx.clampWhatsNewPageIdx(99), ctx.WHATS_NEW_RELEASES.length - 1);
+  // Latest release currently has autoShow: false (manual footer open only)
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  // When autoShow is enabled, obey 5-day expiry, seen guard, direct route, and active modal guard
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), true);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: after5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: ctx.WHATS_NEW_RELEASE.id, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: null, hasDirectEntityRoute: true, hasOpenModal: false }), false);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: true }), false);
 });
 
 test('openProfileModal selects requested tab (backyard, account/admin, default general) and backyard triggers pass backyard tab', () => {
