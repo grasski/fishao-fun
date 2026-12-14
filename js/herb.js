@@ -398,7 +398,15 @@ function renderHerbHeaderWidget() {
   var locEl = document.getElementById('herbHeaderLocation');
   var questEl = document.getElementById('herbHeaderQuest');
 
-  if (locEl) locEl.textContent = locIcon + ' ' + locName;
+  if (locEl) {
+    locEl.textContent = '';
+    var iconSpan = document.createElement('span');
+    iconSpan.className = 'herb-header-loc-icon';
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = locIcon + ' ';
+    locEl.appendChild(iconSpan);
+    locEl.appendChild(document.createTextNode(locName));
+  }
   if (questEl) questEl.textContent = currentHerbDaily.amount + '× ' + fishName;
 
   var tooltip = t('herb_header_tooltip', {
@@ -423,10 +431,14 @@ function renderHerbModal() {
   var locName = getHerbLocationLabel(currentHerbDaily);
   var locIcon = getHerbLocationIcon(currentHerbDaily);
   var fishName = getHerbFishLabel(currentHerbDaily);
+  var fishObj = (typeof getFishById === 'function' && currentHerbDaily.fish)
+    ? getFishById(currentHerbDaily.fish)
+    : null;
 
   var locEl = document.getElementById('herbModalLocation');
   var fishImgEl = document.getElementById('herbModalFishImg');
   var fishNameEl = document.getElementById('herbModalFishName');
+  var fishRatingEl = document.getElementById('herbModalFishRating');
   var baitEl = document.getElementById('herbModalBait');
   var optOutChk = document.getElementById('herbDontShowCheckbox');
 
@@ -436,6 +448,11 @@ function renderHerbModal() {
     fishImgEl.alt = fishName;
   }
   if (fishNameEl) fishNameEl.textContent = currentHerbDaily.amount + '× ' + fishName;
+  if (fishRatingEl) {
+    fishRatingEl.innerHTML = (fishObj && typeof renderRatingBadge === 'function')
+      ? renderRatingBadge(fishObj.rating)
+      : '';
+  }
   if (baitEl) baitEl.innerHTML = renderHerbRecommendedBaitsHtml(currentHerbDaily);
   if (optOutChk) {
     optOutChk.checked = isHerbPopupOptedOut();

@@ -3156,13 +3156,27 @@ textarea.bulk-input {
   flex-shrink: 0;
 }
 
+.herb-fish-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .herb-fish-name {
   font-size: 14px;
   font-weight: 700;
   color: var(--text-main);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.herb-fish-rating {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .herb-bait-list {
