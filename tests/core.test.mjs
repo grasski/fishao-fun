@@ -522,6 +522,25 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   assert.equal(profitWithEnergy.energyFbPerCast, 5.25);
   assert.ok(Math.abs((profitToday.rows[0].net - profitWithEnergy.rows[0].net) - 5.25) < 1e-6);
 
+  // Profit Calculator FB rod cost
+  assert.deepEqual(Array.from(ctx.getToolsFbRods(), (r) => r.id), [2, 3]);
+  assert.equal(ctx.getToolsRodCostPerCast(0), 0);
+  assert.equal(ctx.getToolsRodCostPerCast(2), 0.99);
+  assert.equal(ctx.getToolsRodCostPerCast(3), 5);
+  assert.equal(ctx.getToolsRodCostPerCast(10), 0);
+  const profitWithEnergyAndRod = ctx.computeProfitRanking({
+    locSet: new Set(['location_1']),
+    includeFcBaits: false,
+    energyPackId: 5, // 5.25 FB/cast
+    rodId: 2, // 99 FB / 100 uses => 0.99 FB/cast
+    priceMode: 'today',
+    isSunday: false,
+    todayISO
+  });
+  assert.equal(profitWithEnergyAndRod.rodFbPerCast, 0.99);
+  assert.equal(profitWithEnergyAndRod.rows[0].rodFbCost, 0.99);
+  assert.ok(Math.abs((profitToday.rows[0].net - profitWithEnergyAndRod.rows[0].net) - 6.24) < 1e-6);
+
   const chosenBait = profitToday.rows[0].option.bait;
   const profitByBait = ctx.computeProfitRanking({
     locSet: new Set(['location_1']),

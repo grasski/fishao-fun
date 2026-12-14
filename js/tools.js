@@ -36,6 +36,7 @@ var toolsProfitIncludeFcBaits = false;
 var toolsProfitLocFilter = '';
 var toolsProfitBaitFilter = '';
 var toolsProfitEnergyPackId = 0; // 0 = no energy purchase, 1..5 = GUIDE_SHOP_DATA.energy id
+var toolsProfitRodId = 0; // 0 = no rod cost, GUIDE_SHOP_DATA.rods id with FB price
 var toolsProfitInfoOpen = false;
 var toolsProfitPriceMode = 'today'; // 'today' | 'median'
 var toolsProfitSelectedKey = '';
@@ -47,6 +48,43 @@ var TOOLS_DEFAULT_ENERGY_PACKS = [
   { id: 4, energy: 60, fb: 340 },
   { id: 5, energy: 100, fb: 525 }
 ];
+
+var TOOLS_DEFAULT_FB_RODS = [
+  { id: 2, uses: 100, fb: 99 },
+  { id: 3, uses: 100, fb: 500 }
+];
+
+function getToolsFbRods() {
+  if (typeof GUIDE_SHOP_DATA !== 'undefined' && GUIDE_SHOP_DATA && Array.isArray(GUIDE_SHOP_DATA.rods) && GUIDE_SHOP_DATA.rods.length) {
+    return GUIDE_SHOP_DATA.rods.filter(function (r) {
+      return r && r.fb > 0 && r.uses > 0;
+    });
+  }
+  return TOOLS_DEFAULT_FB_RODS;
+}
+
+function getToolsRodCostPerCast(rodId) {
+  var id = Number(rodId) || 0;
+  if (id <= 0) return 0;
+  var rods = getToolsFbRods();
+  for (var i = 0; i < rods.length; i++) {
+    if (rods[i].id === id && rods[i].uses > 0 && rods[i].fb > 0) {
+      return rods[i].fb / rods[i].uses;
+    }
+  }
+  return 0;
+}
+
+function getToolsRodName(rod) {
+  if (!rod) return '';
+  if (typeof getShopItemTextSafe === 'function') {
+    return getShopItemTextSafe('rod_' + rod.id, '#' + rod.id);
+  }
+  if (typeof window !== 'undefined' && window.FISHAO_I18N && typeof window.FISHAO_I18N.getShopText === 'function') {
+    return window.FISHAO_I18N.getShopText('rod_' + rod.id, '#' + rod.id);
+  }
+  return '#' + rod.id;
+}
 
 var TOOLS_MAIN_BAITS = ['insects', 'vegetal', 'fish', 'dough', 'lures', 'meat', 'shark', 'hook'];
 var TOOLS_ALL_BAITS = TOOLS_MAIN_BAITS.concat([
@@ -704,6 +742,9 @@ function computeProfitRanking(opts) {
   var energyFbPerCast = (typeof o.energyCostPerCast === 'number' && isFinite(o.energyCostPerCast) && o.energyCostPerCast > 0)
     ? o.energyCostPerCast
     : getToolsEnergyCostPerCast(o.energyPackId);
+  var rodFbPerCast = (typeof o.rodCostPerCast === 'number' && isFinite(o.rodCostPerCast) && o.rodCostPerCast > 0)
+    ? o.rodCostPerCast
+    : getToolsRodCostPerCast(o.rodId);
   var options = enumerateToolsSpotOptions(locSet);
   var availableBaitsSet = new Set(TOOLS_MAIN_BAITS);
   options.forEach(function (opt) {
@@ -744,13 +785,14 @@ function computeProfitRanking(opts) {
     if (pricedP <= 0) return;
     contrib.sort(function (a, b) { return b.value - a.value; });
     var baitFbCost = fbCostKnown ? (cost.fbPerCast || 0) : 0;
-    var totalFbCost = baitFbCost + energyFbPerCast;
+    var totalFbCost = baitFbCost + energyFbPerCast + rodFbPerCast;
     rows.push({
       option: opt,
       cost: cost,
       fbCostKnown: fbCostKnown,
       baitFbCost: baitFbCost,
       energyFbCost: energyFbPerCast,
+      rodFbCost: rodFbPerCast,
       totalFbCost: totalFbCost,
       ev: ev,
       net: ev - totalFbCost,
@@ -771,6 +813,7 @@ function computeProfitRanking(opts) {
     effectivePriceMode: effectivePriceMode,
     todayFishCount: todayFishCount,
     energyFbPerCast: energyFbPerCast,
+    rodFbPerCast: rodFbPerCast,
     availableBaits: Array.from(availableBaitsSet)
   };
 }
@@ -1046,6 +1089,14 @@ function renderProfitToolbar(locSet, availableBaits, isSunday) {
       return '<option value="' + p.id + '"' + (Number(toolsProfitEnergyPackId) === p.id ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
     }).join('');
 
+  var fbRods = getToolsFbRods();
+  var rodOpts = '<option value="0"' + (!toolsProfitRodId ? ' selected' : '') + '>' + escapeHtml(t('tools_profit_rod_none')) + '</option>' +
+    fbRods.map(function (r) {
+      var perCast = formatToolsNumber(r.fb / r.uses, 2);
+      var lbl = t('tools_profit_rod_option', { name: getToolsRodName(r), perCast: perCast });
+      return '<option value="' + r.id + '"' + (Number(toolsProfitRodId) === r.id ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+    }).join('');
+
   var activeMode = isSunday ? 'median' : toolsProfitPriceMode;
   var modeButtons = isSunday
     ? ''
@@ -1055,6 +1106,7 @@ function renderProfitToolbar(locSet, availableBaits, isSunday) {
   var locCls = 'filter-control tools-loc-select' + (toolsProfitLocFilter ? ' is-active' : '');
   var baitCls = 'filter-control tools-loc-select tools-bait-select' + (toolsProfitBaitFilter ? ' is-active' : '');
   var energyCls = 'filter-control tools-loc-select tools-energy-select' + (toolsProfitEnergyPackId ? ' is-energy-active' : '');
+  var rodCls = 'filter-control tools-loc-select tools-rod-select' + (toolsProfitRodId ? ' is-rod-active' : '');
 
   return '<div class="tools-profit-panel">' +
     '<div class="tools-profit-filters-grid">' +
@@ -1071,6 +1123,10 @@ function renderProfitToolbar(locSet, availableBaits, isSunday) {
       '<label class="tools-field">' +
         '<span class="tools-field-label">' + renderToolsEnergyBoltSvg('tools-energy-svg') + ' ' + escapeHtml(t('tools_profit_energy_label')) + '</span>' +
         '<select class="' + energyCls + '" aria-label="' + escapeHtml(t('tools_profit_energy_label')) + '" onchange="window.fishaoApp.onToolsProfitEnergyChange(this.value)">' + energyOpts + '</select>' +
+      '</label>' +
+      '<label class="tools-field">' +
+        '<span class="tools-field-label">🎣 ' + escapeHtml(t('tools_profit_rod_label')) + '</span>' +
+        '<select class="' + rodCls + '" aria-label="' + escapeHtml(t('tools_profit_rod_label')) + '" onchange="window.fishaoApp.onToolsProfitRodChange(this.value)">' + rodOpts + '</select>' +
       '</label>' +
     '</div>' +
     '<div class="tools-profit-actions-row">' +
@@ -1097,6 +1153,7 @@ function renderProfitView() {
     locFilter: toolsProfitLocFilter,
     baitFilter: toolsProfitBaitFilter,
     energyPackId: toolsProfitEnergyPackId,
+    rodId: toolsProfitRodId,
     includeFcBaits: toolsProfitIncludeFcBaits,
     priceMode: toolsProfitPriceMode,
     isSunday: isSunday
@@ -1108,6 +1165,7 @@ function renderProfitView() {
       locFilter: toolsProfitLocFilter,
       baitFilter: '',
       energyPackId: toolsProfitEnergyPackId,
+      rodId: toolsProfitRodId,
       includeFcBaits: toolsProfitIncludeFcBaits,
       priceMode: toolsProfitPriceMode,
       isSunday: isSunday
@@ -1120,6 +1178,7 @@ function renderProfitView() {
           '<li>' + escapeHtml(t('tools_profit_how_ev', { days: TOOLS_PRICE_WINDOW_DAYS })) + '</li>' +
           '<li>' + escapeHtml(t('tools_profit_how_empty')) + '</li>' +
           '<li>' + escapeHtml(t('tools_profit_how_energy')) + '</li>' +
+          '<li>' + escapeHtml(t('tools_profit_how_rod')) + '</li>' +
           '<li>' + escapeHtml(t('tools_profit_how_fc', { fcLocs: getToolsFcLocationNamesText() })) + '</li>' +
         '</ul>' +
       '</div>'
@@ -1143,7 +1202,7 @@ function renderProfitView() {
     }
     var featured = ranking.rows[selIdx];
     var isFeaturedBest = selIdx === 0;
-    var energy100Fb = ranking.energyFbPerCast * 100;
+    var extra100Fb = (ranking.energyFbPerCast + ranking.rodFbPerCast) * 100;
     var featuredCost100;
     if (featured.fbCostKnown) {
       featuredCost100 = (featured.totalFbCost <= 0)
@@ -1155,8 +1214,8 @@ function renderProfitView() {
         : (featured.cost.unlimitedFc !== null
           ? t('tools_bait_cost_unlimited', { fc: featured.cost.unlimitedFc })
           : t('tools_bait_cost_special'));
-      featuredCost100 = energy100Fb > 0
-        ? (baitOnly100 + ' + ' + formatToolsFb(energy100Fb, 0))
+      featuredCost100 = extra100Fb > 0
+        ? (baitOnly100 + ' + ' + formatToolsFb(extra100Fb, 0))
         : baitOnly100;
     }
     var diffFromBest = Math.max(0, topBest.net - featured.net);
@@ -1193,7 +1252,7 @@ function renderProfitView() {
       var topHtml = r.top.map(function (c) {
         return renderToolsFishChip(c.fish, c.p, '<span class="tools-fish-price">' + escapeHtml(formatToolsFb(c.price, 0)) + '</span>');
       }).join('');
-      var costTxt = (r.fbCostKnown || r.energyFbCost > 0)
+      var costTxt = (r.fbCostKnown || r.energyFbCost > 0 || r.rodFbCost > 0)
         ? formatToolsFb(r.totalFbCost, 2)
         : '—';
       return '<tr class="tools-profit-row' + (isRowSel ? ' is-selected-row' : '') + '" onclick="window.fishaoApp.selectToolsProfitRow(\'' + escapeHtml(rk) + '\')">' +
@@ -1221,7 +1280,7 @@ function renderProfitView() {
           '<th>' + escapeHtml(t('tools_profit_col_spot')) + '</th>' +
           '<th>' + escapeHtml(t('tools_profit_col_bait')) + '</th>' +
           '<th>' + escapeHtml(t('tools_profit_col_ev')) + '</th>' +
-          '<th>' + escapeHtml(t(ranking.energyFbPerCast > 0 ? 'tools_profit_col_cost_total' : 'tools_profit_col_cost')) + '</th>' +
+          '<th>' + escapeHtml(t((ranking.energyFbPerCast > 0 || ranking.rodFbPerCast > 0) ? 'tools_profit_col_cost_total' : 'tools_profit_col_cost')) + '</th>' +
           '<th>' + escapeHtml(t('tools_profit_col_net')) + '</th>' +
           '<th>' + escapeHtml(t('tools_profit_col_per100')) + '</th>' +
           '<th>' + escapeHtml(t('tools_profit_col_top')) + '</th>' +
@@ -1328,6 +1387,12 @@ function onToolsProfitBaitChange(val) {
 function onToolsProfitEnergyChange(val) {
   var id = parseInt(val, 10);
   toolsProfitEnergyPackId = (isFinite(id) && id > 0) ? id : 0;
+  refreshToolsViewIfVisible();
+}
+
+function onToolsProfitRodChange(val) {
+  var id = parseInt(val, 10);
+  toolsProfitRodId = (isFinite(id) && id > 0) ? id : 0;
   refreshToolsViewIfVisible();
 }
 

@@ -2223,6 +2223,7 @@ window.fishaoApp = {
   onToolsProfitLocChange: typeof onToolsProfitLocChange === 'function' ? onToolsProfitLocChange : function () {},
   onToolsProfitBaitChange: typeof onToolsProfitBaitChange === 'function' ? onToolsProfitBaitChange : function () {},
   onToolsProfitEnergyChange: typeof onToolsProfitEnergyChange === 'function' ? onToolsProfitEnergyChange : function () {},
+  onToolsProfitRodChange: typeof onToolsProfitRodChange === 'function' ? onToolsProfitRodChange : function () {},
   toggleToolsProfitInfo: typeof toggleToolsProfitInfo === 'function' ? toggleToolsProfitInfo : function () {},
   setToolsProfitPriceMode: typeof setToolsProfitPriceMode === 'function' ? setToolsProfitPriceMode : function () {},
   selectToolsProfitRow: typeof selectToolsProfitRow === 'function' ? selectToolsProfitRow : function () {},
