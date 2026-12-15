@@ -1529,6 +1529,7 @@
       "fb_roadmap_empty": "Bu kategoride henüz onaylanmış fikir yok.",
       "fb_loading": "Yükleniyor...",
       "fb_admin_reply_label": "Yönetici yanıtı",
+      "fb_badge_updated": "Yeni güncelleme",
       "fb_vote_add_title": "Bu fikre oy ver",
       "fb_vote_remove_title": "Oyunu geri al",
       "fb_login_to_vote": "Oy vermek için lütfen Google ile giriş yap.",

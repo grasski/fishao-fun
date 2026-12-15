@@ -14,6 +14,9 @@
 
 var FEEDBACK_GITHUB_ISSUES_URL = 'https://github.com/grasski/fishao-fun/issues/new';
 var REDESIGN_FEEDBACK_STORAGE_PREFIX = 'fishao_redesign_fb_v1_';
+var FEEDBACK_SEEN_STORAGE_PREFIX = 'fishao_fb_seen_v1_';
+var FEEDBACK_NOTIFY_CACHE_PREFIX = 'fishao_fb_notify_v1_';
+var FEEDBACK_NOTIFY_COOLDOWN_MS = 15 * 60 * 1000;
 var WHATS_NEW_STORAGE_KEY = 'fishao_whats_new_seen_v1';
 var WHATS_NEW_POST_RELOAD_KEY = 'fishao_open_whats_new_after_reload';
 var WHATS_NEW_RELEASES = [
@@ -108,6 +111,10 @@ var _feedbackAdminItems = [];
 var _feedbackAdminLoadedAt = 0;
 var _feedbackPollEntries = [];
 var _feedbackPollLoadedAt = 0;
+var _feedbackUnreadMyCount = 0;
+var _feedbackAdminNewCount = 0;
+var _feedbackMinePrevSeenMs = 0;
+var _feedbackNotifyCheckInFlight = false;
 
 var _redesignPromptTimer = null;
 var _redesignSelectedRating = '';
@@ -168,6 +175,62 @@ function getFeedbackTimestampMs(val) {
   if (typeof val.seconds === 'number') return val.seconds * 1000;
   var parsed = Date.parse(String(val));
   return isNaN(parsed) ? 0 : parsed;
+}
+
+function isFeedbackItemUnread(item, seenTsMs) {
+  if (!item || typeof item !== 'object') return false;
+  var seen = (typeof seenTsMs === 'number' && isFinite(seenTsMs) && seenTsMs > 0) ? seenTsMs : 0;
+  var hasReply = !!(item.adminReply && String(item.adminReply).trim().length > 0);
+  var hasStatusChange = !!(item.status && item.status !== 'new');
+  var isPublished = item.isPublic === true;
+  if (!hasReply && !hasStatusChange && !isPublished) return false;
+  var replyMs = getFeedbackTimestampMs(item.adminReplyAt);
+  var updatedMs = getFeedbackTimestampMs(item.updatedAt);
+  var createdMs = getFeedbackTimestampMs(item.createdAt);
+  if (hasReply && replyMs > 0 && replyMs > seen) return true;
+  var changeMs = Math.max(updatedMs, replyMs);
+  if (changeMs <= 0) return false;
+  if (!hasReply && createdMs > 0 && changeMs <= createdMs + 1000) return false;
+  return changeMs > seen;
+}
+
+function countUnreadFeedbackItems(items, seenTsMs) {
+  if (!Array.isArray(items) || !items.length) return 0;
+  var cnt = 0;
+  for (var i = 0; i < items.length; i++) {
+    if (isFeedbackItemUnread(items[i], seenTsMs)) cnt++;
+  }
+  return cnt;
+}
+
+function getFeedbackMaxChangeMs(items) {
+  var maxMs = 0;
+  if (!Array.isArray(items)) return 0;
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    if (!it) continue;
+    var m = Math.max(
+      getFeedbackTimestampMs(it.updatedAt),
+      getFeedbackTimestampMs(it.adminReplyAt),
+      getFeedbackTimestampMs(it.createdAt)
+    );
+    if (m > maxMs) maxMs = m;
+  }
+  return maxMs;
+}
+
+function getFeedbackHeaderBadgeState(opts) {
+  var o = opts || {};
+  var my = Math.max(0, parseInt(o.unreadMyCount, 10) || 0);
+  var adm = o.isAdmin ? Math.max(0, parseInt(o.adminNewCount, 10) || 0) : 0;
+  var total = my + adm;
+  var defaultTab = my > 0 ? 'mine' : (adm > 0 ? 'admin' : 'roadmap');
+  return {
+    total: total,
+    unreadMyCount: my,
+    adminNewCount: adm,
+    defaultTab: defaultTab
+  };
 }
 
 function sortPublicFeedbackItems(items) {
@@ -842,6 +905,150 @@ async function persistRedesignFeedback(rating, comment) {
   }
 }
 
+function getFeedbackMineSeenMs(uid) {
+  if (!uid || typeof safeStorageGet !== 'function') return 0;
+  var raw = safeStorageGet(FEEDBACK_SEEN_STORAGE_PREFIX + String(uid));
+  var parsed = parseInt(raw, 10);
+  return (isFinite(parsed) && parsed > 0) ? parsed : 0;
+}
+
+function setFeedbackMineSeenMs(uid, tsMs) {
+  if (!uid || typeof safeStorageSet !== 'function') return;
+  var val = Math.max(0, Math.floor(Number(tsMs) || 0));
+  if (val > 0) {
+    safeStorageSet(FEEDBACK_SEEN_STORAGE_PREFIX + String(uid), String(val));
+  }
+}
+
+function readFeedbackNotifyCache(uid) {
+  if (!uid || typeof safeStorageGet !== 'function') return null;
+  try {
+    var raw = safeStorageGet(FEEDBACK_NOTIFY_CACHE_PREFIX + String(uid));
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function writeFeedbackNotifyCache(uid, data) {
+  if (!uid || typeof safeStorageSet !== 'function') return;
+  try {
+    safeStorageSet(FEEDBACK_NOTIFY_CACHE_PREFIX + String(uid), JSON.stringify(data || {}));
+  } catch (e) { }
+}
+
+function updateFeedbackHeaderBadge() {
+  if (typeof document === 'undefined') return;
+  var btn = document.getElementById('feedbackHeaderBtn');
+  var badge = document.getElementById('feedbackHeaderBadge');
+  var state = getFeedbackHeaderBadgeState({
+    unreadMyCount: currentUser ? _feedbackUnreadMyCount : 0,
+    adminNewCount: currentUser ? _feedbackAdminNewCount : 0,
+    isAdmin: !!(currentUser && isAdmin)
+  });
+  if (btn) {
+    btn.classList.toggle('has-unread', state.total > 0);
+  }
+  if (badge) {
+    if (state.total > 0) {
+      badge.textContent = state.total > 99 ? '99+' : String(state.total);
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.textContent = '0';
+      badge.style.display = 'none';
+    }
+  }
+  var adminBadge = document.getElementById('feedbackAdminBadge');
+  if (adminBadge && currentUser && isAdmin) {
+    adminBadge.innerText = String(state.adminNewCount);
+    adminBadge.style.display = state.adminNewCount > 0 ? 'inline-flex' : 'none';
+  }
+}
+
+function markFeedbackMineSeen() {
+  if (!currentUser || !currentUser.uid) return;
+  var uid = currentUser.uid;
+  var maxChangeMs = getFeedbackMaxChangeMs(_feedbackMyItems);
+  var nextSeen = Math.max(Date.now(), maxChangeMs);
+  setFeedbackMineSeenMs(uid, nextSeen);
+  _feedbackUnreadMyCount = 0;
+  var cached = readFeedbackNotifyCache(uid) || {};
+  writeFeedbackNotifyCache(uid, {
+    ts: cached.ts || Date.now(),
+    isAdmin: !!(currentUser && isAdmin),
+    unreadMyCount: 0,
+    adminNewCount: isAdmin ? _feedbackAdminNewCount : 0,
+    maxChangeMs: maxChangeMs
+  });
+  updateFeedbackHeaderBadge();
+}
+
+async function checkFeedbackNotifications(force) {
+  if (!currentUser || !currentUser.uid || !isFirebaseConfigured || !db) {
+    _feedbackUnreadMyCount = 0;
+    _feedbackAdminNewCount = 0;
+    updateFeedbackHeaderBadge();
+    return;
+  }
+  var uid = currentUser.uid;
+  var adminNow = !!isAdmin;
+  var cached = readFeedbackNotifyCache(uid);
+  if (!force && cached && cached.ts && (Date.now() - cached.ts < FEEDBACK_NOTIFY_COOLDOWN_MS) && !!cached.isAdmin === adminNow) {
+    var seenMs = getFeedbackMineSeenMs(uid);
+    var cachedMaxChange = Number(cached.maxChangeMs) || 0;
+    _feedbackUnreadMyCount = (cachedMaxChange > seenMs) ? (parseInt(cached.unreadMyCount, 10) || 0) : 0;
+    _feedbackAdminNewCount = adminNow ? (parseInt(cached.adminNewCount, 10) || 0) : 0;
+    updateFeedbackHeaderBadge();
+    return;
+  }
+  if (_feedbackNotifyCheckInFlight) return;
+  _feedbackNotifyCheckInFlight = true;
+  try {
+    var fsModule = await getFeedbackFsModule();
+    if (!fsModule || !currentUser || currentUser.uid !== uid) return;
+    var colRef = fsModule.collection(db, 'feedback_items');
+    var myQ = fsModule.query(colRef, fsModule.where('authorUid', '==', uid), fsModule.limit(50));
+    var tasks = [fsModule.getDocs(myQ)];
+    if (adminNow) {
+      var adminNewQ = fsModule.query(colRef, fsModule.where('status', '==', 'new'), fsModule.limit(50));
+      tasks.push(fsModule.getDocs(adminNewQ));
+    }
+    var snaps = await Promise.all(tasks);
+    if (!currentUser || currentUser.uid !== uid) return;
+
+    var myItems = [];
+    snaps[0].forEach(function (docSnap) {
+      var d = docSnap.data() || {};
+      d.id = docSnap.id;
+      myItems.push(d);
+    });
+    myItems.sort(function (a, b) {
+      return getFeedbackTimestampMs(b.createdAt) - getFeedbackTimestampMs(a.createdAt);
+    });
+    _feedbackMyItems = myItems;
+    _feedbackMyLoadedAt = Date.now();
+
+    var seenMsNow = getFeedbackMineSeenMs(uid);
+    _feedbackUnreadMyCount = countUnreadFeedbackItems(myItems, seenMsNow);
+    _feedbackAdminNewCount = (adminNow && snaps[1]) ? snaps[1].size : 0;
+
+    writeFeedbackNotifyCache(uid, {
+      ts: Date.now(),
+      isAdmin: adminNow,
+      unreadMyCount: _feedbackUnreadMyCount,
+      adminNewCount: _feedbackAdminNewCount,
+      maxChangeMs: getFeedbackMaxChangeMs(myItems)
+    });
+    updateFeedbackHeaderBadge();
+  } catch (err) {
+    console.warn('Failed to check feedback notifications:', err);
+  } finally {
+    _feedbackNotifyCheckInFlight = false;
+  }
+}
+
 function onFeedbackAuthChanged() {
   var nextUid = (currentUser && currentUser.uid) ? String(currentUser.uid) : '';
   var uidChanged = (nextUid !== _feedbackLastAuthUid);
@@ -850,6 +1057,9 @@ function onFeedbackAuthChanged() {
     _feedbackMyLoadedAt = 0;
     _feedbackAdminLoadedAt = 0;
     _feedbackPollLoadedAt = 0;
+    _feedbackUnreadMyCount = 0;
+    _feedbackAdminNewCount = 0;
+    _feedbackMinePrevSeenMs = 0;
     _redesignHasCheckedRemote = false;
     _myRedesignFeedback = null;
     _modalPollEditing = false;
@@ -863,8 +1073,10 @@ function onFeedbackAuthChanged() {
   if (!currentUser) {
     hideRedesignFeedbackCard(false);
     if (_feedbackActiveTab === 'admin') _feedbackActiveTab = 'roadmap';
+    updateFeedbackHeaderBadge();
   } else {
     scheduleRedesignFeedbackPrompt();
+    checkFeedbackNotifications(false);
   }
   var overlay = document.getElementById('feedbackModalOverlay');
   if (uidChanged && overlay && overlay.classList.contains('active')) {
@@ -883,7 +1095,14 @@ function openFeedbackModal(initialTab, opts) {
   hideRedesignFeedbackCard(false);
 
   var options = opts || {};
-  var targetTab = initialTab || 'roadmap';
+  var targetTab = initialTab;
+  if (!targetTab) {
+    targetTab = getFeedbackHeaderBadgeState({
+      unreadMyCount: currentUser ? _feedbackUnreadMyCount : 0,
+      adminNewCount: currentUser ? _feedbackAdminNewCount : 0,
+      isAdmin: !!(currentUser && isAdmin)
+    }).defaultTab;
+  }
   if (targetTab === 'admin' && !(currentUser && isAdmin)) {
     targetTab = 'roadmap';
   }
@@ -1368,7 +1587,9 @@ async function loadMyFeedbackItems(force) {
 
   var isFresh = _feedbackMyLoadedAt && (Date.now() - _feedbackMyLoadedAt < FEEDBACK_CACHE_TTL_MS);
   if (!force && isFresh) {
+    _feedbackMinePrevSeenMs = getFeedbackMineSeenMs(currentUser.uid);
     renderMyFeedbackList();
+    markFeedbackMineSeen();
     return;
   }
   if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_loading')) + '</div>';
@@ -1391,7 +1612,9 @@ async function loadMyFeedbackItems(force) {
     });
     _feedbackMyItems = items;
     _feedbackMyLoadedAt = Date.now();
+    _feedbackMinePrevSeenMs = getFeedbackMineSeenMs(currentUser.uid);
     renderMyFeedbackList();
+    markFeedbackMineSeen();
   } catch (err) {
     console.warn('Failed to load my feedback items:', err);
     if (listEl) listEl.innerHTML = '<div class="feedback-empty">' + escapeHtml(t('fb_err_load')) + '</div>';
@@ -1418,12 +1641,14 @@ function renderMyFeedbackList() {
   listEl.innerHTML = _feedbackMyItems.map(function (item) {
     var canDelete = (item.status === 'new' && !item.isPublic);
     var safeId = escapeHtml(item.id);
+    var isUnread = isFeedbackItemUnread(item, _feedbackMinePrevSeenMs);
     var replyHtml = item.adminReply
       ? '<div class="feedback-admin-reply"><span class="feedback-admin-reply-label">' + escapeHtml(t('fb_admin_reply_label')) + '</span>' + escapeHtml(item.adminReply) + '</div>'
       : '';
-    return '<article class="feedback-card">' +
+    return '<article class="feedback-card' + (isUnread ? ' is-unread' : '') + '">' +
       '<div class="feedback-card-main">' +
         '<div class="feedback-card-top">' +
+          (isUnread ? '<span class="feedback-unread-pill">' + escapeHtml(t('fb_badge_updated')) + '</span>' : '') +
           '<span class="feedback-type-pill">' + escapeHtml(getFeedbackTypeLabel(item.type)) + '</span>' +
           '<span class="feedback-status-pill status-' + escapeHtml(item.status || 'new') + '">' + escapeHtml(getFeedbackStatusLabel(item.status)) + '</span>' +
           (item.isPublic ? '<span class="feedback-status-pill status-approved">▲ ' + (item.voteCount || 0) + '</span>' : '') +
@@ -1601,6 +1826,18 @@ function renderAdminFeedbackList() {
   var listEl = document.getElementById('feedbackAdminList');
   var badgeEl = document.getElementById('feedbackAdminBadge');
   var newCount = _feedbackAdminItems.filter(function (x) { return x.status === 'new'; }).length;
+  _feedbackAdminNewCount = newCount;
+  if (currentUser && currentUser.uid && isAdmin) {
+    var cached = readFeedbackNotifyCache(currentUser.uid) || {};
+    writeFeedbackNotifyCache(currentUser.uid, {
+      ts: cached.ts || Date.now(),
+      isAdmin: true,
+      unreadMyCount: _feedbackUnreadMyCount,
+      adminNewCount: newCount,
+      maxChangeMs: cached.maxChangeMs || getFeedbackMaxChangeMs(_feedbackMyItems)
+    });
+  }
+  updateFeedbackHeaderBadge();
   if (badgeEl) {
     badgeEl.innerText = String(newCount);
     badgeEl.style.display = newCount > 0 ? 'inline-flex' : 'none';

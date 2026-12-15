@@ -1529,6 +1529,7 @@
       "fb_roadmap_empty": "Nog geen goedgekeurde ideeën in deze categorie.",
       "fb_loading": "Laden...",
       "fb_admin_reply_label": "Reactie van beheerder",
+      "fb_badge_updated": "Nieuwe update",
       "fb_vote_add_title": "Stem op dit idee",
       "fb_vote_remove_title": "Verwijder je stem",
       "fb_login_to_vote": "Log in met Google om te stemmen.",

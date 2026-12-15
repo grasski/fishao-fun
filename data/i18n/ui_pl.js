@@ -1541,6 +1541,7 @@
       "fb_roadmap_empty": "Brak zatwierdzonych pomysłów w tej kategorii.",
       "fb_loading": "Ładowanie...",
       "fb_admin_reply_label": "Odpowiedź administratora",
+      "fb_badge_updated": "Nowa aktualizacja",
       "fb_vote_add_title": "Zagłosuj na ten pomysł",
       "fb_vote_remove_title": "Cofnij swój głos",
       "fb_login_to_vote": "Zaloguj się przez Google, aby głosować.",

@@ -1541,6 +1541,7 @@
       "fb_roadmap_empty": "Nu există încă idei aprobate în această categorie.",
       "fb_loading": "Se încarcă...",
       "fb_admin_reply_label": "Răspuns administrator",
+      "fb_badge_updated": "Actualizare nouă",
       "fb_vote_add_title": "Votează această idee",
       "fb_vote_remove_title": "Retrage votul",
       "fb_login_to_vote": "Conectează-te cu Google pentru a vota.",

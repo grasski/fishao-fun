@@ -1541,6 +1541,7 @@
       "fb_roadmap_empty": "Zatím tu nejsou žádné schválené návrhy v této kategorii.",
       "fb_loading": "Načítám...",
       "fb_admin_reply_label": "Odpověď správce",
+      "fb_badge_updated": "Nová aktualizace",
       "fb_vote_add_title": "Hlasovat pro tento nápad",
       "fb_vote_remove_title": "Odebrat svůj hlas",
       "fb_login_to_vote": "Pro hlasování se prosím přihlas přes Google účet.",

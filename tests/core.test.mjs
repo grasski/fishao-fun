@@ -1975,6 +1975,37 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   const fbSrc = fs.readFileSync(path.join(ROOT, 'js', 'feedback.js'), 'utf8');
   assert.equal(/\bfirestoreModule\b/.test(fbSrc), false, 'js/feedback.js must use getFirestoreModule(), not bare firestoreModule');
 
+  // 7b. Unread feedback notifications & header badge routing (user replies/status updates + admin new queue)
+  const t0 = 1700000000000;
+  const freshNewItem = { status: 'new', isPublic: false, adminReply: '', createdAt: t0, updatedAt: t0 };
+  const repliedItem = { status: 'rejected', isPublic: false, adminReply: 'Thanks!', adminReplyAt: t0 + 5000, createdAt: t0, updatedAt: t0 + 5000 };
+  const statusOnlyItem = { status: 'planned', isPublic: true, adminReply: '', adminReplyAt: null, createdAt: t0, updatedAt: t0 + 8000 };
+  const adminSelfCreated = { status: 'approved', isPublic: true, adminReply: '', adminReplyAt: null, createdAt: t0, updatedAt: t0 };
+
+  assert.equal(ctx.isFeedbackItemUnread(freshNewItem, 0), false);
+  assert.equal(ctx.isFeedbackItemUnread(repliedItem, 0), true);
+  assert.equal(ctx.isFeedbackItemUnread(repliedItem, t0 + 5000), false);
+  assert.equal(ctx.isFeedbackItemUnread(statusOnlyItem, t0 + 4000), true);
+  assert.equal(ctx.isFeedbackItemUnread(statusOnlyItem, t0 + 8000), false);
+  assert.equal(ctx.isFeedbackItemUnread(adminSelfCreated, 0), false);
+  assert.equal(ctx.countUnreadFeedbackItems([freshNewItem, repliedItem, statusOnlyItem, adminSelfCreated], t0 + 4000), 2);
+
+  const userUnreadBadge = ctx.getFeedbackHeaderBadgeState({ unreadMyCount: 2, adminNewCount: 5, isAdmin: false });
+  assert.equal(userUnreadBadge.total, 2);
+  assert.equal(userUnreadBadge.defaultTab, 'mine');
+
+  const adminQueueBadge = ctx.getFeedbackHeaderBadgeState({ unreadMyCount: 0, adminNewCount: 3, isAdmin: true });
+  assert.equal(adminQueueBadge.total, 3);
+  assert.equal(adminQueueBadge.defaultTab, 'admin');
+
+  const adminBothBadge = ctx.getFeedbackHeaderBadgeState({ unreadMyCount: 1, adminNewCount: 3, isAdmin: true });
+  assert.equal(adminBothBadge.total, 4);
+  assert.equal(adminBothBadge.defaultTab, 'mine');
+
+  const idleBadge = ctx.getFeedbackHeaderBadgeState({ unreadMyCount: 0, adminNewCount: 0, isAdmin: true });
+  assert.equal(idleBadge.total, 0);
+  assert.equal(idleBadge.defaultTab, 'roadmap');
+
   // 8. One-time What's New modal auto-show obeys 5-day expiry, seen guard, direct route, active modal guard, and pager bounds
   const releasedMs = Date.parse(ctx.WHATS_NEW_RELEASE.releasedAtUtc);
   const expiresMs = Date.parse(ctx.WHATS_NEW_RELEASE.expiresAtUtc);

@@ -1529,6 +1529,7 @@
       "fb_roadmap_empty": "No approved ideas in this category yet.",
       "fb_loading": "Loading...",
       "fb_admin_reply_label": "Admin reply",
+      "fb_badge_updated": "New update",
       "fb_vote_add_title": "Upvote this idea",
       "fb_vote_remove_title": "Remove your vote",
       "fb_login_to_vote": "Please sign in with Google to vote.",
