@@ -41,7 +41,8 @@
   /**
    * Compare two fish names alphabetically:
    * - Only considers the first character for special-character grouping:
-   *   ASCII A-Z/a-z come first, all other leading characters (e.g. Č, Š, Ž, Ł, digits) at the end.
+   *   ASCII A-Z/a-z come first, all other leading characters (e.g. Ú, Č, Š, Ž, Ł, digits) at the end,
+   *   ordered by uppercase UTF-16 code point (matching in-game sort: Z -> Ú -> Č -> Š -> Ž).
    * - Uses English collation so digraphs like "CH" sort within "C" rather than after "H".
    */
   function compareFishNames(nameA, nameB) {
@@ -52,10 +53,10 @@
     var azA = /^[A-Za-z]$/.test(fa);
     var azB = /^[A-Za-z]$/.test(fb);
     if (azA !== azB) return azA ? -1 : 1;
-    if (azA && azB) {
-      var la = fa.toLowerCase();
-      var lb = fb.toLowerCase();
-      if (la !== lb) return la < lb ? -1 : 1;
+    if (fa && fb) {
+      var ca = fa.toUpperCase().charCodeAt(0);
+      var cb = fb.toUpperCase().charCodeAt(0);
+      if (ca !== cb) return ca - cb;
     }
     return _enCollator ? _enCollator.compare(sa, sb) : sa.localeCompare(sb, 'en');
   }
