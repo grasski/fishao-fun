@@ -521,6 +521,11 @@ function refreshViewAfterCaughtChange(changedFishId) {
     updateCaughtStats();
     return;
   }
+  if (currentView === 'tools_planner' || currentView === 'tools_profit') {
+    updateCaughtStats({ skipSubViewRender: true });
+    if (typeof refreshToolsViewIfVisible === 'function') refreshToolsViewIfVisible();
+    return;
+  }
   if (currentView === 'players') {
     updateCaughtStats({ skipSubViewRender: true });
     if (typeof renderPlayersList === 'function') renderPlayersList();

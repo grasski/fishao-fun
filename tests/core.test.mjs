@@ -111,6 +111,7 @@ test('i18n dictionaries have full 6-language parity, placeholders, and fallback 
 
 test('sharded market summary encode/decode, Sunday check, and display normalization', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -149,6 +150,7 @@ test('sharded market summary encode/decode, Sunday check, and display normalizat
 
 test('Bait Advisor catch-chance math and economy tie-breaking', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -177,6 +179,7 @@ test('Bait Advisor catch-chance math and economy tie-breaking', () => {
 
 test('Chat plain-text validator blocks HTML, URLs, extended TLDs, and IPv4', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -234,6 +237,7 @@ test('URL route parser handles #club vs #club-fishes, fish, shop, and decoration
 
 test('Decorations and fossils tracker computes remaining costs and enforces signed-in guard', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -320,6 +324,7 @@ test('Decorations and fossils tracker computes remaining costs and enforces sign
 
 test('Guide shop bait per-cast price calculation and formatting', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -368,6 +373,7 @@ test('Guide shop bait per-cast price calculation and formatting', () => {
 
 test('Active player tools access gate, session planner (#25) and profit calculator (#26)', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -580,6 +586,7 @@ test('Active player tools access gate, session planner (#25) and profit calculat
 
 test('Lucky Raft unlock rules, #75 exception, Bait Advisor & Active-Player Tools integration', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -697,6 +704,7 @@ test('Lucky Raft unlock rules, #75 exception, Bait Advisor & Active-Player Tools
 
 test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Basket consistently', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -1043,6 +1051,7 @@ test('Sibiri hourly thaw timer, catchability, time display, and Tools integratio
 
 test('Daily Ben FC coin tracker sanitization, UTC rollover, once-per-day player lock, and admin override', async () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -1851,6 +1860,7 @@ test('Stage 3: Clean URL path routing & backward compatibility with #hash and ?t
 
 test('Herb Smart Bait advisor prefers cheaper/better unlocked location and falls back to Herb location when locked', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -1885,6 +1895,7 @@ test('Herb Smart Bait advisor prefers cheaper/better unlocked location and falls
 
 test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote toggle, poll eligibility, and GitHub URL', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -2207,6 +2218,7 @@ test('Redesign poll modal banner displays saved rating summary and lets signed-i
 
 test('isTodayPriceHigh enforces 3-observation guard in known mode and uses updated estimated max immediately', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -2425,6 +2437,7 @@ test('Issue #39: Profile modal Money Tree & Fishing Line level selectors sync wi
 
 test('Furniture Factory decoration-set unlocks filter Tools, Bait Advisor, and Locations consistently', () => {
   const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
   load('data/i18n/ui_cs.js');
   load('data/i18n/taxonomies.js');
   load('data/i18n/fish_names.js');
@@ -2503,4 +2516,203 @@ test('Furniture Factory decoration-set unlocks filter Tools, Bait Advisor, and L
   assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['factory']);
   assert.equal(ctx.toggleSpecialScopeOption('factory', { skipRender: true }), true);
   assert.equal(ctx.filterOnlyFactoryUnlocked, false);
+});
+
+test('What to fish now (tools_planner) automatically refreshes when marking a fish as caught', () => {
+  const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/locations.js');
+  load('js/calendar.js');
+  load('js/guide.js');
+  load('js/table.js');
+  load('js/tools.js');
+
+  const toolsRootEl = { innerHTML: '' };
+  ctx.document.getElementById = (id) => (id === 'toolsRoot' ? toolsRootEl : null);
+  ctx.document.querySelectorAll = () => [];
+
+  ctx.currentUser = { uid: 'u-planner-refresh' };
+  ctx.userProfile = {
+    role: 'admin',
+    displayName: 'PlannerTester',
+    playerLevel: 50,
+    preferredLang: 'cs'
+  };
+  ctx.caughtFishIds = new Set();
+  ctx.shinyFishIds = new Set();
+  ctx.currentView = 'tools_planner';
+  ctx.toolsPlannerMode = 'missing';
+
+  ctx.renderToolsView('planner');
+  const match = toolsRootEl.innerHTML.match(/openPriceModal\((\d+)\)/);
+  assert.ok(match, 'Expected at least one fish chip in tools_planner');
+  const targetFishId = Number(match[1]);
+
+  ctx.selectedModalFishId = targetFishId;
+  ctx.toggleCaughtFromModal();
+
+  assert.equal(ctx.caughtFishIds.has(targetFishId), true);
+  assert.equal(
+    toolsRootEl.innerHTML.includes(`openPriceModal(${targetFishId})`),
+    false,
+    'Caught fish must be removed from tools_planner immediately after marking it caught'
+  );
+
+  // Unmarking it as caught must immediately restore it
+  ctx.toggleCaughtFromModal();
+  assert.equal(ctx.caughtFishIds.has(targetFishId), false);
+  assert.equal(
+    toolsRootEl.innerHTML.includes(`openPriceModal(${targetFishId})`),
+    true,
+    'Unmarked fish must reappear in tools_planner immediately'
+  );
+});
+
+test('What to fish now (tools_planner) automatically refreshes when club snapshot arrives or unbinds', async () => {
+  const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/market.js');
+  load('js/locations.js');
+  load('js/calendar.js');
+  load('js/guide.js');
+  load('js/table.js');
+  load('js/clubs.js');
+  load('js/tools.js');
+
+  const toolsRootEl = { innerHTML: '' };
+  ctx.document.getElementById = (id) => (id === 'toolsRoot' ? toolsRootEl : null);
+  ctx.document.querySelectorAll = () => [];
+  ctx.isTableViewActive = () => false;
+  ctx.updateAuthUI = () => {};
+  ctx.db = {};
+
+  let clubSnapCb = null;
+  ctx.getFirestoreModule = async () => ({
+    doc: (_db, col, id) => ({ col, id }),
+    onSnapshot: (_ref, onNext) => {
+      clubSnapCb = onNext;
+      return () => {};
+    },
+    updateDoc: async () => {}
+  });
+
+  // Restrict accessible locations by setting level 1 (only Pinheira Beach + Club area when clubId is set)
+  ctx.currentUser = { uid: 'u-club-planner' };
+  ctx.userProfile = {
+    role: 'admin',
+    displayName: 'ClubPlannerTester',
+    playerLevel: 1,
+    preferredLang: 'cs',
+    clubId: 'club-123'
+  };
+  ctx.caughtFishIds = new Set();
+  ctx.shinyFishIds = new Set();
+  ctx.currentView = 'tools_planner';
+  ctx.toolsPlannerMode = 'missing';
+
+  const clubAreaName = ctx.FISHAO_I18N.getLocationName('location_112');
+
+  // 1) Initial render before club snapshot arrives (currentClubPoints === 0): Club area has 0 unlocked fish
+  ctx.renderToolsView('planner');
+  assert.equal(
+    toolsRootEl.innerHTML.includes(clubAreaName),
+    false,
+    'Before club snapshot arrives, Club area must have no unlocked fish'
+  );
+
+  // 2) Bind club listener and deliver club snapshot with high points -> tools_planner must re-render immediately
+  await ctx.bindClubListener('club-123');
+  assert.ok(clubSnapCb, 'Expected onSnapshot callback to be registered');
+  clubSnapCb({
+    exists: () => true,
+    data: () => ({
+      name: 'Test Club',
+      points: 9999999,
+      unlockedFcFishIds: [708],
+      unlockedMonsterIds: [],
+      members: { 'u-club-planner': { caughtCount: 0, caughtClubCount: 0, displayName: 'ClubPlannerTester' } },
+      createdBy: 'u-club-planner'
+    })
+  });
+
+  assert.equal(
+    toolsRootEl.innerHTML.includes(clubAreaName),
+    true,
+    'Club area must appear in tools_planner immediately when club snapshot arrives'
+  );
+
+  // 3) Unbinding club listener must immediately remove Club area from tools_planner
+  ctx.userProfile.clubId = '';
+  ctx.unbindClubListener();
+  assert.equal(
+    toolsRootEl.innerHTML.includes(clubAreaName),
+    false,
+    'Club area must disappear from tools_planner immediately after unbinding club'
+  );
+
+  // 4) _toolsOptionsCache self-invalidates when club FC/Monster unlocks change at 0 pts or backyard IDs swap at equal size
+  const locSet = new Set(['location_112', 'location_300']);
+  const backyardCandidates = ctx.allFishes.filter(
+    (f) => Array.isArray(f.locations) && f.locations.includes('location_300') && (!f.raw_times || f.raw_times.length === 0) && (!f.raw_dates || f.raw_dates.length === 0)
+  );
+  assert.ok(backyardCandidates.length >= 2, 'Expected at least 2 always-active backyard fishes');
+  const byFishA = backyardCandidates[0].id;
+  const byFishB = backyardCandidates[1].id;
+
+  ctx.currentClubPoints = 0;
+  ctx.currentClubUnlockedFcFishIds = new Set();
+  ctx.currentClubUnlockedMonsterIds = new Set();
+  ctx.backyardFishIds = new Set([byFishA]);
+
+  const optsBeforeFc = ctx.enumerateToolsSpotOptions(locSet);
+  assert.equal(
+    optsBeforeFc.some((o) => o.locKey === 'location_112'),
+    false,
+    'No club options when club points=0 and no FC/Monster unlocks'
+  );
+  assert.equal(
+    optsBeforeFc.some((o) => o.locKey === 'location_300' && o.dist.some((d) => d.fish.id === byFishA)),
+    true,
+    'Initial backyard fish A should appear in cached options'
+  );
+
+  // Unlock an always-active club FC fish without calling invalidateToolsOptionsCache() or changing currentClubPoints
+  const fcClubFish = ctx.clubFishes.find(
+    (f) => f.unlock_type === 'fc' && (!f.raw_times || f.raw_times.length === 0) && (!f.raw_dates || f.raw_dates.length === 0)
+  );
+  assert.ok(fcClubFish, 'Expected at least 1 always-active FC club fish');
+  ctx.currentClubUnlockedFcFishIds = new Set([fcClubFish.id]);
+  const optsAfterFc = ctx.enumerateToolsSpotOptions(locSet);
+  assert.equal(
+    optsAfterFc.some((o) => o.locKey === 'location_112' && o.dist.some((d) => d.fish.id === fcClubFish.id)),
+    true,
+    'Cache key must miss when currentClubUnlockedFcFishIds changes even if currentClubPoints remains 0'
+  );
+
+  // Swap backyard fish A -> B (keeping backyardFishIds.size === 1) without calling invalidateToolsOptionsCache()
+  ctx.backyardFishIds = new Set([byFishB]);
+  const optsAfterSwap = ctx.enumerateToolsSpotOptions(locSet);
+  assert.equal(
+    optsAfterSwap.some((o) => o.locKey === 'location_300' && o.dist.some((d) => d.fish.id === byFishB)),
+    true,
+    'Cache key must miss when backyard fish IDs swap at identical Set size'
+  );
+  assert.equal(
+    optsAfterSwap.some((o) => o.locKey === 'location_300' && o.dist.some((d) => d.fish.id === byFishA)),
+    false,
+    'Swapped-out backyard fish A must not remain in cached options'
+  );
 });

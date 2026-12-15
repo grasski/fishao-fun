@@ -491,6 +491,15 @@ function enumerateToolsSpotOptions(locSet, nowCtx) {
   var ctx = nowCtx || createTimeNowContext();
   var locKeys = Array.from(locSet || []).sort();
   var by = getToolsOwnBackyardPool();
+  var bySig = (by && typeof by.forEach === 'function')
+    ? Array.from(by).sort(function (a, b) { return a - b; }).join(',')
+    : '';
+  var clubFcSig = (typeof currentClubUnlockedFcFishIds !== 'undefined' && currentClubUnlockedFcFishIds && typeof currentClubUnlockedFcFishIds.forEach === 'function')
+    ? Array.from(currentClubUnlockedFcFishIds).sort(function (a, b) { return a - b; }).join(',')
+    : '';
+  var clubMonsterSig = (typeof currentClubUnlockedMonsterIds !== 'undefined' && currentClubUnlockedMonsterIds && typeof currentClubUnlockedMonsterIds.forEach === 'function')
+    ? Array.from(currentClubUnlockedMonsterIds).sort(function (a, b) { return a - b; }).join(',')
+    : '';
   var lrSig = (typeof luckyRaftFishIds !== 'undefined' && luckyRaftFishIds && typeof luckyRaftFishIds.forEach === 'function')
     ? Array.from(luckyRaftFishIds).sort(function (a, b) { return a - b; }).join(',')
     : '';
@@ -506,7 +515,9 @@ function enumerateToolsSpotOptions(locSet, nowCtx) {
     ctx.utcMonth, ctx.utcDay, ctx.utcMinutes,
     locKeys.join(','),
     (typeof currentClubPoints !== 'undefined') ? currentClubPoints : 0,
-    by ? by.size : 0,
+    clubFcSig,
+    clubMonsterSig,
+    bySig,
     lrSig,
     fosSig,
     facSig

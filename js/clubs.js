@@ -10,6 +10,29 @@ var pendingMemberFetches = new Set();
 var _boundClubId = "";
 var _lastClubMemberSyncSig = "";
 
+function refreshDependentViewsAfterClubChange() {
+  if (typeof clearBaitRecCache === 'function') clearBaitRecCache();
+  if (typeof invalidateToolsOptionsCache === 'function') invalidateToolsOptionsCache();
+  if (typeof isTableViewActive !== 'function' || isTableViewActive()) {
+    applyFilters();
+  } else {
+    _tableViewDirty = true;
+  }
+  if (typeof refreshToolsViewIfVisible === 'function') refreshToolsViewIfVisible();
+  if (typeof currentView !== 'undefined') {
+    if (currentView === 'locations' && typeof renderLocationsView === 'function') {
+      renderLocationsView();
+    } else if (currentView === 'calendar' && typeof renderCalendarView === 'function') {
+      renderCalendarView();
+    }
+  }
+  if (typeof selectedModalFishId !== 'undefined' && selectedModalFishId && typeof renderModalBaitAdvisor === 'function') {
+    renderModalBaitAdvisor(selectedModalFishId);
+  }
+  if (typeof refreshOpenBasketModal === 'function') refreshOpenBasketModal();
+  if (typeof renderHerbWidget === 'function') renderHerbWidget();
+}
+
 async function bindClubListener(clubId) {
   if (!db || !clubId) return;
   if (clubUnsubscribe && _boundClubId === clubId) return;
@@ -117,11 +140,7 @@ async function bindClubListener(clubId) {
       var nextClubTableSig = buildClubTableSig();
       if (lastAppliedClubTableSig !== nextClubTableSig) {
         lastAppliedClubTableSig = nextClubTableSig;
-        if (typeof isTableViewActive !== 'function' || isTableViewActive()) {
-          applyFilters();
-        } else {
-          _tableViewDirty = true;
-        }
+        refreshDependentViewsAfterClubChange();
       }
     }, function (err) {
       console.warn("Club snapshot error:", err);
@@ -353,11 +372,7 @@ function unbindClubListener(skipRender) {
     renderClubSpecialFishes();
   }
   updateAuthUI();
-  if (typeof isTableViewActive !== 'function' || isTableViewActive()) {
-    applyFilters();
-  } else {
-    _tableViewDirty = true;
-  }
+  refreshDependentViewsAfterClubChange();
 }
 
 function applyLeaveClubTxWrites(tx, fs, clubRef, snap, uRef, uid) {
@@ -682,7 +697,7 @@ async function leaveClub() {
     renderClubMilestones();
     renderClubSpecialFishes();
     updateAuthUI();
-    applyFilters();
+    refreshDependentViewsAfterClubChange();
 
     showToast(t('club_left_success'), "purple");
     searchClubs("");
