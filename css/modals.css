@@ -1669,12 +1669,43 @@ textarea.bulk-input {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
 }
 
 .profile-backyard-header .profile-field-label {
   margin-bottom: 0;
+}
+
+.profile-backyard-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-backyard-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(45, 212, 191, 0.36);
+  color: #5eead4;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-backyard-guide-link:hover {
+  background: rgba(20, 184, 166, 0.26);
+  border-color: #2dd4bf;
+  color: #ffffff;
 }
 
 .profile-backyard-count-pill {

@@ -116,6 +116,7 @@ CLEAN_SECTION_SLUGS = (
     "line",
     "shop",
     "decorations",
+    "breeding",
 )
 
 LANG_CONFIG = {
@@ -793,6 +794,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Klubová ryba za body ({pts} b., pořadí #{order})",
         "club_fc": "Speciální klubová ryba za Fishcoins ({fc} FC, pořadí #{order})",
         "club_monster": "Klubové monstrum (pořadí #{order})",
+        "lbl_rex": "Chov za domem (Chovatel Rex)",
+        "rex_spec": "{cost} FB / pokus • {hours} h • šance {chance}% (průměrně ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Názvy ryby v jazycích hry",
         "related_in_loc": "Další ryby ve stejné lokaci",
         "summary_tpl": "{name} (#{id}) je {stars}★ ryba ve hře FISHAO. Chytá se v lokaci {locs} na návnadu {baits}. Čas lovu: {time} ({season}). Průměrná délka je {avg} cm ({min}–{max} cm){price_part}.",
@@ -823,6 +826,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Club points milestone ({pts} pts, order #{order})",
         "club_fc": "Special Club Fishcoin fish ({fc} FC, order #{order})",
         "club_monster": "Club Monster fish (order #{order})",
+        "lbl_rex": "Backyard Breeding (Breeder Rex)",
+        "rex_spec": "{cost} FB / try • {hours} h • {chance}% chance (expected ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Fish Names Across Languages",
         "related_in_loc": "Other Fishes in the Same Location",
         "summary_tpl": "{name} (#{id}) is a {stars}★ fish in FISHAO. It can be caught in {locs} using {baits}. Catch time: {time} ({season}). Average length is {avg} cm ({min}–{max} cm){price_part}.",
@@ -853,6 +858,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Ryba klubowa za punkty ({pts} pkt, nr #{order})",
         "club_fc": "Specjalna ryba klubowa za Fishcoiny ({fc} FC, nr #{order})",
         "club_monster": "Potwór klubowy (nr #{order})",
+        "lbl_rex": "Hodowla za domem (Hodowca Rex)",
+        "rex_spec": "{cost} FB / próba • {hours} h • szansa {chance}% (średnio ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Nazwy ryby w różnych językach",
         "related_in_loc": "Inne ryby w tym samym łowisku",
         "summary_tpl": "{name} (#{id}) to {stars}★ ryba w grze FISHAO. Występuje w łowisku {locs}, a łowi się ją na przynętę: {baits}. Czas połowu: {time} ({season}). Średnia długość wynosi {avg} cm ({min}–{max} cm){price_part}.",
@@ -883,6 +890,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Clubvis op punten ({pts} ptn, nr. #{order})",
         "club_fc": "Speciale clubvis voor Fishcoins ({fc} FC, nr. #{order})",
         "club_monster": "Clubmonster (nr. #{order})",
+        "lbl_rex": "Achtertuin kweken (Kweker Rex)",
+        "rex_spec": "{cost} FB / poging • {hours} u • {chance}% kans (verwacht ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Visnamen in andere talen",
         "related_in_loc": "Andere vissen op dezelfde locatie",
         "summary_tpl": "{name} (#{id}) is een {stars}★ vis in FISHAO. Je vangt deze op {locs} met {baits}. Vangsttijd: {time} ({season}). Gemiddelde lengte is {avg} cm ({min}–{max} cm){price_part}.",
@@ -913,6 +922,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Pește de club pe puncte ({pts} pct, nr. #{order})",
         "club_fc": "Pește special de club cu Fishcoins ({fc} FC, nr. #{order})",
         "club_monster": "Monstru de club (nr. #{order})",
+        "lbl_rex": "Creștere în curte (Crescătorul Rex)",
+        "rex_spec": "{cost} FB / încercare • {hours} h • șansă {chance}% (medie ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Numele peștelui în alte limbi",
         "related_in_loc": "Alți pești din aceeași locație",
         "summary_tpl": "{name} (#{id}) este un pește de {stars}★ în FISHAO. Poate fi prins în {locs} folosind {baits}. Ore de pescuit: {time} ({season}). Lungimea medie este {avg} cm ({min}–{max} cm){price_part}.",
@@ -943,6 +954,8 @@ WIKI_PAGE_Labels = {
         "club_points": "Kulüp puanı balığı ({pts} puan, sıra #{order})",
         "club_fc": "Özel Fishcoin kulüp balığı ({fc} FC, sıra #{order})",
         "club_monster": "Kulüp Canavarı (sıra #{order})",
+        "lbl_rex": "Arka Bahçe Yetiştirme (Yetiştirici Rex)",
+        "rex_spec": "{cost} FB / deneme • {hours} sa • %{chance} şans (beklenen ~{exp_cost} FB, ~{exp_att}×)",
         "names_in_langs": "Diğer Dillerdeki Balık Adları",
         "related_in_loc": "Aynı Bölgedeki Diğer Balıklar",
         "summary_tpl": "{name} (#{id}), FISHAO oyununda {stars}★ bir balıktır. {locs} bölgesinde {baits} ile yakalanır. Av saati: {time} ({season}). Ortalama boyu {avg} cm'dir ({min}–{max} cm){price_part}.",
@@ -1073,6 +1086,32 @@ def generate_wiki_pages(
                 else:
                     c_desc = lbl["club_monster"].format(order=f.get("order") or "")
                 club_row_html = f'<div class="wiki-spec-item"><span class="wiki-spec-label">🏆 {esc(lbl["lbl_club"])}</span><span class="wiki-spec-val" style="color:#fbbf24;font-weight:700;">{esc(c_desc)}</span></div>'
+
+            rex_row_html = ""
+            if f.get("breed_cost") and f.get("breed_duration") and f.get("breed_rate"):
+                b_cost = int(f["breed_cost"])
+                b_hours = int(f["breed_duration"])
+                b_rate = float(f["breed_rate"])
+                b_pct = round(b_rate * 100)
+                if b_pct >= 30:
+                    b_exp_att = 1.0 / b_rate
+                else:
+                    surv = 1.0
+                    s_att = 0.0
+                    for k_step in range(30 - b_pct):
+                        s_att += surv
+                        surv *= (1.0 - (b_pct + k_step) / 100.0)
+                    b_exp_att = s_att + surv / 0.30
+                b_exp_cost = round(b_cost * b_exp_att)
+                att_s = str(round(b_exp_att)) if abs(b_exp_att - round(b_exp_att)) < 0.05 else f"{b_exp_att:.1f}"
+                rex_desc = lbl["rex_spec"].format(
+                    cost=format_num(b_cost, lang),
+                    hours=format_num(b_hours, lang),
+                    chance=b_pct,
+                    exp_cost=format_num(b_exp_cost, lang),
+                    exp_att=att_s,
+                )
+                rex_row_html = f'<div class="wiki-spec-item"><span class="wiki-spec-label">🐕 {esc(lbl["lbl_rex"])}</span><span class="wiki-spec-val" style="color:#2dd4bf;font-weight:700;">{esc(rex_desc)}</span></div>'
 
             area_row_html = (
                 f'<div class="wiki-spec-item"><span class="wiki-spec-label">📍 {esc(lbl["lbl_areas"])}</span><span class="wiki-spec-val">{esc(areas_str)}</span></div>'
@@ -1265,6 +1304,7 @@ def generate_wiki_pages(
             <span class="wiki-spec-val">{esc(rarity_str)}</span>
           </div>
           {club_row_html}
+          {rex_row_html}
         </div>
 
         <div class="wiki-langs-row">

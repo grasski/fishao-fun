@@ -2622,3 +2622,75 @@ function renderFishBaitsCell(fish, filterCtx) {
     '</span>';
   }).join('');
 }
+
+// -------------------------------------------------------------
+// Backyard Breeding (Breeder Rex – location_300, 83 species)
+// -------------------------------------------------------------
+var REX_LEARNING_CAP_PCT = 30;
+var REX_LEARNING_STORAGE_KEY = 'fishao_rex_learning_v1';
+var useRexLearning = (safeStorageGet(REX_LEARNING_STORAGE_KEY) !== '0');
+
+function computeExpectedBreedAttempts(rate, enableLearning) {
+  var p0 = Number(rate) || 0;
+  if (!(p0 > 0 && p0 <= 1)) return 0;
+  var pct0 = Math.round(p0 * 100);
+  var cap = REX_LEARNING_CAP_PCT;
+  if (!enableLearning || pct0 >= cap) {
+    return 1 / p0;
+  }
+  var surv = 1;
+  var sum = 0;
+  for (var k = 0; pct0 + k < cap; k++) {
+    sum += surv;
+    var pk = (pct0 + k) / 100;
+    surv *= (1 - pk);
+  }
+  return sum + surv / (cap / 100);
+}
+
+function computeFishBreedingStats(fishOrId, optUseLearning) {
+  var fObj = (typeof fishOrId === 'object' && fishOrId)
+    ? fishOrId
+    : (typeof getFishById === 'function' ? getFishById(fishOrId) : null);
+  if (!fObj) return null;
+  var cost = Number(fObj.breed_cost) || 0;
+  var durationHours = Number(fObj.breed_duration) || 0;
+  var rate = Number(fObj.breed_rate) || 0;
+  if (!(cost > 0 && durationHours > 0 && rate > 0 && rate <= 1)) return null;
+
+  var chancePct = Math.round(rate * 100);
+  var learnsFromMistakes = chancePct < REX_LEARNING_CAP_PCT;
+  var learningEnabled = (typeof optUseLearning === 'boolean') ? optUseLearning : useRexLearning;
+  var expectedAttempts = computeExpectedBreedAttempts(rate, learningEnabled);
+  var naiveAttempts = 1 / rate;
+
+  return {
+    fishId: fObj.id,
+    cost: cost,
+    durationHours: durationHours,
+    rate: rate,
+    chancePct: chancePct,
+    learnsFromMistakes: learnsFromMistakes,
+    learningApplied: Boolean(learningEnabled && learnsFromMistakes),
+    expectedAttempts: expectedAttempts,
+    expectedCost: cost * expectedAttempts,
+    expectedHours: durationHours * expectedAttempts,
+    naiveAttempts: naiveAttempts,
+    naiveCost: cost * naiveAttempts,
+    naiveHours: durationHours * naiveAttempts
+  };
+}
+
+function toggleRexLearning(optVal) {
+  useRexLearning = (typeof optVal === 'boolean') ? optVal : !useRexLearning;
+  safeStorageSet(REX_LEARNING_STORAGE_KEY, useRexLearning ? '1' : '0');
+  if (typeof selectedModalFishId !== 'undefined' && selectedModalFishId && typeof renderModalBreedingBox === 'function') {
+    var modalOverlay = (typeof document !== 'undefined') ? document.getElementById('priceModalOverlay') : null;
+    if (!modalOverlay || modalOverlay.classList.contains('active')) {
+      renderModalBreedingBox(selectedModalFishId);
+    }
+  }
+  if (typeof currentView !== 'undefined' && currentView === 'guide_breeding' && typeof refreshGuideBreedingAfterChange === 'function') {
+    refreshGuideBreedingAfterChange();
+  }
+}

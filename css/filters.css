@@ -1185,7 +1185,8 @@ select.filter-control option {
   color: var(--state-danger-text);
 }
 
-.filter-card.has-active-filters .btn-reset {
+.filter-card.has-active-filters .btn-reset,
+.btn-reset.is-active {
   border-color: var(--state-danger-border);
   color: var(--state-danger-text);
 }

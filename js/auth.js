@@ -1558,12 +1558,13 @@ function updateAuthUI() {
     onFeedbackAuthChanged();
   }
 
-  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations" || currentView === "guide_fossils") && typeof renderGuideView === "function") {
+  if ((currentView === "guide_tree" || currentView === "guide_line" || currentView === "guide_shop" || currentView === "guide_decorations" || currentView === "guide_breeding" || currentView === "guide_fossils") && typeof renderGuideView === "function") {
     renderGuideView(
       currentView === "guide_line" ? "line"
         : (currentView === "guide_shop" ? "shop"
           : (currentView === "guide_decorations" ? "decorations"
-            : (currentView === "guide_fossils" ? "fossils" : "tree")))
+            : (currentView === "guide_breeding" ? "breeding"
+              : (currentView === "guide_fossils" ? "fossils" : "tree"))))
     );
   }
 }

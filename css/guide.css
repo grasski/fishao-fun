@@ -1607,3 +1607,183 @@
     height: 28px;
   }
 }
+
+/* ===================================================================
+   Backyard Breeding Catalog & Calculator (Breeder Rex)
+   =================================================================== */
+
+.fossil-caught-chip.is-shiny {
+  background: var(--state-gold-bg, rgba(245, 158, 11, 0.16));
+  color: #fbbf24;
+  border-color: var(--state-gold-border, rgba(245, 158, 11, 0.42));
+}
+
+.fish-id-inline {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.breed-top-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.breed-rex-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rex-toggle-pill {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+}
+
+.rex-toggle-pill input[type="checkbox"] {
+  accent-color: #2dd4bf;
+  cursor: pointer;
+}
+
+.breed-info-box {
+  background: rgba(20, 184, 166, 0.08);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.breed-info-box strong {
+  color: var(--text-main);
+}
+
+.breed-stat-time-val {
+  font-size: 16px;
+}
+
+.breed-chance-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.breed-chance-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.breed-chance-pill.is-high {
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.breed-chance-pill.is-mid {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+
+.breed-chance-pill.is-low {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.breed-chance-pill.is-very-low {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.breed-controls-row {
+  justify-content: flex-start;
+}
+
+.breed-controls-row .search-input-wrapper {
+  flex: 1 1 260px;
+  max-width: none;
+}
+
+.breed-controls-row .breed-filter-select {
+  flex: 0 1 200px;
+  min-width: 145px;
+}
+
+@media (max-width: 768px) {
+  .breed-controls-row .search-input-wrapper {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .breed-controls-row .breed-filter-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .dec-tracker-stats.breed-tracker-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .breed-tracker-stats .guide-stat-card {
+    padding: 4px 10px;
+  }
+  .breed-tracker-stats .guide-stat-val {
+    font-size: 15px;
+  }
+  .breed-tracker-stats .guide-stat-sub {
+    font-size: 11px;
+  }
+}
+
+.rex-learning-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.rex-learning-mini.is-off {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+
+.breed-attempts-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.breed-exp-total-cell {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}

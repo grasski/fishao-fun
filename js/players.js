@@ -1651,7 +1651,11 @@ async function toggleBackyardFish(fishId) {
       }
       syncCurrentUserInBackyardOwnersCache(fishId, isBred);
       updateModalBackyardBtn(fishId);
+      renderModalBreedingBox(fishId);
       renderModalBackyardOwners(fishId);
+      if (typeof currentView !== "undefined" && currentView === "guide_breeding" && typeof refreshGuideBreedingAfterChange === "function") {
+        refreshGuideBreedingAfterChange();
+      }
       if (selectedModalFishId && typeof renderModalBaitAdvisor === "function") {
         var rollbackRec = renderModalBaitAdvisor(selectedModalFishId);
         var rollbackFish = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
@@ -1684,7 +1688,11 @@ async function toggleBackyardFish(fishId) {
   }
 
   updateModalBackyardBtn(fishId);
+  renderModalBreedingBox(fishId);
   renderModalBackyardOwners(fishId);
+  if (typeof currentView !== "undefined" && currentView === "guide_breeding" && typeof refreshGuideBreedingAfterChange === "function") {
+    refreshGuideBreedingAfterChange();
+  }
   if (selectedModalFishId && typeof renderModalBaitAdvisor === "function") {
     var updatedRec = renderModalBaitAdvisor(selectedModalFishId);
     var updatedFish = (typeof getFishById === "function") ? getFishById(selectedModalFishId) : null;
@@ -1733,6 +1741,111 @@ function updateModalBackyardBtn(fishId) {
   var isBred = backyardFishIds.has(fishId);
   btn.className = "btn-backyard-pill " + (isBred ? "active" : "");
   btn.innerHTML = isBred ? t('modal_btn_backyard_yes') : t('modal_btn_backyard_no');
+}
+
+function getBreedingChanceTierClass(chancePct) {
+  var pct = Number(chancePct) || 0;
+  if (pct >= 50) return 'is-high';
+  if (pct >= 30) return 'is-mid';
+  if (pct >= 10) return 'is-low';
+  return 'is-very-low';
+}
+
+function formatBreedingAttemptsText(attempts) {
+  var num = Number(attempts) || 0;
+  if (num <= 0) return '—';
+  var isWhole = Math.abs(num - Math.round(num)) < 0.05;
+  var formatted = (typeof formatGuideDecimal === 'function')
+    ? (isWhole ? formatGuideInt(Math.round(num)) : formatGuideDecimal(num, 1))
+    : (isWhole ? String(Math.round(num)) : num.toFixed(1));
+  return (isWhole && Math.round(num) === 1 ? '1' : ('~' + formatted));
+}
+
+function formatBreedingDurationDisplay(hours, compact) {
+  if (typeof formatUpgradeDuration === 'function') {
+    return formatUpgradeDuration(hours, compact);
+  }
+  var h = Math.round(Number(hours) || 0);
+  return h + ' h';
+}
+
+function openBreedingGuideFromModal() {
+  if (typeof closePriceModal === 'function') {
+    closePriceModal(true);
+  }
+  if (typeof switchView === 'function') {
+    switchView('guide_breeding');
+  }
+}
+
+/**
+ * Render Breeder Rex parameters & backyard toggle inside the "Za domem" tab of the fish detail modal
+ */
+function renderModalBreedingBox(fishId) {
+  var box = document.getElementById("modalBreedingRexBox");
+  if (!box) return;
+
+  var numericFishId = Number(fishId);
+  if (!isFinite(numericFishId) || !isBackyardBreedable(numericFishId) || typeof computeFishBreedingStats !== 'function') {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  var stats = computeFishBreedingStats(numericFishId);
+  if (!stats) {
+    box.style.display = "none";
+    box.innerHTML = "";
+    return;
+  }
+
+  box.style.display = "block";
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var isBred = isLoggedIn && backyardFishIds.has(numericFishId);
+  var fmtInt = (typeof formatGuideInt === 'function')
+    ? function (v) { return formatGuideInt(v); }
+    : function (v) { return Math.round(Number(v) || 0).toLocaleString(getLocale()); };
+
+  var chanceCls = getBreedingChanceTierClass(stats.chancePct);
+  var attemptsStr = formatBreedingAttemptsText(stats.expectedAttempts);
+  var attemptsUnit = t('guide_breed_attempts_unit', {
+    count: Math.round(stats.expectedAttempts * 10) / 10,
+    n: attemptsStr
+  });
+  var dur1Html = formatBreedingDurationDisplay(stats.durationHours, true);
+  var durExpText = formatBreedingDurationDisplay(stats.expectedHours, false);
+
+  var rexBadgeHtml = stats.learnsFromMistakes
+    ? '<span class="rex-learning-chip" title="' + escapeHtml(t('guide_breed_rex_learning_tooltip')) + '">🧠 ' + escapeHtml(t('guide_breed_rex_learning_short')) + '</span>'
+    : '';
+
+  var openCatalogBtnHtml = '<button type="button" class="btn-subtle-link modal-rex-catalog-btn" onclick="window.fishaoApp.openBreedingGuideFromModal()">' +
+    escapeHtml(t('modal_rex_open_catalog_btn')) + ' →</button>';
+
+  box.innerHTML =
+    '<div class="modal-rex-header">' +
+      '<div class="modal-rex-title-group">' +
+        '<span class="modal-rex-title">🐕 ' + escapeHtml(t('modal_rex_title')) + '</span>' +
+        rexBadgeHtml +
+      '</div>' +
+      '<div class="modal-rex-actions">' +
+        openCatalogBtnHtml +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-rex-stats-grid">' +
+      '<div class="modal-rex-stat-card">' +
+        '<span class="modal-rex-stat-label">' + escapeHtml(t('guide_breed_col_cost')) + '</span>' +
+        '<strong class="modal-rex-stat-val is-fb">' + escapeHtml(fmtInt(stats.cost)) + ' FB</strong>' +
+      '</div>' +
+      '<div class="modal-rex-stat-card">' +
+        '<span class="modal-rex-stat-label">' + escapeHtml(t('guide_breed_col_duration')) + '</span>' +
+        '<strong class="modal-rex-stat-val">' + dur1Html + '</strong>' +
+      '</div>' +
+      '<div class="modal-rex-stat-card">' +
+        '<span class="modal-rex-stat-label">' + escapeHtml(t('guide_breed_col_chance')) + '</span>' +
+        '<strong class="modal-rex-stat-val"><span class="breed-chance-pill ' + chanceCls + '">' + stats.chancePct + '%</span></strong>' +
+      '</div>' +
+    '</div>';
 }
 
 /**
@@ -2302,7 +2415,7 @@ async function openPlayerModal(uid) {
     var backyardHtml = '<div class="player-modal-backyard-section">' +
       '<div class="player-modal-backyard-header">' +
       '<span>' + t('player_modal_backyard_title', { count: bFishes.length }) + '</span>' +
-      (isMe ? '<button type="button" class="btn-subtle-link" data-pmba-action="edit-backyard" style="font-size: 11.5px; color: #2dd4bf;">' + t('player_modal_edit_backyard') + '</button>' : '') +
+      (isMe ? '<button type="button" class="pmba-edit-btn" data-pmba-action="edit-backyard">' + t('player_modal_edit_backyard') + '</button>' : '') +
       '</div>' +
       backyardActionsHtml;
 

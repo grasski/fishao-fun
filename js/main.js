@@ -233,7 +233,8 @@ var VIEW_TO_CLEAN_SLUG = {
   guide_tree: 'guide',
   guide_line: 'line',
   guide_shop: 'shop',
-  guide_decorations: 'decorations'
+  guide_decorations: 'decorations',
+  guide_breeding: 'breeding'
 };
 
 function getCleanPathSegment(pathname) {
@@ -273,6 +274,8 @@ function mapRouteSlugToView(rawTab) {
     return 'guide_shop';
   } else if (slug === 'decorations' || slug === 'dekorace' || slug === 'dekoracje' || slug === 'decoratie' || slug === 'decoratiuni' || slug === 'dekorasyon' || slug === 'guide_decorations' || slug === 'guide-decorations') {
     return 'guide_decorations';
+  } else if (slug === 'breeding' || slug === 'chov' || slug === 'chov-za-domem' || slug === 'rex' || slug === 'backyard-breeding' || slug === 'hodowla' || slug === 'kweken' || slug === 'crestere' || slug === 'yetistirme' || slug === 'guide_breeding' || slug === 'guide-breeding') {
+    return 'guide_breeding';
   } else if (slug === 'fossils' || slug === 'fosilie' || slug === 'zkameneliny' || slug === 'skamienialosci' || slug === 'fossielen' || slug === 'fosile' || slug === 'fosiller' || slug === 'guide_fossils' || slug === 'guide-fossils') {
     return 'guide_fossils';
   } else if (slug === 'tools' || slug === 'nastroje' || slug === 'planner' || slug === 'planovac' || slug === 'tools_planner' || slug === 'tools-planner') {
@@ -340,6 +343,7 @@ function getHashOrQueryRoute() {
       if (s === 'line' || s === 'vlasec' || s === 'zyka' || s === 'zylka' || s === 'guide_line' || s === 'guide-line') return 'guide_line';
       if (s === 'shop' || s === 'obchod' || s === 'sklep' || s === 'guide_shop' || s === 'guide-shop') return 'guide_shop';
       if (s === 'decorations' || s === 'dekorace' || s === 'dekoracje' || s === 'decoratie' || s === 'decoratiuni' || s === 'dekorasyon' || s === 'guide_decorations' || s === 'guide-decorations') return 'guide_decorations';
+      if (s === 'breeding' || s === 'chov' || s === 'chov-za-domem' || s === 'rex' || s === 'backyard-breeding' || s === 'hodowla' || s === 'kweken' || s === 'crestere' || s === 'yetistirme' || s === 'guide_breeding' || s === 'guide-breeding') return 'guide_breeding';
       if (s === 'fossils' || s === 'fosilie' || s === 'zkameneliny' || s === 'skamienialosci' || s === 'fossielen' || s === 'fosile' || s === 'fosiller' || s === 'guide_fossils' || s === 'guide-fossils') return 'guide_fossils';
       if (s === 'tools' || s === 'nastroje' || s === 'planner' || s === 'planovac' || s === 'tools_planner' || s === 'tools-planner') return 'tools_planner';
       if (s === 'profit' || s === 'zisk' || s === 'tools_profit' || s === 'tools-profit') return 'tools_profit';
@@ -884,6 +888,7 @@ function switchView(view, skipSync, skipRender) {
     if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "line") view = "guide_line";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "shop") view = "guide_shop";
     else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "decorations") view = "guide_decorations";
+    else if (typeof currentGuideSubTab === "string" && currentGuideSubTab === "breeding") view = "guide_breeding";
     else view = "guide_tree";
   }
   if (view === "tools") {
@@ -907,7 +912,7 @@ function switchView(view, skipSync, skipRender) {
   var isEncyclopediaView = (view === "all" || view === "locations" || view === "calendar" || view === "moray" || view === "lucky_raft" || view === "guide_fossils" || view === "tools_planner");
   var isMarketGroupView = (view === "market" || view === "tools_profit");
   var isClubView = (view === "club_manage" || view === "club");
-  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations");
+  var isGuideView = (view === "guide_tree" || view === "guide_line" || view === "guide_shop" || view === "guide_decorations" || view === "guide_breeding");
   var isGuideSectionView = (isGuideView || view === "guide_fossils");
   var isToolsTabView = (view === "tools_planner" || view === "tools_profit");
 
@@ -937,11 +942,12 @@ function switchView(view, skipSync, skipRender) {
     "guide_line": "subTabGuideLine",
     "guide_shop": "subTabGuideShop",
     "guide_decorations": "subTabGuideDecorations",
+    "guide_breeding": "subTabGuideBreeding",
     "guide_fossils": "tabFishdexFossils",
     "tools_planner": "subTabToolsPlanner",
     "tools_profit": "subTabToolsProfit"
   };
-  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "tabLuckyRaft", "tabFishdexFossils", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
+  ["subTabAll", "tabLocations", "tabCalendar", "tabMoray", "tabLuckyRaft", "tabFishdexFossils", "subTabMarket", "subTabClubManage", "tabClub", "subTabGuideTree", "subTabGuideLine", "subTabGuideShop", "subTabGuideDecorations", "subTabGuideBreeding", "subTabToolsPlanner", "subTabToolsProfit"].forEach(function (tId) {
     var el = document.getElementById(tId);
     if (el) el.classList.toggle("active", subTabMap[view] === tId);
   });
@@ -1022,7 +1028,8 @@ function switchView(view, skipSync, skipRender) {
         view === "guide_line" ? "line"
           : (view === "guide_shop" ? "shop"
             : (view === "guide_decorations" ? "decorations"
-              : (view === "guide_fossils" ? "fossils" : "tree")))
+              : (view === "guide_breeding" ? "breeding"
+                : (view === "guide_fossils" ? "fossils" : "tree"))))
       );
     }
     updateCaughtStats();
@@ -1588,12 +1595,13 @@ function setLanguage(lang, opts) {
   if (typeof syncProfileLangPicker === 'function') syncProfileLangPicker();
   if (typeof syncProfileGuideLevelPickers === 'function') syncProfileGuideLevelPickers();
   if (typeof updateCalendarTabPill === 'function') updateCalendarTabPill();
-  if ((currentView === 'guide_tree' || currentView === 'guide_line' || currentView === 'guide_shop' || currentView === 'guide_decorations' || currentView === 'guide_fossils') && typeof renderGuideView === 'function') {
+  if ((currentView === 'guide_tree' || currentView === 'guide_line' || currentView === 'guide_shop' || currentView === 'guide_decorations' || currentView === 'guide_breeding' || currentView === 'guide_fossils') && typeof renderGuideView === 'function') {
     renderGuideView(
       currentView === 'guide_line' ? 'line'
         : (currentView === 'guide_shop' ? 'shop'
           : (currentView === 'guide_decorations' ? 'decorations'
-            : (currentView === 'guide_fossils' ? 'fossils' : 'tree')))
+            : (currentView === 'guide_breeding' ? 'breeding'
+              : (currentView === 'guide_fossils' ? 'fossils' : 'tree'))))
     );
   }
 
@@ -2257,6 +2265,14 @@ window.fishaoApp = {
   toggleOwnedFossilPiece: typeof toggleOwnedFossilPiece === 'function' ? toggleOwnedFossilPiece : function () {},
   toggleOwnedFossilCollection: typeof toggleOwnedFossilCollection === 'function' ? toggleOwnedFossilCollection : function () {},
   openUnlockedFossilsInFishdex: typeof openUnlockedFossilsInFishdex === 'function' ? openUnlockedFossilsInFishdex : function () {},
+  toggleRexLearning: typeof toggleRexLearning === 'function' ? toggleRexLearning : function () {},
+  openBreedingGuideFromModal: typeof openBreedingGuideFromModal === 'function' ? openBreedingGuideFromModal : function () {},
+  onGuideBreedSearchInput: typeof onGuideBreedSearchInput === 'function' ? onGuideBreedSearchInput : function () {},
+  onGuideBreedRatingChange: typeof onGuideBreedRatingChange === 'function' ? onGuideBreedRatingChange : function () {},
+  setGuideBreedStatusFilter: typeof setGuideBreedStatusFilter === 'function' ? setGuideBreedStatusFilter : function () {},
+  onGuideBreedSortChange: typeof onGuideBreedSortChange === 'function' ? onGuideBreedSortChange : function () {},
+  toggleGuideBreedInfo: typeof toggleGuideBreedInfo === 'function' ? toggleGuideBreedInfo : function () {},
+  resetGuideBreedFilters: typeof resetGuideBreedFilters === 'function' ? resetGuideBreedFilters : function () {},
   openGuideSnapshotModal: typeof openGuideSnapshotModal === 'function' ? openGuideSnapshotModal : function () {},
   selectGuideSnapshotLang: typeof selectGuideSnapshotLang === 'function' ? selectGuideSnapshotLang : function () {},
   closeGuideSnapshotModal: typeof closeGuideSnapshotModal === 'function' ? closeGuideSnapshotModal : function () {},

@@ -188,6 +188,7 @@
     <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" fill="currentColor" fill-opacity="0.2"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
     <symbol id="icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" fill="currentColor" fill-opacity="0.2"/></symbol>
     <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor" fill-opacity="0.22"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></symbol>
+    <symbol id="icon-pond" viewBox="0 0 24 24"><path d="M6.5 10c.8-2.8 4-4.8 7-4.8 2.9 0 5 2 5.8 4.8-.8 2.8-2.9 4.8-5.8 4.8-3 0-6.2-2-7-4.8Z" fill="currentColor" fill-opacity="0.22"/><path d="M6.5 10 3 7.6v4.8L6.5 10Z" fill="currentColor" fill-opacity="0.22"/><path d="M2 18c2 0 2.5-1.2 4.5-1.2S9 18 11 18s2.5-1.2 4.5-1.2S18 18 20 18s2-.6 2-.6"/><path d="M4 21.2c1.8 0 2.3-.9 4-.9s2.2.9 4 .9 2.3-.9 4-.9 2.2.9 4 .9"/></symbol>
   </svg>
 
   <a href="#mainContent" class="skip-to-main" data-i18n="skip_to_content">Přeskočit na hlavní obsah</a>
@@ -544,6 +545,10 @@
         <button type="button" class="sub-nav-tab purple" id="subTabGuideDecorations" onclick="window.fishaoApp.switchView('guide_decorations')">
           <span class="tab-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-home"/></svg></span>
           <span class="tab-title" data-i18n="subnav_guide_decorations">Dekorace</span>
+        </button>
+        <button type="button" class="sub-nav-tab teal" id="subTabGuideBreeding" onclick="window.fishaoApp.switchView('guide_breeding')">
+          <span class="tab-icon" aria-hidden="true"><svg class="ui-icon ui-icon-sm"><use href="#icon-pond"/></svg></span>
+          <span class="tab-title" data-i18n="subnav_guide_breeding">Chov za domem</span>
         </button>
       </div>
     </div>
@@ -1024,6 +1029,10 @@
             <button type="button" class="pill-btn" onclick="window.fishaoApp.refreshPlayersList()"
               title="Obnovit seznam hráčů z databáze" data-i18n-title="players_btn_refresh_title" style="height: 36px; padding: 0 12px; font-size: 13px;">
               🔄 <span data-i18n="players_btn_refresh">Aktualizovat</span>
+            </button>
+            <button type="button" class="pill-btn" onclick="window.fishaoApp.switchView('guide_breeding')"
+              title="Přehled a kalkulačka chovu ryb u Rexe" data-i18n-title="players_open_breeding_guide_title" style="height: 36px; padding: 0 14px; font-size: 13px;">
+              <span>🐕</span> <span data-i18n="players_open_breeding_guide">Kalkulačka chovu (Rex)</span>
             </button>
             <button type="button" class="pill-btn teal" onclick="window.fishaoApp.openProfileModal({ tab: 'backyard' })"
               style="height: 36px; padding: 0 16px; font-size: 13px; font-weight: 700;">
@@ -1772,8 +1781,9 @@
           </div>
         </div>
 
-        <!-- TAB 3: Backyard Owners (shown only for location_300 species) -->
+        <!-- TAB 3: Backyard Breeding (Breeder Rex) & Community Owners (shown only for location_300 species) -->
         <div class="fish-modal-panel" id="fishModalTabBackyard" role="tabpanel" aria-labelledby="fishModalTabBtnBackyard">
+          <div id="modalBreedingRexBox" class="modal-breeding-rex-box" style="display: none;"></div>
           <div id="modalBackyardOwnersBox" class="modal-backyard-owners-box"></div>
         </div>
       </div>
@@ -2027,7 +2037,14 @@
               <label for="inputBackyardSearch" class="profile-field-label" data-i18n="profile_backyard_label">
                 Moje ryby za domem (odchované v jezírku):
               </label>
-              <span id="profileBackyardCount" class="profile-backyard-count-pill">0 ryb</span>
+              <div class="profile-backyard-header-actions">
+                <button type="button" class="profile-backyard-guide-link"
+                  onclick="window.fishaoApp.closeProfileModal(); window.fishaoApp.switchView('guide_breeding');"
+                  title="Otevřít přehled a kalkulačku chovu ryb u Rexe" data-i18n-title="players_open_breeding_guide_title">
+                  <span>🐕</span> <span data-i18n="players_open_breeding_guide">Kalkulačka chovu (Rex)</span> <span aria-hidden="true">→</span>
+                </button>
+                <span id="profileBackyardCount" class="profile-backyard-count-pill">0 ryb</span>
+              </div>
             </div>
             <div id="profileBackyardChips" class="profile-backyard-chips-wrap"></div>
             <div class="profile-backyard-search-wrap">
@@ -3130,14 +3147,14 @@
       <div class="modal-header feedback-modal-header">
         <div class="whats-new-title-group">
           <span class="whats-new-badge" id="whatsNewBadge" data-i18n="wn_badge">Nová verze</span>
-          <span class="whats-new-date" id="whatsNewReleaseDate">14. 12. 2026</span>
+          <span class="whats-new-date" id="whatsNewReleaseDate">16. 12. 2026</span>
           <div class="modal-title" id="whatsNewModalTitle" data-i18n="wn_title">Co je nového ve FISHAO Trackeru</div>
         </div>
         <button type="button" class="modal-close" onclick="window.fishaoApp.closeWhatsNewModal()"
           aria-label="Zavřít" data-i18n-aria-label="action_close">&times;</button>
       </div>
       <div class="modal-body whats-new-body">
-        <p class="whats-new-intro" id="whatsNewIntro" data-i18n="wn_r2_intro">Přidali jsme další vylepšení pro Továrnu na nábytek, Profil, Nástroje i Fish Market:</p>
+        <p class="whats-new-intro" id="whatsNewIntro" data-i18n="wn_r6_intro">Nový přehled a kalkulačka chovu ryb Za domem (Chovatel Rex):</p>
         <div class="whats-new-grid" id="whatsNewGrid"></div>
         <div class="whats-new-pager" id="whatsNewPager" hidden>
           <button type="button" class="whats-new-pager-btn" id="whatsNewPrevBtn"
@@ -3174,7 +3191,7 @@
   <!-- End Cloudflare Web Analytics -->
 
   <!-- Data scripts and localization (only base CS loaded upfront; other languages load on demand) -->
-  <script defer src="data/i18n/ui_cs.js?v=9.16"></script>
+  <script defer src="data/i18n/ui_cs.js?v=9.17"></script>
   <script defer src="data/i18n/taxonomies.js?v=4.0"></script>
   <script defer src="data/i18n/fish_names.js?v=3.5"></script>
   <script defer src="data/i18n.js?v=5.5"></script>
@@ -3201,7 +3218,7 @@
   <script defer src="js/herb.js?v=1.5"></script>
   <script defer src="js/ben.js?v=1.3"></script>
   <script defer src="js/tools.js?v=1.10"></script>
-  <script defer src="js/feedback.js?v=1.9"></script>
+  <script defer src="js/feedback.js?v=1.10"></script>
   <script defer src="js/main.js?v=5.44"></script>
 
 </body>

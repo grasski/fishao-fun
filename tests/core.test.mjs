@@ -1830,6 +1830,7 @@ test('Stage 3: Clean URL path routing & backward compatibility with #hash and ?t
   assert.equal(parse('/nl/lucky-raft/').tab, 'lucky_raft');
   assert.equal(parse('/ro/fossils/').tab, 'guide_fossils');
   assert.equal(parse('/tr/decorations/').tab, 'guide_decorations');
+  assert.equal(parse('/pl/breeding/').tab, 'guide_breeding');
   assert.equal(parse('/en/profit/').tab, 'tools_profit');
   assert.equal(parse('/market/', '', '#fish-187').tab, 'market');
   assert.equal(parse('/market/', '', '#fish-187').fishId, 187);
@@ -2016,9 +2017,10 @@ test('Feedback system validation, daily 3-slot cap, roadmap sorting, atomic vote
   assert.equal(ctx.clampWhatsNewPageIdx(-3), 0);
   assert.equal(ctx.clampWhatsNewPageIdx(1), 1);
   assert.equal(ctx.clampWhatsNewPageIdx(99), ctx.WHATS_NEW_RELEASES.length - 1);
-  // Latest release currently has autoShow: false (manual footer open only)
-  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
-  // When autoShow is enabled, obey 5-day expiry, seen guard, direct route, and active modal guard
+  // Latest release has autoShow: true (5-day one-time auto-popup), and obeys autoShow: false override
+  assert.equal(ctx.shouldAutoShowWhatsNew({ nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), true);
+  assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: false, nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
+  // Obey 5-day expiry, seen guard, direct route, and active modal guard
   assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), true);
   assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: after5Days, seenId: null, hasDirectEntityRoute: false, hasOpenModal: false }), false);
   assert.equal(ctx.shouldAutoShowWhatsNew({ autoShow: true, nowMs: within5Days, seenId: ctx.WHATS_NEW_RELEASE.id, hasDirectEntityRoute: false, hasOpenModal: false }), false);
@@ -2751,4 +2753,93 @@ test('What to fish now (tools_planner) automatically refreshes when club snapsho
     false,
     'Swapped-out backyard fish A must not remain in cached options'
   );
+});
+
+test('Breeder Rex backyard breeding data, +1% learning math, Guide catalog filters, and routing', () => {
+  const { ctx, load } = createAppSandbox();
+  ctx.window.addEventListener = () => {};
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('data/estimated_prices.js');
+  load('js/state.js');
+  load('js/players.js');
+  load('js/guide.js');
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
+  const routeBlockMatch = mainSrc.match(/var isHandlingRoute = false;[\s\S]*?function syncUrlRoute\([\s\S]*?\n\}/);
+  assert.ok(routeBlockMatch, 'Routing block must exist in js/main.js');
+  vm.runInContext(routeBlockMatch[0], ctx);
+
+  // 1) Exact 83 location_300 fishes carry valid breed_cost, breed_duration, breed_rate
+  const breedables = ctx.getBreedableFishesList();
+  assert.equal(breedables.length, 83, 'Expected all 83 location_300 fishes to have breeding data');
+  const nonBackyardWithBreed = ctx.allFishes.filter(
+    (f) => (!Array.isArray(f.locations) || !f.locations.includes('location_300')) && (f.breed_cost || f.breed_duration || f.breed_rate)
+  );
+  assert.equal(nonBackyardWithBreed.length, 0, 'Non-backyard fish must not carry breed_* fields');
+
+  // 2) Math verification: 1/p vs +1% per failure up to 30%
+  // 29% base chance: try 1 = 0.29, try 2+ = 0.30 -> E[N] = 1 + 0.71 / 0.30 = 3.366666...
+  assert.ok(Math.abs(ctx.computeExpectedBreedAttempts(0.29, true) - (1 + 0.71 / 0.30)) < 1e-9);
+  assert.ok(Math.abs(ctx.computeExpectedBreedAttempts(0.29, false) - (1 / 0.29)) < 1e-9);
+  // >= 30% base chance is unaffected by learning toggle
+  assert.ok(Math.abs(ctx.computeExpectedBreedAttempts(0.30, true) - (1 / 0.30)) < 1e-9);
+  assert.ok(Math.abs(ctx.computeExpectedBreedAttempts(0.88, true) - (1 / 0.88)) < 1e-9);
+
+  // Fish #454 (Halančíkovec ďábelský: 9000 FB, 220 h, 1% chance)
+  const stWithLearning = ctx.computeFishBreedingStats(454, true);
+  const stWithoutLearning = ctx.computeFishBreedingStats(454, false);
+  assert.equal(stWithLearning.cost, 9000);
+  assert.equal(stWithLearning.durationHours, 220);
+  assert.equal(stWithLearning.chancePct, 1);
+  assert.equal(stWithLearning.learnsFromMistakes, true);
+  assert.equal(stWithLearning.learningApplied, true);
+  assert.ok(stWithLearning.expectedAttempts > 12.2 && stWithLearning.expectedAttempts < 12.22);
+  assert.equal(Math.round(stWithoutLearning.expectedAttempts), 100);
+  assert.equal(Math.round(stWithoutLearning.expectedCost), 900000);
+
+  // 3) Dynamic totals & filtering when signed in and toggling Rex learning
+  ctx.currentUser = { uid: 'u-breed-test' };
+  ctx.backyardFishIds = new Set([454, 191]);
+  ctx.caughtFishIds = new Set([191]);
+  ctx.shinyFishIds = new Set([]);
+
+  ctx.toggleRexLearning(true);
+  const totOn = ctx.computeBreedingRemainingTotals();
+  assert.equal(totOn.totalCount, 83);
+  assert.equal(totOn.bredCount, 2);
+  assert.equal(totOn.unbredCount, 81);
+  assert.equal(totOn.totalBaseFb, 249340);
+  assert.equal(totOn.remainingBaseFb, 249340 - 9000 - 150);
+
+  ctx.toggleRexLearning(false);
+  const totOff = ctx.computeBreedingRemainingTotals();
+  assert.ok(totOff.totalExpFb > totOn.totalExpFb + 2000000, 'Disabling Rex learning must increase total expected FB');
+
+  // Filter by status & rating & search
+  ctx.setGuideBreedStatusFilter('bred');
+  assert.equal(ctx.getFilteredBreedableFishes().length, 2);
+  ctx.setGuideBreedStatusFilter('unbred');
+  assert.equal(ctx.getFilteredBreedableFishes().length, 81);
+  ctx.setGuideBreedStatusFilter('uncaught');
+  assert.equal(ctx.getFilteredBreedableFishes().length, 82);
+  ctx.setGuideBreedStatusFilter('');
+  ctx.onGuideBreedRatingChange('5');
+  const fiveStar = ctx.getFilteredBreedableFishes();
+  assert.ok(fiveStar.length > 0 && fiveStar.every((f) => f.rating === 5));
+  ctx.onGuideBreedRatingChange('');
+  ctx.guideBreedSearchQuery = '#454';
+  assert.deepEqual(Array.from(ctx.getFilteredBreedableFishes(), (f) => f.id), [454]);
+  ctx.guideBreedSearchQuery = '';
+
+  // 4) Clean URL & hash/query routing for guide_breeding
+  assert.equal(ctx.mapRouteSlugToView('breeding'), 'guide_breeding');
+  assert.equal(ctx.mapRouteSlugToView('chov'), 'guide_breeding');
+  assert.equal(ctx.mapRouteSlugToView('rex'), 'guide_breeding');
+  ctx.location.pathname = '/en/breeding/';
+  ctx.location.search = '';
+  ctx.location.hash = '';
+  assert.equal(ctx.getHashOrQueryRoute().tab, 'guide_breeding');
 });

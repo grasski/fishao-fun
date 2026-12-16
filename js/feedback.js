@@ -21,6 +21,18 @@ var WHATS_NEW_STORAGE_KEY = 'fishao_whats_new_seen_v1';
 var WHATS_NEW_POST_RELOAD_KEY = 'fishao_open_whats_new_after_reload';
 var WHATS_NEW_RELEASES = [
   {
+    id: '2026-12-16-breeder-rex',
+    releasedAtUtc: '2026-12-16T00:00:00Z',
+    autoShow: true,
+    expiresAtUtc: '2026-12-21T23:59:59Z',
+    introKey: 'wn_r6_intro',
+    items: [
+      { icon: 'icon-pond', color: 'is-green', titleKey: 'wn_r6_item1_title', descKey: 'wn_r6_item1_desc' },
+      { icon: 'icon-calc', color: 'is-blue', titleKey: 'wn_r6_item2_title', descKey: 'wn_r6_item2_desc' },
+      { icon: 'icon-home', color: 'is-purple', titleKey: 'wn_r6_item3_title', descKey: 'wn_r6_item3_desc' }
+    ]
+  },
+  {
     id: '2026-12-14-factory-tools',
     releasedAtUtc: '2026-12-14T00:00:00Z',
     // Auto-popup disabled for this release (viewable on demand via footer "What's new")

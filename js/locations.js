@@ -831,6 +831,12 @@ function renderLocationsView() {
         escapeHtml(facBtnLabel) + '</button>';
     }
 
+    if (loc.locKey === 'location_300') {
+      actionsHtml += '<button type="button" class="pill-btn" onclick="window.fishaoApp.switchView(\'guide_breeding\')" title="' +
+        escapeHtml(t('players_open_breeding_guide_title')) + '">🐕 ' +
+        escapeHtml(t('players_open_breeding_guide')) + '</button>';
+    }
+
     var isLocLocked = Boolean(loc.lockState && loc.lockState.isLocked);
     var lockOverlayHtml = isLocLocked
       ? '<span class="loc-thumb-lock" aria-hidden="true" title="' + escapeHtml(loc.unlock ? loc.unlock.title : '') + '">🔒</span>'

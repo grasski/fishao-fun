@@ -426,7 +426,7 @@ if (typeof window !== 'undefined') {
   };
 }
 
-var currentGuideSubTab = 'tree'; // 'tree' | 'line' | 'shop' | 'decorations' | 'fossils'
+var currentGuideSubTab = 'tree'; // 'tree' | 'line' | 'shop' | 'decorations' | 'fossils' | 'breeding'
 var guideShopCategory = 'baits'; // 'baits' | 'rods' | 'bobbers' | 'resources' | 'energy'
 var guideShopSearchQuery = '';
 var guideShopFbOnly = false;
@@ -442,6 +442,11 @@ var guideDecSortBy = 'id_asc'; // 'id_asc' | 'name_asc' | 'price_asc' | 'price_d
 var guideFossilSearchQuery = '';
 var guideFossilStatusFilter = ''; // '' | 'incomplete' | 'in_progress' | 'complete'
 var guideFossilSortBy = 'name_asc'; // 'name_asc' | 'progress_desc' | 'progress_asc' | 'rating_desc'
+var guideBreedSearchQuery = '';
+var guideBreedRatingFilter = ''; // '' | '1' | '2' | '3' | '4' | '5'
+var guideBreedStatusFilter = ''; // '' | 'unbred' | 'bred' | 'uncaught' | 'missing_shiny'
+var guideBreedSortBy = 'name_asc';
+var guideBreedInfoOpen = false;
 var FOSSIL_PIECE_LETTERS = (typeof FOSSIL_PIECE_LETTERS !== 'undefined' && Array.isArray(FOSSIL_PIECE_LETTERS))
   ? FOSSIL_PIECE_LETTERS
   : ['A', 'B', 'C', 'D', 'E'];
@@ -1271,7 +1276,7 @@ function renderGuideBanner(type, totals) {
   var bannerEl = document.getElementById('bannerGuide');
   if (bannerEl) {
     bannerEl.style.display = '';
-    bannerEl.classList.remove('cyan', 'purple');
+    bannerEl.classList.remove('cyan', 'purple', 'teal');
     bannerEl.classList.toggle('green', type === 'tree');
     bannerEl.classList.toggle('gold', type === 'line');
   }
@@ -1801,7 +1806,7 @@ function renderGuideShopBanner() {
   var bannerEl = document.getElementById('bannerGuide');
   if (bannerEl) {
     bannerEl.style.display = 'none';
-    bannerEl.classList.remove('green', 'gold', 'cyan', 'purple');
+    bannerEl.classList.remove('green', 'gold', 'cyan', 'purple', 'teal');
   }
 }
 
@@ -2544,7 +2549,7 @@ function renderGuideDecorationsBanner() {
 
   if (bannerEl) {
     bannerEl.style.display = '';
-    bannerEl.classList.remove('green', 'gold', 'cyan');
+    bannerEl.classList.remove('green', 'gold', 'cyan', 'teal');
     bannerEl.classList.add('purple');
   }
 }
@@ -2997,7 +3002,7 @@ function renderGuideFossilsBanner() {
 
   if (bannerEl) {
     bannerEl.style.display = '';
-    bannerEl.classList.remove('green', 'cyan', 'purple');
+    bannerEl.classList.remove('green', 'cyan', 'purple', 'teal');
     bannerEl.classList.add('gold');
   }
 }
@@ -3988,6 +3993,588 @@ async function copyGuideSnapshotToClipboard() {
   }
 }
 
+// -------------------------------------------------------------
+// Backyard Breeding Catalog & Calculator (Breeder Rex – 83 fish)
+// -------------------------------------------------------------
+function getBreedableFishesList() {
+  if (typeof allFishes === 'undefined' || !Array.isArray(allFishes)) return [];
+  return allFishes.filter(function (f) {
+    if (!f) return false;
+    if (typeof computeFishBreedingStats === 'function') {
+      return Boolean(computeFishBreedingStats(f));
+    }
+    return Array.isArray(f.locations) && f.locations.indexOf('location_300') !== -1;
+  });
+}
+
+function computeBreedingRemainingTotals(items, bredSetOpt, optUseLearning) {
+  var list = Array.isArray(items) ? items : getBreedableFishesList();
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var setRef = bredSetOpt !== undefined
+    ? bredSetOpt
+    : (isLoggedIn && typeof backyardFishIds !== 'undefined' ? backyardFishIds : null);
+
+  var totalCount = list.length;
+  var bredCount = 0;
+  var unbredCount = 0;
+  var caughtCount = 0;
+  var shinyCount = 0;
+  var totalBaseFb = 0;
+  var remainingBaseFb = 0;
+  var totalExpFb = 0;
+  var remainingExpFb = 0;
+  var totalBaseHours = 0;
+  var remainingBaseHours = 0;
+  var totalExpHours = 0;
+  var remainingExpHours = 0;
+
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i];
+    if (!f) continue;
+    var st = (typeof computeFishBreedingStats === 'function')
+      ? computeFishBreedingStats(f, optUseLearning)
+      : null;
+    if (!st) continue;
+
+    var isBred = !!(setRef && setRef.has(Number(f.id)));
+    if (isLoggedIn && typeof caughtFishIds !== 'undefined' && caughtFishIds && caughtFishIds.has(f.id)) {
+      caughtCount++;
+    }
+    if (isLoggedIn && typeof shinyFishIds !== 'undefined' && shinyFishIds && shinyFishIds.has(f.id)) {
+      shinyCount++;
+    }
+
+    totalBaseFb += st.cost;
+    totalExpFb += st.expectedCost;
+    totalBaseHours += st.durationHours;
+    totalExpHours += st.expectedHours;
+
+    if (isBred) {
+      bredCount++;
+    } else {
+      unbredCount++;
+      remainingBaseFb += st.cost;
+      remainingExpFb += st.expectedCost;
+      remainingBaseHours += st.durationHours;
+      remainingExpHours += st.expectedHours;
+    }
+  }
+
+  return {
+    totalCount: totalCount,
+    bredCount: bredCount,
+    unbredCount: unbredCount,
+    caughtCount: caughtCount,
+    shinyCount: shinyCount,
+    totalBaseFb: totalBaseFb,
+    remainingBaseFb: remainingBaseFb,
+    totalExpFb: totalExpFb,
+    remainingExpFb: remainingExpFb,
+    totalBaseHours: totalBaseHours,
+    remainingBaseHours: remainingBaseHours,
+    totalExpHours: totalExpHours,
+    remainingExpHours: remainingExpHours
+  };
+}
+
+function getFilteredBreedableFishes() {
+  var list = getBreedableFishesList();
+  var q = (guideBreedSearchQuery || '').trim();
+  var rFilter = guideBreedRatingFilter ? parseInt(guideBreedRatingFilter, 10) : 0;
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var curLang = typeof getLang === 'function' ? getLang() : 'cs';
+
+  var filtered = list.filter(function (f) {
+    if (rFilter && Number(f.rating) !== rFilter) return false;
+
+    if (q) {
+      var qDigits = q.replace(/^#/, '').trim();
+      var idMatched = (/^\d+$/.test(qDigits) && String(f.id) === qDigits);
+      if (!idMatched) {
+        if (window.FISHAO_I18N && typeof window.FISHAO_I18N.matchesFishSearch === 'function') {
+          if (!window.FISHAO_I18N.matchesFishSearch(f, q)) return false;
+        } else {
+          var nm = normStr(f.name || '');
+          if (nm.indexOf(normStr(q)) === -1) return false;
+        }
+      }
+    }
+
+    if (isLoggedIn && guideBreedStatusFilter) {
+      var isBred = typeof backyardFishIds !== 'undefined' && backyardFishIds && backyardFishIds.has(f.id);
+      var isCaught = typeof caughtFishIds !== 'undefined' && caughtFishIds && caughtFishIds.has(f.id);
+      var isShiny = typeof shinyFishIds !== 'undefined' && shinyFishIds && shinyFishIds.has(f.id);
+      if (guideBreedStatusFilter === 'unbred' && isBred) return false;
+      if (guideBreedStatusFilter === 'bred' && !isBred) return false;
+      if (guideBreedStatusFilter === 'uncaught' && isCaught) return false;
+      if (guideBreedStatusFilter === 'missing_shiny' && isShiny) return false;
+    }
+
+    return true;
+  });
+
+  var statsCache = Object.create(null);
+  function getSt(f) {
+    if (!statsCache[f.id]) {
+      statsCache[f.id] = (typeof computeFishBreedingStats === 'function') ? computeFishBreedingStats(f) : null;
+    }
+    return statsCache[f.id];
+  }
+
+  filtered.sort(function (a, b) {
+    var sa = getSt(a);
+    var sb = getSt(b);
+    if (sa && sb) {
+      if (guideBreedSortBy === 'exp_cost_asc') {
+        if (sa.expectedCost !== sb.expectedCost) return sa.expectedCost - sb.expectedCost;
+      } else if (guideBreedSortBy === 'exp_cost_desc') {
+        if (sa.expectedCost !== sb.expectedCost) return sb.expectedCost - sa.expectedCost;
+      } else if (guideBreedSortBy === 'chance_desc') {
+        if (sa.rate !== sb.rate) return sb.rate - sa.rate;
+        if (sa.cost !== sb.cost) return sa.cost - sb.cost;
+      } else if (guideBreedSortBy === 'chance_asc') {
+        if (sa.rate !== sb.rate) return sa.rate - sb.rate;
+        if (sa.cost !== sb.cost) return sb.cost - sa.cost;
+      } else if (guideBreedSortBy === 'cost_asc') {
+        if (sa.cost !== sb.cost) return sa.cost - sb.cost;
+      } else if (guideBreedSortBy === 'cost_desc') {
+        if (sa.cost !== sb.cost) return sb.cost - sa.cost;
+      } else if (guideBreedSortBy === 'dur_asc') {
+        if (sa.durationHours !== sb.durationHours) return sa.durationHours - sb.durationHours;
+      } else if (guideBreedSortBy === 'dur_desc') {
+        if (sa.durationHours !== sb.durationHours) return sb.durationHours - sa.durationHours;
+      } else if (guideBreedSortBy === 'exp_dur_asc') {
+        if (sa.expectedHours !== sb.expectedHours) return sa.expectedHours - sb.expectedHours;
+      } else if (guideBreedSortBy === 'exp_dur_desc') {
+        if (sa.expectedHours !== sb.expectedHours) return sb.expectedHours - sa.expectedHours;
+      } else if (guideBreedSortBy === 'rating_asc') {
+        if ((a.rating || 0) !== (b.rating || 0)) return (a.rating || 0) - (b.rating || 0);
+        if (sa.expectedCost !== sb.expectedCost) return sa.expectedCost - sb.expectedCost;
+      } else if (guideBreedSortBy === 'rating_desc') {
+        if ((a.rating || 0) !== (b.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+        if (sa.expectedCost !== sb.expectedCost) return sb.expectedCost - sa.expectedCost;
+      }
+    }
+    var na = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function') ? window.FISHAO_I18N.getFishName(a) : (a.name || '');
+    var nb = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function') ? window.FISHAO_I18N.getFishName(b) : (b.name || '');
+    var cmp = String(na).localeCompare(String(nb), curLang);
+    return cmp !== 0 ? cmp : (a.id - b.id);
+  });
+
+  return filtered;
+}
+
+function hasActiveGuideBreedFilters() {
+  return Boolean(
+    (guideBreedSearchQuery || '').trim() ||
+    guideBreedRatingFilter ||
+    guideBreedStatusFilter ||
+    (guideBreedSortBy && guideBreedSortBy !== 'name_asc')
+  );
+}
+
+function syncGuideBreedResetBtn() {
+  var btn = (typeof document !== 'undefined') ? document.getElementById('guideBreedResetBtn') : null;
+  if (btn) btn.classList.toggle('is-active', hasActiveGuideBreedFilters());
+}
+
+var _debouncedRenderGuideBreedingSearch = (typeof debounce === 'function')
+  ? debounce(function () {
+      syncGuideBreedResetBtn();
+      renderGuideBreedingSummary();
+      renderGuideBreedingTable();
+    }, 120)
+  : function () {
+      syncGuideBreedResetBtn();
+      renderGuideBreedingSummary();
+      renderGuideBreedingTable();
+    };
+
+function onGuideBreedSearchInput(val) {
+  guideBreedSearchQuery = val || '';
+  syncGuideBreedResetBtn();
+  _debouncedRenderGuideBreedingSearch();
+}
+
+function onGuideBreedRatingChange(val) {
+  guideBreedRatingFilter = val || '';
+  syncGuideBreedResetBtn();
+  renderGuideBreedingSummary();
+  renderGuideBreedingTable();
+}
+
+function setGuideBreedStatusFilter(status) {
+  var allowed = ['', 'unbred', 'bred', 'uncaught', 'missing_shiny'];
+  guideBreedStatusFilter = allowed.indexOf(status) !== -1 ? status : '';
+  renderGuideBreedingToolbar();
+  renderGuideBreedingTable();
+}
+
+function onGuideBreedSortChange(val) {
+  guideBreedSortBy = val || 'name_asc';
+  syncGuideBreedResetBtn();
+  renderGuideBreedingTable();
+}
+
+function toggleGuideBreedInfo() {
+  guideBreedInfoOpen = !guideBreedInfoOpen;
+  renderGuideBreedingToolbar();
+}
+
+function resetGuideBreedFilters() {
+  guideBreedSearchQuery = '';
+  guideBreedRatingFilter = '';
+  guideBreedStatusFilter = '';
+  guideBreedSortBy = 'name_asc';
+  renderGuideView('breeding');
+}
+
+function refreshGuideBreedingAfterChange() {
+  if (typeof currentView === 'undefined' || currentView !== 'guide_breeding') return;
+  var searchEl = (typeof document !== 'undefined') ? document.getElementById('guideBreedSearchInput') : null;
+  var hadFocus = !!(searchEl && document.activeElement === searchEl);
+  var selStart = hadFocus ? searchEl.selectionStart : null;
+  var selEnd = hadFocus ? searchEl.selectionEnd : null;
+
+  renderGuideBreedingBanner();
+  renderGuideBreedingToolbar();
+  renderGuideBreedingTable();
+
+  if (hadFocus) {
+    var nextSearchEl = document.getElementById('guideBreedSearchInput');
+    if (nextSearchEl) {
+      nextSearchEl.focus();
+      try {
+        if (selStart !== null && selEnd !== null) {
+          nextSearchEl.setSelectionRange(selStart, selEnd);
+        }
+      } catch (e) { }
+    }
+  }
+}
+
+function renderGuideBreedingBanner() {
+  var bannerEl = document.getElementById('bannerGuide');
+  if (bannerEl) {
+    bannerEl.style.display = 'none';
+    bannerEl.classList.remove('green', 'gold', 'cyan', 'purple', 'teal');
+  }
+}
+
+function renderGuideBreedingSummary() {
+  var summaryBox = document.getElementById('guideBreedSummaryBox');
+  if (!summaryBox) return;
+
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var allList = getBreedableFishesList();
+  var filteredList = getFilteredBreedableFishes();
+  var allStats = computeBreedingRemainingTotals(allList);
+  var filteredStats = computeBreedingRemainingTotals(filteredList);
+
+  if (isLoggedIn) {
+    var bredPct = allStats.totalCount > 0 ? Math.round((allStats.bredCount / allStats.totalCount) * 100) : 0;
+    var remAllValHtml = allStats.unbredCount === 0
+      ? '<span class="dec-cost-fb">' + escapeHtml(t('guide_breed_all_bred_short')) + '</span>'
+      : '<span class="dec-cost-fb">~' + escapeHtml(formatGuideInt(allStats.remainingExpFb)) + ' FB</span>';
+    var remAllSubHtml = allStats.unbredCount === 0
+      ? escapeHtml(t('guide_breed_all_bred_short'))
+      : escapeHtml(t('guide_breed_one_try_min', { fb: formatGuideInt(allStats.remainingBaseFb) })) +
+        ' • ' + escapeHtml(t('guide_breed_filter_unbred', { count: allStats.unbredCount }));
+
+    var remFiltValHtml = filteredStats.unbredCount === 0
+      ? '<span class="dec-cost-fb">' + escapeHtml(t('guide_breed_all_bred_short')) + '</span>'
+      : '<span class="dec-cost-fb">~' + escapeHtml(formatGuideInt(filteredStats.remainingExpFb)) + ' FB</span>';
+    var remFiltSubHtml = filteredStats.unbredCount === 0
+      ? escapeHtml(t('guide_breed_all_bred_short'))
+      : escapeHtml(t('guide_breed_one_try_min', { fb: formatGuideInt(filteredStats.remainingBaseFb) })) +
+        ' • ' + escapeHtml(t('guide_breed_filter_unbred', { count: filteredStats.unbredCount }));
+
+    var timeFiltValText = filteredStats.unbredCount === 0
+      ? '0 ' + t('guide_unit_hour_short')
+      : ('~' + formatUpgradeDuration(filteredStats.remainingExpHours, false));
+    var timeFiltSubText = filteredStats.unbredCount === 0
+      ? t('guide_breed_all_bred_short')
+      : t('guide_breed_one_try_time', { time: formatUpgradeDuration(filteredStats.remainingBaseHours, false) });
+
+    summaryBox.innerHTML =
+      '<div class="guide-stats-grid dec-tracker-stats breed-tracker-stats">' +
+        '<div class="guide-stat-card accent-fb">' +
+          '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_stat_bred')) + '</div>' +
+          '<div class="guide-stat-val">' + allStats.bredCount + ' / ' + allStats.totalCount + '</div>' +
+          '<div class="dec-progress-track compact"><div class="dec-progress-fill" style="width:' + bredPct + '%;"></div></div>' +
+          '<div class="guide-stat-sub">' + escapeHtml(t('guide_breed_stat_caught_sub', { caught: allStats.caughtCount, shiny: allStats.shinyCount })) + '</div>' +
+        '</div>' +
+        '<div class="guide-stat-card accent-fc">' +
+          '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_stat_rem_all')) + '</div>' +
+          '<div class="guide-stat-val">' + remAllValHtml + '</div>' +
+          '<div class="guide-stat-sub">' + remAllSubHtml + '</div>' +
+        '</div>' +
+        '<div class="guide-stat-card accent-line">' +
+          '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_stat_rem_filtered')) + '</div>' +
+          '<div class="guide-stat-val">' + remFiltValHtml + '</div>' +
+          '<div class="guide-stat-sub">' + remFiltSubHtml + '</div>' +
+        '</div>' +
+        '<div class="guide-stat-card accent-time">' +
+          '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_stat_time_filtered')) + '</div>' +
+          '<div class="guide-stat-val breed-stat-time-val">' + escapeHtml(timeFiltValText) + '</div>' +
+          '<div class="guide-stat-sub">' + escapeHtml(timeFiltSubText) + '</div>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+
+  // Signed-out guest summary: expected totals across all 83 & current filter
+  summaryBox.innerHTML =
+    '<div class="guide-stats-grid dec-tracker-stats breed-tracker-stats">' +
+      '<div class="guide-stat-card accent-fc">' +
+        '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_guest_total_all')) + '</div>' +
+        '<div class="guide-stat-val"><span class="dec-cost-fb">~' + escapeHtml(formatGuideInt(allStats.totalExpFb)) + ' FB</span></div>' +
+        '<div class="guide-stat-sub">' + escapeHtml(t('guide_breed_one_try_min', { fb: formatGuideInt(allStats.totalBaseFb) })) + '</div>' +
+      '</div>' +
+      '<div class="guide-stat-card accent-time">' +
+        '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_guest_time_all')) + '</div>' +
+        '<div class="guide-stat-val breed-stat-time-val">~' + escapeHtml(formatUpgradeDuration(allStats.totalExpHours, false)) + '</div>' +
+        '<div class="guide-stat-sub">' + escapeHtml(t('guide_breed_one_try_time', { time: formatUpgradeDuration(allStats.totalBaseHours, false) })) + '</div>' +
+      '</div>' +
+      '<div class="guide-stat-card accent-line">' +
+        '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_guest_total_filtered', { count: filteredStats.totalCount })) + '</div>' +
+        '<div class="guide-stat-val"><span class="dec-cost-fb">~' + escapeHtml(formatGuideInt(filteredStats.totalExpFb)) + ' FB</span></div>' +
+        '<div class="guide-stat-sub">' + escapeHtml(t('guide_breed_one_try_min', { fb: formatGuideInt(filteredStats.totalBaseFb) })) + '</div>' +
+      '</div>' +
+      '<div class="guide-stat-card accent-fb">' +
+        '<div class="guide-stat-label">' + escapeHtml(t('guide_breed_stat_time_filtered')) + '</div>' +
+        '<div class="guide-stat-val breed-stat-time-val">~' + escapeHtml(formatUpgradeDuration(filteredStats.totalExpHours, false)) + '</div>' +
+        '<div class="guide-stat-sub">' + escapeHtml(t('guide_breed_one_try_time', { time: formatUpgradeDuration(filteredStats.totalBaseHours, false) })) + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderGuideBreedingToolbar() {
+  var box = document.getElementById('guideCalcBox');
+  if (!box) return;
+
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var allList = getBreedableFishesList();
+  var bredCount = 0;
+  var uncaughtCount = 0;
+  var missingShinyCount = 0;
+  var ratingCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+  allList.forEach(function (f) {
+    var r = Number(f.rating) || 1;
+    if (ratingCounts[r] !== undefined) ratingCounts[r]++;
+    if (isLoggedIn) {
+      if (typeof backyardFishIds !== 'undefined' && backyardFishIds && backyardFishIds.has(f.id)) bredCount++;
+      if (typeof caughtFishIds === 'undefined' || !caughtFishIds || !caughtFishIds.has(f.id)) uncaughtCount++;
+      if (typeof shinyFishIds === 'undefined' || !shinyFishIds || !shinyFishIds.has(f.id)) missingShinyCount++;
+    }
+  });
+  var unbredCount = allList.length - bredCount;
+
+  var statusPillsHtml = '';
+  if (isLoggedIn) {
+    var statusDefs = [
+      { key: '', label: t('guide_breed_filter_all', { count: allList.length }) },
+      { key: 'unbred', label: '⬜ ' + t('guide_breed_filter_unbred', { count: unbredCount }) },
+      { key: 'bred', label: '✅ ' + t('guide_breed_filter_bred', { count: bredCount }) },
+      { key: 'uncaught', label: '❓ ' + t('guide_breed_filter_uncaught', { count: uncaughtCount }) },
+      { key: 'missing_shiny', label: '✨ ' + t('guide_breed_filter_missing_shiny', { count: missingShinyCount }) }
+    ];
+    statusPillsHtml = statusDefs.map(function (st) {
+      var cls = 'pill-btn' + (guideBreedStatusFilter === st.key ? ' active' : '');
+      return '<button type="button" class="' + cls + '" onclick="window.fishaoApp.setGuideBreedStatusFilter(\'' + st.key + '\')">' + escapeHtml(st.label) + '</button>';
+    }).join('');
+  }
+
+  var rexChecked = (typeof useRexLearning !== 'undefined' && useRexLearning) ? 'checked ' : '';
+  var rexToggleHtml =
+    '<label class="toggle-pill rex-toggle-pill" title="' + escapeHtml(t('guide_breed_rex_learning_tooltip')) + '">' +
+      '<input type="checkbox" ' + rexChecked + 'onchange="window.fishaoApp.toggleRexLearning(this.checked)">' +
+      '<span>🧠 ' + escapeHtml(t('guide_breed_rex_toggle')) + '</span>' +
+    '</label>' +
+    '<button type="button" class="pill-btn' + (guideBreedInfoOpen ? ' active' : '') + '" aria-expanded="' + (guideBreedInfoOpen ? 'true' : 'false') + '" onclick="window.fishaoApp.toggleGuideBreedInfo()">' +
+      'ℹ️ ' + escapeHtml(t('guide_breed_info_btn')) +
+    '</button>';
+
+  var ratingOpts = '<option value="">' + escapeHtml(t('guide_breed_all_ratings')) + '</option>';
+  for (var r = 1; r <= 5; r++) {
+    var rSel = (String(guideBreedRatingFilter) === String(r)) ? ' selected' : '';
+    ratingOpts += '<option value="' + r + '"' + rSel + '>' + '★★★★★'.slice(0, r) + ' (' + ratingCounts[r] + ')</option>';
+  }
+
+  var sortModes = [
+    { val: 'name_asc', key: 'guide_breed_sort_name' },
+    { val: 'exp_cost_asc', key: 'guide_breed_sort_exp_cost_asc' },
+    { val: 'exp_cost_desc', key: 'guide_breed_sort_exp_cost_desc' },
+    { val: 'chance_desc', key: 'guide_breed_sort_chance_desc' },
+    { val: 'chance_asc', key: 'guide_breed_sort_chance_asc' },
+    { val: 'cost_asc', key: 'guide_breed_sort_cost_asc' },
+    { val: 'cost_desc', key: 'guide_breed_sort_cost_desc' },
+    { val: 'dur_asc', key: 'guide_breed_sort_dur_asc' },
+    { val: 'dur_desc', key: 'guide_breed_sort_dur_desc' },
+    { val: 'exp_dur_asc', key: 'guide_breed_sort_exp_dur_asc' },
+    { val: 'exp_dur_desc', key: 'guide_breed_sort_exp_dur_desc' },
+    { val: 'rating_asc', key: 'guide_breed_sort_rating_asc' },
+    { val: 'rating_desc', key: 'guide_breed_sort_rating_desc' }
+  ];
+  var sortOpts = sortModes.map(function (sm) {
+    var sel = (guideBreedSortBy === sm.val) ? ' selected' : '';
+    return '<option value="' + escapeHtml(sm.val) + '"' + sel + '>' + escapeHtml(t(sm.key)) + '</option>';
+  }).join('');
+
+  var infoBoxHtml = guideBreedInfoOpen
+    ? '<div class="breed-info-box">' + t('guide_breed_info_desc') + '</div>'
+    : '';
+
+  box.innerHTML =
+    '<div id="guideBreedSummaryBox"></div>' +
+    '<div class="shop-filter-bar">' +
+      '<div class="breed-top-pills-row">' +
+        (statusPillsHtml ? '<div class="shop-cat-pills">' + statusPillsHtml + '</div>' : '<div></div>') +
+        '<div class="breed-rex-controls">' + rexToggleHtml + '</div>' +
+      '</div>' +
+      infoBoxHtml +
+      '<div class="shop-controls-row breed-controls-row">' +
+        '<div class="search-input-wrapper">' +
+          '<span class="search-icon">🔍</span>' +
+          '<input type="text" id="guideBreedSearchInput" class="filter-control search-input" ' +
+            'value="' + escapeHtml(guideBreedSearchQuery) + '" ' +
+            'placeholder="' + escapeHtml(t('guide_breed_search_ph')) + '" ' +
+            'oninput="window.fishaoApp.onGuideBreedSearchInput(this.value)">' +
+        '</div>' +
+        '<select id="guideBreedRatingSelect" class="filter-control dec-select-control breed-filter-select" aria-label="' + escapeHtml(t('col_rarity')) + '" onchange="window.fishaoApp.onGuideBreedRatingChange(this.value)">' +
+          ratingOpts +
+        '</select>' +
+        '<select id="guideBreedSortSelect" class="filter-control dec-select-control breed-filter-select" onchange="window.fishaoApp.onGuideBreedSortChange(this.value)">' +
+          sortOpts +
+        '</select>' +
+        '<button type="button" id="guideBreedResetBtn" class="btn-reset sm' + (hasActiveGuideBreedFilters() ? ' is-active' : '') + '" onclick="window.fishaoApp.resetGuideBreedFilters()">' +
+          escapeHtml(t('filter_btn_reset')) +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+  renderGuideBreedingSummary();
+}
+
+function renderGuideBreedingTable() {
+  var thead = document.getElementById('guideTableHead');
+  var tbody = document.getElementById('guideTableBody');
+  var hintEl = document.getElementById('guideTableHint');
+  var tableCard = document.querySelector('.guide-table-card');
+  if (!thead || !tbody) return;
+
+  if (tableCard) {
+    tableCard.classList.add('is-shop');
+    tableCard.classList.remove('is-energy-table');
+  }
+
+  var isLoggedIn = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  var allList = getBreedableFishesList();
+  var filtered = getFilteredBreedableFishes();
+
+  if (hintEl) {
+    hintEl.textContent = t('guide_breed_showing', { shown: filtered.length, total: allList.length });
+  }
+
+  thead.innerHTML = '<tr>' +
+    '<th style="width:74px; text-align:center;" title="' + escapeHtml(t('guide_breed_col_bred_title')) + '">✓ / 🏡</th>' +
+    '<th style="width:100px;">' + escapeHtml(t('guide_shop_col_img')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_fossil_col_fish')) + '</th>' +
+    '<th style="width:105px;">' + escapeHtml(t('col_rarity')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_breed_col_cost')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_breed_col_duration')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_breed_col_chance')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_breed_col_exp_attempts')) + '</th>' +
+    '<th>' + escapeHtml(t('guide_breed_col_exp_total')) + '</th>' +
+  '</tr>';
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 28px 14px; color: var(--text-muted);">' +
+      escapeHtml(t('guide_breed_empty')) + '</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(function (f) {
+    var st = (typeof computeFishBreedingStats === 'function') ? computeFishBreedingStats(f) : null;
+    if (!st) return '';
+    var fishName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getFishName === 'function')
+      ? window.FISHAO_I18N.getFishName(f)
+      : (f.name || ('#' + f.id));
+    var safeFishName = escapeHtml(fishName);
+
+    var isBred = isLoggedIn && typeof backyardFishIds !== 'undefined' && backyardFishIds && backyardFishIds.has(f.id);
+    var catchState = (typeof getFishCatchState === 'function') ? getFishCatchState(f.id) : 'none';
+    var catchTitle = (typeof getCaughtBtnTitle === 'function') ? getCaughtBtnTitle(catchState) : '';
+    var catchGlyph = (typeof getCaughtBtnGlyph === 'function') ? getCaughtBtnGlyph(catchState) : '';
+    var caughtBtnHtml = '<button type="button" class="caught-btn' + (catchState === 'none' ? '' : ' ' + catchState) + '" ' +
+      'data-catch-id="' + f.id + '" data-catch-state="' + catchState + '" ' +
+      'onclick="event.stopPropagation(); window.fishaoApp.cycleCaughtState(' + f.id + ')" ' +
+      'title="' + escapeHtml(catchTitle) + '" aria-label="' + escapeHtml(catchTitle) + '">' +
+      catchGlyph + '</button>';
+
+    var bredBtnTitle = !isLoggedIn
+      ? t('auth_notice_default')
+      : t(isBred ? 'backyard_btn_remove_title' : 'backyard_btn_add_title');
+    var homeSvg = (typeof SVG_ICON_HOME !== 'undefined')
+      ? SVG_ICON_HOME
+      : '<svg class="ui-icon ui-icon-sm" aria-hidden="true"><use href="#icon-home"/></svg>';
+    var bredBtnHtml = '<button type="button" class="backyard-table-btn' + (isBred ? ' active' : '') + '" ' +
+      'onclick="event.stopPropagation(); window.fishaoApp.toggleBackyardFish(' + f.id + ')" ' +
+      'title="' + escapeHtml(bredBtnTitle) + '" aria-label="' + escapeHtml(bredBtnTitle) + '" aria-pressed="' + (isBred ? 'true' : 'false') + '">' +
+      homeSvg + '</button>';
+
+    var actionCellHtml = '<div class="lucky-raft-cell">' + caughtBtnHtml + bredBtnHtml + '</div>';
+
+    var ratingHtml = (typeof renderRatingBadge === 'function')
+      ? renderRatingBadge(f.rating)
+      : ('<span>' + '★'.repeat(f.rating || 1) + '</span>');
+
+    var chanceCls = (typeof getBreedingChanceTierClass === 'function')
+      ? getBreedingChanceTierClass(st.chancePct)
+      : (st.chancePct >= 50 ? 'is-high' : (st.chancePct >= 30 ? 'is-mid' : (st.chancePct >= 10 ? 'is-low' : 'is-very-low')));
+
+    var rexMiniTag = st.learnsFromMistakes
+      ? '<span class="rex-learning-mini' + (st.learningApplied ? ' is-on' : ' is-off') + '" title="' + escapeHtml(t('guide_breed_rex_learning_tooltip')) + '" aria-label="' + escapeHtml(t('guide_breed_rex_learning_short')) + '">🧠</span>'
+      : '';
+
+    var attemptsStr = (typeof formatBreedingAttemptsText === 'function')
+      ? formatBreedingAttemptsText(st.expectedAttempts)
+      : ('~' + formatGuideDecimal(st.expectedAttempts, 1));
+
+    var dur1Html = formatUpgradeDuration(st.durationHours, true);
+    var expDurText = formatUpgradeDuration(st.expectedHours, false);
+
+    var rowStateCls = catchState === 'shiny' ? ' row-shiny' : (catchState === 'caught' ? ' row-caught' : '');
+
+    return '<tr class="fossil-row breed-row' + rowStateCls + (isBred ? ' dec-row-owned' : '') + '" onclick="window.fishaoApp.openPriceModal(' + f.id + ')">' +
+      '<td style="text-align:center;">' + actionCellHtml + '</td>' +
+      '<td>' +
+        '<div class="fish-img-box">' +
+          '<img src="/images/fish_' + f.id + '.webp" alt="' + safeFishName + '" class="fish-img" width="92" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display=\'none\';">' +
+        '</div>' +
+      '</td>' +
+      '<td>' +
+        '<div class="fish-name-cell-line">' +
+          '<span class="fossil-fish-name">' + safeFishName + '</span>' +
+          '<span class="fish-id-inline">#' + f.id + '</span>' +
+        '</div>' +
+      '</td>' +
+      '<td>' + ratingHtml + '</td>' +
+      '<td><span class="guide-yield-fb">' + escapeHtml(formatGuideInt(st.cost)) + ' FB</span></td>' +
+      '<td>' + dur1Html + '</td>' +
+      '<td><div class="breed-chance-cell"><span class="breed-chance-pill ' + chanceCls + '">' + st.chancePct + '%</span>' + rexMiniTag + '</div></td>' +
+      '<td><span class="breed-attempts-val">' + escapeHtml(attemptsStr) + '×</span></td>' +
+      '<td>' +
+        '<div class="breed-exp-total-cell">' +
+          '<strong class="guide-yield-fb">~' + escapeHtml(formatGuideInt(st.expectedCost)) + ' FB</strong>' +
+          '<div class="guide-sub-meta">~' + escapeHtml(expDurText) + '</div>' +
+        '</div>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+}
+
 function renderGuideView(subType) {
   var snapBtn = document.getElementById('guideSnapshotBtn');
   if (subType === 'shop') {
@@ -4006,6 +4593,14 @@ function renderGuideView(subType) {
     renderGuideDecorationsTable();
     return;
   }
+  if (subType === 'breeding') {
+    currentGuideSubTab = 'breeding';
+    if (snapBtn) snapBtn.style.display = 'none';
+    renderGuideBreedingBanner();
+    renderGuideBreedingToolbar();
+    renderGuideBreedingTable();
+    return;
+  }
   if (subType === 'fossils') {
     if (snapBtn) snapBtn.style.display = 'none';
     renderGuideFossilsBanner();
@@ -4020,7 +4615,7 @@ function renderGuideView(subType) {
     tableCard.classList.remove('is-energy-table');
   }
   var bannerEl = document.getElementById('bannerGuide');
-  if (bannerEl) bannerEl.classList.remove('cyan');
+  if (bannerEl) bannerEl.classList.remove('cyan', 'teal');
 
   var type = (subType === 'line') ? 'line' : 'tree';
   currentGuideSubTab = type;

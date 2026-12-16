@@ -531,6 +531,17 @@ function refreshViewAfterCaughtChange(changedFishId) {
     if (typeof renderPlayersList === 'function') renderPlayersList();
     return;
   }
+  if (currentView === 'guide_breeding') {
+    updateCaughtStats({ skipSubViewRender: true });
+    if (typeof refreshGuideBreedingAfterChange === 'function') refreshGuideBreedingAfterChange();
+    return;
+  }
+  if (currentView === 'guide_fossils') {
+    updateCaughtStats({ skipSubViewRender: true });
+    if (typeof renderGuideFossilsBanner === 'function') renderGuideFossilsBanner();
+    if (typeof renderGuideFossilsTable === 'function') renderGuideFossilsTable();
+    return;
+  }
   if (isTable) {
     var uncaughtEl = document.getElementById("filterUncaughtCheckbox");
     var hasUncaughtFilter = !!(uncaughtEl && uncaughtEl.checked);

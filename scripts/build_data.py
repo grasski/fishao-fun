@@ -229,6 +229,17 @@ for f in fishes:
             fish_entry['fossil_collection'] = int(cc[0])
     if is_night_time_window(times):
         fish_entry['is_night'] = True
+    breed_cost = int(float(f.get('breed_cost') or 0))
+    breed_duration = int(float(f.get('breed_duration') or 0))
+    breed_rate = float(f.get('breed_success_rate') or 0)
+    if 300 in loc_ids:
+        if breed_cost <= 0 or breed_duration <= 0 or not (0 < breed_rate <= 1):
+            raise SystemExit(f"ERROR: fish {fid} ({name}) is in location_300 but has invalid breeding params: cost={breed_cost}, dur={breed_duration}, rate={breed_rate}")
+        fish_entry['breed_cost'] = breed_cost
+        fish_entry['breed_duration'] = breed_duration
+        fish_entry['breed_rate'] = round(breed_rate, 4)
+    elif breed_cost > 0:
+        raise SystemExit(f"ERROR: fish {fid} ({name}) has breed_cost={breed_cost} outside location_300")
     if club_info:
         fish_entry['is_club'] = True
         fish_entry['points'] = club_info.get('points')

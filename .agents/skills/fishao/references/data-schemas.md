@@ -31,6 +31,11 @@ Optional fields are omitted when empty/default to keep `data/fishes.js` compact:
   "fossil_collection": 12,                 // Number (45 fish): Fossil collection ID required to unlock this fish
   "fruit_recipe": [2, 2, 6],               // Array<Number> (18 fish): Ordered Palm Island fruit IDs (1..9)
 
+  // Backyard breeding fields (83 fish in location_300 – Breeder Rex):
+  "breed_cost": 3300,                      // Number (83 fish): Single breeding attempt cost in FB (150..10000)
+  "breed_duration": 32,                    // Number (83 fish): Single breeding attempt duration in hours (2..220)
+  "breed_rate": 0.47,                      // Number (83 fish): Base success probability (0.01..0.99); fish < 0.30 gain +1% per failed attempt up to 30%
+
   // Club fish fields (80 fish with is_club: true):
   "is_club": true,                         // Boolean (80 fish)
   "order": 1,                              // Number (80 fish): Club order (1..80)

@@ -1118,6 +1118,9 @@ function openPriceModal(fid, skipSync) {
   if (typeof updateModalBasketBtn === 'function') {
     updateModalBasketBtn(fid);
   }
+  if (typeof renderModalBreedingBox === 'function') {
+    renderModalBreedingBox(fid);
+  }
   if (typeof renderModalBackyardOwners === 'function') {
     renderModalBackyardOwners(fid);
   }
@@ -1276,7 +1279,13 @@ function openPriceModal(fid, skipSync) {
     window.syncModalBodyLock();
   }
 
-  switchFishModalTab(currentView === "market" ? "market" : "overview");
+  var defaultModalTab = "overview";
+  if (currentView === "market") {
+    defaultModalTab = "market";
+  } else if (currentView === "guide_breeding" && typeof isBackyardBreedable === "function" && isBackyardBreedable(fid)) {
+    defaultModalTab = "backyard";
+  }
+  switchFishModalTab(defaultModalTab);
 }
 
 function closePriceModal(skipSync) {
