@@ -86,7 +86,7 @@
     }
   }
 
-  async function copySnapshotToClipboard(state, fallbackDownloadFn) {
+  async function copySnapshotToClipboard(state, fallbackDownloadFn, toastKey) {
     if (!state || !state.dataUrl) return;
     try {
       var blob = state.blob;
@@ -101,7 +101,7 @@
       }
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       if (typeof global.showToast === 'function' && typeof global.t === 'function') {
-        global.showToast(global.t('guide_snapshot_copied_toast'), 'success');
+        global.showToast(global.t(toastKey || 'guide_snapshot_copied_toast'), 'success');
       }
     } catch (err) {
       console.warn('Could not copy snapshot to clipboard:', err);

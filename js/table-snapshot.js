@@ -1870,3 +1870,1037 @@ async function copyTableSnapshotToClipboard() {
     return window.FISHAO_SNAPSHOT_UTILS.copySnapshotToClipboard(_tableSnapshotState, downloadTableSnapshotPng);
   }
 }
+
+/* =========================================================================
+   Fish Detail Card PNG Snapshot Studio
+   ========================================================================= */
+
+var _fishSnapshotState = {
+  fishId: null,
+  lang: 'cs',
+  tzMode: 'local', // 'local' | 'utc'
+  dataUrl: '',
+  blob: null,
+  canvas: null
+};
+
+var _fishSnapshotRenderSeq = 0;
+
+function fsStripEmojiPrefix(str) {
+  return String(str || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2300}-\u{27BF}\uFE0F\s]+/u, '').trim();
+}
+
+function fsGetRarityColor(tierKey) {
+  if (tierKey === 'mythic') return { bg: 'rgba(244, 63, 94, 0.16)', border: 'rgba(244, 63, 94, 0.45)', text: '#fda4af' };
+  if (tierKey === 'epic') return { bg: 'rgba(168, 85, 247, 0.16)', border: 'rgba(168, 85, 247, 0.45)', text: '#d8b4fe' };
+  if (tierKey === 'rare') return { bg: 'rgba(59, 130, 246, 0.16)', border: 'rgba(59, 130, 246, 0.45)', text: '#93c5fd' };
+  if (tierKey === 'uncommon') return { bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.42)', text: '#6ee7b7' };
+  return { bg: 'rgba(148, 163, 184, 0.13)', border: 'rgba(148, 163, 184, 0.34)', text: '#cbd5e1' };
+}
+
+function fsDrawBaitPill(ctx, x, y, item, baitImg, fontFamily) {
+  var h = 23;
+  var pw = item.width;
+  tsRoundRect(ctx, x, y, pw, h, 5);
+  if (item.isBest) {
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.48)';
+  } else {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  }
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  var curX = x + 6;
+  var midY = y + h / 2;
+  if (baitImg && baitImg.naturalWidth > 0 && baitImg.naturalHeight > 0) {
+    var bScale = Math.min(14 / baitImg.naturalWidth, 14 / baitImg.naturalHeight);
+    var bw = baitImg.naturalWidth * bScale;
+    var bh = baitImg.naturalHeight * bScale;
+    ctx.drawImage(baitImg, curX + (14 - bw) / 2, midY - bh / 2, bw, bh);
+  }
+  curX += 18;
+
+  ctx.textBaseline = 'middle';
+  ctx.font = (item.isBest ? '700' : '600') + ' 11px ' + fontFamily;
+  ctx.fillStyle = item.isBest ? '#a7f3d0' : '#dbe3ee';
+  var reserveW = 6;
+  if (item.compText) {
+    ctx.font = '800 9.5px ' + fontFamily;
+    reserveW += 4 + ctx.measureText(item.compText).width + 8;
+  }
+  if (item.chanceText) {
+    ctx.font = '800 9.5px ' + fontFamily;
+    reserveW += 4 + ctx.measureText(item.chanceText).width + 8;
+  }
+  ctx.font = (item.isBest ? '700' : '600') + ' 11px ' + fontFamily;
+  var fittedLabel = tsFitText(ctx, item.label, Math.max(20, pw - (curX - x) - reserveW));
+  ctx.fillText(fittedLabel, curX, midY + 0.5);
+  curX += ctx.measureText(fittedLabel).width + 4;
+
+  if (item.chanceText) {
+    curX += tsDrawPill(
+      ctx, curX, y + 4, item.chanceText,
+      item.isBest ? 'rgba(16, 185, 129, 0.25)' : 'rgba(255, 255, 255, 0.08)',
+      null,
+      item.isBest ? '#6ee7b7' : '#cbd5e1',
+      4, 15, '800 9.5px ' + fontFamily, 3
+    ) + 3;
+  }
+  if (item.compText) {
+    tsDrawPill(
+      ctx, curX, y + 4, item.compText,
+      'rgba(255, 255, 255, 0.07)',
+      null,
+      '#94a3b8',
+      4, 15, '800 9.5px ' + fontFamily, 3
+    );
+  }
+  return pw;
+}
+
+/**
+ * Returns strictly objective (non-personal) club unlock requirement for shareable PNGs.
+ */
+function fsGetObjectiveClubRequirement(fish, lang) {
+  if (!fish) return null;
+  var f = fish;
+  if (!f.unlock_type && typeof clubFishes !== 'undefined' && Array.isArray(clubFishes)) {
+    var cf = clubFishes.find(function (x) { return x.id === fish.id; });
+    if (cf) f = Object.assign({}, fish, cf);
+  }
+  if (f.unlock_type === 'points' && f.points !== undefined && f.points !== null) {
+    return {
+      pill: f.points + ' ' + tsTranslate(lang, 'unit_pts'),
+      desc: ''
+    };
+  }
+  if (f.unlock_type === 'fc') {
+    return {
+      pill: (f.fc || 0) + ' FC',
+      desc: tsTranslate(lang, 'unlock_requires_fc')
+    };
+  }
+  if (f.unlock_type === 'monster') {
+    return {
+      pill: tsTranslate(lang, 'unlock_monster_badge'),
+      desc: tsTranslate(lang, 'unlock_club_monster')
+    };
+  }
+  return null;
+}
+
+/**
+ * Renders a localized Fish Detail Card PNG onto a high-DPI HTML5 Canvas,
+ * closely matching the native Fish Detail Modal layout.
+ */
+async function renderFishDetailSnapshotCanvas(st) {
+  var lang = tsNormalizeLang(st.lang || getLang());
+  var locale = tsGetLocale(lang);
+  var tr = function (key, params, fallback) { return tsTranslate(lang, key, params, fallback); };
+  var tzMode = st.tzMode === 'utc' ? 'utc' : 'local';
+  var fishObj = (typeof getFishById === 'function')
+    ? getFishById(st.fishId)
+    : (typeof allFishes !== 'undefined' ? allFishes.find(function (x) { return Number(x.id) === Number(st.fishId); }) : null);
+  if (!fishObj) return null;
+
+  var f = Object.assign({}, fishObj);
+
+  // Preload fish sprite and bait icons into local map
+  var imgMap = Object.create(null);
+  var urls = ['/images/fish_' + f.id + '.webp'];
+  (f.baits || []).forEach(function (b) {
+    var u = '/images/bait_' + b + '.webp';
+    if (urls.indexOf(u) === -1) urls.push(u);
+  });
+  await Promise.all(urls.map(function (u) {
+    return tsLoadImage(u).then(function (img) {
+      imgMap[u] = img;
+      return img;
+    });
+  }));
+
+  var fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var W = 760;
+  var OUTER = 14;
+  var BOX_W = W - OUTER * 2; // 732
+  var BODY_PAD = 18;
+  var INNER_W = BOX_W - BODY_PAD * 2; // 696
+  var GRID_PAD = 14;
+  var COL_GAP = 16;
+  var COL_W = Math.floor((INNER_W - GRID_PAD * 2 - COL_GAP) / 2); // 326
+
+  var measureCanvas = document.createElement('canvas');
+  var mCtx = measureCanvas.getContext('2d');
+
+  // Localized core strings
+  var fishName = window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f, lang) : f.name;
+  var altName = (window.FISHAO_I18N && typeof window.FISHAO_I18N.getAltFishName === 'function')
+    ? window.FISHAO_I18N.getAltFishName(f, lang)
+    : '';
+  if (altName === fishName) altName = '';
+
+  var rNum = Math.max(1, Math.min(5, parseInt(f.rating, 10) || 1));
+  var isClubFish = !!(f.is_club || f.points !== undefined || f.unlock_type);
+  var isLrUnlockable = (typeof requiresLuckyRaftUnlock === 'function') ? requiresLuckyRaftUnlock(f) : false;
+
+  var ratingStyles = {
+    1: { bg: 'rgba(148, 163, 184, 0.14)', border: 'rgba(148, 163, 184, 0.34)', numBg: 'rgba(148, 163, 184, 0.2)', num: '#e2e8f0', star: '#cbd5e1' },
+    2: { bg: 'rgba(34, 197, 94, 0.14)', border: 'rgba(34, 197, 94, 0.38)', numBg: 'rgba(34, 197, 94, 0.22)', num: '#86efac', star: '#4ade80' },
+    3: { bg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.42)', numBg: 'rgba(56, 189, 248, 0.22)', num: '#7dd3fc', star: '#38bdf8' },
+    4: { bg: 'rgba(192, 132, 252, 0.15)', border: 'rgba(192, 132, 252, 0.45)', numBg: 'rgba(192, 132, 252, 0.24)', num: '#e9d5ff', star: '#c084fc' },
+    5: { bg: 'rgba(251, 191, 36, 0.16)', border: 'rgba(251, 191, 36, 0.5)', numBg: 'rgba(251, 191, 36, 0.26)', num: '#fef08a', star: '#fbbf24' }
+  };
+  var rSt = ratingStyles[rNum] || ratingStyles[1];
+
+  var rarityFactor = (typeof f.rarity_factor === 'number') ? f.rarity_factor : parseFloat(f.rarity_factor);
+  var rarityLabel = '';
+  var rarityColors = null;
+  if (isFinite(rarityFactor) && rarityFactor > 0 && typeof getRarityTier === 'function') {
+    var rTier = getRarityTier(rarityFactor);
+    var rPct = (typeof formatRarityPercent === 'function') ? formatRarityPercent(rarityFactor) : (Math.round(rarityFactor * 100) + '%');
+    rarityLabel = tr('rarity_' + rTier.key) + ' (' + rPct + ')';
+    rarityColors = fsGetRarityColor(rTier.key);
+  }
+
+  // Locations & Specific areas
+  var locItems = [];
+  (f.locations || []).forEach(function (lk) {
+    locItems.push({ label: window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName(lk, lang) : lk, isArea: false });
+  });
+  if (!locItems.length && f.is_club) {
+    var clubLoc = window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName('location_112', lang) : 'location_112';
+    locItems.push({ label: clubLoc, isArea: false });
+  }
+  (f.places || []).forEach(function (pk) {
+    locItems.push({ label: window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName(pk, lang) : pk, isArea: true });
+  });
+  var locLines = tsMeasureLocChips(mCtx, locItems, COL_W, fontFamily);
+
+  // Baits
+  var baitItems = tsComputeBaitItems(f, { timeMode: 'overlap', backyardPool: null }, lang);
+  var baitLines = tsMeasureBaitLines(mCtx, baitItems, COL_W, fontFamily);
+
+  // Time & Season
+  var timeInfo = tsFormatCatchTime(f.raw_times, lang, tzMode, f);
+  var dateInfo = tsFormatCatchDate(f.raw_dates, lang);
+
+  // Market prices (known + today + estimated fallback)
+  var todayISO = (typeof getTodayISO === 'function') ? getTodayISO() : '';
+  var highPct = (typeof getTodayHighPricePct === 'function') ? getTodayHighPricePct() : 90;
+  var isMarketSunday = (typeof isMarketClosedToday === 'function') ? isMarketClosedToday() : false;
+  var priceInfo = tsGetPriceInfo(f.id, lang, todayISO, highPct, 'known');
+  var normPrices = (typeof getNormalizedFishPrices === 'function')
+    ? getNormalizedFishPrices(f.id)
+    : (typeof normalizePriceEntries === 'function' ? normalizePriceEntries(getFishPrices(f.id)) : []);
+  var estPrice = (typeof getEstimatedPrice === 'function') ? getEstimatedPrice(f.id) : null;
+  var knownMin = null, knownMax = null;
+  if (normPrices && normPrices.length > 0) {
+    var pNums = normPrices.map(function (x) { return x.price; });
+    knownMin = Math.min.apply(null, pNums);
+    knownMax = Math.max.apply(null, pNums);
+  }
+  var hasMarketStats = !!(knownMin !== null || estPrice);
+
+  // Objective requirements only (no personal/club unlock state)
+  var clubReq = isClubFish ? fsGetObjectiveClubRequirement(f, lang) : null;
+  var fruitNames = (Array.isArray(f.fruit_recipe) && f.fruit_recipe.length)
+    ? f.fruit_recipe.map(function (fruitId) {
+        return window.FISHAO_I18N ? window.FISHAO_I18N.getFruitName(fruitId, lang) : String(fruitId);
+      })
+    : [];
+  var hasFossilReq = !!f.fossil_collection;
+  var decCol = (typeof getDecorationCollectionByRewardFishId === 'function')
+    ? getDecorationCollectionByRewardFishId(f.id)
+    : null;
+  var decColName = decCol
+    ? ((window.FISHAO_I18N && typeof window.FISHAO_I18N.getShopItemText === 'function' && window.FISHAO_I18N.getShopItemText('collection_title_' + decCol.id, lang)) || ('#' + decCol.id))
+    : '';
+
+  var fullReqRows = [];
+  if (clubReq) fullReqRows.push({ type: 'club', label: fsStripEmojiPrefix(tr('modal_club_unlock')), data: clubReq });
+  if (fruitNames.length) fullReqRows.push({ type: 'fruit', label: fsStripEmojiPrefix(tr('modal_fruit_recipe')), data: fruitNames });
+  if (hasFossilReq) fullReqRows.push({ type: 'fossil', label: fsStripEmojiPrefix(tr('modal_fossil_requirement')) });
+  if (decCol) fullReqRows.push({ type: 'dec', label: fsStripEmojiPrefix(tr('modal_dec_set_requirement')), data: decColName });
+
+  // Smart Bait Advisor (top 3 spots)
+  var advisorRec = (typeof computeFishBaitRecommendations === 'function' && Array.isArray(f.baits) && f.baits.length > 0)
+    ? computeFishBaitRecommendations(f, {
+        timeMode: 'overlap',
+        backyardPool: null,
+        luckyRaftPool: null,
+        fossilPool: null,
+        factoryPool: null
+      })
+    : null;
+  var advisorSpots = (advisorRec && Array.isArray(advisorRec.spots) && advisorRec.spots.length > 0)
+    ? advisorRec.spots
+    : [];
+  var visibleAdvisorSpots = advisorSpots.slice(0, 3);
+  var extraAdvisorCount = Math.max(0, advisorSpots.length - visibleAdvisorSpots.length);
+
+  // ==================== MEASURE LAYOUT HEIGHTS ====================
+  var HDR_H = altName ? 66 : 54;
+  var HERO_H = 88; // Clean fish artwork box on left + Fish Market stats on right
+
+  // .modal-details-grid rows
+  var locH = locLines.length > 0 ? (locLines.length * 22 + Math.max(0, locLines.length - 1) * 4) : 20;
+  var baitH = baitLines.length > 0 ? (baitLines.length * 23 + Math.max(0, baitLines.length - 1) * 4) : 20;
+  var gridRow1H = 20 + Math.max(locH, baitH);
+  var gridRow2H = 20 + Math.max(timeInfo.sub ? 42 : 24, 24);
+  var gridRow3H = 20 + 24;
+  var reqRowH = 44;
+  var GRID_H = GRID_PAD * 2 + gridRow1H + 14 + gridRow2H + 14 + gridRow3H + (fullReqRows.length > 0 ? (10 + fullReqRows.length * reqRowH) : 0);
+
+  // Smart Bait Advisor box
+  var ADVISOR_H = visibleAdvisorSpots.length > 0
+    ? (36 + visibleAdvisorSpots.length * 34 + (extraAdvisorCount > 0 ? 18 : 0) + 10)
+    : 0;
+
+  var FOOT_H = 48;
+  var BODY_H = 14 + GRID_H + (ADVISOR_H > 0 ? (12 + ADVISOR_H) : 0) + 14;
+  var BOX_H = HDR_H + HERO_H + BODY_H + FOOT_H;
+  var totalH = BOX_H + OUTER * 2;
+
+  var dpr = 2;
+  var canvas = document.createElement('canvas');
+  canvas.width = W * dpr;
+  canvas.height = totalH * dpr;
+  var ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Outer backdrop
+  ctx.fillStyle = '#090e16';
+  ctx.fillRect(0, 0, W, totalH);
+
+  // Main Modal Box (matches .modal-box .fish-detail-modal-box)
+  tsRoundRect(ctx, OUTER, OUTER, BOX_W, BOX_H, 14);
+  ctx.fillStyle = '#151d2a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.save();
+  tsRoundRect(ctx, OUTER, OUTER, BOX_W, BOX_H, 14);
+  ctx.clip();
+
+  // ==================== 1. MODAL HEADER ====================
+  var hdrY = OUTER;
+  ctx.fillStyle = '#182232';
+  ctx.fillRect(OUTER, hdrY, BOX_W, HDR_H);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(OUTER, hdrY + HDR_H);
+  ctx.lineTo(OUTER + BOX_W, hdrY + HDR_H);
+  ctx.stroke();
+
+  var hx = OUTER + BODY_PAD;
+  var titleMidY = hdrY + (altName ? 24 : HDR_H / 2);
+
+  // #ID tag
+  hx += tsDrawPill(
+    ctx, hx, titleMidY - 10, '#' + f.id,
+    'rgba(255, 255, 255, 0.07)', 'rgba(255, 255, 255, 0.12)', '#9aa7b8',
+    7, 20, '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', 5
+  ) + 8;
+
+  // Star rating badge + Club/LR tags measured on right of title
+  var rightTagsW = 96; // rating box
+  if (isClubFish) {
+    ctx.font = '700 10.5px ' + fontFamily;
+    rightTagsW += 8 + ctx.measureText(tr('badge_club_fish')).width + 16;
+  }
+  if (isLrUnlockable) {
+    ctx.font = '700 10.5px ' + fontFamily;
+    rightTagsW += 8 + ctx.measureText('🎡 ' + tr('nav_lucky_raft')).width + 16;
+  }
+
+  // Fish Name
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#eef1f5';
+  ctx.font = '700 18px ' + fontFamily;
+  var availNameW = Math.max(120, (OUTER + BOX_W - BODY_PAD) - hx - rightTagsW - 12);
+  var fittedName = tsFitText(ctx, fishName, availNameW);
+  ctx.fillText(fittedName, hx, titleMidY);
+
+  // Rating badge + Club / LR pills right after name
+  var tagX = hx + ctx.measureText(fittedName).width + 10;
+  var rBoxW = 94;
+  var rBoxH = 22;
+  var rBoxY = titleMidY - rBoxH / 2;
+  tsRoundRect(ctx, tagX, rBoxY, rBoxW, rBoxH, 5);
+  ctx.fillStyle = rSt.bg;
+  ctx.fill();
+  ctx.strokeStyle = rSt.border;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  tsRoundRect(ctx, tagX + 4, rBoxY + 3, 24, 16, 4);
+  ctx.fillStyle = rSt.numBg;
+  ctx.fill();
+  ctx.fillStyle = rSt.num;
+  ctx.font = '800 10.5px ' + fontFamily;
+  ctx.textAlign = 'center';
+  ctx.fillText(rNum + '★', tagX + 16, titleMidY + 0.5);
+  ctx.textAlign = 'left';
+
+  ctx.font = '700 11px ' + fontFamily;
+  for (var stIdx = 0; stIdx < 5; stIdx++) {
+    ctx.fillStyle = stIdx < rNum ? rSt.star : 'rgba(255, 255, 255, 0.16)';
+    ctx.fillText('★', tagX + 33 + stIdx * 11.2, titleMidY + 0.5);
+  }
+  tagX += rBoxW + 8;
+
+  if (isClubFish) {
+    tagX += tsDrawPill(
+      ctx, tagX, titleMidY - 10, tr('badge_club_fish'),
+      'rgba(245, 158, 11, 0.16)', 'rgba(245, 158, 11, 0.40)', '#fbbf24',
+      7, 20, '700 10.5px ' + fontFamily, 5
+    ) + 6;
+  }
+  if (isLrUnlockable) {
+    tsDrawPill(
+      ctx, tagX, titleMidY - 10, '🎡 ' + tr('nav_lucky_raft'),
+      'rgba(20, 184, 166, 0.15)', 'rgba(45, 212, 191, 0.40)', '#5eead4',
+      7, 20, '700 10.5px ' + fontFamily, 5
+    );
+  }
+
+  // Alt name on second subtle line if present
+  if (altName) {
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#828e9e';
+    ctx.font = '500 12px ' + fontFamily;
+    ctx.fillText(tsFitText(ctx, '(' + altName + ')', BOX_W - BODY_PAD * 2), OUTER + BODY_PAD, hdrY + 53);
+  }
+
+  // ==================== 2. HERO ROW (CLEAN FISH IMAGE + MARKET SUMMARY) ====================
+  var heroY = hdrY + HDR_H;
+  ctx.fillStyle = '#111824';
+  ctx.fillRect(OUTER, heroY, BOX_W, HERO_H);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(OUTER, heroY + HERO_H);
+  ctx.lineTo(OUTER + BOX_W, heroY + HERO_H);
+  ctx.stroke();
+
+  // Clean neutral dark image box (matches .modal-fish-img-container, NO colored background!)
+  var artX = OUTER + BODY_PAD;
+  var artY = heroY + 11;
+  var artW = 148;
+  var artH = 66;
+  tsRoundRect(ctx, artX, artY, artW, artH, 8);
+  ctx.fillStyle = '#0b1019';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  var fishImg = imgMap['/images/fish_' + f.id + '.webp'];
+  if (fishImg && fishImg.naturalWidth > 0 && fishImg.naturalHeight > 0) {
+    var fScale = Math.min((artW - 14) / fishImg.naturalWidth, (artH - 10) / fishImg.naturalHeight);
+    var fw = fishImg.naturalWidth * fScale;
+    var fh = fishImg.naturalHeight * fScale;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    ctx.drawImage(fishImg, artX + (artW - fw) / 2, artY + (artH - fh) / 2, fw, fh);
+    ctx.restore();
+  }
+
+  // Right of fish image: Fish Market 3-stat mini cards (Min | Today | Max)
+  if (hasMarketStats) {
+    var mStartX = artX + artW + 16;
+    var mTotalW = (OUTER + BOX_W - BODY_PAD) - mStartX;
+    var mGap = 8;
+    var mW = Math.floor((mTotalW - mGap * 2) / 3);
+    var mW3 = mTotalW - mW * 2 - mGap * 2;
+    var mY = heroY + 13;
+    var mH = 62;
+
+    function drawHeroPriceCard(cx, cw, label, val, valColor, isHighlight) {
+      tsRoundRect(ctx, cx, mY, cw, mH, 8);
+      ctx.fillStyle = isHighlight ? 'rgba(16, 185, 129, 0.09)' : '#0c121d';
+      ctx.fill();
+      ctx.strokeStyle = isHighlight ? 'rgba(52, 211, 153, 0.36)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#828e9e';
+      ctx.font = '600 10.5px ' + fontFamily;
+      ctx.fillText(tsFitText(ctx, label, cw - 12), cx + cw / 2, mY + 22);
+
+      ctx.fillStyle = valColor;
+      ctx.font = '800 15px ' + fontFamily;
+      ctx.fillText(tsFitText(ctx, val, cw - 12), cx + cw / 2, mY + 47);
+      ctx.textAlign = 'left';
+    }
+
+    var todayLbl = tr('modal_today_price') + (isMarketSunday ? ' 🔒' : '');
+    if (knownMin !== null) {
+      drawHeroPriceCard(mStartX, mW, tr('modal_min_price'), knownMin.toLocaleString(locale) + ' FB', '#f87171', false);
+      drawHeroPriceCard(
+        mStartX + mW + mGap, mW,
+        todayLbl,
+        priceInfo.isToday ? (priceInfo.primary + ' FB') : '—',
+        priceInfo.isToday ? '#34d399' : '#64748b',
+        priceInfo.isToday
+      );
+      drawHeroPriceCard(mStartX + (mW + mGap) * 2, mW3, tr('modal_max_price'), knownMax.toLocaleString(locale) + ' FB', '#34d399', false);
+    } else if (estPrice) {
+      drawHeroPriceCard(mStartX, mW, 'Min (~)', '~' + estPrice.min.toLocaleString(locale) + ' FB', 'rgba(251, 191, 36, 0.88)', false);
+      drawHeroPriceCard(mStartX + mW + mGap, mW, tr('modal_est_price_badge'), estPrice.min.toLocaleString(locale) + '–' + estPrice.max.toLocaleString(locale) + ' FB', '#fde68a', false);
+      drawHeroPriceCard(mStartX + (mW + mGap) * 2, mW3, 'Max (~)', '~' + estPrice.max.toLocaleString(locale) + ' FB', 'rgba(251, 191, 36, 0.88)', false);
+    }
+  }
+
+  // ==================== 3. DETAILS GRID (.modal-details-grid) ====================
+  var gridX = OUTER + BODY_PAD;
+  var gridY = heroY + HERO_H + 14;
+  tsRoundRect(ctx, gridX, gridY, INNER_W, GRID_H, 10);
+  ctx.fillStyle = '#0c121d';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  var c1X = gridX + GRID_PAD;
+  var c2X = c1X + COL_W + COL_GAP;
+  var gy = gridY + GRID_PAD;
+
+  function drawDetailLabel(x, y, text) {
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11.5px ' + fontFamily;
+    ctx.fillText(text, x, y + 11);
+  }
+
+  // Row 1: Locations | Suitable Baits
+  drawDetailLabel(c1X, gy, fsStripEmojiPrefix(tr('modal_water_loc')));
+  if (locLines.length === 0) {
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 12px ' + fontFamily;
+    ctx.fillText(tr('loc_unspecified'), c1X, gy + 30);
+  } else {
+    var ly = gy + 20;
+    for (var li = 0; li < locLines.length; li++) {
+      var lx = c1X;
+      for (var lci = 0; lci < locLines[li].length; lci++) {
+        var chip = locLines[li][lci];
+        tsDrawPill(
+          ctx, lx, ly, chip.text,
+          chip.isArea ? 'rgba(69, 160, 240, 0.14)' : 'rgba(255, 255, 255, 0.06)',
+          chip.isArea ? 'rgba(69, 160, 240, 0.36)' : 'rgba(255, 255, 255, 0.12)',
+          chip.isArea ? '#7dd3fc' : '#e2e8f0',
+          7, 21, '600 11px ' + fontFamily, 5
+        );
+        lx += chip.width + 4;
+      }
+      ly += 25;
+    }
+  }
+
+  drawDetailLabel(c2X, gy, fsStripEmojiPrefix(tr('modal_baits')));
+  if (baitLines.length === 0) {
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 12px ' + fontFamily;
+    ctx.fillText('—', c2X, gy + 30);
+  } else {
+    var by = gy + 20;
+    for (var bli = 0; bli < baitLines.length; bli++) {
+      var bxx = c2X;
+      for (var bci = 0; bci < baitLines[bli].length; bci++) {
+        var bItem = baitLines[bli][bci];
+        bxx += fsDrawBaitPill(ctx, bxx, by, bItem, imgMap['/images/bait_' + bItem.bait + '.webp'], fontFamily) + 5;
+      }
+      by += 27;
+    }
+  }
+
+  // Row 2: Catch Time | Season
+  gy += gridRow1H + 14;
+  drawDetailLabel(c1X, gy, fsStripEmojiPrefix(tr('modal_time')));
+  var isSibiriHourly = !!(f && (!f.raw_times || f.raw_times.length === 0) && typeof isSibiriOnlyFish === 'function' && isSibiriOnlyFish(f));
+  var timeIcon = f.is_night ? '🌙 ' : (isSibiriHourly ? '❄️ ' : '☀️ ');
+  var timeBg = f.is_night ? 'rgba(99, 102, 241, 0.16)' : (isSibiriHourly ? 'rgba(56, 189, 248, 0.15)' : 'rgba(251, 191, 36, 0.12)');
+  var timeBorder = f.is_night ? 'rgba(129, 140, 248, 0.38)' : (isSibiriHourly ? 'rgba(56, 189, 248, 0.36)' : 'rgba(251, 191, 36, 0.32)');
+  var timeColor = f.is_night ? '#c7d2fe' : (isSibiriHourly ? '#7dd3fc' : '#fde68a');
+  ctx.font = '700 11.5px ' + fontFamily;
+  tsDrawPill(
+    ctx, c1X, gy + 20,
+    tsFitText(ctx, timeIcon + timeInfo.primary, COL_W - 18),
+    timeBg, timeBorder, timeColor, 8, 22, '700 11.5px ' + fontFamily, 5
+  );
+  if (timeInfo.sub) {
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#828e9e';
+    ctx.font = '600 10.5px ' + fontFamily;
+    ctx.fillText(tsFitText(ctx, timeInfo.sub, COL_W), c1X + 2, gy + 56);
+  }
+
+  drawDetailLabel(c2X, gy, fsStripEmojiPrefix(tr('modal_season')));
+  if (dateInfo.isSeasonal) {
+    ctx.font = '700 11.5px ' + fontFamily;
+    tsDrawPill(
+      ctx, c2X, gy + 20,
+      '📅 ' + tsFitText(ctx, dateInfo.text, COL_W - 36),
+      'rgba(251, 146, 60, 0.14)', 'rgba(251, 146, 60, 0.38)', '#fdba74',
+      8, 22, '700 11.5px ' + fontFamily, 5
+    );
+  } else {
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9aa7b8';
+    ctx.font = '500 12.5px ' + fontFamily;
+    ctx.fillText(tr('date_all_year'), c2X, gy + 31);
+  }
+
+  // Row 3: Dimensions | Rarity
+  gy += gridRow2H + 14;
+  drawDetailLabel(c1X, gy, fsStripEmojiPrefix(tr('modal_dimensions')));
+  ctx.textBaseline = 'middle';
+  var dimY = gy + 31;
+  var dx = c1X;
+  var minStr = tr('dim_min', { val: f.min_l });
+  var avgStr = tr('dim_avg', { val: f.avg_l });
+  var maxStr = tr('dim_max', { val: f.max_l });
+  ctx.font = '500 12px ' + fontFamily;
+  ctx.fillStyle = '#9aa7b8';
+  ctx.fillText(minStr + ' • ', dx, dimY);
+  dx += ctx.measureText(minStr + ' • ').width;
+  ctx.font = '700 12.5px ' + fontFamily;
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText(avgStr, dx, dimY);
+  dx += ctx.measureText(avgStr).width;
+  ctx.font = '500 12px ' + fontFamily;
+  ctx.fillStyle = '#9aa7b8';
+  ctx.fillText(' • ' + maxStr, dx, dimY);
+
+  drawDetailLabel(c2X, gy, fsStripEmojiPrefix(tr('modal_rarity')));
+  if (rarityLabel && rarityColors) {
+    tsDrawPill(
+      ctx, c2X, gy + 20, rarityLabel,
+      rarityColors.bg, rarityColors.border, rarityColors.text,
+      8, 22, '800 11px ' + fontFamily, 6
+    );
+  } else {
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 12px ' + fontFamily;
+    ctx.fillText('--', c2X, gy + 31);
+  }
+
+  // Full-width objective requirement rows inside .modal-details-grid
+  if (fullReqRows.length > 0) {
+    gy += gridRow3H + 10;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(c1X, gy - 2);
+    ctx.lineTo(gridX + INNER_W - GRID_PAD, gy - 2);
+    ctx.stroke();
+
+    for (var ri = 0; ri < fullReqRows.length; ri++) {
+      var rr = fullReqRows[ri];
+      var ryTop = gy + 4;
+      drawDetailLabel(c1X, ryTop, rr.label);
+      var rx = c1X;
+      var rvY = ryTop + 18;
+      if (rr.type === 'club') {
+        rx += tsDrawPill(
+          ctx, rx, rvY, rr.data.pill,
+          'rgba(245, 158, 11, 0.16)', 'rgba(245, 158, 11, 0.40)', '#fbbf24',
+          8, 20, '800 11px ' + fontFamily, 5
+        ) + 8;
+        if (rr.data.desc) {
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '500 11.5px ' + fontFamily;
+          ctx.fillText(tsFitText(ctx, rr.data.desc, gridX + INNER_W - GRID_PAD - rx), rx, rvY + 10);
+        }
+      } else if (rr.type === 'fruit') {
+        for (var fi = 0; fi < rr.data.length; fi++) {
+          if (fi > 0) {
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#7e8fa6';
+            ctx.font = '700 11px ' + fontFamily;
+            ctx.fillText('→', rx + 1, rvY + 10);
+            rx += 15;
+          }
+          rx += tsDrawPill(
+            ctx, rx, rvY, rr.data[fi],
+            'rgba(251, 146, 60, 0.15)', 'rgba(251, 146, 60, 0.38)', '#fed7aa',
+            7, 20, '700 10.5px ' + fontFamily, 5
+          ) + 4;
+        }
+      } else if (rr.type === 'fossil') {
+        ['A', 'B', 'C', 'D', 'E'].forEach(function (letter) {
+          rx += tsDrawPill(
+            ctx, rx, rvY, letter,
+            'rgba(217, 119, 6, 0.16)', 'rgba(245, 158, 11, 0.40)', '#fde68a',
+            8, 20, '800 11px ' + fontFamily, 5
+          ) + 5;
+        });
+      } else if (rr.type === 'dec') {
+        tsDrawPill(
+          ctx, rx, rvY, '🛋️ ' + rr.data,
+          'rgba(168, 85, 247, 0.15)', 'rgba(192, 132, 252, 0.38)', '#e9d5ff',
+          8, 20, '700 11px ' + fontFamily, 5
+        );
+      }
+      gy += reqRowH;
+    }
+  }
+
+  // ==================== 4. SMART BAIT ADVISOR BOX ====================
+  var afterGridY = gridY + GRID_H;
+  if (ADVISOR_H > 0) {
+    var advY = afterGridY + 12;
+    tsRoundRect(ctx, gridX, advY, INNER_W, ADVISOR_H, 10);
+    ctx.fillStyle = '#0c121d';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 11.5px ' + fontFamily;
+    ctx.fillText('🎯 ' + fsStripEmojiPrefix(tr('advisor_title')), gridX + 14, advY + 22);
+
+    var ay = advY + 32;
+    for (var si = 0; si < visibleAdvisorSpots.length; si++) {
+      var spot = visibleAdvisorSpots[si];
+      var isTopSpot = (si === 0);
+      tsRoundRect(ctx, gridX + 12, ay, INNER_W - 24, 28, 6);
+      ctx.fillStyle = isTopSpot ? 'rgba(16, 185, 129, 0.09)' : 'rgba(255, 255, 255, 0.025)';
+      ctx.fill();
+      ctx.strokeStyle = isTopSpot ? 'rgba(52, 211, 153, 0.32)' : 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      var spotLocName = window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName(spot.locKey, lang) : spot.locKey;
+      var spotAreaName = spot.placeKey
+        ? (window.FISHAO_I18N ? window.FISHAO_I18N.getLocationName(spot.placeKey, lang) : spot.placeKey)
+        : '';
+      var spotLabel = spotAreaName ? (spotLocName + ' · 📍 ' + spotAreaName) : spotLocName;
+
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isTopSpot ? '#eef1f5' : '#cbd5e1';
+      ctx.font = (isTopSpot ? '700' : '600') + ' 11.5px ' + fontFamily;
+      ctx.fillText(tsFitText(ctx, (isTopSpot ? '★ ' : '') + spotLabel, 255), gridX + 22, ay + 14.5);
+
+      var spotBaits = (spot.baits || []).slice(0, 2);
+      var sbx = gridX + 290;
+      var maxSbX = gridX + INNER_W - 18;
+      for (var sbi = 0; sbi < spotBaits.length; sbi++) {
+        var sb = spotBaits[sbi];
+        var sbLabel = window.FISHAO_I18N ? window.FISHAO_I18N.getBaitName(sb.bait, lang) : sb.bait;
+        var sbChance = sb.chancePct === 100 ? '100%' : ('~' + sb.chancePct + '%');
+        var sbComp = sb.competitorCount === 0 ? '0' : ('+' + sb.competitorCount);
+        var isTopBait = (sbi === 0);
+        ctx.font = (isTopBait ? '700' : '600') + ' 11px ' + fontFamily;
+        var sbW = 6 + 14 + 4 + ctx.measureText(sbLabel).width + 6;
+        ctx.font = '800 9.5px ' + fontFamily;
+        sbW += 4 + ctx.measureText(sbChance).width + 8;
+        sbW += 4 + ctx.measureText(sbComp).width + 8;
+        if (sbx + sbW > maxSbX && sbi > 0) break;
+        sbW = Math.min(sbW, maxSbX - sbx);
+        var sbItem = {
+          bait: sb.bait,
+          label: sbLabel,
+          chanceText: sbChance,
+          compText: sbComp,
+          isBest: isTopBait && isTopSpot,
+          width: sbW
+        };
+        sbx += fsDrawBaitPill(ctx, sbx, ay + 2.5, sbItem, imgMap['/images/bait_' + sb.bait + '.webp'], fontFamily) + 6;
+      }
+      ay += 34;
+    }
+
+    if (extraAdvisorCount > 0) {
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#7e8fa6';
+      ctx.font = '600 10.5px ' + fontFamily;
+      ctx.fillText('+' + extraAdvisorCount + ' ' + fsStripEmojiPrefix(tr('col_loc')).toLowerCase(), gridX + 14, ay + 9);
+    }
+  }
+
+  // ==================== 5. MODAL FOOTER (HIGHLIGHTED WEB LINK, NO CITY) ====================
+  var footTopY = OUTER + BOX_H - FOOT_H;
+  ctx.fillStyle = '#111824';
+  ctx.fillRect(OUTER, footTopY, BOX_W, FOOT_H);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(OUTER, footTopY);
+  ctx.lineTo(OUTER + BOX_W, footTopY);
+  ctx.stroke();
+
+  // Prominent highlighted website badge on left
+  var sitePillW = tsDrawPill(
+    ctx, OUTER + BODY_PAD, footTopY + 11, '🌐  fishao-tracker.cz',
+    'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.48)', '#7dd3fc',
+    11, 26, '800 12.5px ' + fontFamily, 7
+  );
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 11.5px ' + fontFamily;
+  ctx.fillText('FISHAO Tracker', OUTER + BODY_PAD + sitePillW + 10, footTopY + FOOT_H / 2 + 0.5);
+
+  // Right: date only (+ UTC only when UTC mode is explicitly selected, never city name)
+  var dateStr = '';
+  try { dateStr = new Date().toLocaleDateString(locale); } catch (e) { }
+  var rightFootStr = tzMode === 'utc' ? (dateStr + '  •  UTC') : dateStr;
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#7e8fa6';
+  ctx.font = '600 11.5px ' + fontFamily;
+  ctx.fillText(rightFootStr, OUTER + BOX_W - BODY_PAD, footTopY + FOOT_H / 2 + 0.5);
+  ctx.textAlign = 'left';
+
+  ctx.restore();
+  return canvas;
+}
+
+function ensureFishSnapshotModalOverlay() {
+  var overlay = document.getElementById('fishSnapshotModalOverlay');
+  if (overlay) return overlay;
+
+  overlay = document.createElement('div');
+  overlay.id = 'fishSnapshotModalOverlay';
+  overlay.className = 'modal-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-labelledby', 'fishSnapshotModalTitle');
+  overlay.onclick = function (e) {
+    if (e.target === overlay) closeFishSnapshotModal();
+  };
+
+  overlay.innerHTML =
+    '<div class="modal-box fish-snapshot-modal-box" id="fishSnapshotModalBox">' +
+      '<div class="modal-header">' +
+        '<span class="modal-title" id="fishSnapshotModalTitle"></span>' +
+        '<button type="button" class="modal-close" aria-label="Close" onclick="window.fishaoApp.closeFishSnapshotModal()">&times;</button>' +
+      '</div>' +
+      '<div class="modal-body table-snapshot-body">' +
+        '<div class="table-snapshot-controls fish-snapshot-controls">' +
+          '<div class="ts-control-row fish-snapshot-top-row">' +
+            '<div class="fish-snapshot-lang-group">' +
+              '<label class="ts-control-label" id="fsLangLabel" for="fsLangSelect"></label>' +
+              '<select id="fsLangSelect" class="lang-select ts-lang-select" onchange="window.fishaoApp.selectFishSnapshotLang(this.value)"></select>' +
+            '</div>' +
+            '<button type="button" id="fsTzToggleBtn" class="pill-btn ts-opt-btn" onclick="window.fishaoApp.toggleFishSnapshotTz()"></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="guide-snapshot-preview-wrap table-snapshot-preview-wrap">' +
+          '<div id="fsSnapshotLoading" class="guide-snapshot-loading" style="display:none;"></div>' +
+          '<img id="fsSnapshotPreviewImg" class="guide-snapshot-preview-img" alt="">' +
+        '</div>' +
+        '<div class="guide-snapshot-actions">' +
+          '<button type="button" id="fsCopyBtn" class="pill-btn active" onclick="window.fishaoApp.copyFishSnapshotToClipboard()"></button>' +
+          '<button type="button" id="fsDownloadBtn" class="pill-btn" onclick="window.fishaoApp.downloadFishSnapshotPng()"></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+function renderFishSnapshotModalControls() {
+  var st = _fishSnapshotState;
+  var lang = st.lang;
+  var fishObj = (typeof getFishById === 'function') ? getFishById(st.fishId) : null;
+  var uiFishName = fishObj
+    ? (window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(fishObj) : fishObj.name)
+    : '';
+
+  var titleEl = document.getElementById('fishSnapshotModalTitle');
+  if (titleEl) {
+    titleEl.textContent = t('fish_snapshot_modal_title') + (uiFishName ? (' – ' + uiFishName) : '');
+  }
+  var langLbl = document.getElementById('fsLangLabel');
+  if (langLbl) langLbl.textContent = t('guide_snapshot_lang_label');
+
+  var langSelectEl = document.getElementById('fsLangSelect');
+  if (langSelectEl) {
+    var langs = tsGetLanguages();
+    langSelectEl.setAttribute('aria-label', t('guide_snapshot_lang_label'));
+    langSelectEl.innerHTML = langs.map(function (item) {
+      var lbl = (item.flag ? (item.flag + ' ') : '') + (item.label || item.code.toUpperCase()) + (item.short ? (' (' + item.short + ')') : '');
+      return '<option value="' + escapeHtml(item.code) + '"' + (item.code === lang ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
+    }).join('');
+    langSelectEl.value = lang;
+  }
+
+  var tzBtn = document.getElementById('fsTzToggleBtn');
+  if (tzBtn) {
+    tzBtn.textContent = st.tzMode === 'utc' ? '🌐 UTC' : ('📍 ' + t('tz_local_short'));
+    tzBtn.classList.toggle('active', st.tzMode === 'utc');
+    tzBtn.title = t('table_snapshot_tz_title');
+  }
+
+  var canCopy = !!(typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem === 'function');
+  var copyBtn = document.getElementById('fsCopyBtn');
+  var dlBtn = document.getElementById('fsDownloadBtn');
+  if (copyBtn) {
+    copyBtn.textContent = t('guide_snapshot_copy_btn');
+    copyBtn.style.display = canCopy ? '' : 'none';
+  }
+  if (dlBtn) {
+    dlBtn.textContent = t('guide_snapshot_download_btn');
+    dlBtn.classList.toggle('active', !canCopy);
+  }
+}
+
+async function regenerateFishSnapshotPreview() {
+  var overlay = document.getElementById('fishSnapshotModalOverlay');
+  if (!overlay || !overlay.classList.contains('active')) return;
+
+  var st = _fishSnapshotState;
+  var lang = tsNormalizeLang(st.lang || getLang());
+  st.lang = lang;
+  var seq = ++_fishSnapshotRenderSeq;
+
+  renderFishSnapshotModalControls();
+
+  var imgEl = document.getElementById('fsSnapshotPreviewImg');
+  var loadingEl = document.getElementById('fsSnapshotLoading');
+  var copyBtn = document.getElementById('fsCopyBtn');
+  var dlBtn = document.getElementById('fsDownloadBtn');
+
+  var needsLoad = !!(window.FISHAO_I18N &&
+    typeof window.FISHAO_I18N.ensureLangChainLoaded === 'function' &&
+    typeof window.FISHAO_I18N.isLangLoaded === 'function' &&
+    !window.FISHAO_I18N.isLangLoaded(lang));
+
+  if (needsLoad || !st.dataUrl) {
+    if (loadingEl) {
+      loadingEl.textContent = t('guide_snapshot_generating');
+      loadingEl.style.display = '';
+    }
+    if (!st.dataUrl && imgEl) imgEl.style.display = 'none';
+    if (copyBtn) copyBtn.disabled = true;
+    if (dlBtn) dlBtn.disabled = true;
+  }
+
+  if (window.FISHAO_I18N && typeof window.FISHAO_I18N.ensureLangChainLoaded === 'function') {
+    var loaded = true;
+    try {
+      loaded = await window.FISHAO_I18N.ensureLangChainLoaded(lang);
+    } catch (err) {
+      loaded = false;
+    }
+    if (seq !== _fishSnapshotRenderSeq || !overlay.classList.contains('active')) return;
+    if (!loaded && needsLoad && typeof showToast === 'function') {
+      showToast(t('guide_snapshot_lang_load_error'), 'error');
+    }
+  }
+
+  var canvas = await renderFishDetailSnapshotCanvas(st);
+  if (!canvas || seq !== _fishSnapshotRenderSeq || !overlay.classList.contains('active')) return;
+
+  var dataUrl = canvas.toDataURL('image/png');
+  st.dataUrl = dataUrl;
+  st.canvas = canvas;
+  st.blob = null;
+  if (typeof canvas.toBlob === 'function') {
+    canvas.toBlob(function (blob) {
+      if (_fishSnapshotState.canvas === canvas) {
+        _fishSnapshotState.blob = blob;
+      }
+    }, 'image/png');
+  }
+
+  if (loadingEl) loadingEl.style.display = 'none';
+  if (imgEl) {
+    imgEl.src = dataUrl;
+    imgEl.alt = t('fish_snapshot_modal_title') + ' (' + lang.toUpperCase() + ')';
+    imgEl.style.display = '';
+  }
+  if (copyBtn) copyBtn.disabled = false;
+  if (dlBtn) dlBtn.disabled = false;
+}
+
+function openFishSnapshotModal(optFishId) {
+  if (typeof document === 'undefined') return;
+  var fid = (optFishId !== undefined && optFishId !== null)
+    ? Number(optFishId)
+    : (typeof selectedModalFishId !== 'undefined' && selectedModalFishId ? Number(selectedModalFishId) : null);
+  if (!fid) return;
+
+  var fishObj = (typeof getFishById === 'function') ? getFishById(fid) : null;
+  if (!fishObj) return;
+
+  _fishSnapshotState = {
+    fishId: fid,
+    lang: tsNormalizeLang(getLang()),
+    tzMode: (typeof timezoneMode !== 'undefined' && timezoneMode === 'utc') ? 'utc' : 'local',
+    dataUrl: '',
+    blob: null,
+    canvas: null
+  };
+
+  var overlay = ensureFishSnapshotModalOverlay();
+  overlay.classList.add('active');
+  if (typeof window.syncModalBodyLock === 'function') {
+    window.syncModalBodyLock();
+  }
+
+  regenerateFishSnapshotPreview();
+}
+
+function closeFishSnapshotModal() {
+  var overlay = document.getElementById('fishSnapshotModalOverlay');
+  if (!overlay) return;
+  _fishSnapshotRenderSeq++;
+  overlay.classList.remove('active');
+  if (typeof window.syncModalBodyLock === 'function') {
+    window.syncModalBodyLock();
+  }
+}
+
+function refreshOpenFishSnapshot() {
+  var overlay = document.getElementById('fishSnapshotModalOverlay');
+  if (!overlay || !overlay.classList.contains('active')) return;
+  regenerateFishSnapshotPreview();
+}
+
+function selectFishSnapshotLang(langCode) {
+  _fishSnapshotState.lang = tsNormalizeLang(langCode);
+  regenerateFishSnapshotPreview();
+}
+
+function toggleFishSnapshotTz() {
+  _fishSnapshotState.tzMode = (_fishSnapshotState.tzMode === 'utc') ? 'local' : 'utc';
+  regenerateFishSnapshotPreview();
+}
+
+function downloadFishSnapshotPng() {
+  var st = _fishSnapshotState;
+  if (!st.dataUrl || typeof document === 'undefined') return;
+  var langSuffix = st.lang ? ('-' + st.lang) : '';
+  var f = (typeof getFishById === 'function') ? getFishById(st.fishId) : null;
+  var fn = f ? (window.FISHAO_I18N ? window.FISHAO_I18N.getFishName(f, st.lang) : f.name) : ('fish-' + st.fishId);
+  var base = 'fishao-' + tsSlugify(fn);
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    window.FISHAO_SNAPSHOT_UTILS.downloadDataUrl(st.dataUrl, base + langSuffix + '.png', 'fish_snapshot_downloaded_toast');
+  }
+}
+
+async function copyFishSnapshotToClipboard() {
+  if (window.FISHAO_SNAPSHOT_UTILS) {
+    return window.FISHAO_SNAPSHOT_UTILS.copySnapshotToClipboard(_fishSnapshotState, downloadFishSnapshotPng, 'fish_snapshot_copied_toast');
+  }
+}

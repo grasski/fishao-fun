@@ -1703,6 +1703,7 @@ function closeAllModals() {
   if (typeof closeGuideShopItemModal === 'function') closeGuideShopItemModal();
   if (typeof closeGuideSnapshotModal === 'function') closeGuideSnapshotModal();
   if (typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
+  if (typeof closeFishSnapshotModal === 'function') closeFishSnapshotModal();
   if (typeof closeBasketModal === 'function') closeBasketModal();
   if (typeof closeHerbModal === 'function') closeHerbModal();
   if (typeof closeBenModal === 'function') closeBenModal();
@@ -1726,6 +1727,7 @@ function closeModalById(id) {
   else if (id === 'shopItemModalOverlay' && typeof closeGuideShopItemModal === 'function') closeGuideShopItemModal();
   else if (id === 'guideSnapshotModalOverlay' && typeof closeGuideSnapshotModal === 'function') closeGuideSnapshotModal();
   else if (id === 'tableSnapshotModalOverlay' && typeof closeTableSnapshotModal === 'function') closeTableSnapshotModal();
+  else if (id === 'fishSnapshotModalOverlay' && typeof closeFishSnapshotModal === 'function') closeFishSnapshotModal();
   else if (id === 'basketModalOverlay' && typeof closeBasketModal === 'function') closeBasketModal();
   else if (id === 'herbModalOverlay' && typeof closeHerbModal === 'function') closeHerbModal();
   else if (id === 'benModalOverlay' && typeof closeBenModal === 'function') closeBenModal();
@@ -2291,6 +2293,12 @@ window.fishaoApp = {
   toggleTableSnapshotCaught: typeof toggleTableSnapshotCaught === 'function' ? toggleTableSnapshotCaught : function () {},
   downloadTableSnapshotPng: typeof downloadTableSnapshotPng === 'function' ? downloadTableSnapshotPng : function () {},
   copyTableSnapshotToClipboard: typeof copyTableSnapshotToClipboard === 'function' ? copyTableSnapshotToClipboard : function () {},
+  openFishSnapshotModal: typeof openFishSnapshotModal === 'function' ? openFishSnapshotModal : function () {},
+  closeFishSnapshotModal: typeof closeFishSnapshotModal === 'function' ? closeFishSnapshotModal : function () {},
+  selectFishSnapshotLang: typeof selectFishSnapshotLang === 'function' ? selectFishSnapshotLang : function () {},
+  toggleFishSnapshotTz: typeof toggleFishSnapshotTz === 'function' ? toggleFishSnapshotTz : function () {},
+  downloadFishSnapshotPng: typeof downloadFishSnapshotPng === 'function' ? downloadFishSnapshotPng : function () {},
+  copyFishSnapshotToClipboard: typeof copyFishSnapshotToClipboard === 'function' ? copyFishSnapshotToClipboard : function () {},
   setModalBaitAdvisorTimeMode: setModalBaitAdvisorTimeMode,
   toggleModalBaitAdvisorBackyard: toggleModalBaitAdvisorBackyard,
   toggleModalBaitAdvisorLuckyRaft: typeof toggleModalBaitAdvisorLuckyRaft === 'function' ? toggleModalBaitAdvisorLuckyRaft : function () {},

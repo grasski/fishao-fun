@@ -36,7 +36,8 @@ html.modal-open {
   z-index: var(--z-modal-2);
 }
 
-#playerModalOverlay {
+#playerModalOverlay,
+#fishSnapshotModalOverlay {
   z-index: var(--z-modal-3);
 }
 
@@ -468,6 +469,33 @@ html.modal-open {
   background: var(--state-gold-bg);
   border-color: var(--state-gold-border);
   color: var(--state-gold-text);
+}
+
+.fish-modal-snapshot-btn:hover {
+  background: rgba(69, 160, 240, 0.14);
+  border-color: rgba(69, 160, 240, 0.45);
+  color: #93c5fd;
+}
+
+.fish-snapshot-modal-box {
+  max-width: 880px;
+}
+
+.fish-snapshot-controls {
+  gap: 0;
+}
+
+.fish-snapshot-top-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fish-snapshot-lang-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .modal-details-grid {
