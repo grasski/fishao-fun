@@ -96,9 +96,9 @@ test('i18n dictionaries have full 6-language parity, placeholders, and fallback 
   assert.equal(i18n.norm('Łosoś Żółty'), 'losos zolty');
   assert.equal(i18n.norm('Okoun říční'), 'okoun ricni');
 
-  // Market fish name sorting: ASCII A-Z first, then non-ASCII by uppercase code point (z -> ú -> č -> š -> ž)
-  const sortedNames = ['Žralok', 'Štika', 'Úhoř', 'Zander', 'Čichavec', 'Albacore'].sort(i18n.compareFishNames);
-  assert.deepEqual(sortedNames, ['Albacore', 'Zander', 'Úhoř', 'Čichavec', 'Štika', 'Žralok']);
+  // Market fish name sorting: ASCII A-Z first, then non-ASCII by uppercase code point at every position (z -> ú -> č -> š -> ž; Chrochtal -> Chňapal)
+  const sortedNames = ['Žralok', 'Štika', 'Úhoř', 'Zander', 'Čichavec', 'Albacore', 'Chňapal', 'Chrochtal'].sort(i18n.compareFishNames);
+  assert.deepEqual(sortedNames, ['Albacore', 'Chrochtal', 'Chňapal', 'Zander', 'Úhoř', 'Čichavec', 'Štika', 'Žralok']);
   assert.equal(i18n.compareFishNames('', 'Úhoř') < 0, true);
 
   // Multi-token alternative fish name lookup (using first fish whose EN name differs from CS)

@@ -34,31 +34,29 @@
   };
   var LANGUAGE_ORDER = ['cs', 'en', 'pl', 'nl', 'ro', 'tr'];
 
-  var _enCollator = (typeof Intl !== 'undefined' && Intl.Collator)
-    ? new Intl.Collator('en')
-    : null;
-
   /**
-   * Compare two fish names alphabetically:
-   * - Only considers the first character for special-character grouping:
-   *   ASCII A-Z/a-z come first, all other leading characters (e.g. Ú, Č, Š, Ž, Ł, digits) at the end,
-   *   ordered by uppercase UTF-16 code point (matching in-game sort: Z -> Ú -> Č -> Š -> Ž).
-   * - Uses English collation so digraphs like "CH" sort within "C" rather than after "H".
+   * Compare two fish names for Market view sorting:
+   * - Compares character-by-character using ASCII-first / UTF-16 code-point order:
+   *   ASCII A-Z/a-z come first, all other characters (e.g. Ú, Č, Š, Ž, ň, Ł, digits) at the end
+   *   of that position, ordered by uppercase UTF-16 code point (e.g. Z -> Ú -> Č -> Š -> Ž,
+   *   and "Chrochtal" -> "Chňapal", matching in-game sort).
    */
   function compareFishNames(nameA, nameB) {
     var sa = String(nameA || '').trim();
     var sb = String(nameB || '').trim();
-    var fa = sa.charAt(0);
-    var fb = sb.charAt(0);
-    var azA = /^[A-Za-z]$/.test(fa);
-    var azB = /^[A-Za-z]$/.test(fb);
-    if (azA !== azB) return azA ? -1 : 1;
-    if (fa && fb) {
+    var len = Math.min(sa.length, sb.length);
+    for (var i = 0; i < len; i++) {
+      var fa = sa.charAt(i);
+      var fb = sb.charAt(i);
+      var azA = /^[A-Za-z]$/.test(fa);
+      var azB = /^[A-Za-z]$/.test(fb);
+      if (azA !== azB) return azA ? -1 : 1;
       var ca = fa.toUpperCase().charCodeAt(0);
       var cb = fb.toUpperCase().charCodeAt(0);
       if (ca !== cb) return ca - cb;
     }
-    return _enCollator ? _enCollator.compare(sa, sb) : sa.localeCompare(sb, 'en');
+    if (sa.length !== sb.length) return sa.length - sb.length;
+    return sa === sb ? 0 : (sa < sb ? -1 : 1);
   }
 
   var hasWindow = typeof window !== 'undefined';
