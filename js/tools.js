@@ -429,7 +429,7 @@ function formatBaitCostHtml(cost) {
  *   P(fish) = RATING_SPAWN_WEIGHTS[rating] * rf / max(1, sum rf of same-rating fish taking this bait)
  */
 function computeSpotBaitDistribution(pool, baitCode) {
-  var weights = (typeof RATING_SPAWN_WEIGHTS !== 'undefined') ? RATING_SPAWN_WEIGHTS : { 1: 0.58, 2: 0.24, 3: 0.067, 4: 0.017, 5: 0.00048 };
+  var weights = RATING_SPAWN_WEIGHTS;
   var takers = [];
   var rfSum = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   (pool || []).forEach(function (f) {

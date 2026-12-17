@@ -2063,7 +2063,7 @@ var EFPT_PARENT_MAP = {
   EFPT_PALM_ISLAND_ZONE_H: ['location_11', 'location_204']
 };
 
-var RATING_SPAWN_WEIGHTS = { 1: 0.58, 2: 0.24, 3: 0.067, 4: 0.017, 5: 0.00048 };
+var RATING_SPAWN_WEIGHTS = { 1: 0.58, 2: 0.24, 3: 0.067, 4: 0.017, 5: 0.00096 };
 
 /**
  * Store value priority per bait category (higher = cheaper / better store value).

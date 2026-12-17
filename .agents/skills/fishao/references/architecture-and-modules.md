@@ -51,7 +51,7 @@ Raw ES6 files load directly in local dev (`index.html`) without a bundler and ar
 ## 3. Key Feature Mechanics
 
 ### Smart Bait Competition & Catch-Chance Advisor (`js/state.js`, `js/filters.js`, `js/market.js`)
-* **Formula:** Uses star rarity spawn rates (`RATING_SPAWN_WEIGHTS`: `1★ = 58%`, `2★ = 24%`, `3★ = 6.7%`, `4★ = 1.7%`, `5★ = 0.048%`) and `rarity_factor`:
+* **Formula:** Uses star rarity spawn rates (`RATING_SPAWN_WEIGHTS`: `1★ = 58%`, `2★ = 24%`, `3★ = 6.7%`, `4★ = 1.7%`, `5★ = 0.096%`) and `rarity_factor`:
   `rawChance = (RATING_SPAWN_WEIGHTS[rating] * 100) * (targetRf / Math.max(1, sameRatingRfSum))`
 * **Spot Pool, Backyard Pond & Lucky Raft:** `isFishInSpot(fish, locKey, placeKey)` includes general location fish (`places` empty) as competitors inside sub-areas of the same location while keeping sub-area exclusives out of shore-only (`placeKey === null`) pools. For `location_300` (Backyard), `computeFishBaitRecommendations` filters competitors against `getActiveBackyardPool()` (either the viewed player's `activePlayerBackyardFilter.fishIds` or the signed-in user's `backyardFishIds`). For `location_12` (Lucky Raft), signed-in players' competitors are filtered against `getActiveLuckyRaftPool()` (`#75` + `luckyRaftFishIds`).
 * **Star Breakdown:** `starCounts` (`{ 1..5 }`) counts **competitors only (excluding the target fish)**, matching the UI breakdown and `advisor_info_desc` across all 6 `ui_*.js` files.
