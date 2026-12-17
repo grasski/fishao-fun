@@ -933,6 +933,25 @@ function renderLocationsView() {
         '</div>' +
         '</div>' +
         '</details>';
+    } else if (loc.locKey === 'location_111') {
+      accessGuideHtml =
+        '<details class="loc-access-guide">' +
+        '<summary class="loc-access-guide-summary">' +
+        '<span>🗺️ ' + escapeHtml(t('loc_pirate_cave_guide_summary')) + '</span>' +
+        '<span class="loc-access-guide-chevron" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="loc-access-guide-body">' +
+        '<div class="loc-access-guide-section">' +
+        '<div class="loc-access-guide-heading">' + escapeHtml(t('loc_pirate_cave_req_title')) + '</div>' +
+        '<ol class="loc-access-guide-steps">' +
+        '<li>' + escapeHtml(t('loc_pirate_cave_step_1')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_pirate_cave_step_2')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_pirate_cave_step_3')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_pirate_cave_step_4')) + '</li>' +
+        '</ol>' +
+        '</div>' +
+        '</div>' +
+        '</details>';
     }
 
     return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
