@@ -424,6 +424,71 @@
   white-space: nowrap;
 }
 
+.loc-access-guide {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 8px;
+}
+
+.loc-access-guide-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  user-select: none;
+}
+
+.loc-access-guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.loc-access-guide-summary:hover {
+  color: #ffffff;
+}
+
+.loc-access-guide-chevron {
+  font-size: 11px;
+  opacity: 0.8;
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.loc-access-guide[open] .loc-access-guide-chevron {
+  transform: rotate(180deg);
+}
+
+.loc-access-guide-body {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-void);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.loc-access-guide-heading {
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
+.loc-access-guide-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .loc-areas-box {
   background: transparent;
   border: none;

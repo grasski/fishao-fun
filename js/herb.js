@@ -179,6 +179,9 @@ function isHerbAltSpotEligible(spot, fishObj, herbLocKey) {
     if (!isSignedIn) return false;
     if (typeof isFishUnlockedByFossil === 'function' && !isFishUnlockedByFossil(fishObj.id)) return false;
   }
+  if (lk === 'location_111') {
+    if (!isSignedIn) return false;
+  }
   if (typeof getLocationLockState === 'function') {
     var ls = getLocationLockState(lk);
     if (ls && ls.isLocked) return false;

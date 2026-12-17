@@ -882,8 +882,8 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
     .slice(0, 50)
     .map((f) => f.id);
   ctx.backyardFishIds = new Set(fiftyBackyard);
-  ctx.userProfile = { playerLevel: 100, clubId: 'club-1', backyardFishIds: fiftyBackyard };
-  ctx.getCurrentPlayerLevel = () => 100;
+  ctx.userProfile = { playerLevel: 125, clubId: 'club-1', backyardFishIds: fiftyBackyard };
+  ctx.getCurrentPlayerLevel = () => 125;
   ctx.updateAreaFilterOptions = () => {};
 
   ctx.applyPlayerLevelFilter(true);
@@ -891,6 +891,7 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   assert.equal(ctx.locationFilterValues.includes('location_300'), true);
   assert.equal(ctx.locationFilterValues.includes('location_112'), true);
   assert.equal(ctx.locationFilterValues.includes('location_108'), true);
+  assert.equal(ctx.locationFilterValues.includes('location_111'), true);
   assert.equal(ctx.locationFilterValues.includes('location_113'), true);
   assert.deepEqual(Array.from(ctx.getActiveSpecialScopes()), ['backyard', 'club', 'fossils']);
   assert.equal(ctx.filterOnlyBackyard, true);
@@ -925,10 +926,10 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   fctx.updateClubStats = () => {};
   fctx.syncBaitSelectIcon = () => {};
   fctx.updateAreaFilterOptions = () => {};
-  fctx.getCurrentPlayerLevel = () => 100;
+  fctx.getCurrentPlayerLevel = () => 125;
   fctx.ownedFossilPieces = new Set(completePieces(39)); // unlocks #309 only
   fctx.backyardFishIds = new Set(fiftyBackyard);
-  fctx.userProfile = { playerLevel: 100, clubId: 'club-1', backyardFishIds: fiftyBackyard };
+  fctx.userProfile = { playerLevel: 125, clubId: 'club-1', backyardFishIds: fiftyBackyard };
   const unlockedClubId = fctx.allFishes.find((f) => f.is_club).id;
   const lockedClubId = fctx.allFishes.find((f) => f.is_club && f.id !== unlockedClubId).id;
   fctx.getUnlockStatus = (fish) => ({ isUnlocked: fish.id === unlockedClubId });
@@ -963,6 +964,68 @@ test('Lost Valley fossil unlocks filter Bait Advisor, Tools, Locations, and Bask
   assert.equal(ctx.filterOnlyBackyard, false);
   assert.equal(ctx.filterOnlyClubUnlocked, false);
   assert.equal(ctx.filterOnlyFossilUnlocked, false);
+});
+
+test('Lost Valley requires level 125+ and Pirate Cave requires 50+ backyard fish', () => {
+  const { ctx, load } = createAppSandbox();
+  load('data/i18n/ui_cs.js');
+  load('data/i18n/taxonomies.js');
+  load('data/i18n/fish_names.js');
+  load('data/i18n.js');
+  load('data/fishes.js');
+  load('js/state.js');
+  load('js/locations.js');
+  load('js/herb.js');
+
+  const backyardPool = ctx.allFishes
+    .filter((f) => Array.isArray(f.locations) && f.locations.includes('location_300'))
+    .map((f) => f.id);
+  const fortyNine = backyardPool.slice(0, 49);
+  const fifty = backyardPool.slice(0, 50);
+
+  ctx.currentUser = { uid: 'unlock-test-user' };
+
+  // Level 124 with 50 backyard fish: Lost Valley locked, Pirate Cave unlocked
+  ctx.getCurrentPlayerLevel = () => 124;
+  ctx.backyardFishIds = new Set(fifty);
+  let lvState = ctx.getLocationLockState('location_108');
+  let pcState = ctx.getLocationLockState('location_111');
+  assert.equal(lvState.isLocked, true);
+  assert.equal(lvState.reasonType, 'level');
+  assert.equal(lvState.needLevel, 125);
+  assert.equal(pcState.isLocked, false);
+  assert.equal(pcState.isUnlocked, true);
+  assert.equal(pcState.reasonType, 'backyard');
+
+  let locs = ctx.getLocationsForPlayerLevel(124, { playerLevel: 124, backyardFishIds: fifty });
+  assert.equal(locs.includes('location_108'), false);
+  assert.equal(locs.includes('location_111'), true);
+
+  // Level 125 with 49 backyard fish: Lost Valley unlocked, Pirate Cave locked
+  ctx.getCurrentPlayerLevel = () => 125;
+  ctx.backyardFishIds = new Set(fortyNine);
+  lvState = ctx.getLocationLockState('location_108');
+  pcState = ctx.getLocationLockState('location_111');
+  assert.equal(lvState.isLocked, false);
+  assert.equal(lvState.isUnlocked, true);
+  assert.equal(pcState.isLocked, true);
+  assert.equal(pcState.needCount, 50);
+  assert.equal(pcState.haveCount, 49);
+  const pcBadge = ctx.getLocationUnlockBadgeData('location_111', pcState);
+  assert.equal(pcBadge.clickableBackyard, true);
+  assert.equal(pcBadge.cls.includes('is-clickable'), true);
+
+  locs = ctx.getLocationsForPlayerLevel(125, { playerLevel: 125, backyardFishIds: fortyNine });
+  assert.equal(locs.includes('location_108'), true);
+  assert.equal(locs.includes('location_111'), false);
+
+  // Herb alt spot eligibility respects Pirate Cave lock state and guest state
+  const sampleFish = ctx.allFishes[0];
+  assert.equal(ctx.isHerbAltSpotEligible({ locKey: 'location_111' }, sampleFish, 'location_1'), false);
+  ctx.backyardFishIds = new Set(fifty);
+  assert.equal(ctx.isHerbAltSpotEligible({ locKey: 'location_111' }, sampleFish, 'location_1'), true);
+  ctx.currentUser = null;
+  assert.equal(ctx.isHerbAltSpotEligible({ locKey: 'location_111' }, sampleFish, 'location_1'), false);
 });
 
 test('Sibiri hourly thaw timer, catchability, time display, and Tools integration', () => {

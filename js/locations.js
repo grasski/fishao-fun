@@ -68,8 +68,9 @@ var LOCATION_UNLOCK_INFO = {
   location_11: { type: 'fc', fc: 50, days: 30, sortOrder: 12 },
   location_101: { type: 'fc', fc: 3 },
   location_104: { type: 'level', level: 20 },
-  location_108: { type: 'backyard', count: 50 },
+  location_108: { type: 'level', level: 125 },
   location_110: { type: 'free' },
+  location_111: { type: 'backyard', count: 50 },
   location_112: { type: 'club' },
   location_113: { type: 'level', level: 20 },
   location_300: { type: 'home' }
@@ -255,7 +256,7 @@ function getLocationUnlockBadgeData(locKey, lockState) {
     var byText = t('loc_unlock_backyard', { count: u.count });
     var byTitle = t('loc_unlock_backyard_title', { count: u.count });
     var byPrefix = '🏡 ';
-    var byCls = 'unlock-backyard';
+    var byCls = 'unlock-backyard is-clickable';
     if (ls && ls.isLocked) {
       byPrefix = '🔒 ';
       byCls += ' is-locked';
@@ -268,6 +269,7 @@ function getLocationUnlockBadgeData(locKey, lockState) {
     return {
       type: 'backyard',
       cls: byCls,
+      clickableBackyard: true,
       text: byPrefix + byText,
       title: byTitle
     };
@@ -867,6 +869,10 @@ function renderLocationsView() {
         unlockBadgeHtml = '<button type="button" class="loc-unlock-badge ' + loc.unlock.cls + '" ' +
           'onclick="window.fishaoApp.openProfileLevelSetup()" ' +
           'title="' + escapeHtml(loc.unlock.title) + '">' + escapeHtml(loc.unlock.text) + '</button>';
+      } else if (loc.unlock.clickableBackyard) {
+        unlockBadgeHtml = '<button type="button" class="loc-unlock-badge ' + loc.unlock.cls + '" ' +
+          'onclick="window.fishaoApp.openProfileModal({ tab: \'backyard\' })" ' +
+          'title="' + escapeHtml(loc.unlock.title) + '">' + escapeHtml(loc.unlock.text) + '</button>';
       } else {
         unlockBadgeHtml = '<span class="loc-unlock-badge ' + loc.unlock.cls + '" title="' +
           escapeHtml(loc.unlock.title) + '">' + escapeHtml(loc.unlock.text) + '</span>';
@@ -900,6 +906,35 @@ function renderLocationsView() {
         '</div>';
     }
 
+    var accessGuideHtml = '';
+    if (loc.locKey === 'location_108') {
+      accessGuideHtml =
+        '<details class="loc-access-guide">' +
+        '<summary class="loc-access-guide-summary">' +
+        '<span>🗺️ ' + escapeHtml(t('loc_lost_valley_guide_summary')) + '</span>' +
+        '<span class="loc-access-guide-chevron" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="loc-access-guide-body">' +
+        '<div class="loc-access-guide-section">' +
+        '<div class="loc-access-guide-heading">' + escapeHtml(t('loc_lost_valley_quest_title')) + '</div>' +
+        '<ol class="loc-access-guide-steps">' +
+        '<li>' + escapeHtml(t('loc_lost_valley_step_1')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_lost_valley_step_2')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_lost_valley_step_3')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_lost_valley_step_4')) + '</li>' +
+        '</ol>' +
+        '</div>' +
+        '<div class="loc-access-guide-section">' +
+        '<div class="loc-access-guide-heading">' + escapeHtml(t('loc_lost_valley_entry_title')) + '</div>' +
+        '<ol class="loc-access-guide-steps">' +
+        '<li>' + escapeHtml(t('loc_lost_valley_entry_1')) + '</li>' +
+        '<li>' + escapeHtml(t('loc_lost_valley_entry_2')) + '</li>' +
+        '</ol>' +
+        '</div>' +
+        '</div>' +
+        '</details>';
+    }
+
     return '<article class="location-card' + (loc.isComplete ? ' is-complete' : '') + (isLocLocked ? ' is-locked' : '') + '">' +
       '<div class="loc-card-header">' +
       '<div class="loc-card-title-row">' +
@@ -921,6 +956,7 @@ function renderLocationsView() {
       '</div>' +
       '</div>' +
       sibiriBannerHtml +
+      accessGuideHtml +
       areasHtml +
       previewHtml +
       '<div class="loc-card-actions">' + actionsHtml + '</div>' +
