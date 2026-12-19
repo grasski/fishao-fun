@@ -2257,6 +2257,7 @@ window.fishaoApp = {
   onGuideDecSeasonChange: typeof onGuideDecSeasonChange === 'function' ? onGuideDecSeasonChange : function () {},
   onGuideDecSortChange: typeof onGuideDecSortChange === 'function' ? onGuideDecSortChange : function () {},
   onGuideDecOwnedChange: typeof onGuideDecOwnedChange === 'function' ? onGuideDecOwnedChange : function () {},
+  onGuideDecShowLegacyChange: typeof onGuideDecShowLegacyChange === 'function' ? onGuideDecShowLegacyChange : function () {},
   resetGuideDecFilters: typeof resetGuideDecFilters === 'function' ? resetGuideDecFilters : function () {},
   toggleOwnedDecoration: typeof toggleOwnedDecoration === 'function' ? toggleOwnedDecoration : function () {},
   toggleOwnedDecorationCollection: typeof toggleOwnedDecorationCollection === 'function' ? toggleOwnedDecorationCollection : function () {},

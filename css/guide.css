@@ -11,9 +11,16 @@
   box-sizing: border-box;
 }
 
+#bannerGuide .action-bar-left {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+}
+
 #guideBannerStats.collection-stats-group {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   width: 100%;
   min-width: 0;
@@ -1385,6 +1392,67 @@
 
 .guide-table-card table tbody tr.dec-row-owned td {
   background: rgba(70, 184, 129, 0.08);
+}
+
+.guide-table-card table tbody tr.dec-row-legacy td {
+  opacity: 0.38;
+  filter: grayscale(1);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(100, 116, 139, 0.06),
+    rgba(100, 116, 139, 0.06) 6px,
+    rgba(100, 116, 139, 0.12) 6px,
+    rgba(100, 116, 139, 0.12) 12px
+  );
+  transition: opacity 0.14s ease, filter 0.14s ease;
+}
+
+.guide-table-card table tbody tr.dec-row-legacy td:first-child {
+  border-left: 3px dashed rgba(148, 163, 184, 0.65);
+}
+
+.guide-table-card table tbody tr.dec-row-legacy .shop-item-title {
+  text-decoration: line-through;
+  text-decoration-color: rgba(148, 163, 184, 0.7);
+  color: var(--text-muted);
+}
+
+.guide-table-card table tbody tr.dec-row-legacy:hover td {
+  opacity: 0.68;
+  filter: grayscale(0.55);
+}
+
+.dec-legacy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px dashed rgba(148, 163, 184, 0.5);
+  vertical-align: middle;
+}
+
+.dec-legacy-toggle {
+  margin-left: auto;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.dec-legacy-toggle.active {
+  color: var(--text-main);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+@media (max-width: 640px) {
+  .dec-legacy-toggle {
+    margin-left: 0;
+  }
 }
 
 .dec-cost-fb {

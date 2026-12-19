@@ -145,7 +145,7 @@ function computeLeaderboardBadgesMap() {
       clubCount: clubC,
       backyardCount: bCount,
       decorationCount: isMe
-        ? ownedDecorationIds.size
+        ? (typeof getActiveOwnedDecorationCount === "function" ? getActiveOwnedDecorationCount(ownedDecorationIds) : ownedDecorationIds.size)
         : (typeof p.decorationCount === "number" ? p.decorationCount : 0),
       decorationCountAt: (isMe && userProfile && userProfile.decorationCountAt) || p.decorationCountAt || "",
       createdAt: p.createdAt || "9999"
@@ -539,7 +539,7 @@ async function loadAllPlayers(force) {
         caughtClubCount: localCounts.caughtClubCount,
         shinyCount: shinyFishIds.size,
         backyardFishIds: Array.from(backyardFishIds),
-        decorationCount: ownedDecorationIds.size,
+        decorationCount: typeof getActiveOwnedDecorationCount === "function" ? getActiveOwnedDecorationCount(ownedDecorationIds) : ownedDecorationIds.size,
         createdAt: userProfile.createdAt || new Date().toISOString()
       }];
     } else {
@@ -2367,9 +2367,9 @@ async function openPlayerModal(uid) {
   if (shinyFillEl) shinyFillEl.style.width = Math.min(100, (cShiny / shinyTotal) * 100).toFixed(1) + "%";
 
   var cDec = isMe
-    ? ownedDecorationIds.size
+    ? (typeof getActiveOwnedDecorationCount === "function" ? getActiveOwnedDecorationCount(ownedDecorationIds) : ownedDecorationIds.size)
     : ((player && typeof player.decorationCount === "number") ? player.decorationCount : 0);
-  var decTotal = (typeof GUIDE_DECORATIONS_DATA !== "undefined" && GUIDE_DECORATIONS_DATA.length) || 1;
+  var decTotal = (typeof getActiveDecorations === "function" ? getActiveDecorations().length : ((typeof GUIDE_DECORATIONS_DATA !== "undefined" && GUIDE_DECORATIONS_DATA.length) || 1));
   var decCountEl = document.getElementById("playerModalDecorationCount");
   var decFillEl = document.getElementById("playerModalDecorationFill");
   if (decCountEl) decCountEl.innerText = cDec + " / " + decTotal;
