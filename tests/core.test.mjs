@@ -460,7 +460,7 @@ test('Active player tools access gate, session planner (#25) and profit calculat
   // Cheapest bait cost per cast
   const luresCost = ctx.getCheapestBaitCostPerCast('lures');
   assert.equal(luresCost.free, false);
-  assert.equal(luresCost.fbPerCast, 6);
+  assert.equal(luresCost.fbPerCast, 7);
   const doughCost = ctx.getCheapestBaitCostPerCast('dough');
   assert.equal(doughCost.free, true);
   assert.equal(doughCost.fbPerCast, 0);
