@@ -1,0 +1,82 @@
+name: Purge Fish Prices By ID
+
+on:
+  # Manual only: this is a destructive admin tool, never scheduled.
+  workflow_dispatch:
+    inputs:
+      fish_ids:
+        description: 'Comma-separated fish IDs to purge (e.g. 184,200,201)'
+        type: string
+        required: true
+      before:
+        description: 'Only remove prices before this date (YYYY-MM-DD). Leave empty to remove ALL prices.'
+        type: string
+        required: false
+        default: ''
+      dry_run:
+        description: 'Preview only - do NOT write to Firestore'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purge-fish-prices-by-id
+  cancel-in-progress: false
+
+jobs:
+  purge-fish-prices-by-id:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Cache firebase-admin
+        id: cache-firebase-admin
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-ci-deps-${{ hashFiles('package-lock.json') }}
+
+      - name: Install pinned firebase-admin
+        if: steps.cache-firebase-admin.outputs.cache-hit != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Purge prices of selected fish
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FISH_IDS: ${{ inputs.fish_ids }}
+          BEFORE: ${{ inputs.before }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          ARGS=("--fish-ids=${FISH_IDS}" "--backup-out=fish-prices-backup.json")
+
+          if [ -n "${BEFORE}" ]; then
+            ARGS+=("--before=${BEFORE}")
+          fi
+
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Mode: DRY RUN (no Firestore writes)"
+          else
+            ARGS+=("--yes")
+            echo "Mode: PURGE (Firestore writes enabled)"
+          fi
+
+          node scripts/purge-fish-prices-by-id.mjs "${ARGS[@]}"
+
+      - name: Upload purge backup
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fish-prices-backup
+          path: fish-prices-backup.json
+          if-no-files-found: warn
+          retention-days: 14
