@@ -11,8 +11,8 @@
  *   2. Location Multiplier:
  *        Takes the lowest multiplier among all locations where the fish can be caught
  *        (1.0 default, 1.25 Cool Mountain, 1.5 Mystic Desert, 2.0 Aquayama,
- *        2.5 Seagull Harbor, 3.0 Thombani Town, 4.0 Marshville).
- *        Exception: #184 (Flying Fish) always uses 1.0.
+ *        2.5 Seagull Harbor, 2.7 Thombani Town, 3.7 Marshville).
+ *        Exception: #184 (Flying Fish) always uses 2.0.
  *   3. Rarity Factor:
  *        Divides by `fish.rarity_factor` (defaults to 1.0; e.g. 0.2 -> 5x price,
  *        0.1 -> 10x price, 0.01 -> 100x price).
@@ -53,14 +53,14 @@ const LOCATION_MULTIPLIERS = {
   location_5: 1.5,  // Mystic Desert
   location_7: 2.0,  // Aquayama
   location_8: 2.5,  // Seagull Harbor
-  location_9: 3.0,  // Thombani Town
-  location_10: 4.0, // Marshville
+  location_9: 2.7,  // Thombani Town
+  location_10: 3.7, // Marshville
 };
 
-/** Fish IDs excluded from location multiplier bonus (always treated as 1.0x). */
-const LOCATION_BONUS_EXCLUDE_IDS = new Set([
-  184, // Letoun středomořský / Flying Fish (location_8)
-]);
+/** Per-fish multiplier overrides (fish ID -> multiplier); these ignore location multipliers. */
+const FISH_MULTIPLIER_OVERRIDES = {
+  184: 2.0, // Letoun středomořský / Flying Fish (location_8)
+};
 
 const MIN_PRICE_FACTOR = 0.8;         // 80% of base price
 const MAX_PRICE_FACTOR = 1.3;         // 130% of base price
@@ -83,8 +83,9 @@ function roundHalfDown(value) {
 }
 
 function getLocationMultiplier(fish) {
-  if (LOCATION_BONUS_EXCLUDE_IDS.has(Number(fish.id))) {
-    return 1.0;
+  const override = FISH_MULTIPLIER_OVERRIDES[Number(fish.id)];
+  if (override !== undefined) {
+    return override;
   }
   const locations = Array.isArray(fish.locations) && fish.locations.length > 0
     ? fish.locations
@@ -143,7 +144,7 @@ function formatEstimatedPricesJs(priceMap) {
     ' *   min  = Math.round(base * 0.8)',
     ' *   max  = Math.ceil(base * 1.3 - 0.5)',
     ' * Overrides:',
-    ' *   - #184 (Flying Fish, location_8): excluded from location multiplier (uses 1.0x).',
+    ' *   - #184 (Flying Fish, location_8): fixed location multiplier (uses 2.0x).',
     ' *   - #1000, #1001, #1002 (bait: monster): base price doubled (360 -> 720, min/max 576–936).',
     ' */',
   ].join('\n');
