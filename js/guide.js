@@ -75,7 +75,7 @@ var GUIDE_SHOP_DATA = {
     { id: 19, category: "lures", fc: 3, fb: -1, uses: 75, reqLvl: 27 },
     { id: 20, category: "lures", fc: 6, fb: -1, uses: 150, reqLvl: 63 },
     { id: 21, category: "lures", fc: 8, fb: -1, uses: 200, reqLvl: 51 },
-    { id: 22, category: "lures", fc: 1, fb: 150, uses: 25, reqLvl: 33 },
+    { id: 22, category: "lures", fc: 1, fb: 175, uses: 25, reqLvl: 33 },
     { id: 23, category: "lures", fc: 4, fb: -1, uses: 100, reqLvl: 4 },
     { id: 24, category: "lures", fc: 8, fb: -1, uses: 200, reqLvl: 66 },
     { id: 25, category: "lures", fc: 2, fb: -1, uses: 50, reqLvl: 30 },
